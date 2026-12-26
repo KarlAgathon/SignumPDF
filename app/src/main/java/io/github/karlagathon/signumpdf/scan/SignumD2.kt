@@ -47,6 +47,14 @@ object SignumD2 {
         // thin strokes: how much darker a spot is than what closes over it
         val radius = maxOf(2, minOf(w, h) / 420)
         val closed = extreme(extreme(flat, w, h, radius, true), w, h, radius, false)
+        // how light the page is round every cell: paper with writing on it, or a dark printed field
+        var ground = FloatArray(gw * gh)
+        for (gy in 0 until gh) for (gx in 0 until gw) {
+            var sum = 0L; var k = 0
+            for (y in gy * cell until minOf(h, gy * cell + cell) step 2) for (x in gx * cell until minOf(w, gx * cell + cell) step 2) { sum += flat[y * w + x].toInt() and 255; k++ }
+            ground[gy * gw + gx] = sum / (k.coerceAtLeast(1) * FULL)
+        }
+        repeat(3) { ground = blur(ground, gw, gh) }
         // second pass: tone, colour, ink
         var above = IntArray(w); var here = IntArray(w)
         for (x in 0 until w) { above[x] = flat[x].toInt() and 255 }
@@ -78,7 +86,8 @@ object SignumD2 {
                 if (kotlin.math.abs(edge) > .045f) v = (v + edge * .7f).coerceIn(0f, 1f)
                 // a coloured pen (red, green, blue) is told from black before it is darkened, else red turns brown (owner's colour sheet, 26.12.2026)
                 val top = maxOf(r, g, b)
-                val pen = if (stroke > .10f && top > .02f) ((chroma - .07f) / .07f).coerceIn(0f, 1f) * ((chroma / top - .20f) / .20f).coerceIn(0f, 1f) else 0f
+                val round = ground[minOf(gh - 1, y / cell) * gw + minOf(gw - 1, x / cell)] // a pen writes on paper; what lies between light letters on a dark field is no pen
+                val pen = if (stroke > .10f && top > .02f && round > .52f) ((chroma - .07f) / .07f).coerceIn(0f, 1f) * ((chroma / top - .20f) / .20f).coerceIn(0f, 1f) * ((round - .52f) / .12f).coerceAtMost(1f) else 0f
                 if (stroke > .10f) v *= 1f - ((stroke - .10f) / .30f).coerceAtMost(1f) * .28f * (1f - pen)
                 // a very dark blue or green ballpoint is lifted a little, or nobody sees that it is not black (26.12.2026)
                 if (pen > 0f) v += (minOf(1f, maxOf(l * 1.10f, .12f)) - v) * pen

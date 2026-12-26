@@ -85,6 +85,15 @@ class SignumD2Test {
         assertTrue("band $band page $page", band.second < page.second - 12 && page.third > page.first + 60 && band.third > band.first + 45)
     }
 
+    /** 1.7.8: small light letters on a dark blue field of a poster; the blue between them must not start to glow */
+    @Test fun theFieldBetweenLightLettersStaysDark() {
+        val poster = IntArray(w * h) { i -> val x = i % w; val y = i / w
+            if (y in 500..760 && x in 250..580) { if (y in 600..612 && x in 280..540 && (x / 3) % 2 == 0) rgb(150, 155, 165) else rgb(22, 38, 78) } else rgb(172, 168, 160) }
+        SignumD2.clean(poster, w, h)
+        fun blue(x: Int, y: Int) = poster[y * w + x] and 255
+        for (x in 286..534 step 6) for (k in 0..5) { val c = poster[606 * w + x + k]; if ((c shr 16 and 255) < 90) assertTrue("${x + k}: ${c and 255} beside ${blue(400, 700)}", (c and 255) < blue(400, 700) + 40) }
+    }
+
     @Test fun aTinyPictureIsLeftAloneAndTheFilterIsForPaperOnly() {
         val tiny = IntArray(64) { rgb(1, 2, 3) }
         SignumD2.clean(tiny, 8, 8)
