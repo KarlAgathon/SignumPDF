@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.github.karlagathon.signumpdf.Release162Test" tests="15" skipped="0" failures="0" errors="0" timestamp="2026-12-26T03:18:36" hostname="runnervmee2he" time="0.108">
+  <properties/>
+  <testcase name="aClosedCodeStaysClosed" classname="io.github.karlagathon.signumpdf.Release162Test" time="0.001"/>
+  <testcase name="theShownPartDecides" classname="io.github.karlagathon.signumpdf.Release162Test" time="0.0"/>
+  <testcase name="printNearTheCornerStays" classname="io.github.karlagathon.signumpdf.Release162Test" time="0.062"/>
+  <testcase name="theSameProcessorNumberAsOnTheScreen" classname="io.github.karlagathon.signumpdf.Release162Test" time="0.004"/>
+  <testcase name="oneShortLineEachWay" classname="io.github.karlagathon.signumpdf.Release162Test" time="0.0"/>
+  <testcase name="wellOnlyWhenTheReportSaysSo" classname="io.github.karlagathon.signumpdf.Release162Test" time="0.001"/>
+  <testcase name="theSignatureStaysOnThePaper" classname="io.github.karlagathon.signumpdf.Release162Test" time="0.0"/>
+  <testcase name="nearerToTheEdgeIsFaster" classname="io.github.karlagathon.signumpdf.Release162Test" time="0.0"/>
+  <testcase name="theSpeedOfAFingerAlsoOnASlowPhone" classname="io.github.karlagathon.signumpdf.Release162Test" time="0.001"/>
+  <testcase name="theScanStandsOnItsPaper" classname="io.github.karlagathon.signumpdf.Release162Test" time="0.014"/>
+  <testcase name="inATableTheRowCatchesAndTheDateDecides" classname="io.github.karlagathon.signumpdf.Release162Test" time="0.001"/>
+  <testcase name="jobsAreCounted" classname="io.github.karlagathon.signumpdf.Release162Test" time="0.0"/>
+  <testcase name="aQuickStrokeMovesASlowFingerReads" classname="io.github.karlagathon.signumpdf.Release162Test" time="0.0"/>
+  <testcase name="aDarkCornerIsPaper" classname="io.github.karlagathon.signumpdf.Release162Test" time="0.023"/>
+  <testcase name="theMagnifierReadsAddedText" classname="io.github.karlagathon.signumpdf.Release162Test" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
