@@ -215,17 +215,18 @@ class Update178Test {
     }
     @Test fun f_speed() {
         val before = Prefs.scanSpeed178
-        try { for (land in ways()) { ui { App.home() }; turn(land); speeds(e(land)); for (l in listOf(null, "de", "ru", "fi", "bg", "fr", "ar", "tr", "pl")) camera(e(land), l) } } finally { turn(false); ui { Prefs.scanSpeed178 = before } }
+        try { for (land in ways()) { ui { App.home() }; turn(land); speeds(e(land)) }; for (land in ways()) { turn(land); for (l in listOf(null, "de", "ru", "fi", "bg", "fr", "ar", "tr", "pl")) camera(e(land), l) } } finally { turn(false); ui { Prefs.scanSpeed178 = before } }
     }
     @Test fun g_speedTablet() { shell("wm size 1600x2560"); shell("wm density 320"); Thread.sleep(4000)
-        try { for (land in ways()) { ui { App.home() }; turn(land); speeds("tab" + if (land) "_land" else ""); camera("tab" + if (land) "_land" else "", null) } } finally { shell("wm size reset"); shell("wm density reset"); Thread.sleep(3000); ui { Prefs.scanSpeed178 = io.github.karlagathon.signumpdf.scan.Speed178.NORMAL } } }
+        try { for (land in ways()) { ui { App.home() }; turn(land); speeds("tab" + if (land) "_land" else "") }; for (land in ways()) { turn(land); camera("tab" + if (land) "_land" else "", null) } } finally { shell("wm size reset"); shell("wm density reset"); Thread.sleep(3000); ui { Prefs.scanSpeed178 = io.github.karlagathon.signumpdf.scan.Speed178.NORMAL } } }
 
     /** owner 26.12.2026: "mind the DPI": a small phone with everything enlarged, a large one with everything small, and big letters */
     @Test fun h_speedDensity() {
         val font = ctx.resources.configuration.fontScale; val before = Prefs.scanSpeed178
-        try { for ((n, size, dpi, letters) in listOf(listOf("dpi_small", "1080x2220", "540", "1.0"), listOf("dpi_fine", "1440x3120", "480", "1.0"), listOf("dpi_letters", "1080x2400", "480", "1.3"))) {
+        // the camera replaces the app on the screen, so the settings are looked at first
+        try { for (camera in listOf(false, true)) for ((n, size, dpi, letters) in listOf(listOf("dpi_small", "1080x2220", "540", "1.0"), listOf("dpi_fine", "1440x3120", "480", "1.0"), listOf("dpi_letters", "1080x2400", "480", "1.3"))) {
             shell("wm size $size"); shell("wm density $dpi"); shell("settings put system font_scale $letters"); Thread.sleep(4000)
-            for (land in ways()) { ui { App.home() }; turn(land); val e = n + if (land) "_land" else ""; speeds(e); for (l in listOf(null, "de", "ru", "fi")) camera(e, l) }
+            for (land in ways()) { if (!camera) ui { App.home() }; turn(land); val e = n + if (land) "_land" else ""; if (!camera) speeds(e) else for (l in listOf(null, "de", "ru", "fi")) camera(e, l) }
         } } finally { shell("settings put system font_scale $font"); shell("wm size reset"); shell("wm density reset"); Thread.sleep(3000); turn(false); ui { Prefs.scanSpeed178 = before } }
     }
 
