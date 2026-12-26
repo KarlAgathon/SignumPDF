@@ -1,0 +1,5 @@
+ok    Update178Test#a_settings
+ok    Update178Test#b_tablet
+ok    Update178Test#c_everyScanFindsItsFolder
+ok    Update178Test#d_aChosenFolder
+ok    Update178Test#e_everyLanguage
