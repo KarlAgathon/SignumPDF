@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="save178_title">Carpeta de guardado</string>
+    <string name="save178_where">Dónde</string>
+    <string name="save178_other">Otra carpeta</string>
+    <string name="save178_other_sub">La elige usted</string>
+    <string name="save178_order">Orden</string>
+    <string name="save178_sort">Ordenar en carpetas</string>
+    <string name="save178_sort_on">Una carpeta Signum con una carpeta para cada tipo</string>
+    <string name="save178_sort_off">Directamente en la carpeta elegida arriba</string>
+    <string name="save178_preview">Vista previa</string>
+    <string name="save178_once">Solo para este escaneo</string>
+    <string name="sd2_sub">Recomendado para documentos</string>
+    <string name="sd2_text">Desarrollado por el autor de esta aplicación y probado con documentos reales.</string>
+    <string name="sd2_colours">Conserva los colores originales</string>
+    <string name="sd2_signatures">Firmas y sellos siguen nítidos</string>
+    <string name="sd2_paper">Papel blanco sin sombras</string>
+    <string name="sd2_use">Usar SD2</string>
+    <string name="sd2_about">Acerca de SD2</string>
+</resources>

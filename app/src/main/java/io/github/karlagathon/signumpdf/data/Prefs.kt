@@ -347,10 +347,18 @@ object Prefs {
     fun after160(key: String): Int = sp.getInt("after160_$key", io.github.karlagathon.signumpdf.ui.scan.afterDefault160(key))
     fun setAfter160(key: String, seconds: Int) { sp.edit().putInt("after160_$key", seconds).apply() }
     /** 1.6.0: the save screen: "More options" stays as it was left, and where a scan goes (false = Documents/Signum at once) */
-    /** 1.6.6: the folder a scan is saved into when it was chosen; empty = Documents/Signum */
+    /** 1.6.6: where scans are saved; 1.7.8: see SavePlace178 (empty = Documents, "downloads", or the address of a chosen folder) */
     var saveTree166: String
         get() = sp.getString("save_tree166", "").orEmpty()
         set(v) { sp.edit().putString("save_tree166", v).apply() }
+    /** 1.7.8: a Signum folder with one folder for each kind. Whoever had chosen a folder before keeps it as it was, without new folders in it */
+    var saveSort178: Boolean
+        get() = sp.getBoolean("save_sort178", saveTree166.isEmpty())
+        set(v) { sp.edit().putBoolean("save_sort178", v).apply() }
+    /** 1.7.8: the window about SD2 was shown once */
+    var sd2Seen178: Boolean
+        get() = sp.getBoolean("sd2_seen178", false)
+        set(v) { sp.edit().putBoolean("sd2_seen178", v).apply() }
     var saveMore160: Boolean
         get() = sp.getBoolean("save_more160", false)
         set(v) { sp.edit().putBoolean("save_more160", v).apply() }

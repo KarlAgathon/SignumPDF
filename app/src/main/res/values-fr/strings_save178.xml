@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="save178_title">Dossier d’enregistrement</string>
+    <string name="save178_where">Où</string>
+    <string name="save178_other">Autre dossier</string>
+    <string name="save178_other_sub">Vous le choisissez</string>
+    <string name="save178_order">Classement</string>
+    <string name="save178_sort">Trier dans des dossiers</string>
+    <string name="save178_sort_on">Un dossier Signum avec un dossier par type</string>
+    <string name="save178_sort_off">Directement dans le dossier choisi ci-dessus</string>
+    <string name="save178_preview">Aperçu</string>
+    <string name="save178_once">Seulement pour ce scan</string>
+    <string name="sd2_sub">Recommandé pour les documents</string>
+    <string name="sd2_text">Développé par l’auteur de cette application et testé sur de vrais documents.</string>
+    <string name="sd2_colours">Garde les couleurs d’origine</string>
+    <string name="sd2_signatures">Signatures et tampons restent nets</string>
+    <string name="sd2_paper">Papier blanc sans ombres</string>
+    <string name="sd2_use">Utiliser SD2</string>
+    <string name="sd2_about">À propos de SD2</string>
+</resources>

@@ -37,6 +37,7 @@ object SignumDAsk {
 
 @Composable
 fun SignumDDialogs() {
+    Sd2Dialog178()
     SignumDAsk.pending?.let { (before, then) ->
         SignumDialog(stringResource(R.string.signumd_title), SignumDAsk::close, confirmLabel = stringResource(R.string.signumd_enable),
             onConfirm = { SignumDAsk.close(); SignumD.enable(before); then() }, icon = Icons.Outlined.Warning) {

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="save178_title">Mappe til gemte filer</string>
+    <string name="save178_where">Hvor</string>
+    <string name="save178_other">En anden mappe</string>
+    <string name="save178_other_sub">Du vælger den</string>
+    <string name="save178_order">Orden</string>
+    <string name="save178_sort">Sortér i mapper</string>
+    <string name="save178_sort_on">En Signum-mappe med en mappe til hver type</string>
+    <string name="save178_sort_off">Direkte i mappen ovenfor</string>
+    <string name="save178_preview">Forhåndsvisning</string>
+    <string name="save178_once">Kun for denne scanning</string>
+    <string name="sd2_sub">Anbefales til dokumenter</string>
+    <string name="sd2_text">Udviklet af appens skaber og testet på rigtige dokumenter.</string>
+    <string name="sd2_colours">Bevarer de originale farver</string>
+    <string name="sd2_signatures">Underskrifter og stempler forbliver tydelige</string>
+    <string name="sd2_paper">Hvidt papir uden skygger</string>
+    <string name="sd2_use">Brug SD2</string>
+    <string name="sd2_about">Om SD2</string>
+</resources>

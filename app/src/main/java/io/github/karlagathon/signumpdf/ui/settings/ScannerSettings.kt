@@ -73,6 +73,8 @@ private val Gold = Color(0xFFC7AA72)
 internal enum class ScanPage158(val title: Int, val kind: ScanKind? = null) {
     CARD(R.string.scan_kind_card, ScanKind.CARD), PASSPORT(R.string.scan_kind_passport, ScanKind.PASSPORT), DOCUMENT(R.string.scan_kind_doc, ScanKind.DOCUMENT), BOOK(R.string.scan_kind_book, ScanKind.BOOK),
     BUSINESS(R.string.scan_kind_business, ScanKind.BUSINESS), WHITEBOARD(R.string.scan_kind_whiteboard, ScanKind.WHITEBOARD), SHAKE(R.string.scan_shake_title), SOUND(R.string.d158_sound),
+    /** 1.7.8: where every scan is saved */
+    FOLDER(R.string.save178_title),
 }
 
 @Composable
@@ -81,6 +83,7 @@ internal fun ScannerSettings(page: ScanPage158?, onPage: (ScanPage158) -> Unit) 
         null -> ScanHome160(onPage)
         ScanPage158.SHAKE -> ShakePage158()
         ScanPage158.SOUND -> SoundPage158()
+        ScanPage158.FOLDER -> SaveFolder178()
         else -> KindPage160(page.kind ?: return)
     }
 }
@@ -201,6 +204,7 @@ internal fun FilterSwatch(f: ScanFilter, size: androidx.compose.ui.unit.Dp, smal
         ScanFilter.WHITEBOARD -> Color(0xFFF4F6F2); ScanFilter.DOCUMENT_COLOR, ScanFilter.SCAN -> Color(0xFFFFFDF6); else -> Color.White }
     if (f == ScanFilter.SIGNUM_D) { io.github.karlagathon.signumpdf.ui.scan.SignumDBadge(size); return }
     val ink: List<Color> = when (f) {
+        ScanFilter.SIGNUM_D2 -> listOf(Color(0xFF2447C9), Color(0xFF333333), Color(0xFFC8325A), Color(0xFF2447C9))
         ScanFilter.DOCUMENT_COLOR, ScanFilter.SCAN, ScanFilter.HIGH_CONTRAST -> listOf(Color(0xFF2350D8), Color(0xFF2350D8), Color(0xFFD83A3A), Color(0xFF2350D8))
         ScanFilter.WHITEBOARD -> listOf(Color(0xFF1FAE5B), Color(0xFFD83A3A), Color(0xFF1FAE5B), Color(0xFF2350D8))
         ScanFilter.GRAY, ScanFilter.RECEIPT -> List(4) { Color(0xFF7A7A7A) }

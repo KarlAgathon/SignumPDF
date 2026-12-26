@@ -258,6 +258,8 @@ internal fun cardInDocument164(file: File, crop: FloatArray): Boolean = runCatch
         val flat = Perspective.warp(small, crop)
         try {
             if (maxOf(flat.width, flat.height).toDouble() / minOf(flat.width, flat.height) !in 1.48..1.75) return false
+            // 1.7.8 (owner's poster on a wall, 26.12.2026): seen from an angle a sheet is as slender as a card; its real proportions tell them apart (card 1.59, A4 1.41)
+            io.github.karlagathon.signumpdf.scan.PageShape178.ratio(crop, small.width, small.height)?.let { r -> if (maxOf(r, 1 / r) !in 1.49..1.72) return false }
             val h = (flat.height * 900f / flat.width).roundToInt().coerceIn(200, 2400); val even = Bitmap.createScaledBitmap(flat, 900, h, true)
             val px = try { IntArray(900 * h).also { even.getPixels(it, 0, 900, 0, 0, 900, h) } } finally { if (even !== flat) even.recycle() }
             val t = io.github.karlagathon.signumpdf.scan.TextLevel163
@@ -1734,10 +1736,18 @@ fun ScanScreen() {
     // 1.6.6: the screen stays after saving; [savedKey166] = exactly what was saved, [savedUri166] = the file
     var savedKey166 by remember { mutableStateOf<String?>(null) }
     var savedUri166 by remember { mutableStateOf<String?>(null) }
+    // 1.7.8: the place of the settings for every scan; a place chosen here counts for this scan only and is taken as it is
     var saveTree166 by remember { mutableStateOf(Prefs.saveTree166) }
-    fun key166(): String = listOf(readyName, saveFormat, saveSmaller, savePwOn, savePw.hashCode(), saveTree166, pages.hashCode(), scanLayout().hashCode()).joinToString("|")
+    var saveSort178 by remember { mutableStateOf(Prefs.saveSort178) }
+    var once178 by rememberSaveable { mutableStateOf<String?>(null) }
+    LaunchedEffect(documentReady) { if (documentReady) {
+        saveSort178 = Prefs.saveSort178
+        saveTree166 = Prefs.saveTree166.let { if (io.github.karlagathon.signumpdf.io.SavePlace178.usable(ctx, it)) it else io.github.karlagathon.signumpdf.io.SavePlace178.DOCUMENTS }
+    } }
+    val place178 = once178 ?: saveTree166; val sorted178 = once178 == null && saveSort178
+    fun key166(): String = listOf(readyName, saveFormat, saveSmaller, savePwOn, savePw.hashCode(), place178, sorted178, pages.hashCode(), scanLayout().hashCode()).joinToString("|")
     /** [direct] = the file name when it goes straight into Documents/Signum (1.6.0); else [target] tells where */
-    fun runSave(target: (Int) -> android.net.Uri?, count: Int, direct: String? = null) {
+    fun runSave(target: (Int) -> android.net.Uri?, count: Int, direct: String? = null, folders: List<String> = emptyList()) {
         val snapshot = saveOnly?.let { o -> pages.filterIndexed { i, _ -> i in o } }?.takeIf { it.isNotEmpty() } ?: pages
         val layout = scanLayout()
         val format = saveFormat
@@ -1754,7 +1764,7 @@ fun ScanScreen() {
                         // 1.4.9 idea 1 (owner: OCR only when he asks): "Text (OCR)" in the scan tools makes the PDF searchable
                         if (ocrOnSave149 && format == ScanSaveFormat.PDF) ocrScanPdf149(temp, pw)
                         val uri = if (chosen != null) chosen.also { try { FileIO.writeToUri(ctx, temp, it) } catch (e: Throwable) { runCatching { android.provider.DocumentsContract.deleteDocument(ctx.contentResolver, it) }; throw e } }
-                            else io.github.karlagathon.signumpdf.io.SaveHere160.put(ctx, temp, numbered160(direct!!, n, count), format.mime)
+                            else io.github.karlagathon.signumpdf.io.SaveHere160.put(ctx, temp, numbered160(direct!!, n, count), format.mime, folders)
                         if (first == null) first = uri
                     } finally { temp.delete() }
                 }
@@ -1826,6 +1836,7 @@ fun ScanScreen() {
         val filename = scanFileName(readyName, saveFormat)
         val going159 = saveOnly?.count { it in pages.indices }?.takeIf { it > 0 } ?: pages.size
         val saved = savedKey166 == key166()
+        val kind178 = pages.getOrNull(saveOnly?.minOrNull() ?: 0)?.kind?.name
         fun backToReview() {
             if (!idle) return
             // saved as it stands: the scan is done, the file waits on Home
@@ -1838,20 +1849,22 @@ fun ScanScreen() {
             savePwOn, { savePwOn = it }, savePw, { savePw = it }, idle && filename != null && (!savePwOn || saveFormat != ScanSaveFormat.PDF || savePw.isNotEmpty()), onSave = {
                 if (filename != null) {
                     val count = if (saveFormat.image) going159 else 1
-                    val tree = saveTree166
+                    val tree = place178; val places = io.github.karlagathon.signumpdf.io.SavePlace178
                     when {
-                        tree.isNotEmpty() -> {
+                        places.chosen(tree) -> {
                             val root = android.net.Uri.parse(tree)
                             val mime = saveFormat.mime
-                            runSave({ n -> android.provider.DocumentsContract.createDocument(ctx.contentResolver,
-                                android.provider.DocumentsContract.buildDocumentUriUsingTree(root, android.provider.DocumentsContract.getTreeDocumentId(root)), mime, numbered160(filename, n, count)) }, count)
+                            val below = places.below(io.github.karlagathon.signumpdf.io.Place166.of(ctx, root).folders, sorted178, kind178)
+                            var into: android.net.Uri? = null
+                            runSave({ n -> val parent = into ?: places.parent(ctx, root, below).also { into = it }
+                                android.provider.DocumentsContract.createDocument(ctx.contentResolver, parent, mime, numbered160(filename, n, count)) }, count)
                         }
-                        io.github.karlagathon.signumpdf.io.SaveHere160.possible(ctx) -> runSave({ null }, count, filename)
+                        io.github.karlagathon.signumpdf.io.SaveHere160.possible(ctx) -> runSave({ null }, count, filename, places.own(tree, sorted178, kind178))
                         // no folder of its own here: Android asks where
                         else -> { pendingSave = true
                             runCatching { if (count > 1) saveTree.launch(null) else saveAny.launch(filename to saveFormat.mime) }.onFailure { pendingSave = false; App.fail(it) } }
                     }
-                } }, onBack = { backToReview() }, saved = saved, onShare = { if (filename != null) share166(filename, going159) }, tree = saveTree166, onTree = { saveTree166 = it; Prefs.saveTree166 = it },
+                } }, onBack = { backToReview() }, saved = saved, onShare = { if (filename != null) share166(filename, going159) }, tree = place178, onTree = { once178 = it }, sorted = sorted178, kind = kind178, once = once178 != null,
             onAdd = if (addTo == null && pages.none { it.kind.idDocument }) ({ documentReady = false; f159.where = true }) else null, addSub = f159.last?.name))
         if (doneDialog) SignumDialog(stringResource(R.string.scan_finish_without_saving), { doneDialog = false },
             stringResource(R.string.scan_discard_and_exit), { doneDialog = false; completeScan() },
@@ -2351,7 +2364,7 @@ fun ScanScreen() {
                     Column(modifier.clip(shape).border(if (tileSelected(f)) 2.dp else 1.dp, if (tileSelected(f)) colors.accent else colors.separator, shape)
                         .clickable(role = androidx.compose.ui.semantics.Role.Button) {
                             if (f == ScanFilter.SIGNUM_D && draft != f) SignumDAsk.ask(editable.filter) { filterDraft = f }
-                            else filterDraft = f
+                            else { if (f == ScanFilter.SIGNUM_D2) Sd2Info178.chosen(draft == f); filterDraft = f }
                             if (f == ScanFilter.ORIGINAL) { brightness = 0; contrast = 0; strength = 100 }
                         }
                         .semantics { this.selected = tileSelected(f) }
@@ -2360,13 +2373,14 @@ fun ScanScreen() {
                             val t = thumbnails[f]
                             if (t != null) Image(t.asImageBitmap(), null, Modifier.fillMaxSize(), contentScale = ContentScale.Fit)
                             else if (f == ScanFilter.SIGNUM_D) SignumDBadge(30.dp)
+                            if (f == ScanFilter.SIGNUM_D2) Sd2Mark178(Modifier.align(Alignment.TopEnd)) { filterDraft = f }
                         }
                         Text(stringResource(scanFilterLabels.getValue(f)), color = if (tileSelected(f)) colors.accent else colors.text,
                             style = MaterialTheme.typography.labelLarge, maxLines = 1, modifier = Modifier.padding(top = 4.dp))
                     }
                 }
-                ScanFilter.main.chunked(2).forEach { pair ->
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) { pair.forEach { LookTile(it, Modifier.weight(1f)) } }
+                ScanFilter.main.filter { !it.paperOnly || (!isCard && !editable.kind.idDocument) }.chunked(2).forEach { pair ->
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) { pair.forEach { LookTile(it, Modifier.weight(1f)) }; repeat(2 - pair.size) { Spacer(Modifier.weight(1f)) } }
                 }
                 Row(Modifier.fillMaxWidth().clickable { showOthers = !showOthers }.padding(vertical = 8.dp).testTag("scan_filters_other"),
                     verticalAlignment = Alignment.CenterVertically) {

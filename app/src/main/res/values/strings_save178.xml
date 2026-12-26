@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="save178_title">Save folder</string>
+    <string name="save178_where">Where</string>
+    <string name="save178_other">Another folder</string>
+    <string name="save178_other_sub">You choose it</string>
+    <string name="save178_order">Order</string>
+    <string name="save178_sort">Sort into folders</string>
+    <string name="save178_sort_on">A Signum folder with one folder for each kind</string>
+    <string name="save178_sort_off">Straight into the folder above</string>
+    <string name="save178_preview">Preview</string>
+    <string name="save178_once">Only for this scan</string>
+    <string name="sd2_sub">Recommended for documents</string>
+    <string name="sd2_text">Developed by the author of this app and tested on real documents.</string>
+    <string name="sd2_colours">Keeps the original colours</string>
+    <string name="sd2_signatures">Signatures and stamps stay clear</string>
+    <string name="sd2_paper">White paper without shadows</string>
+    <string name="sd2_use">Use SD2</string>
+    <string name="sd2_about">About SD2</string>
+</resources>

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="save178_title">مجلد الحفظ</string>
+    <string name="save178_where">المكان</string>
+    <string name="save178_other">مجلد آخر</string>
+    <string name="save178_other_sub">أنت تختاره</string>
+    <string name="save178_order">الترتيب</string>
+    <string name="save178_sort">الفرز في مجلدات</string>
+    <string name="save178_sort_on">مجلد Signum وفيه مجلد لكل نوع</string>
+    <string name="save178_sort_off">مباشرة في المجلد المختار أعلاه</string>
+    <string name="save178_preview">معاينة</string>
+    <string name="save178_once">لهذا المسح فقط</string>
+    <string name="sd2_sub">موصى به للمستندات</string>
+    <string name="sd2_text">طوّره مؤلف هذا التطبيق وجرّبه على مستندات حقيقية.</string>
+    <string name="sd2_colours">يحافظ على الألوان الأصلية</string>
+    <string name="sd2_signatures">تبقى التواقيع والأختام واضحة</string>
+    <string name="sd2_paper">ورق أبيض بلا ظلال</string>
+    <string name="sd2_use">استخدام SD2</string>
+    <string name="sd2_about">حول SD2</string>
+</resources>

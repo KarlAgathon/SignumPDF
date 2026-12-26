@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="save178_title">Folder zapisu</string>
+    <string name="save178_where">Gdzie</string>
+    <string name="save178_other">Inny folder</string>
+    <string name="save178_other_sub">Wybierasz sam</string>
+    <string name="save178_order">Porządek</string>
+    <string name="save178_sort">Sortuj do folderów</string>
+    <string name="save178_sort_on">Folder Signum z osobnym folderem dla każdego rodzaju</string>
+    <string name="save178_sort_off">Prosto do folderu wybranego powyżej</string>
+    <string name="save178_preview">Podgląd</string>
+    <string name="save178_once">Tylko dla tego skanu</string>
+    <string name="sd2_sub">Zalecany do dokumentów</string>
+    <string name="sd2_text">Opracowany przez autora tej aplikacji i sprawdzony na prawdziwych dokumentach.</string>
+    <string name="sd2_colours">Zachowuje oryginalne kolory</string>
+    <string name="sd2_signatures">Podpisy i pieczątki pozostają wyraźne</string>
+    <string name="sd2_paper">Biały papier bez cieni</string>
+    <string name="sd2_use">Użyj SD2</string>
+    <string name="sd2_about">O filtrze SD2</string>
+</resources>

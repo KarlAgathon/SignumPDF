@@ -298,8 +298,9 @@ private fun filters160(d: Do160): List<Row160> = ScanFilter.documentOrder.filter
         }
         Box(Modifier.size(48.dp, 40.dp).clip(RoundedCornerShape(9.dp)).background(Color.White).border(if (on) 2.5.dp else 1.dp, if (on) Gold160 else Color(0x55FFFFFF), RoundedCornerShape(9.dp))) {
             img?.let { Image(it.asImageBitmap(), null, Modifier.fillMaxSize().padding(if (on) 2.5.dp else 0.dp), contentScale = ContentScale.Crop, alignment = Alignment.TopCenter) }
-            if (f == ScanFilter.SIGNUM_D) SignumDBadge(22.dp, Modifier.align(Alignment.Center)) }
-    }) { if (f == ScanFilter.SIGNUM_D && !on) { val set = d.targets(); SignumDAsk.ask(page.filter) { d.acts.filter(set, f) } } else d.acts.filter(d.targets(), f) }
+            if (f == ScanFilter.SIGNUM_D) SignumDBadge(22.dp, Modifier.align(Alignment.Center))
+            if (f == ScanFilter.SIGNUM_D2) Sd2Dot178(17.dp, Modifier.align(Alignment.TopEnd)) }
+    }) { if (f == ScanFilter.SIGNUM_D && !on) { val set = d.targets(); SignumDAsk.ask(page.filter) { d.acts.filter(set, f) } } else { if (f == ScanFilter.SIGNUM_D2) Sd2Info178.chosen(on); d.acts.filter(d.targets(), f) } }
 }
 
 /** brightness, contrast and strength: chosen in the row, changed with − and + above it */

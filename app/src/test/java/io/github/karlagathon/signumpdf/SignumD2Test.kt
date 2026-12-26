@@ -65,6 +65,28 @@ class SignumD2Test {
         of(3).let { (r, g, b) -> assertTrue("black $r $g $b", maxOf(r, g, b) < 50) }
     }
 
+    /** 1.7.8: thin blue ballpoint on a ruled line; the camera saw every second piece of it nearly black. The whole stroke is blue, calm and not black; the rule and black print stay black */
+    @Test fun aBlueSignatureIsBlueAlongTheWholeStroke() {
+        val sheet = IntArray(w * h) { rgb(176, 172, 166) }
+        for (k in 0 until 14) for (x in 100 until 330) { val y = 200 + k * 9 + (x - 100) % 18 / 6; for (d in 0..1) sheet[(y + d) * w + x] = if ((x / 9 + k) % 2 == 0) rgb(38, 44, 84) else rgb(33, 33, 38) }
+        for (x in 60 until 560) for (d in 0..1) sheet[(260 + d) * w + x] = rgb(30, 29, 28)
+        for (k in 0 until 10) for (x in 100 until 400) if ((x / 5) % 3 != 0) for (d in 0..2) sheet[(500 + k * 14 + d) * w + x] = rgb(31, 30, 29)
+        SignumD2.clean(sheet, w, h)
+        fun of(x: Int, y: Int) = sheet[y * w + x].let { Triple(it shr 16 and 255, it shr 8 and 255, it and 255) }
+        var ink = 0; var blue = 0
+        for (k in 1 until 13) for (x in 110 until 320 step 3) { val y = 200 + k * 9 + (x - 100) % 18 / 6; if (y in 256..264) continue; val (r, g, b) = of(x, y); ink++; if (b > r + 35 && b > g + 35 && b < 190) blue++ }
+        assertTrue("$blue of $ink", blue > ink * .97)
+        for (x in listOf(450, 520)) { val (r, g, b) = of(x, 260); assertTrue("rule $r $g $b", maxOf(r, g, b) < 60 && b - r < 12) }
+        for (x in listOf(111, 201, 306)) { val (r, g, b) = of(x, 543); assertTrue("print $r $g $b", maxOf(r, g, b) < 60 && b - r < 12) }
+    }
+
+    /** 1.7.8: glare on yellowish paper is white, not blue */
+    @Test fun glareStaysWhite() {
+        val sheet = IntArray(w * h) { i -> if (i % w < 40 && i / w < 60) rgb(255, 255, 255) else rgb(226, 218, 190) }
+        SignumD2.clean(sheet, w, h)
+        assertEquals(rgb(255, 255, 255), sheet[20 * w + 15])
+    }
+
     /** 1.7.8: a red letterhead that is lit more strongly than the paper below it stays red and does not turn pink */
     @Test fun aBrightLetterheadKeepsItsRed() {
         val letter = IntArray(w * h) { i -> val x = i % w; val y = i / w

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="save178_title">Mapp för sparade filer</string>
+    <string name="save178_where">Var</string>
+    <string name="save178_other">En annan mapp</string>
+    <string name="save178_other_sub">Du väljer den</string>
+    <string name="save178_order">Ordning</string>
+    <string name="save178_sort">Sortera i mappar</string>
+    <string name="save178_sort_on">En Signum-mapp med en mapp för varje typ</string>
+    <string name="save178_sort_off">Direkt i mappen ovan</string>
+    <string name="save178_preview">Förhandsvisning</string>
+    <string name="save178_once">Endast för denna skanning</string>
+    <string name="sd2_sub">Rekommenderas för dokument</string>
+    <string name="sd2_text">Utvecklat av appens skapare och testat på riktiga dokument.</string>
+    <string name="sd2_colours">Behåller originalfärgerna</string>
+    <string name="sd2_signatures">Underskrifter och stämplar förblir tydliga</string>
+    <string name="sd2_paper">Vitt papper utan skuggor</string>
+    <string name="sd2_use">Använd SD2</string>
+    <string name="sd2_about">Om SD2</string>
+</resources>

@@ -1,3 +1,10 @@
+SIGNUM PDF 1.7.8 • build 166 (second beta, an app of its own)
+
+- [NEW] Settings, Scanning, Save folder: scans go to Documents, Downloads or a folder you choose. With "Sort into folders" on, a Signum folder is made with one folder for each kind (Documents, ID cards, Passports, Books, Whiteboards, Business cards). A place chosen while saving counts for that scan only.
+- [CHANGED] SD2 is the second filter, right after Auto, with a blue sign that tells what it is.
+- [FIXED] SD2: blue signatures are blue along the whole stroke and calmer; thin red pens stay red; orange marker has no blotches; words on a pale watermark have no grey patch; crumbs of a light table at the edge are gone.
+- [FIXED] A poster or sheet seen from an angle is not taken for a card.
+
 SIGNUM PDF 1.7.8 • build 165 (beta, an app of its own)
 
 - [CHANGED] The filters Signum D and Signum D2 are now called SD1 and SD2. Paper documents begin with SD2 unless you chose another filter.

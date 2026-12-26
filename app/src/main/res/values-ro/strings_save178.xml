@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="save178_title">Dosar de salvare</string>
+    <string name="save178_where">Unde</string>
+    <string name="save178_other">Alt dosar</string>
+    <string name="save178_other_sub">Îl alegeți dvs.</string>
+    <string name="save178_order">Ordine</string>
+    <string name="save178_sort">Sortează în dosare</string>
+    <string name="save178_sort_on">Un dosar Signum cu câte un dosar pentru fiecare tip</string>
+    <string name="save178_sort_off">Direct în dosarul ales mai sus</string>
+    <string name="save178_preview">Previzualizare</string>
+    <string name="save178_once">Doar pentru această scanare</string>
+    <string name="sd2_sub">Recomandat pentru documente</string>
+    <string name="sd2_text">Dezvoltat de autorul acestei aplicații și testat pe documente reale.</string>
+    <string name="sd2_colours">Păstrează culorile originale</string>
+    <string name="sd2_signatures">Semnăturile și ștampilele rămân clare</string>
+    <string name="sd2_paper">Hârtie albă, fără umbre</string>
+    <string name="sd2_use">Folosește SD2</string>
+    <string name="sd2_about">Despre SD2</string>
+</resources>

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="save178_title">Speicherordner</string>
+    <string name="save178_where">Wo</string>
+    <string name="save178_other">Anderer Ordner</string>
+    <string name="save178_other_sub">Sie wählen ihn aus</string>
+    <string name="save178_order">Ordnung</string>
+    <string name="save178_sort">In Ordner sortieren</string>
+    <string name="save178_sort_on">Ein Ordner Signum mit einem Ordner für jede Art</string>
+    <string name="save178_sort_off">Direkt in den oben gewählten Ordner</string>
+    <string name="save178_preview">Vorschau</string>
+    <string name="save178_once">Nur für diesen Scan</string>
+    <string name="sd2_sub">Empfohlen für Dokumente</string>
+    <string name="sd2_text">Vom Autor dieser App entwickelt und an echten Dokumenten erprobt.</string>
+    <string name="sd2_colours">Behält die Originalfarben</string>
+    <string name="sd2_signatures">Unterschriften und Stempel bleiben klar</string>
+    <string name="sd2_paper">Weißes Papier ohne Schatten</string>
+    <string name="sd2_use">SD2 verwenden</string>
+    <string name="sd2_about">Über SD2</string>
+</resources>

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="save178_title">Kayıt klasörü</string>
+    <string name="save178_where">Nerede</string>
+    <string name="save178_other">Başka bir klasör</string>
+    <string name="save178_other_sub">Siz seçersiniz</string>
+    <string name="save178_order">Düzen</string>
+    <string name="save178_sort">Klasörlere ayır</string>
+    <string name="save178_sort_on">Her tür için ayrı klasörü olan bir Signum klasörü</string>
+    <string name="save178_sort_off">Doğrudan yukarıdaki klasöre</string>
+    <string name="save178_preview">Önizleme</string>
+    <string name="save178_once">Yalnızca bu tarama için</string>
+    <string name="sd2_sub">Belgeler için önerilir</string>
+    <string name="sd2_text">Bu uygulamanın geliştiricisi tarafından yapıldı ve gerçek belgelerde denendi.</string>
+    <string name="sd2_colours">Orijinal renkleri korur</string>
+    <string name="sd2_signatures">İmzalar ve mühürler net kalır</string>
+    <string name="sd2_paper">Gölgesiz beyaz kâğıt</string>
+    <string name="sd2_use">SD2 kullan</string>
+    <string name="sd2_about">SD2 hakkında</string>
+</resources>

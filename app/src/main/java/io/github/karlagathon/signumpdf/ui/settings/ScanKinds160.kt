@@ -32,6 +32,7 @@ import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.DocumentScanner
 import androidx.compose.material.icons.outlined.ExpandLess
 import androidx.compose.material.icons.outlined.ExpandMore
+import androidx.compose.material.icons.outlined.Folder
 import androidx.compose.material.icons.outlined.MenuBook
 import androidx.compose.material.icons.outlined.PanTool
 import androidx.compose.material.icons.outlined.PhotoCamera
@@ -118,6 +119,8 @@ internal fun ScanHome160(onPage: (ScanPage158) -> Unit) {
     val all: @Composable () -> Unit = {
         val c = LocalSignum.current; val s = RoundedCornerShape(20.dp)
         Column(Modifier.fillMaxWidth().clip(s).background(c.surface).border(1.dp, c.cardOutline, s)) {
+            Row160s(Icons.Outlined.Folder, stringResource(R.string.save178_title), null, "folder", placeName178()) { onPage(ScanPage158.FOLDER) }
+            Box(Modifier.fillMaxWidth().padding(horizontal = 14.dp).height(1.dp).background(c.separator))
             Row160s(Icons.Outlined.PanTool, stringResource(R.string.scan_shake_title), Prefs.scanShakeLevel.toString(), "shake") { onPage(ScanPage158.SHAKE) }
             Box(Modifier.fillMaxWidth().padding(horizontal = 14.dp).height(1.dp).background(c.separator))
             Row160s(Icons.Outlined.VolumeUp, stringResource(R.string.d158_sound), null, "sound") { onPage(ScanPage158.SOUND) }
@@ -129,10 +132,11 @@ internal fun ScanHome160(onPage: (ScanPage158) -> Unit) {
 }
 
 @Composable
-private fun Row160s(icon: ImageVector, title: String, value: String?, tag: String, onClick: () -> Unit) {
+private fun Row160s(icon: ImageVector, title: String, value: String?, tag: String, sub: String? = null, onClick: () -> Unit) {
     val c = LocalSignum.current
     Row(Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onClick).heightIn(min = 54.dp).padding(horizontal = 14.dp, vertical = 8.dp).testTag("scan_page_$tag"), verticalAlignment = Alignment.CenterVertically) {
-        Icon(icon, null, tint = c.homeIcon, modifier = Modifier.size(25.dp)); Text(title, color = c.text, fontSize = 17.sp, modifier = Modifier.weight(1f).padding(start = 13.dp, end = 8.dp))
+        Icon(icon, null, tint = c.homeIcon, modifier = Modifier.size(25.dp)); Column(Modifier.weight(1f).padding(start = 13.dp, end = 8.dp)) { Text(title, color = c.text, fontSize = 17.sp)
+            if (sub != null) Text(sub, color = c.text2, fontSize = 14.sp, lineHeight = 18.sp, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.testTag("scan_value_$tag")) }
         if (value != null) Text(value, color = c.homeIcon, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.testTag("scan_value_$tag"))
         Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, null, tint = c.muted, modifier = Modifier.size(24.dp))
     }
@@ -257,9 +261,12 @@ private fun Looks160(kind: ScanKind) {
         all.forEach { f -> val on = f == now
             Column(Modifier.width(80.dp).clip(RoundedCornerShape(16.dp)).clickable(role = Role.RadioButton) {
                 fun choose() { now = f; Prefs.setScanStartFilter(kind.name, f.name) }
-                if (f == ScanFilter.SIGNUM_D && !on) io.github.karlagathon.signumpdf.ui.scan.SignumDAsk.ask(now) { choose() } else choose()
+                if (f == ScanFilter.SIGNUM_D && !on) io.github.karlagathon.signumpdf.ui.scan.SignumDAsk.ask(now) { choose() } else { if (f == ScanFilter.SIGNUM_D2) io.github.karlagathon.signumpdf.ui.scan.Sd2Info178.chosen(on); choose() }
             }.semantics { selected = on }.padding(vertical = 4.dp).testTag("start_filter_${tag}_${f.name.lowercase()}"), horizontalAlignment = Alignment.CenterHorizontally) {
-                Box(Modifier.border(if (on) 2.5.dp else 1.dp, if (on) c.homeIcon else c.cardOutline, RoundedCornerShape(14.dp)).padding(4.dp)) { FilterSwatch(f, 56.dp) }
+                Box {
+                    Box(Modifier.border(if (on) 2.5.dp else 1.dp, if (on) c.homeIcon else c.cardOutline, RoundedCornerShape(14.dp)).padding(4.dp)) { FilterSwatch(f, 56.dp) }
+                    if (f == ScanFilter.SIGNUM_D2) io.github.karlagathon.signumpdf.ui.scan.Sd2Mark178(Modifier.align(Alignment.TopEnd)) { now = f; Prefs.setScanStartFilter(kind.name, f.name) }
+                }
                 AdaptiveLabel(stringResource(scanFilterLabels[f] ?: R.string.scan_filter_auto), if (on) c.homeIcon else c.text2, Modifier.fillMaxWidth().padding(top = 5.dp, start = 1.dp, end = 1.dp), maxSp = 14f, minSp = 9f)
             } }
     }

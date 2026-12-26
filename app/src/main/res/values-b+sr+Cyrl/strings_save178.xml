@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="save178_title">Фасцикла за чување</string>
+    <string name="save178_where">Где</string>
+    <string name="save178_other">Друга фасцикла</string>
+    <string name="save178_other_sub">Сами бирате</string>
+    <string name="save178_order">Распоред</string>
+    <string name="save178_sort">Разврстај у фасцикле</string>
+    <string name="save178_sort_on">Фасцикла Signum са посебном фасциклом за сваку врсту</string>
+    <string name="save178_sort_off">Право у горе изабрану фасциклу</string>
+    <string name="save178_preview">Преглед</string>
+    <string name="save178_once">Само за овај скен</string>
+    <string name="sd2_sub">Препоручено за документе</string>
+    <string name="sd2_text">Развио га је аутор ове апликације и испробао на стварним документима.</string>
+    <string name="sd2_colours">Чува оригиналне боје</string>
+    <string name="sd2_signatures">Потписи и печати остају јасни</string>
+    <string name="sd2_paper">Бели папир без сенки</string>
+    <string name="sd2_use">Користи SD2</string>
+    <string name="sd2_about">О филтеру SD2</string>
+</resources>

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="save178_title">Cartella di salvataggio</string>
+    <string name="save178_where">Dove</string>
+    <string name="save178_other">Altra cartella</string>
+    <string name="save178_other_sub">La scegli tu</string>
+    <string name="save178_order">Ordine</string>
+    <string name="save178_sort">Ordina in cartelle</string>
+    <string name="save178_sort_on">Una cartella Signum con una cartella per ogni tipo</string>
+    <string name="save178_sort_off">Direttamente nella cartella scelta sopra</string>
+    <string name="save178_preview">Anteprima</string>
+    <string name="save178_once">Solo per questa scansione</string>
+    <string name="sd2_sub">Consigliato per i documenti</string>
+    <string name="sd2_text">Sviluppato dall’autore di questa app e provato su documenti reali.</string>
+    <string name="sd2_colours">Mantiene i colori originali</string>
+    <string name="sd2_signatures">Firme e timbri restano nitidi</string>
+    <string name="sd2_paper">Carta bianca senza ombre</string>
+    <string name="sd2_use">Usa SD2</string>
+    <string name="sd2_about">Informazioni su SD2</string>
+</resources>

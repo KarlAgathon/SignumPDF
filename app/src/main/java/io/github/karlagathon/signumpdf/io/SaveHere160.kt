@@ -20,7 +20,9 @@ object SaveHere160 {
     fun possible(ctx: Context): Boolean = Build.VERSION.SDK_INT >= 29 ||
         ctx.checkSelfPermission(android.Manifest.permission.WRITE_EXTERNAL_STORAGE) == android.content.pm.PackageManager.PERMISSION_GRANTED
 
-    fun folder(): File = File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOCUMENTS), "Signum")
+    /** 1.7.8: [folders] as they are shown ("Documents" or "Downloads" first, see [SavePlace178]) */
+    private fun top(folders: List<String>) = if (folders.first() == "Downloads") Environment.DIRECTORY_DOWNLOADS else Environment.DIRECTORY_DOCUMENTS
+    fun folder(folders: List<String>): File = folders.drop(1).fold(Environment.getExternalStoragePublicDirectory(top(folders))) { d, n -> File(d, n) }
 
     /** Pure (tested): "Letter.pdf" → "Letter (2).pdf" while [taken] says that the name is used */
     fun free(name: String, taken: (String) -> Boolean): String {
@@ -37,8 +39,8 @@ object SaveHere160 {
         return rel.split('/').filter { it.isNotEmpty() }.dropLast(1)
     }
 
-    fun put(ctx: Context, temp: File, name: String, mime: String): Uri {
-        val dir = folder()
+    fun put(ctx: Context, temp: File, name: String, mime: String, folders: List<String>): Uri {
+        val dir = folder(folders)
         if (Build.VERSION.SDK_INT < 29) {
             if (!dir.isDirectory && !dir.mkdirs()) throw IOException("folder")
             val f = File(dir, free(name) { File(dir, it).exists() })
@@ -49,7 +51,7 @@ object SaveHere160 {
         val cr = ctx.contentResolver
         val uri = cr.insert(MediaStore.Files.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY), ContentValues().apply {
             put(MediaStore.MediaColumns.DISPLAY_NAME, free(name) { File(dir, it).exists() }); put(MediaStore.MediaColumns.MIME_TYPE, mime)
-            put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_DOCUMENTS + "/Signum"); put(MediaStore.MediaColumns.IS_PENDING, 1)
+            put(MediaStore.MediaColumns.RELATIVE_PATH, (listOf(top(folders)) + folders.drop(1)).joinToString("/")); put(MediaStore.MediaColumns.IS_PENDING, 1)
         }) ?: throw IOException("no target")
         try {
             (cr.openOutputStream(uri, "w") ?: throw IOException("no target")).use { out -> temp.inputStream().use { it.copyTo(out) } }

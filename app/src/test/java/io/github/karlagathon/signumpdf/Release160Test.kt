@@ -82,6 +82,6 @@ class Release160Test {
 
     @Test fun version() {
         val g = listOf(java.io.File("build.gradle.kts"), java.io.File("app/build.gradle.kts")).first { it.exists() && it.readText().contains("versionCode") }.readText()
-        assertTrue(g.contains("versionCode = 165")); assertTrue(g.contains("versionName = \"1.7.8\""))
+        assertTrue(g.contains("versionCode = 166")); assertTrue(g.contains("versionName = \"1.7.8\""))
     }
 }

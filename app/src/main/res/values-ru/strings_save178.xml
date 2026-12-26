@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="save178_title">Папка для сохранения</string>
+    <string name="save178_where">Где</string>
+    <string name="save178_other">Другая папка</string>
+    <string name="save178_other_sub">Выберите сами</string>
+    <string name="save178_order">Порядок</string>
+    <string name="save178_sort">Раскладывать по папкам</string>
+    <string name="save178_sort_on">Папка Signum с отдельной папкой для каждого вида</string>
+    <string name="save178_sort_off">Сразу в выбранную выше папку</string>
+    <string name="save178_preview">Предпросмотр</string>
+    <string name="save178_once">Только для этого скана</string>
+    <string name="sd2_sub">Рекомендуется для документов</string>
+    <string name="sd2_text">Разработан автором приложения и проверен на настоящих документах.</string>
+    <string name="sd2_colours">Сохраняет исходные цвета</string>
+    <string name="sd2_signatures">Подписи и печати остаются чёткими</string>
+    <string name="sd2_paper">Белая бумага без теней</string>
+    <string name="sd2_use">Использовать SD2</string>
+    <string name="sd2_about">О фильтре SD2</string>
+</resources>

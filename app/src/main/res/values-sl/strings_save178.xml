@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="save178_title">Mapa za shranjevanje</string>
+    <string name="save178_where">Kje</string>
+    <string name="save178_other">Druga mapa</string>
+    <string name="save178_other_sub">Izberete jo sami</string>
+    <string name="save178_order">Razporeditev</string>
+    <string name="save178_sort">Razvrsti v mape</string>
+    <string name="save178_sort_on">Mapa Signum s posebno mapo za vsako vrsto</string>
+    <string name="save178_sort_off">Neposredno v zgoraj izbrano mapo</string>
+    <string name="save178_preview">Predogled</string>
+    <string name="save178_once">Samo za ta sken</string>
+    <string name="sd2_sub">Priporočeno za dokumente</string>
+    <string name="sd2_text">Razvil ga je avtor te aplikacije in preizkusil na pravih dokumentih.</string>
+    <string name="sd2_colours">Ohrani izvirne barve</string>
+    <string name="sd2_signatures">Podpisi in žigi ostanejo jasni</string>
+    <string name="sd2_paper">Bel papir brez senc</string>
+    <string name="sd2_use">Uporabi SD2</string>
+    <string name="sd2_about">O filtru SD2</string>
+</resources>

@@ -161,7 +161,7 @@ class Update160Test {
     }
 
     @Test fun d_saveInOneTouch() {
-        val dir = io.github.karlagathon.signumpdf.io.SaveHere160.folder(); val stem = "Test paper ${System.currentTimeMillis() % 100000}"
+        val dir = io.github.karlagathon.signumpdf.io.SaveHere160.folder(io.github.karlagathon.signumpdf.io.SavePlace178.own("", true, "DOCUMENT")); val stem = "Test paper ${System.currentTimeMillis() % 100000}"
         scan(listOf(1, 2), null); tap("scan_finish"); if (has("where159")) tap("where159_new"); wait("scan_save_sheet"); Thread.sleep(1500); shot("630_save_$name"); whole("scan_ready_save"); assertTrue(!has("scan_fmt_pdf"))
         turn(true); shot("631_save_${name}_land"); whole("scan_ready_save"); tap("scan160_more"); wait("scan_fmt_pdf"); Thread.sleep(1500); shot("632_more_${name}_land"); turn(false); shot("633_more_$name")
         // 1.6.6: the options stay behind their icon and are not remembered as open
@@ -196,7 +196,7 @@ class Update160Test {
         for (land in ways()) { ui { App.home() }; Thread.sleep(600); rule.waitForIdle(); turn(land); ui { App.go(Screen.Settings) }; Thread.sleep(800); val e = e(land); runCatching { rule.onNodeWithTag("settings_section_${R.string.nav_scan}", useUnmergedTree = true).performScrollTo() }; tap("settings_section_${R.string.nav_scan}"); wait("scan_page_card"); Thread.sleep(700); shot("650_scanning_$e")
             val tiles = listOf("card", "passport", "document", "book", "business", "whiteboard").map { box("scan_page_$it") }; assertTrue("all the same size: ${tiles.map { it.width to it.height }}", tiles.all { kotlin.math.abs(it.width - tiles[0].width) < 3 })
             tap("scanner_dropdown"); wait("scanner_option_google"); shot("651_main_$e"); tap("scanner_option_signum"); gone("scanner_option_google")
-            for (p in listOf("card", "passport", "document", "book", "business", "whiteboard", "shake", "sound")) { tap("scan_page_$p"); Thread.sleep(500); shot("652_${p}_$e")
+            for (p in listOf("card", "passport", "document", "book", "business", "whiteboard", "shake", "sound", "folder")) { tap("scan_page_$p"); Thread.sleep(500); shot("652_${p}_$e")
                 if (p == "card") { wait("after160_2"); tap("after160_2"); Thread.sleep(300); assertTrue(words("after160_text"), "3" in words("after160_text")); runCatching { rule.onNodeWithTag("after160_3", useUnmergedTree = true).performScrollTo() }; tap("after160_3"); assertEquals(5, Prefs.after160("K163_CARD")); shot("653_five_$e")
                     val a = box("after160_3"); val b = box("after160_0"); finger(Offset(a.center.x, a.top + a.height * .3f), Offset(b.center.x, a.top + a.height * .3f)); assertEquals("drawn to Off", 0, Prefs.after160("K163_CARD")); tap("after160_4"); assertEquals(-1, Prefs.after160("K163_CARD")); tap("after160_2"); ui { Prefs.setAfter160("K163_CARD", 0) } }
                 if (p == "book") { tap("book_choice_whole"); assertEquals("whole", Prefs.scanBookChoice); tap("book_choice_both") }

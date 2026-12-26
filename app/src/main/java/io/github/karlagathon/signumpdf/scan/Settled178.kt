@@ -7,6 +7,7 @@ package io.github.karlagathon.signumpdf.scan
  */
 object Settled178 {
     const val LIMIT = 4000L
+    const val SETTLE = 120L
     private val open = java.util.concurrent.ConcurrentHashMap.newKeySet<String>()
 
     fun open(path: String) { open.add(path) }
@@ -15,6 +16,9 @@ object Settled178 {
 
     suspend fun await(path: String, limit: Long = LIMIT) {
         var left = limit
+        val waited = path in open
         while (left > 0 && path in open) { kotlinx.coroutines.delay(25); left -= 25 }
+        // the final outline makes a new page on the screen, which cancels whoever waited here for the old one; give it the moment it needs
+        if (waited) kotlinx.coroutines.delay(SETTLE)
     }
 }
