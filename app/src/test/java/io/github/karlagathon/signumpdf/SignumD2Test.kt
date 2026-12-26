@@ -51,6 +51,19 @@ class SignumD2Test {
         val (r, g, b) = of(88, 385); assertTrue("lettering $r $g $b", minOf(r, g, b) > of(40, 650).second + 25)
     }
 
+    /** thin pens on white paper in dim light: each keeps its colour, black stays black */
+    @Test fun pensKeepTheirColour() {
+        val inks = listOf(rgb(85, 38, 50), rgb(40, 84, 52), rgb(42, 50, 98), rgb(34, 33, 32))
+        val sheet = IntArray(w * h) { rgb(160, 160, 158) }
+        for ((n, ink) in inks.withIndex()) for (k in 0 until 12) for (y in 100 + n * 150 + k * 9..101 + n * 150 + k * 9) for (x in 80 until 500) sheet[y * w + x] = ink
+        SignumD2.clean(sheet, w, h)
+        fun of(n: Int) = sheet[(145 + n * 150) * w + 300].let { Triple(it shr 16 and 255, it shr 8 and 255, it and 255) }
+        of(0).let { (r, g, b) -> assertTrue("red $r $g $b", r > 125 && r > g + 60 && r > b + 45) }
+        of(1).let { (r, g, b) -> assertTrue("green $r $g $b", g > r + 45 && g > b + 30) }
+        of(2).let { (r, g, b) -> assertTrue("blue $r $g $b", b > r + 60 && b > g + 50) }
+        of(3).let { (r, g, b) -> assertTrue("black $r $g $b", maxOf(r, g, b) < 50) }
+    }
+
     @Test fun aTinyPictureIsLeftAloneAndTheFilterIsForPaperOnly() {
         val tiny = IntArray(64) { rgb(1, 2, 3) }
         SignumD2.clean(tiny, 8, 8)

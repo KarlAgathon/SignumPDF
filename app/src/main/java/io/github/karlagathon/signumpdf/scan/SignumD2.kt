@@ -71,13 +71,16 @@ object SignumD2 {
                 // unsharp on edges only
                 val edge = l - around
                 if (kotlin.math.abs(edge) > .045f) v = (v + edge * .7f).coerceIn(0f, 1f)
-                if (stroke > .10f) v *= 1f - ((stroke - .10f) / .30f).coerceAtMost(1f) * .28f
+                // a coloured pen (red, green, blue) is told from black before it is darkened, else red turns brown (owner's colour sheet, 26.12.2026)
+                val top = maxOf(r, g, b)
+                val pen = if (stroke > .10f && top > .02f) ((chroma - .07f) / .07f).coerceIn(0f, 1f) * ((chroma / top - .20f) / .20f).coerceIn(0f, 1f) else 0f
+                if (stroke > .10f) v *= 1f - ((stroke - .10f) / .30f).coerceAtMost(1f) * .28f * (1f - pen)
+                if (pen > 0f) v += (minOf(1f, l * 1.10f) - v) * pen
                 val k = if (l > .004f) v / l else 0f
                 r *= k; g *= k; b *= k
                 val m = .299f * r + .587f * g + .114f * b
-                // grey and black ink loses the colour cast of the camera; colours get a little richer, blue ink more
-                val blueInk = stroke > .10f && b > r + .08f && b > g && v < .75f // pen strokes, not printed areas
-                val s = when { chroma < .06f -> .35f; blueInk -> 1.28f; else -> 1f + .12f * coloured }
+                // grey and black ink loses the colour cast of the camera; colours get a little richer, pens more
+                val s = if (chroma < .06f) .35f else maxOf(1f + .20f * coloured, 1f + .55f * pen)
                 r = (m + (r - m) * s).coerceIn(0f, 1f); g = (m + (g - m) * s).coerceIn(0f, 1f); b = (m + (b - m) * s).coerceIn(0f, 1f)
                 px[i] = (0xff shl 24) or ((r * 255f + .5f).toInt() shl 16) or ((g * 255f + .5f).toInt() shl 8) or (b * 255f + .5f).toInt()
             }
