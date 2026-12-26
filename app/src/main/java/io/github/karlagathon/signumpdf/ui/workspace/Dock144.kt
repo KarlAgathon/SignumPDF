@@ -202,11 +202,12 @@ internal fun BoxScope.DockPanel144(title: String, onClose: () -> Unit, key: Stri
             .layout { m, c ->
                 val p = m.measure(c.copy(minWidth = 0, minHeight = 0))
                 layout((p.width * scale).roundToInt(), (p.height * scale).roundToInt()) {
+                    // [own] is the size before it is scaled (1.7.9: an enlarged panel was cut at the edge)
                     p.placeWithLayer(0, 0) { scaleX = scale; scaleY = scale
                         transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0f, 0f) }
                 }
             }
-            .widthIn(max = 330.dp).onSizeChanged { if (scale > 0f) own = IntSize((it.width / scale).roundToInt(), (it.height / scale).roundToInt()) }
+            .widthIn(max = 330.dp).onSizeChanged { own = it }
             .testTag("dock144_panel_holder")) {
             MkCard(Modifier.fillMaxWidth().heightIn(max = if (parent.height == 0) 460.dp else minOf(460.dp, with(density) { (parent.height / scale).toDp() })).testTag("dock144_panel")) {
                 MkHeader(title, onClose = onClose, closeTag = "dock144_close",
