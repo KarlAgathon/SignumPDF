@@ -913,7 +913,7 @@ internal fun CameraScan(
                                                 val previous = meteredOutline
                                                 val soft163 = !capturing && light163.focus(detection.quality == OpenCvScanner.Quality.BLURRED, gate.ready, now)
                                                 if (soft163) Diagnostics.mark("FOCUS_AGAIN")
-                                                if (!capturing && !(frameKind.idDocument && now - lastMetered < 1_500) && (soft163 || now - lastMetered > 4_000 &&
+                                                if (!capturing && now - lastMetered >= 1_500 && (soft163 || now - lastMetered > 4_000 &&
                                                     (previous == null || sm.indices.any { kotlin.math.abs(sm[it] - previous[it]) > 0.08f }))) {
                                                     meteredOutline = sm
                                                     lastMetered = now
@@ -971,9 +971,11 @@ internal fun CameraScan(
                                             }
                                             val wanted178 = autoNow.value && !hold160Now.value && !autoPaused && ready && now > cooldown && sm != null && !capturing && !finishing
                                             // 1.7.8: an outline that cannot be a sheet gets one more second, never longer; its picture is then taken all the same
-                                            val armed = if (kindNow.value == ScanKind.DOCUMENT) patience178.may(wanted178, sm, frameAspect, now)
-                                                else if (idDoc) calm178.may(wanted178, sm, detection.quality == OpenCvScanner.Quality.BLURRED || glaring, cardBackNow.value, now) { number ->
-                                                    // the focus belongs to the card before the picture, not after it
+                                            val armed = if (kindNow.value == ScanKind.DOCUMENT && still163 && !stable) wanted178 // the telephone has rested long enough already
+                                                else if (kindNow.value == ScanKind.DOCUMENT && sm != null && !io.github.karlagathon.signumpdf.scan.Patience178.sheet(sm, frameAspect)) patience178.may(wanted178, sm, frameAspect, now)
+                                                else calm178.may(wanted178, sm, detection.quality == OpenCvScanner.Quality.BLURRED || glaring,
+                                                    if (!idDoc) io.github.karlagathon.signumpdf.scan.Calm178.Pace.PAPER else if (cardBackNow.value) io.github.karlagathon.signumpdf.scan.Calm178.Pace.BACK else io.github.karlagathon.signumpdf.scan.Calm178.Pace.FRONT, now) { number ->
+                                                    // the focus belongs before the picture, not after it
                                                     val point = focusPoint; val control = camera.value?.cameraControl
                                                     lastMetered = now; meteredOutline = sm
                                                     if (point == null || control == null) calm178.focus(number, true)
@@ -982,7 +984,7 @@ internal fun CameraScan(
                                                             .setAutoCancelDuration(6, java.util.concurrent.TimeUnit.SECONDS).build())
                                                         f.addListener({ calm178.focus(number, runCatching { f.get().isFocusSuccessful }.getOrDefault(false)) }, ContextCompat.getMainExecutor(vc))
                                                     }.onFailure { calm178.focus(number, true) }
-                                                } else wanted178
+                                                }
                                             val reason = when {
                                                 !autoNow.value -> "manual"
                                                 capturing || finishing -> "busy"
@@ -1010,7 +1012,7 @@ internal fun CameraScan(
                                             if (armed) {
                                                 cooldown = now + 800
                                                 readyAt = android.os.SystemClock.elapsedRealtime()
-                                                if (idDoc) Diagnostics.mark("CARD_CALMED_${calm178.took}ms" + if (calm178.gaveUp) "_LATE" else "")
+                                                Diagnostics.mark("CALMED_${calm178.took}ms" + if (calm178.gaveUp) "_LATE" else "")
                                                 if (still163) Diagnostics.mark("TAKEN_THOUGH_OUTLINE_JUMPS")
                                                 if (patience178.gaveUp && kindNow.value == ScanKind.DOCUMENT) Diagnostics.mark("TAKEN_WITH_ODD_OUTLINE")
                                                 shootNow.value()
