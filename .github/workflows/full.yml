@@ -16,28 +16,24 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: a, tests: "DeviceSmokeTest InteractionTest Release123FormTest" }
-          - { name: b, tests: "Release111Test:1" }
-          - { name: c, tests: "Release111Test:2" }
-          - { name: d, tests: "Release123PerfTest Release124UnicodeTest ReaderSyncTest Release1210b29ScannerTest ScannerBuild30DeviceTest Beta137ScannerTest Beta137DetectionBenchmark Beta137EditTest" }
-          - { name: e, tests: "Update156Test Update157Test Home155Test SmartRead154Test" }
-          - { name: f, tests: "Update158Test:abcdeg" }
-          - { name: g, tests: "Update159Test:abcde" }
-          - { name: h, tests: "Update159Test:fghij" }
-          - { name: i, tests: "Update159Test:klmnopq" }
-          - { name: j, tests: "Update160Test:abcdefghijkl" }
-          - { name: k, tests: "Update161Test:abcdefgw" }
-          - { name: l, tests: "Update162Test:abcdeghiw" }
-          - { name: m, tests: "Update163Test:abce Update164Test:ab" }
-          - { name: n, tests: "Update169Test" }
-          - { name: o, tests: "Update170Test Update173Test Flat174Test" }
-          - { name: p, tests: "Update178Test" }
-          - { name: release, tests: "" }
+          - { name: x1, ref: "a0ac755", tests: "Update162Test:dh Update162Test:dh Update162Test:dh Update162Test:dh Update162Test:dh Update162Test:dh" }
+          - { name: x2, ref: "a0ac755", tests: "Update162Test:dh Update162Test:dh Update162Test:dh Update162Test:dh Update162Test:dh Update162Test:dh" }
+          - { name: x3, ref: "a0ac755", tests: "Update162Test:dh Update162Test:dh Update162Test:dh Update162Test:dh Update162Test:dh Update162Test:dh" }
+          - { name: y1, ref: "8044ddd", tests: "Update162Test:dh Update162Test:dh Update162Test:dh Update162Test:dh Update162Test:dh Update162Test:dh" }
+          - { name: y2, ref: "8044ddd", tests: "Update162Test:dh Update162Test:dh Update162Test:dh Update162Test:dh Update162Test:dh Update162Test:dh" }
+          - { name: y3, ref: "8044ddd", tests: "Update162Test:dh Update162Test:dh Update162Test:dh Update162Test:dh Update162Test:dh Update162Test:dh" }
     steps:
       - name: Free disk space
         run: sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/boost /usr/local/lib/android/sdk/ndk /usr/local/.ghcup /opt/hostedtoolcache/CodeQL || true
       - uses: actions/checkout@v5
         with: { fetch-depth: 0 }
+      - name: The version under test, with louder tests
+        run: |
+          cp .github/scripts/full-tests.sh /tmp/ft.sh
+          git checkout -q -f ${{ matrix.ref }}
+          cp /tmp/ft.sh .github/scripts/full-tests.sh
+          sed -i -E 's/(runCatching \{ rule\.onNodeWithTag\("scan149_tools", useUnmergedTree = true\)\.performScrollToKey\("[A-Za-z_0-9]+"\) \})/\1.onFailure { android.util.Log.e("SIGDIAG", "scroll on " + Thread.currentThread().name, it) }/g' app/src/androidTest/java/io/github/karlagathon/signumpdf/Update162Test.kt
+          grep -c SIGDIAG app/src/androidTest/java/io/github/karlagathon/signumpdf/Update162Test.kt
       - uses: actions/setup-java@v5
         with: { distribution: temurin, java-version: "17" }
       - uses: gradle/actions/setup-gradle@v4
