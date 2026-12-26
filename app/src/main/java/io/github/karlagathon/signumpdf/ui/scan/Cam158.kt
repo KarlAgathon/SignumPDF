@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -61,26 +62,30 @@ import io.github.karlagathon.signumpdf.ui.theme.champagne
 /** 1.5.8 (mockup "Skeniranje čisto"): close, what is scanned (a tap changes it), takes by itself / by hand, light — nothing else */
 @Composable
 internal fun CamTop158(title: String, mayChange: Boolean, onClose: () -> Unit, onTitle: () -> Unit, auto: Boolean, onAuto: () -> Unit, flash: Int, lit: Boolean, hasFlash: Boolean, onFlash: () -> Unit, speed: io.github.karlagathon.signumpdf.scan.Speed178, speedOpen: Boolean, onSpeed: () -> Unit) {
+    // the title keeps enough room for its words on a narrow telephone too
+    val wide = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp.let { if (it < 350) 54.dp else if (it < 400) 60.dp else 66.dp }
     Row(Modifier.fillMaxWidth().windowInsetsPadding(WindowInsets.statusBars).padding(horizontal = 4.dp, vertical = 6.dp), verticalAlignment = Alignment.Top) {
         val close = stringResource(R.string.close)
         Box(Modifier.size(52.dp).clip(CircleShape).clickable(role = Role.Button, onClick = onClose).semantics { contentDescription = close }.testTag("cam_close158"), contentAlignment = Alignment.Center) {
             Icon(Icons.Outlined.Close, null, tint = Color.White, modifier = Modifier.size(28.dp)) }
         Row(Modifier.weight(1f).heightIn(min = 52.dp).clip(RoundedCornerShape(14.dp)).clickable(enabled = mayChange, role = Role.Button, onClick = onTitle).padding(horizontal = 6.dp).testTag("cam_title150"),
             verticalAlignment = Alignment.CenterVertically) {
-            io.github.karlagathon.signumpdf.ui.components.AdaptiveLabel(title, Color.White, Modifier.weight(1f, fill = false), maxSp = 20f, minSp = 13f)
+            io.github.karlagathon.signumpdf.ui.components.AdaptiveLabel(title, Color.White, Modifier.weight(1f, fill = false), maxSp = 20f, minSp = 11f)
             if (mayChange) Icon(Icons.Outlined.KeyboardArrowDown, null, tint = Gold150, modifier = Modifier.padding(start = 4.dp).size(24.dp))
         }
-        TopKey158(null, stringResource(R.string.speed178_title), true, speedOpen, "cam_speed178", onSpeed, 66.dp) { Gauge178(speed, it, Modifier.size(28.dp)) }
-        TopKey158(if (auto) Icons.Outlined.MotionPhotosAuto else Icons.Outlined.TouchApp, stringResource(if (auto) R.string.d158_auto else R.string.d158_manual), true, false, "cam_auto", onAuto, 66.dp)
+        TopKey158(null, stringResource(R.string.speed178_title), true, speedOpen, "cam_speed178", onSpeed, wide) { Gauge178(speed, it, Modifier.size(28.dp)) }
+        TopKey158(if (auto) Icons.Outlined.MotionPhotosAuto else Icons.Outlined.TouchApp, stringResource(if (auto) R.string.d158_auto else R.string.d158_manual), true, false, "cam_auto", onAuto, wide)
         TopKey158(when (flash) { 1 -> Icons.Outlined.FlashOn; 2 -> Icons.Outlined.FlashOff; else -> Icons.Outlined.FlashAuto },
-            stringResource(when (flash) { 1 -> R.string.d158_flash_on; 2 -> R.string.d158_flash_off; else -> R.string.d158_flash_auto }), hasFlash, lit, "cam_flash158", onFlash, 66.dp)
+            stringResource(when (flash) { 1 -> R.string.d158_flash_on; 2 -> R.string.d158_flash_off; else -> R.string.d158_flash_auto }), hasFlash, lit, "cam_flash158", onFlash, wide)
     }
 }
 
 /** the same for a camera lying down: beside the picture, so the picture keeps the whole height */
 @Composable
 internal fun CamSide158(title: String, mayChange: Boolean, onClose: () -> Unit, onTitle: () -> Unit, auto: Boolean, onAuto: () -> Unit, flash: Int, lit: Boolean, hasFlash: Boolean, onFlash: () -> Unit, speed: io.github.karlagathon.signumpdf.scan.Speed178, speedOpen: Boolean, onSpeed: () -> Unit, modifier: Modifier) {
-    Column(modifier, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.SpaceBetween) {
+    // a low screen (small phone, everything enlarged): Auto and Flash stand side by side, so nothing is cut
+    androidx.compose.foundation.layout.BoxWithConstraints(modifier) { val tight = maxHeight < 320.dp * androidx.compose.ui.platform.LocalDensity.current.fontScale.coerceIn(1f, 1.3f)
+    Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.SpaceBetween) {
         val close = stringResource(R.string.close)
         Box(Modifier.size(52.dp).clip(CircleShape).clickable(role = Role.Button, onClick = onClose).semantics { contentDescription = close }.testTag("cam_close158"), contentAlignment = Alignment.Center) {
             Icon(Icons.Outlined.Close, null, tint = Color.White, modifier = Modifier.size(28.dp)) }
@@ -88,10 +93,14 @@ internal fun CamSide158(title: String, mayChange: Boolean, onClose: () -> Unit, 
             io.github.karlagathon.signumpdf.ui.components.AdaptiveLabel(title, Color.White, Modifier.fillMaxWidth(), maxSp = 17f, minSp = 10f)
             if (mayChange) Icon(Icons.Outlined.KeyboardArrowDown, null, tint = Gold150, modifier = Modifier.size(24.dp))
         }
+        val keys: @Composable (androidx.compose.ui.unit.Dp) -> Unit = { wide ->
+            TopKey158(if (auto) Icons.Outlined.MotionPhotosAuto else Icons.Outlined.TouchApp, stringResource(if (auto) R.string.d158_auto else R.string.d158_manual), true, false, "cam_auto", onAuto, wide, true)
+            TopKey158(when (flash) { 1 -> Icons.Outlined.FlashOn; 2 -> Icons.Outlined.FlashOff; else -> Icons.Outlined.FlashAuto },
+            stringResource(when (flash) { 1 -> R.string.d158_flash_on; 2 -> R.string.d158_flash_off; else -> R.string.d158_flash_auto }), hasFlash, lit, "cam_flash158", onFlash, wide, true)
+        }
         TopKey158(null, stringResource(R.string.speed178_title), true, speedOpen, "cam_speed178", onSpeed, low = true) { Gauge178(speed, it, Modifier.size(26.dp)) }
-        TopKey158(if (auto) Icons.Outlined.MotionPhotosAuto else Icons.Outlined.TouchApp, stringResource(if (auto) R.string.d158_auto else R.string.d158_manual), true, false, "cam_auto", onAuto, low = true)
-        TopKey158(when (flash) { 1 -> Icons.Outlined.FlashOn; 2 -> Icons.Outlined.FlashOff; else -> Icons.Outlined.FlashAuto },
-            stringResource(when (flash) { 1 -> R.string.d158_flash_on; 2 -> R.string.d158_flash_off; else -> R.string.d158_flash_auto }), hasFlash, lit, "cam_flash158", onFlash, low = true)
+        if (tight) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) { keys(48.dp) } else keys(74.dp)
+    }
     }
 }
 
