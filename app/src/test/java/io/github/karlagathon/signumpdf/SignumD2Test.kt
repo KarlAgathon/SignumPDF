@@ -127,6 +127,35 @@ class SignumD2Test {
         of(0).let { (r, g, b) -> assertTrue("blue $r $g $b", b > r + 25 && b > g + 25) }
     }
 
+    /** owner's second test under strong lamps: values measured in his photo. Blue ink is nearly black there and must be blue along the whole word, in the small preview and in the full picture */
+    @Test fun nearlyBlackBlueInkIsBlueInEverySize() {
+        val paper = Triple(204, 192, 172)
+        fun of(r: Float, g: Float, b: Float) = rgb((paper.first * r).toInt(), (paper.second * g).toInt(), (paper.third * b).toInt())
+        val inks = listOf(of(.379f, .363f, .402f), of(.626f, .505f, .478f), of(.396f, .376f, .353f), of(.443f, .428f, .385f))
+        for (k in 1..2) { val ww = w * k; val hh = h * k; val noise = java.util.Random(7)
+            val sheet = IntArray(ww * hh) { rgb(paper.first, paper.second, paper.third) }
+            for ((n, ink) in inks.withIndex()) for (q in 0 until 12) for (y in (100 + n * 150 + q * 9) * k until (102 + n * 150 + q * 9) * k) for (x in 80 * k until 500 * k) if (x / k / 7 % 3 != 2) {
+                val c = IntArray(3) { ((ink shr (16 - 8 * it) and 255) + noise.nextInt(17) - 8).coerceIn(0, 255) }
+                sheet[y * ww + x] = rgb(c[0], c[1], c[2]) }
+            SignumD2.clean(sheet, ww, hh)
+            fun share(n: Int, ok: (Int, Int, Int) -> Boolean): Float { var all = 0; var good = 0
+                for (y in (100 + n * 150) * k until (210 + n * 150) * k) for (x in 80 * k until 500 * k) { val p = sheet[y * ww + x]; val r = p shr 16 and 255; val g = p shr 8 and 255; val b = p and 255; if (minOf(r, g, b) < 150) { all++; if (ok(r, g, b)) good++ } }
+                return good / all.coerceAtLeast(1).toFloat() }
+            assertTrue("blue $k: ${share(0) { r, g, b -> b > maxOf(r, g) + 20 }}", share(0) { r, g, b -> b > maxOf(r, g) + 20 } > .9f)
+            assertTrue("red $k", share(1) { r, g, b -> r > maxOf(g, b) + 40 } > .9f)
+            for (n in 2..3) assertTrue("black $k $n", share(n) { r, g, b -> maxOf(r, g, b) - minOf(r, g, b) < 30 } > .95f)
+        }
+    }
+
+    @Test fun aWordIsJudgedAgainstTheBlackInkOfItsPage() {
+        fun word(r: Float, g: Float, b: Float) = SignumD2.Word(r, g, b, 900f)
+        val blue = word(.379f, .363f, .402f); val red = word(.626f, .505f, .478f); val black = word(.396f, .376f, .353f); val brown = word(.40f, .34f, .29f); val caption = word(.60f, .53f, .56f)
+        SignumD2.decide(listOf(blue, red, black, brown, caption))
+        assertTrue(blue.pen > .9f && red.pen > .9f); for (p in listOf(black, brown, caption)) assertEquals(0f, p.pen, 0f); assertTrue(black.plain && brown.plain && !blue.plain && !red.plain)
+        // the same faint blue beside black ink that is quite neutral is black writing in cool light (his list of signatures)
+        val faint = word(.52f, .527f, .543f); SignumD2.decide(listOf(faint, word(.5f, .492f, .492f))); assertEquals(0f, faint.pen, 0f)
+    }
+
     /** 1.7.8: an invented blue box under a warm lamp, darker band on top, big cream lettering: the letters turn white, the band stays darker */
     @Test fun aBlueBoxKeepsItsBandAndGetsWhiteLetters() {
         val box = IntArray(w * h) { i -> val x = i % w; val y = i / w

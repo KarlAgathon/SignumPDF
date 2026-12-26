@@ -182,6 +182,15 @@ object SignumD2 {
             val p = px[i]; val c = (y / cell) * iw + x / cell
             sr[c] += (p shr 16 and 255) / FULL; sg[c] += (p shr 8 and 255) / FULL; sb[c] += (p and 255) / FULL; count[c] += 1f
         }
+        val mark = together(count, iw, ih, 3)
+        val sums = Array((mark.maxOrNull() ?: 0) + 1) { FloatArray(4) }
+        for (c in 0 until n) if (mark[c] > 0) { val o = sums[mark[c]]; o[0] += sr[c]; o[1] += sg[c]; o[2] += sb[c]; o[3] += count[c] }
+        val word = sums.map { if (it[3] < 40f) null else Word(it[0] / it[3], it[1] / it[3], it[2] / it[3], it[3]) }
+        decide(word.filterNotNull())
+        // the edge of a stroke lies a cell or two beside its ink
+        val side = IntArray(n); for (y in 0 until ih) for (x in 0 until iw) { val c = y * iw + x; if (mark[c] == 0) continue
+            for (yy in maxOf(0, y - 1)..minOf(ih - 1, y + 1)) for (xx in maxOf(0, x - 1)..minOf(iw - 1, x + 1)) { val k = yy * iw + xx; if (mark[k] == 0 && side[k] == 0) side[k] = mark[c] } }
+        for (c in 0 until n) if (mark[c] == 0) mark[c] = side[c]
         fun spread(times: Int) = repeat(times) { sr = blur(sr, iw, ih); sg = blur(sg, iw, ih); sb = blur(sb, iw, ih); count = blur(count, iw, ih) }
         spread(3)
         val nr = sr; val ng = sg; val nb = sb; val near = count
@@ -190,23 +199,31 @@ object SignumD2 {
         // small black print is often a little reddish in a photo (owner's letter with captions, 26.12.2026); on a page with much black ink, red has to be surer
         var black = 0; var all = 0
         for (c in 0 until n) if (near[c] >= .15f) { all++; val r = nr[c] / near[c]; val g = ng[c] / near[c]; val b = nb[c] / near[c]; if (maxOf(r, g, b) - minOf(r, g, b) < .05f) black++ }
-        val lamp = lampCast(nr, ng, nb, near)
-        val reddish = if (lamp[0] > 0f) .105f else if (black > all * .3f) .085f else .040f
-        // only brown and red spots are touched, never further than to grey: blue and green ink is right as it is
-        fun off(r: Float, g: Float, b: Float) = if (lamp[0] <= 0f || r < g || g < b) 0f else ((r - b) / (lamp[0] - lamp[2])).coerceIn(0f, 1f)
+        // print and pen that touch are one mark with two colours; its mean says nothing, so there the spots decide alone
+        val odd = FloatArray(word.size); val whole = FloatArray(word.size)
+        for (c in 0 until n) { val w = word[mark[c]] ?: continue; if (w.pen <= 0f || near[c] < .15f) continue
+            whole[mark[c]] += near[c]; if (w.leans(nr[c] / near[c], ng[c] / near[c], nb[c] / near[c]) < .45f) odd[mark[c]] += near[c] }
+        for (q in word.indices) word[q]?.let { if (odd[q] > whole[q] * .16f) it.pen = 0f }
+        val reddish = if (black > all * .3f) .085f else .040f
         for (c in 0 until n) {
             if (near[c] < .02f) continue
             var r = nr[c] / near[c]; var g = ng[c] / near[c]; var b = nb[c] / near[c]
-            off(r, g, b).let { r -= lamp[0] * it; g -= lamp[1] * it; b -= lamp[2] * it }
             var sure = if (near[c] < .15f) 0f else coloured(r, g, b, reddish)
             val far = c / iw / 3 * ww + c % iw / 3
             if (sure < 1f && count[far] > .2f) {
-                var wr = sr[far] / count[far]; var wg = sg[far] / count[far]; var wb = sb[far] / count[far]
-                off(wr, wg, wb).let { wr -= lamp[0] * it; wg -= lamp[1] * it; wb -= lamp[2] * it }
+                val wr = sr[far] / count[far]; val wg = sg[far] / count[far]; val wb = sb[far] / count[far]
                 // only where the spot itself leans the same way a little; black print beside a signature does not
                 val lean = if (wb > wr) ((b - (r + g) / 2 - .012f) / .014f).coerceIn(0f, 1f) else ((r - g - reddish * .55f) / .014f).coerceIn(0f, 1f) * (if (r > b) 1f else 0f)
                 val word = coloured(wr, wg, wb, reddish) * lean
                 if (word > sure) { sure = word; r = wr; g = wg; b = wb }
+            }
+            word[mark[c]]?.let { w ->
+                if (w.plain && r >= b && maxOf(r, g, b) - minOf(r, g, b) < .17f) sure = 0f // the reddish end of a black stroke
+                else if (w.pen > sure) {
+                    // only where the spot leans the same way: black print that touches a signature stays black
+                    val same = w.pen * ((w.leans(r, g, b) - .20f) / .25f).coerceIn(0f, 1f)
+                    if (same > sure) { sure = same; r = w.cr; g = w.cg; b = w.cb }
+                }
             }
             if (sure <= 0f) continue
             // a blue pen over a pink watermark is still a blue pen
@@ -221,18 +238,61 @@ object SignumD2 {
         return out
     }
 
+    /** the ink of one letter or joined word: mean colour, and what it was decided to be */
+    internal class Word(val r: Float, val g: Float, val b: Float, val ink: Float) {
+        val blue get() = b - (r + g) / 2; val red get() = r - g; val warm get() = g - b
+        /** 0..1 surely a blue or red pen */
+        var pen = 0f
+        /** black or grey ink, brown only from the lamp */
+        var plain = false
+        /** how far it stands from black ink under this lamp */
+        var lean = 0f; var lampBlue = 0f; var lampRed = 0f
+        fun leans(r: Float, g: Float, b: Float) = if (cb > cr) (b - (r + g) / 2 - lampBlue) / lean else (r - g - lampRed) / lean
+        /** its colour without the lamp */
+        var cr = r; var cg = g; var cb = b
+    }
+
     /**
-     * Owner's four pens (26.12.2026): under a warm lamp black ink is brown in the photo and was taken for a coloured pen. Brown means that red, green
-     * and blue go down in about equal steps; a red pen has nearly equal green and blue. When a good part of the ink is such a brown, that is the lamp,
-     * and it is taken off all the ink before the pens are told apart. All zero = no such cast.
+     * Owner's pens under strong lamps (26.12.2026: "first it is right, then the blue turns black"): there blue ink is nearly black, and spot by spot half of a
+     * word was taken for black. Over a whole letter the noise is gone, and black ink on the same page shows what the lamp does to a colour. Blue then stands
+     * clearly above it, on every sample; brown (red, green and blue going down in equal steps) is black in warm light, a red pen has equal green and blue. Pure (tested).
      */
-    private fun lampCast(r: FloatArray, g: FloatArray, b: FloatArray, near: FloatArray): FloatArray {
-        val a = Array(3) { ArrayList<Float>() }; var all = 0
-        for (c in near.indices) { if (near[c] < .15f) continue; all++
-            val x = r[c] / near[c]; val y = g[c] / near[c]; val z = b[c] / near[c]
-            if (x < y || y <= z || x - z < .045f || x - z > .20f || x - y > 1.7f * (y - z)) continue
-            val m = .299f * x + .587f * y + .114f * z; a[0].add(x - m); a[1].add(y - m); a[2].add(z - m) }
-        return if (all == 0 || a[0].size < all * .12f) FloatArray(3) else FloatArray(3) { median(a[it].toFloatArray()) }
+    internal fun decide(words: List<Word>) {
+        val grey = words.filter { it.red > -.02f && it.red < .06f && it.blue > -.13f && it.blue < .006f }
+        val known = grey.isNotEmpty() && grey.sumOf { it.ink.toDouble() } > words.sumOf { it.ink.toDouble() } * .10
+        fun mid(f: (Word) -> Float) = if (known) median(FloatArray(grey.size) { f(grey[it]) }) else 0f
+        val m = { w: Word -> .299f * w.r + .587f * w.g + .114f * w.b }
+        val lr = mid { it.r - m(it) }; val lg = mid { it.g - m(it) }; val lb = mid { it.b - m(it) }
+        val lampBlue = minOf(0f, lb - (lr + lg) / 2); val lampRed = maxOf(0f, lr - lg)
+        for (w in words) {
+            val blue = if (w.b <= w.g || w.red >= .06f) 0f
+                else if (!known) ((w.blue - .012f) / .008f).coerceIn(0f, 1f) // black ink alone never leans to blue
+                else minOf((w.blue - lampBlue - .040f) / .010f, (w.blue - .008f) / .006f).coerceIn(0f, 1f)
+            val red = ((w.red - maxOf(0f, lampRed - .015f) - .062f) / .018f).coerceIn(0f, 1f) * ((w.red - 2.1f * w.warm) / (.4f * w.warm.coerceAtLeast(.004f))).coerceIn(0f, 1f) * ((w.warm + .008f) / .008f).coerceIn(0f, 1f) // small print in a photo is reddish too, but towards violet
+            w.pen = maxOf(blue, red)
+            if (w.pen > 0f) { 
+                w.cr = w.r - lr; w.cg = w.g - lg; w.cb = w.b - lb; w.lampBlue = lampBlue; w.lampRed = lampRed
+                w.lean = maxOf(.01f, if (w.cb > w.cr) w.blue - lampBlue else w.red - lampRed)
+            }
+            else w.plain = w.r >= w.g - .012f && w.g >= w.b - .012f && w.r - w.b < .17f && w.red < maxOf(.045f, 2.1f * w.warm)
+        }
+    }
+
+    /** every cell with ink gets the number of its letter or word (from 1); cells up to [reach] apart belong together */
+    private fun together(count: FloatArray, w: Int, h: Int, reach: Int): IntArray {
+        val out = IntArray(w * h); val stack = IntArray(w * h); var next = 0
+        for (i in out.indices) {
+            if (count[i] <= 0f || out[i] != 0) continue
+            next++; out[i] = next; var top = 0; stack[top++] = i
+            while (top > 0) {
+                val c = stack[--top]; val x = c % w; val y = c / w
+                for (yy in maxOf(0, y - reach)..minOf(h - 1, y + reach)) for (xx in maxOf(0, x - reach)..minOf(w - 1, x + reach)) {
+                    val k = yy * w + xx
+                    if (out[k] == 0 && count[k] > 0f) { out[k] = next; stack[top++] = k }
+                }
+            }
+        }
+        return out
     }
 
     private const val TINT = .22f
