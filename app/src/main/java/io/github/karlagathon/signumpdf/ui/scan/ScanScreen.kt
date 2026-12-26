@@ -2286,7 +2286,7 @@ fun ScanScreen() {
         var original by remember(editable) { mutableStateOf<Bitmap?>(null) }
         LaunchedEffect(editable, comparing) {
             original = if (comparing) withContext(Dispatchers.Default) {
-                try { straight(editable.file, editable.crop, editable.rotation, 900, editable.recipe == 1) }
+                try { straight(editable.file, editable.crop, editable.rotation, 900, editable.recipe == 1, editable.kind == ScanKind.DOCUMENT) }
                 catch (_: Exception) { null } catch (_: OutOfMemoryError) { null }
             } else null
         }
