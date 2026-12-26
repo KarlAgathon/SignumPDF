@@ -6,4 +6,5 @@
     <string name="signumd_off_title">Filter is off</string>
     <string name="signumd_off_text">Signum D stopped working last time. Your previous filter is back: %1$s. The picture is saved.</string>
     <string name="scan_look_signum_d" translatable="false">Signum D</string>
+    <string name="scan_look_signum_d2" translatable="false">Signum D2</string>
 </resources>

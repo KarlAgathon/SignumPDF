@@ -288,7 +288,7 @@ internal fun ScanTools160(d: Do160) {
 
 /** this very page in every look, small; the chosen one has a gold edge */
 @Composable
-private fun filters160(d: Do160): List<Row160> = ScanFilter.documentOrder.filter { it != ScanFilter.SIGNUM_D || !d.page.kind.idDocument }.map { f ->
+private fun filters160(d: Do160): List<Row160> = ScanFilter.documentOrder.filter { !it.paperOnly || !d.page.kind.idDocument }.map { f ->
     val page = d.page
     val on = page.filter == f || (f == ScanFilter.DOCUMENT_BW && page.filter == ScanFilter.DOCUMENT_BW_EXPLICIT)
     Row160("filter_" + f.name, null, stringResource(scanFilterLabels.getValue(f)), on, tag = "scan149_filter_${f.name.lowercase()}", draw = {

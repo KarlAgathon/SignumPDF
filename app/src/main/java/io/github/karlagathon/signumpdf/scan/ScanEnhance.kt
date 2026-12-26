@@ -13,8 +13,13 @@ enum class ScanFilter { SCAN, GRAY, BW, ORIGINAL, WHITEBOARD, DOCUMENT_BW, DOCUM
     AUTO, DOCUMENT_CLEAN,
     // 1.4.5 item 43 (owner): white paper, black text, and only the parts that are really coloured keep their colour
     SMART_BW,
+    // 1.7.7 test: white paper (also yellow forms), colours and pale marks kept, no model
+    SIGNUM_D2,
     // 1.7.3 test: cleaned by a model in its own process; paper documents only, always last
     SIGNUM_D;
+
+    /** not offered for identity documents */
+    val paperOnly: Boolean get() = this == SIGNUM_D2 || this == SIGNUM_D
 
     val isDocumentBw: Boolean get() = this == DOCUMENT_BW || this == DOCUMENT_BW_EXPLICIT
 
@@ -25,7 +30,7 @@ enum class ScanFilter { SCAN, GRAY, BW, ORIGINAL, WHITEBOARD, DOCUMENT_BW, DOCUM
         /** the first four keep their 1.2.3 places; the new looks follow */
         /** next update: the four shown first (Auto, Document, Colour, Original); the rest sit under "Other filters" */
         val main = listOf(AUTO, DOCUMENT_CLEAN, DOCUMENT_COLOR, ORIGINAL)
-        val others = listOf(SMART_BW, DOCUMENT_BW, GRAY, SCAN, SHADOW_FREE, HIGH_CONTRAST, RECEIPT, INK, WHITEBOARD, PHOTO, SIGNUM_D)
+        val others = listOf(SMART_BW, DOCUMENT_BW, GRAY, SCAN, SHADOW_FREE, HIGH_CONTRAST, RECEIPT, INK, WHITEBOARD, PHOTO, SIGNUM_D2, SIGNUM_D)
         val documentOrder = main + others
 
         fun restore(name: String): ScanFilter = entries.firstOrNull { it.name == name } ?: DOCUMENT_BW

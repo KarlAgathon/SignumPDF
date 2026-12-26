@@ -250,7 +250,7 @@ internal fun AfterPick160(key: String) {
 private fun Looks160(kind: ScanKind) {
     val c = LocalSignum.current; val tag = kind.name.lowercase()
     var now by remember(kind, io.github.karlagathon.signumpdf.scan.SignumD.notice) { mutableStateOf(filterOf(kind)) }
-    val all = remember(kind) { listOf(ScanFilter.AUTO) + ScanFilter.documentOrder.filter { it != ScanFilter.AUTO && (it != ScanFilter.SIGNUM_D || !kind.idDocument) } }
+    val all = remember(kind) { listOf(ScanFilter.AUTO) + ScanFilter.documentOrder.filter { it != ScanFilter.AUTO && (!it.paperOnly || !kind.idDocument) } }
     // the chosen one is in view from the start, with the one before it
     val step = with(androidx.compose.ui.platform.LocalDensity.current) { 86.dp.toPx() }; val scroll = rememberScrollState(((all.indexOf(now) - 1.4f) * step).toInt().coerceAtLeast(0))
     Row(Modifier.fillMaxWidth().horizontalScroll(scroll).testTag("start_filter_$tag"), horizontalArrangement = Arrangement.spacedBy(6.dp)) {

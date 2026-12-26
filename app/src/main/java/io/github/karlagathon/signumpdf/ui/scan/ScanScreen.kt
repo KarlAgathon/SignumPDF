@@ -202,10 +202,10 @@ private fun trimBackground(file: File, crop: FloatArray): FloatArray = runCatchi
 
 /**
  * 1.7.6 test (owner 26.12.2026): the outline lost a printed foot of a cover. For paper documents that start with
- * Whiteboard or Signum D the decided outline is looked at once more (Stripe176); it only ever grows.
+ * Whiteboard, Signum D or Signum D2 the decided outline is looked at once more (Stripe176); it only ever grows.
  */
 private fun wholeStripe176(file: File, crop: FloatArray, kind: ScanKind, filter: ScanFilter): FloatArray = runCatching {
-    if (kind != ScanKind.DOCUMENT || (filter != ScanFilter.WHITEBOARD && filter != ScanFilter.SIGNUM_D) ||
+    if (kind != ScanKind.DOCUMENT || (filter != ScanFilter.WHITEBOARD && !filter.paperOnly) ||
         crop.contentEquals(Perspective.FULL)) return crop
     val small = PdfTools.loadBitmapOriented(file.path, 1024) ?: return crop
     try {
@@ -850,6 +850,7 @@ private fun renderScanPageBase0(page: ScanPage, maxSide: Int): ScanRender? {
     // Signum D never touches identity documents; switched off after a failure it gives way to the filter from before
     if (page.filter == ScanFilter.SIGNUM_D && (page.kind.idDocument || io.github.karlagathon.signumpdf.scan.SignumD.blocked))
         return renderScanPageBase(page.copy(filter = if (page.kind.idDocument) ScanFilter.AUTO else io.github.karlagathon.signumpdf.scan.SignumD.previous()), maxSide)
+    if (page.filter == ScanFilter.SIGNUM_D2 && page.kind.idDocument) return renderScanPageBase(page.copy(filter = ScanFilter.AUTO), maxSide)
     fun filter(file: File, crop: FloatArray): ScanRender? {
         val internal = page.recipe == 1
         if (internal) check(OpenCvScanner.initialize())
@@ -865,6 +866,19 @@ private fun renderScanPageBase0(page: ScanPage, maxSide: Int): ScanRender? {
             source.recycle()
             return if (cleaned != null) ScanRender(cleaned, false, false)
                 else renderScanPageBase(page.copy(filter = io.github.karlagathon.signumpdf.scan.SignumD.previous()), maxSide)
+        }
+        if (page.filter == ScanFilter.SIGNUM_D2) {
+            val began = android.os.SystemClock.elapsedRealtime()
+            if (!crop.contentEquals(Perspective.FULL)) {
+                check(OpenCvScanner.initialize())
+                val trimmed = OpenCvScanner.cleanExterior(source, card = false)
+                if (trimmed !== source) { source.recycle(); source = trimmed }
+            }
+            val w = source.width; val h = source.height
+            val px = try { IntArray(w * h).also { source.getPixels(it, 0, w, 0, 0, w, h) } } finally { source.recycle() }
+            io.github.karlagathon.signumpdf.scan.SignumD2.clean(px, w, h)
+            Diagnostics.mark("SIGNUMD2_" + (android.os.SystemClock.elapsedRealtime() - began) + "ms")
+            return ScanRender(Bitmap.createBitmap(px, w, h, Bitmap.Config.ARGB_8888), false, false)
         }
         // 1.2.6 S04: open book pages — straighten the bend, clean a finger from the margin (original untouched)
         if (page.kind == ScanKind.BOOK && page.filter != ScanFilter.ORIGINAL) {
@@ -2352,7 +2366,7 @@ fun ScanScreen() {
                     Text(stringResource(R.string.scan_filters_other), color = colors.accent, modifier = Modifier.weight(1f))
                     Icon(if (showOthers) Icons.Outlined.ExpandLess else Icons.Outlined.ExpandMore, null, tint = colors.accent)
                 }
-                if (showOthers) ScanFilter.others.filter { it != ScanFilter.SIGNUM_D || (!isCard && !editable.kind.idDocument) }.chunked(3).forEach { row ->
+                if (showOthers) ScanFilter.others.filter { !it.paperOnly || (!isCard && !editable.kind.idDocument) }.chunked(3).forEach { row ->
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         row.forEach { LookTile(it, Modifier.weight(1f)) }
                         repeat(3 - row.size) { Spacer(Modifier.weight(1f)) }
@@ -2709,6 +2723,7 @@ internal val scanFilterLabels = mapOf(
     ScanFilter.PHOTO to R.string.scan_look_photo,
     ScanFilter.SMART_BW to R.string.p145_smart_bw,
     ScanFilter.SIGNUM_D to R.string.scan_look_signum_d,
+    ScanFilter.SIGNUM_D2 to R.string.scan_look_signum_d2,
 )
 
 

@@ -1,3 +1,7 @@
+SIGNUM PDF 1.7.7 • build 164 (test)
+
+- [NEW] Filter "Signum D2": white paper (yellow forms too), stripes, stamps, signatures keep their colour, faint watermarks are cleaned. No model.
+
 SIGNUM PDF 1.7.6 • build 163 (test)
 
 - [FIXED] Whiteboard and Signum D: a printed stripe at the edge of a page (a dark foot with an address) is no longer cut off.
