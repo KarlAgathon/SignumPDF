@@ -1,3 +1,7 @@
+SIGNUM PDF 1.7.6 • build 163 (test)
+
+- [FIXED] Whiteboard and Signum D: a printed stripe at the edge of a page (a dark foot with an address) is no longer cut off.
+
 SIGNUM PDF 1.7.5 • build 162
 
 - [NEW] Experimental filter Signum D, for paper documents only: makes plain paper white, creases and soft shadows included. It asks before it is switched on and switches itself off after a failure.

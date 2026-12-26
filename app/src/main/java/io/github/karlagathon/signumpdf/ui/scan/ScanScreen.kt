@@ -200,6 +200,22 @@ private fun trimBackground(file: File, crop: FloatArray): FloatArray = runCatchi
     } finally { small.recycle() }
 }.getOrDefault(crop)
 
+/**
+ * 1.7.6 test (owner 26.12.2026): the outline lost a printed foot of a cover. For paper documents that start with
+ * Whiteboard or Signum D the decided outline is looked at once more (Stripe176); it only ever grows.
+ */
+private fun wholeStripe176(file: File, crop: FloatArray, kind: ScanKind, filter: ScanFilter): FloatArray = runCatching {
+    if (kind != ScanKind.DOCUMENT || (filter != ScanFilter.WHITEBOARD && filter != ScanFilter.SIGNUM_D) ||
+        crop.contentEquals(Perspective.FULL)) return crop
+    val small = PdfTools.loadBitmapOriented(file.path, 1024) ?: return crop
+    try {
+        val px = IntArray(small.width * small.height).also { small.getPixels(it, 0, small.width, 0, 0, small.width, small.height) }
+        val wider = io.github.karlagathon.signumpdf.scan.Stripe176.extend(px, small.width, small.height, crop)
+        val shift = io.github.karlagathon.signumpdf.scan.CropDecision.cornerShift(crop, wider)
+        if (shift < 0.004f || !CropGeometry.valid(wider)) crop else { Diagnostics.mark("STRIPE_ADDED_" + (shift * 100).toInt() + "PCT"); wider }
+    } finally { small.recycle() }
+}.getOrDefault(crop)
+
 /** a few millimetres more on every side that is paper; never onto the table (CropCheck.paperMargin) */
 private fun withPaperMargin(file: File, crop: FloatArray): FloatArray = runCatching {
     if (crop.contentEquals(Perspective.FULL)) return crop
@@ -368,7 +384,8 @@ private fun finishInBackground(source: File, kind: ScanKind, live: FloatArray, l
     val detected = sameAsAutoDetect(source, kind, photo.corners, guarded, doubtful)
     val crop0 = detected ?: guarded
     // 15.12.2026 (owner: "pomjeri par milimetara na svim uglovima, previše odsiječe"): a few millimetres of margin
-    val crop = withPaperMargin(source, crop0).let { if (kind == ScanKind.DOCUMENT) levelText163(source, it) else it }
+    val crop = wholeStripe176(source, withPaperMargin(source, crop0).let { if (kind == ScanKind.DOCUMENT) levelText163(source, it) else it },
+        kind, startFilter)
     val uncertain = detected == null && doubtful
     val bwStart = startFilter == ScanFilter.DOCUMENT_BW || startFilter == ScanFilter.DOCUMENT_BW_EXPLICIT ||
         startFilter == ScanFilter.DOCUMENT_CLEAN || startFilter == ScanFilter.BW
@@ -1468,7 +1485,7 @@ fun ScanScreen() {
                                 // 1.4.3: when in doubt, the Auto-detect edges outline (if it cuts no print)
                                 val same = sameAsAutoDetect(jpeg, kind, detection.corners, guarded, cut || cropChoice.uncertain)
                                 if (same != null) autoDetected = true
-                                levelText163(jpeg, withPaperMargin(jpeg, same ?: guarded))
+                                wholeStripe176(jpeg, levelText163(jpeg, withPaperMargin(jpeg, same ?: guarded)), kind, captureFilter)
                             }
                             else edges
                         } ?: Perspective.FULL.copyOf()
@@ -1920,7 +1937,8 @@ fun ScanScreen() {
                                 val p = snapshot[i]
                                 runCatching { detectCapturedPage(p.file, p.kind, model).corners }.getOrNull()?.let {
                                     val edges = io.github.karlagathon.signumpdf.scan.CaptureEdges.refine(p.file, it)
-                                    if (p.kind.idDocument || p.kind == ScanKind.BUSINESS) CropGeometry.expand(edges, 1.04f) else edges
+                                    if (p.kind.idDocument || p.kind == ScanKind.BUSINESS) CropGeometry.expand(edges, 1.04f)
+                                    else wholeStripe176(p.file, edges, p.kind, p.filter)
                                 }
                             }
                         }
@@ -2946,7 +2964,8 @@ internal fun CropScreen(p: ScanPage, onDone: (FloatArray) -> Unit, onCancel: () 
                             detectCapturedPage(p.file, p.kind, model).corners
                         }?.let {
                             val edges = io.github.karlagathon.signumpdf.scan.CaptureEdges.refine(p.file, it)
-                            if (p.kind.idDocument || p.kind == ScanKind.BUSINESS) CropGeometry.expand(edges, 1.04f) else edges
+                            if (p.kind.idDocument || p.kind == ScanKind.BUSINESS) CropGeometry.expand(edges, 1.04f)
+                            else wholeStripe176(p.file, edges, p.kind, p.filter)
                         }
                     }
                     if (d == null) App.toast(App.str(R.string.scan_no_edges)) else {
