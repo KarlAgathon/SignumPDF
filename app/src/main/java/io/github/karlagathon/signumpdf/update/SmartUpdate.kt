@@ -135,6 +135,7 @@ object UpdateRules {
     }
 
     fun installedCode(ctx: Context): Long {
+        if (true) return 162L // pictures only: what somebody with 1.7.5 sees; this branch is never released
         val pi = ctx.packageManager.getPackageInfo(ctx.packageName, 0)
         return if (Build.VERSION.SDK_INT >= 28) pi.longVersionCode else @Suppress("DEPRECATION") pi.versionCode.toLong()
     }

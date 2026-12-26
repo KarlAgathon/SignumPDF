@@ -1,0 +1,32 @@
+{
+  "channel": "stable",
+  "packageName": "io.github.karlagathon.signumpdf",
+  "versionCode": 173,
+  "versionName": "1.7.8",
+  "apkUrl": "https://github.com/KarlAgathon/SignumPDF/releases/download/v1.7.8/SIGNUM-PDF-v1.7.8-STABLE.apk",
+  "sha256": "4d919adb9c95fceb9944e3875c6f0e231154ea80bb74a85bfd200f0c4a5e8026",
+  "sizeBytes": 267232389,
+  "certSha256": "c62672aa3282d152ccdc62426bce3e01822f7ed0a68ce8ee831bf7baf600929b",
+  "minSdk": 26,
+  "published": "2026-12-26",
+  "notes": {
+    "bs": "[NOVO] Filter SD2: Novi početni filter za dokumente: bijel papir, a boje, potpisi i pečati ostaju kakvi jesu.\n[NOVO] Brzina slikanja: Četiri brzine u skeneru i u postavkama. Početna je Sporo, pa kamera prvo izoštri i sačeka da se ruka smiri.\n[PROMIJENJENO] Lična karta, pasoš i vizitka: Slika ostaje 3 sekunde. Dodirnite je da je uvećate ili je slikajte ponovo.\n[NOVO] Mjesto čuvanja: U Postavkama pod Skeniranje birate gdje idu skenovi i da li se slažu u foldere po vrsti.\n[POPRAVLJENO] Skeniranje: List slikan ukoso dobija pravi oblik, a okvir više ne bježi na stolicu ili sto.\n[POPRAVLJENO] Ažuriranje: Preuzimanje se nastavlja i kad se prekine veza ili zatvori aplikacija.\n[PROMIJENJENO] Dijagnostika: Uključena je od početka, ostaje na telefonu i ništa se ne šalje samo. Možete je isključiti u Postavkama. Dugme Sample pod Više pakuje jednu stranicu za popravku; sami birate kome ide.",
+    "en": "[NEW] Filter SD2: The new starting filter for documents: white paper, while colours, signatures and stamps stay as they are.\n[NEW] Speed: Four speeds in the scanner and in Settings. It begins with Slow: the camera focuses first and waits until the hand is calm.\n[CHANGED] ID card, passport and business card: The picture stays for 3 seconds. Touch it to enlarge it, or take it again.\n[NEW] Save folder: In Settings, Scanning you choose where scans go and whether they are sorted into folders by kind.\n[FIXED] Scanning: A sheet photographed from an angle gets its real shape, and the outline no longer slips onto a chair or table.\n[FIXED] Update: The download goes on after a lost connection or a closed app.\n[CHANGED] Diagnostics: On from the start, kept on this phone, and nothing is sent by itself. You can switch them off in Settings. Sample under More packs one page for repair; you choose where it is sent."
+  },
+  "abis": {
+    "arm64-v8a": {
+      "apkUrl": "https://github.com/KarlAgathon/SignumPDF/releases/download/v1.7.8/SIGNUM-PDF-v1.7.8-STABLE.apk",
+      "sha256": "4d919adb9c95fceb9944e3875c6f0e231154ea80bb74a85bfd200f0c4a5e8026",
+      "sizeBytes": 267232389
+    },
+    "armeabi-v7a": {
+      "apkUrl": "https://github.com/KarlAgathon/SignumPDF/releases/download/v1.7.8/SIGNUM-PDF-v1.7.8-STABLE-armeabi-v7a.apk",
+      "sha256": "730068c90efa8daa2be3f223b49ab440c34bbdd474892da2cd7468f64b09ee2b",
+      "sizeBytes": 240853294
+    }
+  },
+  "details": {
+    "bs": "[NOVO] Filter SD2\nNovi početni filter za dokumente: bijel papir, a boje, potpisi i pečati ostaju kakvi jesu.\n\n[NOVO] Brzina slikanja\nČetiri brzine u skeneru i u postavkama. Početna je Sporo, pa kamera prvo izoštri i sačeka da se ruka smiri.\n\n[PROMIJENJENO] Lična karta, pasoš i vizitka\nSlika ostaje 3 sekunde. Dodirnite je da je uvećate ili je slikajte ponovo.\n\n[NOVO] Mjesto čuvanja\nU Postavkama pod Skeniranje birate gdje idu skenovi i da li se slažu u foldere po vrsti.\n\n[POPRAVLJENO] Skeniranje\nList slikan ukoso dobija pravi oblik, a okvir više ne bježi na stolicu ili sto.\n\n[POPRAVLJENO] Ažuriranje\nPreuzimanje se nastavlja i kad se prekine veza ili zatvori aplikacija.\n\n[PROMIJENJENO] Dijagnostika\nUključena je od početka, ostaje na telefonu i ništa se ne šalje samo. Možete je isključiti u Postavkama. Dugme Sample pod Više pakuje jednu stranicu za popravku; sami birate kome ide.",
+    "en": "[NEW] Filter SD2\nThe new starting filter for documents: white paper, while colours, signatures and stamps stay as they are.\n\n[NEW] Speed\nFour speeds in the scanner and in Settings. It begins with Slow: the camera focuses first and waits until the hand is calm.\n\n[CHANGED] ID card, passport and business card\nThe picture stays for 3 seconds. Touch it to enlarge it, or take it again.\n\n[NEW] Save folder\nIn Settings, Scanning you choose where scans go and whether they are sorted into folders by kind.\n\n[FIXED] Scanning\nA sheet photographed from an angle gets its real shape, and the outline no longer slips onto a chair or table.\n\n[FIXED] Update\nThe download goes on after a lost connection or a closed app.\n\n[CHANGED] Diagnostics\nOn from the start, kept on this phone, and nothing is sent by itself. You can switch them off in Settings. Sample under More packs one page for repair; you choose where it is sent."
+  }
+}

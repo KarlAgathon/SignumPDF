@@ -72,7 +72,7 @@ fun UpdateSection() {
     var securityOpen by remember { mutableStateOf(false) }
     val versionCode = remember(ctx) { UpdateRules.installedCode(ctx) }
     val version = remember(ctx) {
-        ctx.packageManager.getPackageInfo(ctx.packageName, 0).versionName ?: BuildConfig.VERSION_NAME
+        "1.7.5"
     }
     val phase = SmartUpdate.phase
     val offer = SmartUpdate.info
