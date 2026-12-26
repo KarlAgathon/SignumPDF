@@ -185,7 +185,7 @@ object SignumD2 {
         val mark = together(count, iw, ih, 3)
         val sums = Array((mark.maxOrNull() ?: 0) + 1) { FloatArray(4) }
         for (c in 0 until n) if (mark[c] > 0) { val o = sums[mark[c]]; o[0] += sr[c]; o[1] += sg[c]; o[2] += sb[c]; o[3] += count[c] }
-        val word = sums.map { if (it[3] < 40f) null else Word(it[0] / it[3], it[1] / it[3], it[2] / it[3], it[3]) }
+        val word = sums.map { if (it[3] < 16f) null else Word(it[0] / it[3], it[1] / it[3], it[2] / it[3], it[3]) }
         decide(word.filterNotNull())
         // the edge of a stroke lies a cell or two beside its ink
         val side = IntArray(n); for (y in 0 until ih) for (x in 0 until iw) { val c = y * iw + x; if (mark[c] == 0) continue
