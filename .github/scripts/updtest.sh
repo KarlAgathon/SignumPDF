@@ -1,6 +1,6 @@
 #!/bin/bash
 # not -e: every step is written down
-O=$PWD/out; mkdir -p $O; P=io.github.karlagathon.signumpdf; S=$PWD/.github/scripts
+O=$PWD/out; echo "mode $MODE"; mkdir -p $O; P=io.github.karlagathon.signumpdf; S=$PWD/.github/scripts
 exec > >(tee $O/steps.txt) 2>&1
 $(command -v mitmdump || ls /opt/pipx_bin/mitmdump ~/.local/bin/mitmdump 2>/dev/null | head -1) -p 8088 -s $S/upd_mitm.py --set stream_large_files=1m > $O/mitm.txt 2>&1 &
 curl -sL -o /tmp/old.apk https://github.com/KarlAgathon/SignumPDF/releases/download/v1.7.8/SIGNUM-PDF-v1.7.8-STABLE.apk; ls -l /tmp/old.apk
@@ -35,11 +35,16 @@ A=$(adb shell cmd package resolve-activity --brief $P | tail -1 | tr -d '\r'); a
 tap "Continue"; sleep 5; look settings
 for i in 1 2 3 4 5; do grep -q 'text="Updates"' /tmp/u.xml && break; adb shell input swipe 540 1900 540 400 $((120+i*60)); sleep 3; look scroll; done
 tap "Updates"; sleep 6; look updates
+[ "$MODE" = saver ] && { adb shell cmd battery unplug; adb shell cmd battery set level 40; adb shell settings put global low_power 1; adb shell cmd power set-mode 1; adb shell settings get global low_power; }
 state() { adb shell "ls -l /data/data/$P/cache/updates; cat /data/data/$P/shared_prefs/stable_availability.xml | grep -vE 'manifest|notes' | tr -d '\n'"; echo; }
 tap "Check for updates|Retry"; sleep 10; look checked; state; grep -q "Update now" /tmp/u.xml || { echo "NO OFFER"; tail -5 $O/mitm.txt; pkill -f "logcat -v time"; exit 0; }
 tap "Update now"; T=$(date +%s)
 for i in $(seq 1 60); do sleep 4; look run; [ $((i%4)) = 1 ] && state
-  grep -q 'com.google.android.packageinstaller\|com.android.packageinstaller' /tmp/u.xml && { state; tap "Update|Install"; sleep 5; look question; break; }
+  grep -q 'com.google.android.packageinstaller\|com.android.packageinstaller' /tmp/u.xml && { state
+    if [ "$MODE" = slow ]; then for q in $(seq 1 40); do adb shell "while true; do :; done" >/dev/null 2>&1 & done; sleep 4; fi
+    if [ "$MODE" = home ]; then adb shell input keyevent HOME; sleep 5; look home; adb shell am start -n $A; for q in 1 2 3; do sleep 2; look back; done; fi
+    if [ "$MODE" = twice ]; then tap "Cancel"; sleep 4; look cancelled; tap "Install|Update now|Retry"; for q in 1 2 3 4; do sleep 3; look second; grep -q packageinstaller /tmp/u.xml && break; done; fi
+    tap "Update|Install"; for q in 1 2 3 4 5 6 7 8; do sleep 1; adb exec-out screencap -p > $O/q$q.png; done; look question; break; }
   grep -q "could not be completed" /tmp/u.xml && { echo "FAILED after $(( $(date +%s)-T )) s"; state; break; }
 done
 for i in $(seq 1 24); do sleep 5; V=$(adb shell dumpsys package $P | grep -m1 versionName); echo "$V"; case "$V" in *1.7.9*) echo "UPDATED OK"; break;; esac; done; look end; state

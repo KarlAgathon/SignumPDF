@@ -12,7 +12,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        api: [35, 36]
+        api: [36]
+        mode: [saver, slow, home, twice]
+    env:
+      MODE: ${{ matrix.mode }}
     steps:
       - run: sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/boost /usr/local/lib/android/sdk/ndk /usr/local/.ghcup || true
       - uses: actions/checkout@v5
@@ -37,4 +40,4 @@ jobs:
         run: |
           mkdir -p out && cd out && git init -q -b log && git add -A
           git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "update test ${{ github.run_number }}" --allow-empty
-          git push -qf "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" "log:refs/heads/ci-evidence/upd-${{ matrix.api }}"
+          git push -qf "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" "log:refs/heads/ci-evidence/upd-${{ matrix.mode }}"
