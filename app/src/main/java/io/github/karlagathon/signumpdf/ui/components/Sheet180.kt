@@ -195,7 +195,7 @@ fun BoxScope.Sheet180(id: String, bar: BarSpot157, title: String, icon: ImageVec
 
         // ---- the hint: right at the menu, with blue lines that show where it can go
         var hint by remember { mutableIntStateOf(0) }
-        LaunchedEffect(id, ownH > 0) { if (ownH > 0 && Prefs.showHint("sheet180_$id", 1)) { Prefs.bumpHint("sheet180_$id"); delay(500); hint++ } }
+        LaunchedEffect(id, ownH > 0) { if (ownH > 0 && Prefs.showHint("sheet180_$id", 1)) { delay(500); Prefs.bumpHint("sheet180_$id"); hint++ } }
         val ghost = remember { Animatable(0f) }
         LaunchedEffect(hint) { if (hint > 0) { ghost.snapTo(0f)
             // also there for its time when the phone has its animations switched off
