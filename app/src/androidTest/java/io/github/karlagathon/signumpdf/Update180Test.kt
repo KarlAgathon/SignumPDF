@@ -329,7 +329,7 @@ class Update180Test {
     /** a picture for the web page: the pad on which a signature is drawn */
     @Test fun z_signPad() {
         io.github.karlagathon.signumpdf.sign.SignatureVault.init(ctx)
-        instr.runOnMainSync { App.activity!!.setContent { SignumTheme { androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.fillMaxSize()) { io.github.karlagathon.signumpdf.ui.sign.DrawSignatureEditor(null) { } } } } }
+        instr.runOnMainSync { rule.activity.setContent { SignumTheme { androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.fillMaxSize()) { io.github.karlagathon.signumpdf.ui.sign.DrawSignatureEditor(null) { } } } } }
         rule.waitForIdle(); Thread.sleep(1200); shot("990_pad_empty")
         rule.onNodeWithTag("sig_draw_pad").performTouchInput {
             val p = (0..150).map { val t = it / 150f; Offset(width * (.12f + .74f * t + .035f * kotlin.math.sin(t * 40f)), height * (.52f - .20f * kotlin.math.sin(t * 40f + 1.2f) * (1.15f - t) + .05f * kotlin.math.sin(t * 9f))) }
