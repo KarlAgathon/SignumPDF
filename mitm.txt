@@ -1,0 +1,969 @@
+[20:31:09.234] Loading script /home/runner/work/SignumPDF/SignumPDF/.github/scripts/upd_mitm.py
+[20:31:09.236] HTTP(S) proxy listening at *:8088.
+[20:31:15.705][127.0.0.1:40186] client connect
+[20:31:15.721][127.0.0.1:40196] client connect
+[20:31:15.722][127.0.0.1:40200] client connect
+[20:31:15.726][127.0.0.1:40186] server connect www.google.com:443 (142.251.151.119:443)
+[20:31:15.733][127.0.0.1:40196] server connect connectivitycheck.gstatic.com:80 (142.251.150.120:80)
+MITM GET connectivitycheck.gstatic.com /generate_204 range None 204 0
+127.0.0.1:40196: GET http://connectivitycheck.gstatic.com/generate_204
+              << 204 No Content 0b
+[20:31:15.740][127.0.0.1:40196] server disconnect connectivitycheck.gstatic.com:80 (142.251.150.120:80)
+[20:31:15.760][127.0.0.1:40196] client disconnect
+[20:31:15.839][127.0.0.1:40186] Client TLS handshake failed. The client does not trust the proxy's certificate for www.google.com (OpenSSL Error([('SSL routines', '', 'tls alert certificate unknown')]))
+[20:31:15.840][127.0.0.1:40186] client disconnect
+[20:31:15.840][127.0.0.1:40186] server disconnect www.google.com:443 (142.251.151.119:443)
+[20:31:15.841][127.0.0.1:40206] client connect
+[20:31:15.865][127.0.0.1:40206] server connect www.google.com:80 (142.251.150.119:80)
+MITM GET www.google.com /gen_204 range None 204 0
+127.0.0.1:40206: GET http://www.google.com/gen_204
+              << 204 No Content 0b
+[20:31:15.882][127.0.0.1:40206] server disconnect www.google.com:80 (142.251.150.119:80)
+[20:31:15.882][127.0.0.1:40206] client disconnect
+[20:31:15.998][127.0.0.1:40200] server connect www.gstatic.com:443 (142.251.157.120:443)
+[20:31:16.178][127.0.0.1:40200] Client TLS handshake failed. The client does not trust the proxy's certificate for www.gstatic.com (OpenSSL Error([('SSL routines', '', 'tls alert certificate unknown')]))
+[20:31:16.178][127.0.0.1:40200] client disconnect
+[20:31:16.179][127.0.0.1:40200] server disconnect www.gstatic.com:443 (142.251.157.120:443)
+[20:31:17.141][127.0.0.1:40216] client connect
+[20:31:17.174][127.0.0.1:40216] server connect www.googleapis.com:443 (172.217.117.4:443)
+[20:31:17.176][127.0.0.1:40224] client connect
+[20:31:17.182][127.0.0.1:40230] client connect
+[20:31:17.191][127.0.0.1:40224] server connect www.google.com:443 (142.251.152.119:443)
+[20:31:17.201][127.0.0.1:40230] server connect connectivitycheck.gstatic.com:80 (142.251.150.120:80)
+MITM GET connectivitycheck.gstatic.com /generate_204 range None 204 0
+127.0.0.1:40230: GET http://connectivitycheck.gstatic.com/generate_204
+              << 204 No Content 0b
+[20:31:17.210][127.0.0.1:40230] server disconnect connectivitycheck.gstatic.com:80 (142.251.150.120:80)
+[20:31:17.220][127.0.0.1:40230] client disconnect
+[20:31:17.273][127.0.0.1:40224] Client TLS handshake failed. The client does not trust the proxy's certificate for www.google.com (OpenSSL Error([('SSL routines', '', 'tls alert certificate unknown')]))
+[20:31:17.273][127.0.0.1:40224] client disconnect
+[20:31:17.274][127.0.0.1:40224] server disconnect www.google.com:443 (142.251.152.119:443)
+[20:31:17.289][127.0.0.1:40240] client connect
+[20:31:17.303][127.0.0.1:40216] Client TLS handshake failed. The client does not trust the proxy's certificate for www.googleapis.com (OpenSSL Error([('SSL routines', '', 'tls alert certificate unknown')]))
+[20:31:17.305][127.0.0.1:40216] client disconnect
+[20:31:17.306][127.0.0.1:40216] server disconnect www.googleapis.com:443 (172.217.117.4:443)
+[20:31:17.317][127.0.0.1:40240] server connect play.googleapis.com:80 (172.217.119.4:80)
+MITM GET play.googleapis.com /generate_204 range None 204 0
+127.0.0.1:40240: GET http://play.googleapis.com/generate_204
+              << 204 No Content 0b
+[20:31:17.324][127.0.0.1:40240] server disconnect play.googleapis.com:80 (172.217.119.4:80)
+[20:31:17.324][127.0.0.1:40240] client disconnect
+[20:31:17.702][127.0.0.1:40254] client connect
+[20:31:17.748][127.0.0.1:40254] server connect fonts.gstatic.com:443 (142.251.34.67:443)
+[20:31:18.303][127.0.0.1:40254] Client TLS handshake failed. The client does not trust the proxy's certificate for fonts.gstatic.com (OpenSSL Error([('SSL routines', '', 'tls alert certificate unknown')]))
+[20:31:18.303][127.0.0.1:40254] client disconnect
+[20:31:18.304][127.0.0.1:40254] server disconnect fonts.gstatic.com:443 (142.251.34.67:443)
+[20:31:19.893][127.0.0.1:40268] client connect
+[20:31:19.903][127.0.0.1:40284] client connect
+[20:31:19.905][127.0.0.1:40268] server connect www.google.com:443 (142.251.155.119:443)
+[20:31:19.926][127.0.0.1:40284] server connect connectivitycheck.gstatic.com:80 (142.251.150.120:80)
+[20:31:19.928][127.0.0.1:40268] Client TLS handshake failed. The client does not trust the proxy's certificate for www.google.com (OpenSSL Error([('SSL routines', '', 'tls alert certificate unknown')]))
+[20:31:19.929][127.0.0.1:40268] client disconnect
+[20:31:19.932][127.0.0.1:40268] server disconnect www.google.com:443 (142.251.155.119:443)
+MITM GET connectivitycheck.gstatic.com /generate_204 range None 204 0
+127.0.0.1:40284: GET http://connectivitycheck.gstatic.com/generate_204
+              << 204 No Content 0b
+[20:31:19.936][127.0.0.1:40284] server disconnect connectivitycheck.gstatic.com:80 (142.251.150.120:80)
+[20:31:19.937][127.0.0.1:40284] client disconnect
+[20:31:20.145][127.0.0.1:40296] client connect
+[20:31:20.167][127.0.0.1:40296] server connect www.google.com:80 (142.251.156.119:80)
+MITM GET www.google.com /gen_204 range None 204 0
+127.0.0.1:40296: GET http://www.google.com/gen_204
+              << 204 No Content 0b
+[20:31:20.181][127.0.0.1:40296] server disconnect www.google.com:80 (142.251.156.119:80)
+[20:31:20.182][127.0.0.1:40296] client disconnect
+[20:31:22.285][127.0.0.1:40308] client connect
+[20:31:22.601][127.0.0.1:40308] server connect digitalassetlinks.googleapis.com:443 (172.217.118.4:443)
+[20:31:22.926][127.0.0.1:40308] Client TLS handshake failed. The client does not trust the proxy's certificate for digitalassetlinks.googleapis.com (OpenSSL Error([('SSL routines', '', 'tls alert certificate unknown')]))
+[20:31:22.927][127.0.0.1:40308] client disconnect
+[20:31:22.927][127.0.0.1:40308] server disconnect digitalassetlinks.googleapis.com:443 (172.217.118.4:443)
+[20:31:23.706][127.0.0.1:49444] client connect
+[20:31:23.748][127.0.0.1:49444] server connect digitalassetlinks.googleapis.com:443 (172.217.112.4:443)
+[20:31:23.768][127.0.0.1:49444] Client TLS handshake failed. The client does not trust the proxy's certificate for digitalassetlinks.googleapis.com (OpenSSL Error([('SSL routines', '', 'tls alert certificate unknown')]))
+[20:31:23.769][127.0.0.1:49444] client disconnect
+[20:31:23.769][127.0.0.1:49444] server disconnect digitalassetlinks.googleapis.com:443 (172.217.112.4:443)
+[20:31:24.167][127.0.0.1:49454] client connect
+[20:31:24.475][127.0.0.1:49454] server connect remoteprovisioning.googleapis.com:443 (172.217.112.4:443)
+MITM POST remoteprovisioning.googleapis.com /v1/:fetchEekChain range None 200 699
+127.0.0.1:49454: POST https://remoteprovisioning.googleapis.com/v1/:fetchEekC…
+              << 200 OK 699b
+[20:31:24.788][127.0.0.1:49470] client connect
+[20:31:24.815][127.0.0.1:49470] server connect connectivitycheck.gstatic.com:80 (142.251.150.120:80)
+MITM GET connectivitycheck.gstatic.com /generate_204 range None 204 0
+127.0.0.1:49470: GET http://connectivitycheck.gstatic.com/generate_204
+              << 204 No Content 0b
+[20:31:24.819][127.0.0.1:49470] server disconnect connectivitycheck.gstatic.com:80 (142.251.150.120:80)
+[20:31:24.819][127.0.0.1:49470] client disconnect
+MITM POST remoteprovisioning.googleapis.com /v1/:signCertificates?challenge=AAABorkza5sBILStY3PDVTHkXY__ range None 200 12226
+127.0.0.1:49454: POST https://remoteprovisioning.googleapis.com/v1/:signCerti…
+              << 200 OK 11.9k
+[20:31:24.903][127.0.0.1:49484] client connect
+[20:31:24.914][127.0.0.1:49484] server connect digitalassetlinks.googleapis.com:443 (172.217.116.4:443)
+[20:31:25.003][127.0.0.1:49492] client connect
+[20:31:25.033][127.0.0.1:49492] server connect www.google.com:443 (142.251.156.119:443)
+[20:31:25.215][127.0.0.1:49484] Client TLS handshake failed. The client does not trust the proxy's certificate for digitalassetlinks.googleapis.com (OpenSSL Error([('SSL routines', '', 'tls alert certificate unknown')]))
+[20:31:25.215][127.0.0.1:49484] client disconnect
+[20:31:25.216][127.0.0.1:49484] server disconnect digitalassetlinks.googleapis.com:443 (172.217.116.4:443)
+[20:31:25.554][127.0.0.1:49492] Client TLS handshake failed. The client does not trust the proxy's certificate for www.google.com (OpenSSL Error([('SSL routines', '', 'tls alert certificate unknown')]))
+[20:31:25.554][127.0.0.1:49492] client disconnect
+[20:31:25.555][127.0.0.1:49492] server disconnect www.google.com:443 (142.251.156.119:443)
+[20:31:25.606][127.0.0.1:49502] client connect
+[20:31:25.621][127.0.0.1:49502] server connect www.google.com:80 (142.251.151.119:80)
+MITM GET www.google.com /gen_204 range None 204 0
+127.0.0.1:49502: GET http://www.google.com/gen_204
+              << 204 No Content 0b
+[20:31:25.635][127.0.0.1:49502] server disconnect www.google.com:80 (142.251.151.119:80)
+[20:31:25.635][127.0.0.1:49502] client disconnect
+[20:31:26.530][127.0.0.1:49506] client connect
+[20:31:26.544][127.0.0.1:49506] server connect dl.google.com:443 (192.178.41.7:443)
+[20:31:26.580][127.0.0.1:49516] client connect
+[20:31:26.581][127.0.0.1:49506] Client TLS handshake failed. The client does not trust the proxy's certificate for dl.google.com (OpenSSL Error([('SSL routines', '', 'tls alert certificate unknown')]))
+[20:31:26.584][127.0.0.1:49506] client disconnect
+[20:31:26.586][127.0.0.1:49506] server disconnect dl.google.com:443 (192.178.41.7:443)
+[20:31:26.589][127.0.0.1:49516] server connect www.gstatic.com:443 (142.251.156.120:443)
+[20:31:26.605][127.0.0.1:49516] Client TLS handshake failed. The client does not trust the proxy's certificate for www.gstatic.com (OpenSSL Error([('SSL routines', '', 'tls alert certificate unknown')]))
+[20:31:26.606][127.0.0.1:49516] client disconnect
+[20:31:26.606][127.0.0.1:49516] server disconnect www.gstatic.com:443 (142.251.156.120:443)
+[20:31:26.852][127.0.0.1:49530] client connect
+[20:31:26.861][127.0.0.1:49530] server connect dl.google.com:443 (142.251.149.7:443)
+[20:31:26.863][127.0.0.1:49532] client connect
+[20:31:26.892][127.0.0.1:49532] server connect www.gstatic.com:443 (142.251.155.120:443)
+[20:31:26.907][127.0.0.1:49530] Client TLS handshake failed. The client does not trust the proxy's certificate for dl.google.com (OpenSSL Error([('SSL routines', '', 'tls alert certificate unknown')]))
+[20:31:26.908][127.0.0.1:49530] client disconnect
+[20:31:26.908][127.0.0.1:49530] server disconnect dl.google.com:443 (142.251.149.7:443)
+[20:31:26.926][127.0.0.1:49532] Client TLS handshake failed. The client does not trust the proxy's certificate for www.gstatic.com (OpenSSL Error([('SSL routines', '', 'tls alert certificate unknown')]))
+[20:31:26.926][127.0.0.1:49532] client disconnect
+[20:31:26.926][127.0.0.1:49532] server disconnect www.gstatic.com:443 (142.251.155.120:443)
+[20:31:26.973][127.0.0.1:49538] client connect
+[20:31:27.117][127.0.0.1:49538] server connect gmscompliance-pa.googleapis.com:443 (172.217.116.4:443)
+[20:31:27.346][127.0.0.1:49544] client connect
+[20:31:27.424][127.0.0.1:49544] server connect android.googleapis.com:443 (172.217.114.4:443)
+[20:31:27.653][127.0.0.1:49550] client connect
+[20:31:27.700][127.0.0.1:49550] server connect dl.google.com:443 (192.178.41.7:443)
+[20:31:27.726][127.0.0.1:49550] Client TLS handshake failed. The client does not trust the proxy's certificate for dl.google.com (OpenSSL Error([('SSL routines', '', 'tls alert certificate unknown')]))
+[20:31:27.727][127.0.0.1:49550] client disconnect
+[20:31:27.727][127.0.0.1:49550] server disconnect dl.google.com:443 (192.178.41.7:443)
+[20:31:27.748][127.0.0.1:49544] Client TLS handshake failed. The client does not trust the proxy's certificate for android.googleapis.com (OpenSSL Error([('SSL routines', '', 'tls alert certificate unknown')]))
+[20:31:27.751][127.0.0.1:49544] client disconnect
+[20:31:27.751][127.0.0.1:49544] server disconnect android.googleapis.com:443 (172.217.114.4:443)
+[20:31:27.829][127.0.0.1:49538] Client TLS handshake failed. The client does not trust the proxy's certificate for gmscompliance-pa.googleapis.com (OpenSSL Error([('SSL routines', '', 'tls alert certificate unknown')]))
+[20:31:27.830][127.0.0.1:49538] client disconnect
+[20:31:27.830][127.0.0.1:49538] server disconnect gmscompliance-pa.googleapis.com:443 (172.217.116.4:443)
+[20:31:27.959][127.0.0.1:49560] client connect
+[20:31:28.212][127.0.0.1:49570] client connect
+[20:31:28.281][127.0.0.1:49572] client connect
+[20:31:28.382][127.0.0.1:49560] server connect www.gstatic.com:443 (142.251.157.120:443)
+[20:31:28.383][127.0.0.1:49570] server connect www.gstatic.com:443 (142.251.152.120:443)
+[20:31:28.420][127.0.0.1:49560] Client TLS handshake failed. The client does not trust the proxy's certificate for www.gstatic.com (OpenSSL Error([('SSL routines', '', 'tls alert certificate unknown')]))
+[20:31:28.420][127.0.0.1:49560] client disconnect
+[20:31:28.421][127.0.0.1:49570] Client TLS handshake failed. The client does not trust the proxy's certificate for www.gstatic.com (OpenSSL Error([('SSL routines', '', 'tls alert certificate unknown')]))
+[20:31:28.422][127.0.0.1:49560] server disconnect www.gstatic.com:443 (142.251.157.120:443)
+[20:31:28.422][127.0.0.1:49570] client disconnect
+[20:31:28.422][127.0.0.1:49570] server disconnect www.gstatic.com:443 (142.251.152.120:443)
+[20:31:28.440][127.0.0.1:49582] client connect
+[20:31:28.450][127.0.0.1:49582] server connect gmscompliance-pa.googleapis.com:443 (172.217.119.4:443)
+[20:31:28.712][127.0.0.1:49572] server connect digitalassetlinks.googleapis.com:443 (172.217.116.4:443)
+[20:31:28.732][127.0.0.1:49582] Client TLS handshake failed. The client does not trust the proxy's certificate for gmscompliance-pa.googleapis.com (OpenSSL Error([('SSL routines', '', 'tls alert certificate unknown')]))
+[20:31:28.732][127.0.0.1:49582] client disconnect
+[20:31:28.733][127.0.0.1:49582] server disconnect gmscompliance-pa.googleapis.com:443 (172.217.119.4:443)
+[20:31:29.282][127.0.0.1:49572] Client TLS handshake failed. The client does not trust the proxy's certificate for digitalassetlinks.googleapis.com (OpenSSL Error([('SSL routines', '', 'tls alert certificate unknown')]))
+[20:31:29.282][127.0.0.1:49572] client disconnect
+[20:31:29.282][127.0.0.1:49572] server disconnect digitalassetlinks.googleapis.com:443 (172.217.116.4:443)
+[20:31:29.478][127.0.0.1:49596] client connect
+[20:31:29.539][127.0.0.1:49596] server connect gmscompliance-pa.googleapis.com:443 (172.217.117.4:443)
+[20:31:30.319][127.0.0.1:49596] Client TLS handshake failed. The client does not trust the proxy's certificate for gmscompliance-pa.googleapis.com (OpenSSL Error([('SSL routines', '', 'tls alert certificate unknown')]))
+[20:31:30.320][127.0.0.1:49596] client disconnect
+[20:31:30.320][127.0.0.1:49596] server disconnect gmscompliance-pa.googleapis.com:443 (172.217.117.4:443)
+[20:31:31.225][127.0.0.1:49612] client connect
+[20:31:31.343][127.0.0.1:49612] server connect geller-pa.googleapis.com:443 (172.217.119.4:443)
+[20:31:31.571][127.0.0.1:49612] Client TLS handshake failed. The client does not trust the proxy's certificate for geller-pa.googleapis.com (OpenSSL Error([('SSL routines', '', 'tls alert certificate unknown')]))
+[20:31:31.573][127.0.0.1:49612] client disconnect
+[20:31:31.574][127.0.0.1:49612] server disconnect geller-pa.googleapis.com:443 (172.217.119.4:443)
+[20:31:32.092][127.0.0.1:49628] client connect
+MITM POST remoteprovisioning.googleapis.com /v1/:fetchEekChain range None 200 699
+127.0.0.1:49454: POST https://remoteprovisioning.googleapis.com/v1/:fetchEekC…
+              << 200 OK 699b
+[20:31:32.112][127.0.0.1:49628] server connect www.googleapis.com:443 (172.217.115.4:443)
+[20:31:32.138][127.0.0.1:49628] Client TLS handshake failed. The client does not trust the proxy's certificate for www.googleapis.com (OpenSSL Error([('SSL routines', '', 'tls alert certificate unknown')]))
+[20:31:32.139][127.0.0.1:49628] client disconnect
+[20:31:32.139][127.0.0.1:49628] server disconnect www.googleapis.com:443 (172.217.115.4:443)
+[20:31:32.160][127.0.0.1:49634] client connect
+[20:31:32.210][127.0.0.1:49634] server connect gmscompliance-pa.googleapis.com:443 (172.217.116.4:443)
+[20:31:32.244][127.0.0.1:49634] Client TLS handshake failed. The client does not trust the proxy's certificate for gmscompliance-pa.googleapis.com (OpenSSL Error([('SSL routines', '', 'tls alert certificate unknown')]))
+[20:31:32.245][127.0.0.1:49634] client disconnect
+[20:31:32.245][127.0.0.1:49634] server disconnect gmscompliance-pa.googleapis.com:443 (172.217.116.4:443)
+[20:31:32.265][127.0.0.1:49650] client connect
+[20:31:32.274][127.0.0.1:49650] server connect digitalassetlinks.googleapis.com:443 (172.217.115.4:443)
+[20:31:32.320][127.0.0.1:49650] Client TLS handshake failed. The client does not trust the proxy's certificate for digitalassetlinks.googleapis.com (OpenSSL Error([('SSL routines', '', 'tls alert certificate unknown')]))
+[20:31:32.321][127.0.0.1:49650] client disconnect
+[20:31:32.321][127.0.0.1:49650] server disconnect digitalassetlinks.googleapis.com:443 (172.217.115.4:443)
+[20:31:32.636][127.0.0.1:49290] client connect
+[20:31:32.650][127.0.0.1:49290] server connect digitalassetlinks.googleapis.com:443 (172.217.118.4:443)
+[20:31:32.672][127.0.0.1:49290] Client TLS handshake failed. The client does not trust the proxy's certificate for digitalassetlinks.googleapis.com (OpenSSL Error([('SSL routines', '', 'tls alert certificate unknown')]))
+[20:31:32.675][127.0.0.1:49290] client disconnect
+[20:31:32.677][127.0.0.1:49290] server disconnect digitalassetlinks.googleapis.com:443 (172.217.118.4:443)
+[20:31:33.517][127.0.0.1:49296] client connect
+[20:31:33.526][127.0.0.1:49296] server connect digitalassetlinks.googleapis.com:443 (172.217.115.4:443)
+[20:31:33.580][127.0.0.1:49296] Client TLS handshake failed. The client does not trust the proxy's certificate for digitalassetlinks.googleapis.com (OpenSSL Error([('SSL routines', '', 'tls alert certificate unknown')]))
+[20:31:33.583][127.0.0.1:49296] client disconnect
+[20:31:33.583][127.0.0.1:49296] server disconnect digitalassetlinks.googleapis.com:443 (172.217.115.4:443)
+[20:31:34.230][127.0.0.1:49300] client connect
+[20:31:34.271][127.0.0.1:49308] client connect
+[20:31:34.309][127.0.0.1:49308] server connect connectivitycheck.gstatic.com:80 (142.251.150.120:80)
+MITM GET connectivitycheck.gstatic.com /generate_204 range None 204 0
+127.0.0.1:49308: GET http://connectivitycheck.gstatic.com/generate_204
+              << 204 No Content 0b
+[20:31:34.319][127.0.0.1:49308] server disconnect connectivitycheck.gstatic.com:80 (142.251.150.120:80)
+[20:31:34.320][127.0.0.1:49308] client disconnect
+[20:31:34.326][127.0.0.1:49300] server connect www.google.com:443 (142.251.151.119:443)
+[20:31:34.755][127.0.0.1:49324] client connect
+[20:31:34.764][127.0.0.1:49324] server connect www.googleapis.com:443 (172.217.112.4:443)
+[20:31:34.789][127.0.0.1:49324] Client TLS handshake failed. The client does not trust the proxy's certificate for www.googleapis.com (OpenSSL Error([('SSL routines', '', 'tls alert certificate unknown')]))
+[20:31:34.791][127.0.0.1:49324] client disconnect
+[20:31:34.795][127.0.0.1:49324] server disconnect www.googleapis.com:443 (172.217.112.4:443)
+[20:31:34.805][127.0.0.1:49300] Client TLS handshake failed. The client does not trust the proxy's certificate for www.google.com (OpenSSL Error([('SSL routines', '', 'tls alert certificate unknown')]))
+[20:31:34.805][127.0.0.1:49300] client disconnect
+[20:31:34.806][127.0.0.1:49300] server disconnect www.google.com:443 (142.251.151.119:443)
+[20:31:34.820][127.0.0.1:49330] client connect
+[20:31:34.854][127.0.0.1:49330] server connect play.googleapis.com:80 (172.217.116.4:80)
+MITM GET play.googleapis.com /generate_204 range None 204 0
+127.0.0.1:49330: GET http://play.googleapis.com/generate_204
+              << 204 No Content 0b
+[20:31:34.861][127.0.0.1:49330] server disconnect play.googleapis.com:80 (172.217.116.4:80)
+[20:31:34.861][127.0.0.1:49330] client disconnect
+[20:31:35.013][127.0.0.1:49338] client connect
+[20:31:35.023][127.0.0.1:49338] server connect digitalassetlinks.googleapis.com:443 (172.217.114.4:443)
+[20:31:35.552][127.0.0.1:49344] client connect
+[20:31:35.571][127.0.0.1:49344] server connect clients3.google.com:443 (142.251.150.14:443)
+[20:31:35.736][127.0.0.1:49338] Client TLS handshake failed. The client does not trust the proxy's certificate for digitalassetlinks.googleapis.com (OpenSSL Error([('SSL routines', '', 'tls alert certificate unknown')]))
+[20:31:35.737][127.0.0.1:49338] client disconnect
+[20:31:35.737][127.0.0.1:49338] server disconnect digitalassetlinks.googleapis.com:443 (172.217.114.4:443)
+MITM POST clients3.google.com /cast/chromecast/home/wallpaper/collections?rt=b range None 200 None
+127.0.0.1:49344: POST https://clients3.google.com/cast/chromecast/home/wallpa…
+              << 200 OK 2.0k
+[20:31:36.132][127.0.0.1:49352] client connect
+[20:31:36.348][127.0.0.1:49352] server connect gmscompliance-pa.googleapis.com:443 (172.217.113.4:443)
+MITM POST clients3.google.com /cast/chromecast/home/wallpaper/collection-images?rt=b range None 200 None
+127.0.0.1:49344: POST https://clients3.google.com/cast/chromecast/home/wallpa…
+              << 200 OK 13.3k
+[20:31:36.683][127.0.0.1:49352] Client TLS handshake failed. The client does not trust the proxy's certificate for gmscompliance-pa.googleapis.com (OpenSSL Error([('SSL routines', '', 'tls alert certificate unknown')]))
+[20:31:36.689][127.0.0.1:49352] client disconnect
+[20:31:36.689][127.0.0.1:49352] server disconnect gmscompliance-pa.googleapis.com:443 (172.217.113.4:443)
+MITM POST clients3.google.com /cast/chromecast/home/wallpaper/collection-images?rt=b range None 200 None
+127.0.0.1:49344: POST https://clients3.google.com/cast/chromecast/home/wallpa…
+              << 200 OK 12.4k
+MITM POST clients3.google.com /cast/chromecast/home/wallpaper/collection-images?rt=b range None 200 None
+127.0.0.1:49344: POST https://clients3.google.com/cast/chromecast/home/wallpa…
+              << 200 OK 11.9k
+[20:31:37.811][127.0.0.1:49364] client connect
+[20:31:38.174][127.0.0.1:49364] server connect digitalassetlinks.googleapis.com:443 (172.217.112.4:443)
+[20:31:38.199][127.0.0.1:49376] client connect
+MITM POST clients3.google.com /cast/chromecast/home/wallpaper/collection-images?rt=b range None 200 None
+127.0.0.1:49344: POST https://clients3.google.com/cast/chromecast/home/wallpa…
+              << 200 OK 19.5k
+[20:31:38.662][127.0.0.1:49376] server connect digitalassetlinks.googleapis.com:443 (172.217.119.4:443)
+[20:31:38.704][127.0.0.1:49364] Client TLS handshake failed. The client does not trust the proxy's certificate for digitalassetlinks.googleapis.com (OpenSSL Error([('SSL routines', '', 'tls alert certificate unknown')]))
+[20:31:38.705][127.0.0.1:49364] client disconnect
+[20:31:38.705][127.0.0.1:49364] server disconnect digitalassetlinks.googleapis.com:443 (172.217.112.4:443)
+[20:31:38.768][127.0.0.1:49376] Client TLS handshake failed. The client does not trust the proxy's certificate for digitalassetlinks.googleapis.com (OpenSSL Error([('SSL routines', '', 'tls alert certificate unknown')]))
+[20:31:38.769][127.0.0.1:49376] client disconnect
+[20:31:38.769][127.0.0.1:49376] server disconnect digitalassetlinks.googleapis.com:443 (172.217.119.4:443)
+MITM POST clients3.google.com /cast/chromecast/home/wallpaper/collection-images?rt=b range None 200 None
+127.0.0.1:49344: POST https://clients3.google.com/cast/chromecast/home/wallpa…
+              << 200 OK 12.4k
+MITM POST clients3.google.com /cast/chromecast/home/wallpaper/collection-images?rt=b range None 200 None
+127.0.0.1:49344: POST https://clients3.google.com/cast/chromecast/home/wallpa…
+              << 200 OK 16.9k
+MITM POST clients3.google.com /cast/chromecast/home/wallpaper/collection-images?rt=b range None 200 None
+127.0.0.1:49344: POST https://clients3.google.com/cast/chromecast/home/wallpa…
+              << 200 OK 4.5k
+MITM POST clients3.google.com /cast/chromecast/home/wallpaper/collection-images?rt=b range None 200 None
+127.0.0.1:49344: POST https://clients3.google.com/cast/chromecast/home/wallpa…
+              << 200 OK 4.9k
+MITM POST clients3.google.com /cast/chromecast/home/wallpaper/collection-images?rt=b range None 200 None
+127.0.0.1:49344: POST https://clients3.google.com/cast/chromecast/home/wallpa…
+              << 200 OK 12.7k
+[20:31:39.430][127.0.0.1:49392] client connect
+[20:31:39.550][127.0.0.1:49392] server connect geller-pa.googleapis.com:443 (172.217.117.4:443)
+[20:31:39.684][127.0.0.1:49404] client connect
+[20:31:39.695][127.0.0.1:49404] server connect www.googleapis.com:443 (172.217.115.4:443)
+[20:31:39.713][127.0.0.1:49404] Client TLS handshake failed. The client does not trust the proxy's certificate for www.googleapis.com (OpenSSL Error([('SSL routines', '', 'tls alert certificate unknown')]))
+[20:31:39.713][127.0.0.1:49404] client disconnect
+[20:31:39.714][127.0.0.1:49404] server disconnect www.googleapis.com:443 (172.217.115.4:443)
+[20:31:39.731][127.0.0.1:49416] client connect
+[20:31:39.741][127.0.0.1:49416] server connect www.google.com:443 (142.251.153.119:443)
+[20:31:39.750][127.0.0.1:49392] Client TLS handshake failed. The client does not trust the proxy's certificate for geller-pa.googleapis.com (OpenSSL Error([('SSL routines', '', 'tls alert certificate unknown')]))
+[20:31:39.751][127.0.0.1:49392] client disconnect
+[20:31:39.751][127.0.0.1:49392] server disconnect geller-pa.googleapis.com:443 (172.217.117.4:443)
+[20:31:39.805][127.0.0.1:49420] client connect
+[20:31:39.817][127.0.0.1:49420] server connect geller-pa.googleapis.com:443 (172.217.118.4:443)
+[20:31:40.396][127.0.0.1:49420] Client TLS handshake failed. The client does not trust the proxy's certificate for geller-pa.googleapis.com (OpenSSL Error([('SSL routines', '', 'tls alert certificate unknown')]))
+[20:31:40.397][127.0.0.1:49420] client disconnect
+[20:31:40.397][127.0.0.1:49420] server disconnect geller-pa.googleapis.com:443 (172.217.118.4:443)
+[20:31:40.426][127.0.0.1:49434] client connect
+[20:31:40.464][127.0.0.1:49434] server connect geller-pa.googleapis.com:443 (172.217.119.4:443)
+[20:31:40.484][127.0.0.1:49434] Client TLS handshake failed. The client does not trust the proxy's certificate for geller-pa.googleapis.com (OpenSSL Error([('SSL routines', '', 'tls alert certificate unknown')]))
+[20:31:40.484][127.0.0.1:49434] client disconnect
+[20:31:40.484][127.0.0.1:49434] server disconnect geller-pa.googleapis.com:443 (172.217.119.4:443)
+[20:31:40.528][127.0.0.1:49416] Client TLS handshake failed. The client does not trust the proxy's certificate for www.google.com (OpenSSL Error([('SSL routines', '', 'tls alert certificate unknown')]))
+[20:31:40.529][127.0.0.1:49416] client disconnect
+[20:31:40.529][127.0.0.1:49416] server disconnect www.google.com:443 (142.251.153.119:443)
+[20:31:40.613][127.0.0.1:49438] client connect
+[20:31:40.628][127.0.0.1:49438] server connect geller-pa.googleapis.com:443 (172.217.114.4:443)
+[20:31:41.217][127.0.0.1:49438] Client TLS handshake failed. The client does not trust the proxy's certificate for geller-pa.googleapis.com (OpenSSL Error([('SSL routines', '', 'tls alert certificate unknown')]))
+[20:31:41.218][127.0.0.1:49438] client disconnect
+[20:31:41.218][127.0.0.1:49438] server disconnect geller-pa.googleapis.com:443 (172.217.114.4:443)
+[20:31:41.411][127.0.0.1:49440] client connect
+[20:31:41.420][127.0.0.1:49440] server connect raw.githubusercontent.com:443 (185.199.110.133:443)
+MITM GET raw.githubusercontent.com /KarlAgathon/SignumPDF-updates/main/stable.json range None 200 3792
+127.0.0.1:49440: GET https://raw.githubusercontent.com/KarlAgathon/SignumPDF…
+              << 200 OK 3.7k
+[20:31:41.644][127.0.0.1:49448] client connect
+[20:31:41.724][127.0.0.1:49448] server connect digitalassetlinks.googleapis.com:443 (172.217.113.4:443)
+[20:31:41.755][127.0.0.1:49448] Client TLS handshake failed. The client does not trust the proxy's certificate for digitalassetlinks.googleapis.com (OpenSSL Error([('SSL routines', '', 'tls alert certificate unknown')]))
+[20:31:41.756][127.0.0.1:49448] client disconnect
+[20:31:41.756][127.0.0.1:49448] server disconnect digitalassetlinks.googleapis.com:443 (172.217.113.4:443)
+[20:31:41.958][127.0.0.1:49464] client connect
+[20:31:41.969][127.0.0.1:49464] server connect digitalassetlinks.googleapis.com:443 (172.217.117.4:443)
+[20:31:42.024][127.0.0.1:49476] client connect
+[20:31:42.032][127.0.0.1:49464] Client TLS handshake failed. The client does not trust the proxy's certificate for digitalassetlinks.googleapis.com (OpenSSL Error([('SSL routines', '', 'tls alert certificate unknown')]))
+[20:31:42.032][127.0.0.1:49464] client disconnect
+[20:31:42.033][127.0.0.1:49464] server disconnect digitalassetlinks.googleapis.com:443 (172.217.117.4:443)
+[20:31:42.036][127.0.0.1:49476] server connect www.googleapis.com:443 (172.217.114.4:443)
+[20:31:42.068][127.0.0.1:49476] Client TLS handshake failed. The client does not trust the proxy's certificate for www.googleapis.com (OpenSSL Error([('SSL routines', '', 'tls alert certificate unknown')]))
+[20:31:42.069][127.0.0.1:49476] client disconnect
+[20:31:42.069][127.0.0.1:49476] server disconnect www.googleapis.com:443 (172.217.114.4:443)
+[20:31:42.477][127.0.0.1:49492] client connect
+[20:31:42.485][127.0.0.1:49492] server connect digitalassetlinks.googleapis.com:443 (172.217.117.4:443)
+[20:31:42.492][127.0.0.1:49504] client connect
+[20:31:42.500][127.0.0.1:49504] server connect www.googleapis.com:443 (172.217.112.4:443)
+[20:31:42.515][127.0.0.1:49508] client connect
+[20:31:42.516][127.0.0.1:49504] Client TLS handshake failed. The client does not trust the proxy's certificate for www.googleapis.com (OpenSSL Error([('SSL routines', '', 'tls alert certificate unknown')]))
+[20:31:42.521][127.0.0.1:49504] client disconnect
+[20:31:42.521][127.0.0.1:49504] server disconnect www.googleapis.com:443 (172.217.112.4:443)
+[20:31:42.525][127.0.0.1:49508] server connect www.googleapis.com:443 (172.217.117.4:443)
+[20:31:42.546][127.0.0.1:49508] Client TLS handshake failed. The client does not trust the proxy's certificate for www.googleapis.com (OpenSSL Error([('SSL routines', '', 'tls alert certificate unknown')]))
+[20:31:42.547][127.0.0.1:49508] client disconnect
+[20:31:42.548][127.0.0.1:49508] server disconnect www.googleapis.com:443 (172.217.117.4:443)
+[20:31:42.567][127.0.0.1:49492] Client TLS handshake failed. The client does not trust the proxy's certificate for digitalassetlinks.googleapis.com (OpenSSL Error([('SSL routines', '', 'tls alert certificate unknown')]))
+[20:31:42.568][127.0.0.1:49492] client disconnect
+[20:31:42.568][127.0.0.1:49492] server disconnect digitalassetlinks.googleapis.com:443 (172.217.117.4:443)
+[20:31:42.579][127.0.0.1:34392] client connect
+[20:31:42.587][127.0.0.1:34392] server connect www.googleapis.com:443 (172.217.115.4:443)
+[20:31:42.606][127.0.0.1:34392] Client TLS handshake failed. The client does not trust the proxy's certificate for www.googleapis.com (OpenSSL Error([('SSL routines', '', 'tls alert certificate unknown')]))
+[20:31:42.607][127.0.0.1:34392] client disconnect
+[20:31:42.608][127.0.0.1:34392] server disconnect www.googleapis.com:443 (172.217.115.4:443)
+[20:31:42.958][127.0.0.1:34406] client connect
+[20:31:43.017][127.0.0.1:34410] client connect
+[20:31:43.228][127.0.0.1:34420] client connect
+[20:31:43.288][127.0.0.1:34426] client connect
+[20:31:43.302][127.0.0.1:34438] client connect
+[20:31:43.711][127.0.0.1:34450] client connect
+[20:31:43.716][127.0.0.1:34456] client connect
+[20:31:43.986][127.0.0.1:34464] client connect
+[20:31:44.017][127.0.0.1:34426] server connect android.googleapis.com:443 (172.217.118.4:443)
+[20:31:44.024][127.0.0.1:34410] server connect android.googleapis.com:443 (172.217.112.4:443)
+[20:31:44.025][127.0.0.1:34420] server connect fonts.gstatic.com:443 (142.251.34.67:443)
+[20:31:44.025][127.0.0.1:34406] server connect fonts.gstatic.com:443 (142.251.34.67:443)
+[20:31:44.051][127.0.0.1:34438] server connect gmscompliance-pa.googleapis.com:443 (172.217.117.4:443)
+[20:31:44.070][127.0.0.1:34426] Client TLS handshake failed. The client does not trust the proxy's certificate for android.googleapis.com (OpenSSL Error([('SSL routines', '', 'tls alert certificate unknown')]))
+[20:31:44.088][127.0.0.1:34426] client disconnect
+[20:31:44.088][127.0.0.1:34410] Client TLS handshake failed. The client does not trust the proxy's certificate for android.googleapis.com (OpenSSL Error([('SSL routines', '', 'tls alert certificate unknown')]))
+[20:31:44.089][127.0.0.1:34426] server disconnect android.googleapis.com:443 (172.217.118.4:443)
+[20:31:44.089][127.0.0.1:34464] server connect gmscompliance-pa.googleapis.com:443 (172.217.112.4:443)
+[20:31:44.097][127.0.0.1:34420] Client TLS handshake failed. The client does not trust the proxy's certificate for fonts.gstatic.com (OpenSSL Error([('SSL routines', '', 'tls alert certificate unknown')]))
+[20:31:44.098][127.0.0.1:34410] client disconnect
+[20:31:44.106][127.0.0.1:34410] server disconnect android.googleapis.com:443 (172.217.112.4:443)
+[20:31:44.106][127.0.0.1:34420] client disconnect
+[20:31:44.107][127.0.0.1:34420] server disconnect fonts.gstatic.com:443 (142.251.34.67:443)
+[20:31:44.112][127.0.0.1:34406] Client TLS handshake failed. The client does not trust the proxy's certificate for fonts.gstatic.com (OpenSSL Error([('SSL routines', '', 'tls alert certificate unknown')]))
+[20:31:44.113][127.0.0.1:34406] client disconnect
+[20:31:44.113][127.0.0.1:34406] server disconnect fonts.gstatic.com:443 (142.251.34.67:443)
+[20:31:44.183][127.0.0.1:34456] server connect geller-pa.googleapis.com:443 (172.217.118.4:443)
+[20:31:44.184][127.0.0.1:34450] server connect digitalassetlinks.googleapis.com:443 (172.217.117.4:443)
+[20:31:44.204][127.0.0.1:34464] Client TLS handshake failed. The client does not trust the proxy's certificate for gmscompliance-pa.googleapis.com (OpenSSL Error([('SSL routines', '', 'tls alert certificate unknown')]))
+[20:31:44.208][127.0.0.1:34464] client disconnect
+[20:31:44.208][127.0.0.1:34464] server disconnect gmscompliance-pa.googleapis.com:443 (172.217.112.4:443)
+[20:31:44.242][127.0.0.1:34450] Client TLS handshake failed. The client does not trust the proxy's certificate for digitalassetlinks.googleapis.com (OpenSSL Error([('SSL routines', '', 'tls alert certificate unknown')]))
+[20:31:44.243][127.0.0.1:34450] client disconnect
+[20:31:44.245][127.0.0.1:34450] server disconnect digitalassetlinks.googleapis.com:443 (172.217.117.4:443)
+[20:31:44.252][127.0.0.1:34456] Client TLS handshake failed. The client does not trust the proxy's certificate for geller-pa.googleapis.com (OpenSSL Error([('SSL routines', '', 'tls alert certificate unknown')]))
+[20:31:44.253][127.0.0.1:34456] client disconnect
+[20:31:44.253][127.0.0.1:34456] server disconnect geller-pa.googleapis.com:443 (172.217.118.4:443)
+[20:31:44.294][127.0.0.1:34438] Client TLS handshake failed. The client does not trust the proxy's certificate for gmscompliance-pa.googleapis.com (OpenSSL Error([('SSL routines', '', 'tls alert certificate unknown')]))
+[20:31:44.295][127.0.0.1:34438] client disconnect
+[20:31:44.295][127.0.0.1:34438] server disconnect gmscompliance-pa.googleapis.com:443 (172.217.117.4:443)
+[20:31:44.681][127.0.0.1:34470] client connect
+[20:31:44.700][127.0.0.1:34470] server connect android.googleapis.com:443 (172.217.118.4:443)
+[20:31:44.784][127.0.0.1:34474] client connect
+[20:31:44.786][127.0.0.1:34480] client connect
+[20:31:44.794][127.0.0.1:34480] server connect www.googleapis.com:443 (172.217.112.4:443)
+[20:31:44.808][127.0.0.1:34480] Client TLS handshake failed. The client does not trust the proxy's certificate for www.googleapis.com (OpenSSL Error([('SSL routines', '', 'tls alert certificate unknown')]))
+[20:31:44.815][127.0.0.1:34480] client disconnect
+[20:31:44.815][127.0.0.1:34480] server disconnect www.googleapis.com:443 (172.217.112.4:443)
+[20:31:44.815][127.0.0.1:34474] server connect gmscompliance-pa.googleapis.com:443 (172.217.112.4:443)
+[20:31:44.884][127.0.0.1:34470] Client TLS handshake failed. The client does not trust the proxy's certificate for android.googleapis.com (OpenSSL Error([('SSL routines', '', 'tls alert certificate unknown')]))
+[20:31:44.886][127.0.0.1:34470] client disconnect
+[20:31:44.887][127.0.0.1:34470] server disconnect android.googleapis.com:443 (172.217.118.4:443)
+[20:31:44.931][127.0.0.1:34474] Client TLS handshake failed. The client does not trust the proxy's certificate for gmscompliance-pa.googleapis.com (OpenSSL Error([('SSL routines', '', 'tls alert certificate unknown')]))
+[20:31:44.932][127.0.0.1:34474] client disconnect
+[20:31:44.932][127.0.0.1:34474] server disconnect gmscompliance-pa.googleapis.com:443 (172.217.112.4:443)
+[20:31:45.387][127.0.0.1:34492] client connect
+[20:31:45.394][127.0.0.1:34492] server connect www.googleapis.com:443 (172.217.114.4:443)
+[20:31:45.413][127.0.0.1:34492] Client TLS handshake failed. The client does not trust the proxy's certificate for www.googleapis.com (OpenSSL Error([('SSL routines', '', 'tls alert certificate unknown')]))
+[20:31:45.413][127.0.0.1:34492] client disconnect
+[20:31:45.414][127.0.0.1:34492] server disconnect www.googleapis.com:443 (172.217.114.4:443)
+[20:31:45.465][127.0.0.1:34508] client connect
+[20:31:45.476][127.0.0.1:34508] server connect www.gstatic.com:443 (142.251.153.120:443)
+[20:31:45.502][127.0.0.1:34508] Client TLS handshake failed. The client does not trust the proxy's certificate for www.gstatic.com (OpenSSL Error([('SSL routines', '', 'tls alert certificate unknown')]))
+[20:31:45.502][127.0.0.1:34508] client disconnect
+[20:31:45.503][127.0.0.1:34508] server disconnect www.gstatic.com:443 (142.251.153.120:443)
+[20:31:45.691][127.0.0.1:34510] client connect
+[20:31:45.700][127.0.0.1:34510] server connect www.gstatic.com:443 (142.251.150.120:443)
+[20:31:45.715][127.0.0.1:34510] Client TLS handshake failed. The client does not trust the proxy's certificate for www.gstatic.com (OpenSSL Error([('SSL routines', '', 'tls alert certificate unknown')]))
+[20:31:45.716][127.0.0.1:34510] client disconnect
+[20:31:45.719][127.0.0.1:34510] server disconnect www.gstatic.com:443 (142.251.150.120:443)
+[20:31:46.229][127.0.0.1:34512] client connect
+[20:31:46.250][127.0.0.1:34512] server connect gmscompliance-pa.googleapis.com:443 (172.217.119.4:443)
+[20:31:46.441][127.0.0.1:34512] Client TLS handshake failed. The client does not trust the proxy's certificate for gmscompliance-pa.googleapis.com (OpenSSL Error([('SSL routines', '', 'tls alert certificate unknown')]))
+[20:31:46.442][127.0.0.1:34512] client disconnect
+[20:31:46.442][127.0.0.1:34512] server disconnect gmscompliance-pa.googleapis.com:443 (172.217.119.4:443)
+[20:31:46.473][127.0.0.1:34528] client connect
+[20:31:46.491][127.0.0.1:34528] server connect digitalassetlinks.googleapis.com:443 (172.217.112.4:443)
+[20:31:46.521][127.0.0.1:34536] client connect
+[20:31:46.530][127.0.0.1:34536] server connect www.googleapis.com:443 (172.217.112.4:443)
+[20:31:46.550][127.0.0.1:34528] Client TLS handshake failed. The client does not trust the proxy's certificate for digitalassetlinks.googleapis.com (OpenSSL Error([('SSL routines', '', 'tls alert certificate unknown')]))
+[20:31:46.551][127.0.0.1:34536] Client TLS handshake failed. The client does not trust the proxy's certificate for www.googleapis.com (OpenSSL Error([('SSL routines', '', 'tls alert certificate unknown')]))
+[20:31:46.554][127.0.0.1:34528] client disconnect
+[20:31:46.554][127.0.0.1:34528] server disconnect digitalassetlinks.googleapis.com:443 (172.217.112.4:443)
+[20:31:46.554][127.0.0.1:34536] client disconnect
+[20:31:46.555][127.0.0.1:34536] server disconnect www.googleapis.com:443 (172.217.112.4:443)
+[20:31:46.567][127.0.0.1:34544] client connect
+[20:31:46.589][127.0.0.1:34544] server connect firebaseinstallations.googleapis.com:443 (172.217.116.4:443)
+MITM POST firebaseinstallations.googleapis.com /v1/projects/android-safety/installations range None 200 None
+127.0.0.1:34544: POST https://firebaseinstallations.googleapis.com/v1/project…
+              << 200 OK 501b
+[20:31:46.849][127.0.0.1:34550] client connect
+[20:31:46.862][127.0.0.1:34550] server connect geller-pa.googleapis.com:443 (172.217.117.4:443)
+[20:31:46.874][127.0.0.1:34554] client connect
+[20:31:46.877][127.0.0.1:34558] client connect
+[20:31:46.886][127.0.0.1:34558] server connect geller-pa.googleapis.com:443 (172.217.113.4:443)
+[20:31:46.892][127.0.0.1:34554] server connect fonts.gstatic.com:443 (142.251.34.67:443)
+[20:31:46.931][127.0.0.1:34554] Client TLS handshake failed. The client does not trust the proxy's certificate for fonts.gstatic.com (OpenSSL Error([('SSL routines', '', 'tls alert certificate unknown')]))
+[20:31:46.938][127.0.0.1:34554] client disconnect
+[20:31:46.938][127.0.0.1:34554] server disconnect fonts.gstatic.com:443 (142.251.34.67:443)
+[20:31:46.971][127.0.0.1:34568] client connect
+[20:31:46.981][127.0.0.1:34568] server connect geller-pa.googleapis.com:443 (172.217.116.4:443)
+[20:31:47.130][127.0.0.1:34558] Client TLS handshake failed. The client does not trust the proxy's certificate for geller-pa.googleapis.com (OpenSSL Error([('SSL routines', '', 'tls alert certificate unknown')]))
+[20:31:47.131][127.0.0.1:34558] client disconnect
+[20:31:47.132][127.0.0.1:34558] server disconnect geller-pa.googleapis.com:443 (172.217.113.4:443)
+[20:31:47.136][127.0.0.1:34568] Client TLS handshake failed. The client does not trust the proxy's certificate for geller-pa.googleapis.com (OpenSSL Error([('SSL routines', '', 'tls alert certificate unknown')]))
+[20:31:47.136][127.0.0.1:34568] client disconnect
+[20:31:47.137][127.0.0.1:34568] server disconnect geller-pa.googleapis.com:443 (172.217.116.4:443)
+[20:31:47.142][127.0.0.1:34550] Client TLS handshake failed. The client does not trust the proxy's certificate for geller-pa.googleapis.com (OpenSSL Error([('SSL routines', '', 'tls alert certificate unknown')]))
+[20:31:47.143][127.0.0.1:34550] client disconnect
+[20:31:47.143][127.0.0.1:34550] server disconnect geller-pa.googleapis.com:443 (172.217.117.4:443)
+[20:31:47.149][127.0.0.1:34578] client connect
+[20:31:47.156][127.0.0.1:34578] server connect geller-pa.googleapis.com:443 (172.217.113.4:443)
+[20:31:47.194][127.0.0.1:34578] Client TLS handshake failed. The client does not trust the proxy's certificate for geller-pa.googleapis.com (OpenSSL Error([('SSL routines', '', 'tls alert certificate unknown')]))
+[20:31:47.195][127.0.0.1:34578] client disconnect
+[20:31:47.195][127.0.0.1:34578] server disconnect geller-pa.googleapis.com:443 (172.217.113.4:443)
+[20:31:47.207][127.0.0.1:34592] client connect
+[20:31:47.217][127.0.0.1:34592] server connect www.googleapis.com:443 (172.217.116.4:443)
+[20:31:47.249][127.0.0.1:34592] Client TLS handshake failed. The client does not trust the proxy's certificate for www.googleapis.com (OpenSSL Error([('SSL routines', '', 'tls alert certificate unknown')]))
+[20:31:47.250][127.0.0.1:34592] client disconnect
+[20:31:47.251][127.0.0.1:34592] server disconnect www.googleapis.com:443 (172.217.116.4:443)
+[20:31:47.267][127.0.0.1:34596] client connect
+[20:31:47.277][127.0.0.1:34596] server connect www.gstatic.com:443 (142.251.152.120:443)
+[20:31:47.296][127.0.0.1:34596] Client TLS handshake failed. The client does not trust the proxy's certificate for www.gstatic.com (OpenSSL Error([('SSL routines', '', 'tls alert certificate unknown')]))
+[20:31:47.297][127.0.0.1:34596] client disconnect
+[20:31:47.298][127.0.0.1:34596] server disconnect www.gstatic.com:443 (142.251.152.120:443)
+[20:31:47.428][127.0.0.1:34610] client connect
+[20:31:47.437][127.0.0.1:34610] server connect firebaseinstallations.googleapis.com:443 (172.217.119.4:443)
+MITM POST firebaseinstallations.googleapis.com /v1/projects/zillatest-20296/installations range None 200 None
+127.0.0.1:34610: POST https://firebaseinstallations.googleapis.com/v1/project…
+              << 200 OK 498b
+[20:31:47.810][127.0.0.1:34624] client connect
+[20:31:47.818][127.0.0.1:34624] server connect www.googleapis.com:443 (172.217.113.4:443)
+[20:31:47.835][127.0.0.1:34624] Client TLS handshake failed. The client does not trust the proxy's certificate for www.googleapis.com (OpenSSL Error([('SSL routines', '', 'tls alert certificate unknown')]))
+[20:31:47.836][127.0.0.1:34624] client disconnect
+[20:31:47.836][127.0.0.1:34624] server disconnect www.googleapis.com:443 (172.217.113.4:443)
+[20:31:48.518][127.0.0.1:34628] client connect
+[20:31:48.524][127.0.0.1:34628] server connect gmscompliance-pa.googleapis.com:443 (172.217.119.4:443)
+[20:31:48.576][127.0.0.1:34628] Client TLS handshake failed. The client does not trust the proxy's certificate for gmscompliance-pa.googleapis.com (OpenSSL Error([('SSL routines', '', 'tls alert certificate unknown')]))
+[20:31:48.577][127.0.0.1:34628] client disconnect
+[20:31:48.579][127.0.0.1:34628] server disconnect gmscompliance-pa.googleapis.com:443 (172.217.119.4:443)
+[20:31:48.971][127.0.0.1:34644] client connect
+[20:31:48.985][127.0.0.1:34644] server connect digitalassetlinks.googleapis.com:443 (172.217.118.4:443)
+[20:31:49.021][127.0.0.1:34644] Client TLS handshake failed. The client does not trust the proxy's certificate for digitalassetlinks.googleapis.com (OpenSSL Error([('SSL routines', '', 'tls alert certificate unknown')]))
+[20:31:49.021][127.0.0.1:34644] client disconnect
+[20:31:49.022][127.0.0.1:34644] server disconnect digitalassetlinks.googleapis.com:443 (172.217.118.4:443)
+[20:31:49.150][127.0.0.1:34656] client connect
+[20:31:49.152][127.0.0.1:34664] client connect
+[20:31:49.175][127.0.0.1:34668] client connect
+[20:31:49.184][127.0.0.1:34668] server connect www.googleapis.com:443 (172.217.118.4:443)
+[20:31:49.202][127.0.0.1:34664] server connect pagead2.googlesyndication.com:443 (142.251.154.155:443)
+[20:31:49.205][127.0.0.1:34656] server connect pagead2.googlesyndication.com:443 (142.251.154.155:443)
+[20:31:49.209][127.0.0.1:34668] Client TLS handshake failed. The client does not trust the proxy's certificate for www.googleapis.com (OpenSSL Error([('SSL routines', '', 'tls alert certificate unknown')]))
+[20:31:49.210][127.0.0.1:34668] client disconnect
+[20:31:49.210][127.0.0.1:34668] server disconnect www.googleapis.com:443 (172.217.118.4:443)
+[20:31:49.291][127.0.0.1:34656] Client TLS handshake failed. The client does not trust the proxy's certificate for pagead2.googlesyndication.com (OpenSSL Error([('SSL routines', '', 'tls alert certificate unknown')]))
+[20:31:49.296][127.0.0.1:34656] client disconnect
+[20:31:49.297][127.0.0.1:34656] server disconnect pagead2.googlesyndication.com:443 (142.251.154.155:443)
+[20:31:49.299][127.0.0.1:34664] Client TLS handshake failed. The client does not trust the proxy's certificate for pagead2.googlesyndication.com (OpenSSL Error([('SSL routines', '', 'tls alert certificate unknown')]))
+[20:31:49.300][127.0.0.1:34664] client disconnect
+[20:31:49.301][127.0.0.1:34664] server disconnect pagead2.googlesyndication.com:443 (142.251.154.155:443)
+[20:31:49.348][127.0.0.1:34680] client connect
+[20:31:49.363][127.0.0.1:34680] server connect www.googleapis.com:443 (172.217.113.4:443)
+[20:31:49.385][127.0.0.1:34680] Client TLS handshake failed. The client does not trust the proxy's certificate for www.googleapis.com (OpenSSL Error([('SSL routines', '', 'tls alert certificate unknown')]))
+[20:31:49.386][127.0.0.1:34680] client disconnect
+[20:31:49.387][127.0.0.1:34680] server disconnect www.googleapis.com:443 (172.217.113.4:443)
+[20:31:49.403][127.0.0.1:34694] client connect
+[20:31:49.410][127.0.0.1:34694] server connect digitalassetlinks.googleapis.com:443 (172.217.112.4:443)
+[20:31:49.427][127.0.0.1:34694] Client TLS handshake failed. The client does not trust the proxy's certificate for digitalassetlinks.googleapis.com (OpenSSL Error([('SSL routines', '', 'tls alert certificate unknown')]))
+[20:31:49.427][127.0.0.1:34694] client disconnect
+[20:31:49.428][127.0.0.1:34694] server disconnect digitalassetlinks.googleapis.com:443 (172.217.112.4:443)
+[20:31:49.568][127.0.0.1:34702] client connect
+[20:31:49.574][127.0.0.1:34702] server connect www.googleapis.com:443 (172.217.112.4:443)
+[20:31:49.593][127.0.0.1:34702] Client TLS handshake failed. The client does not trust the proxy's certificate for www.googleapis.com (OpenSSL Error([('SSL routines', '', 'tls alert certificate unknown')]))
+[20:31:49.594][127.0.0.1:34702] client disconnect
+[20:31:49.594][127.0.0.1:34702] server disconnect www.googleapis.com:443 (172.217.112.4:443)
+[20:31:49.762][127.0.0.1:34714] client connect
+[20:31:49.779][127.0.0.1:34714] server connect digitalassetlinks.googleapis.com:443 (172.217.119.4:443)
+[20:31:49.799][127.0.0.1:34714] Client TLS handshake failed. The client does not trust the proxy's certificate for digitalassetlinks.googleapis.com (OpenSSL Error([('SSL routines', '', 'tls alert certificate unknown')]))
+[20:31:49.799][127.0.0.1:34714] client disconnect
+[20:31:49.800][127.0.0.1:34714] server disconnect digitalassetlinks.googleapis.com:443 (172.217.119.4:443)
+[20:31:50.156][127.0.0.1:34720] client connect
+[20:31:50.162][127.0.0.1:34720] server connect digitalassetlinks.googleapis.com:443 (172.217.115.4:443)
+[20:31:50.186][127.0.0.1:34720] Client TLS handshake failed. The client does not trust the proxy's certificate for digitalassetlinks.googleapis.com (OpenSSL Error([('SSL routines', '', 'tls alert certificate unknown')]))
+[20:31:50.188][127.0.0.1:34720] client disconnect
+[20:31:50.189][127.0.0.1:34720] server disconnect digitalassetlinks.googleapis.com:443 (172.217.115.4:443)
+[20:31:50.249][127.0.0.1:34732] client connect
+[20:31:50.259][127.0.0.1:34732] server connect www.googleapis.com:443 (172.217.117.4:443)
+[20:31:50.271][127.0.0.1:34732] Client TLS handshake failed. The client does not trust the proxy's certificate for www.googleapis.com (OpenSSL Error([('SSL routines', '', 'tls alert certificate unknown')]))
+[20:31:50.271][127.0.0.1:34732] client disconnect
+[20:31:50.271][127.0.0.1:34732] server disconnect www.googleapis.com:443 (172.217.117.4:443)
+[20:31:50.879][127.0.0.1:34746] client connect
+[20:31:50.889][127.0.0.1:34746] server connect www.googleapis.com:443 (172.217.112.4:443)
+[20:31:50.906][127.0.0.1:34746] Client TLS handshake failed. The client does not trust the proxy's certificate for www.googleapis.com (OpenSSL Error([('SSL routines', '', 'tls alert certificate unknown')]))
+[20:31:50.906][127.0.0.1:34746] client disconnect
+[20:31:50.907][127.0.0.1:34746] server disconnect www.googleapis.com:443 (172.217.112.4:443)
+[20:31:51.301][127.0.0.1:34748] client connect
+[20:31:51.310][127.0.0.1:34748] server connect digitalassetlinks.googleapis.com:443 (172.217.118.4:443)
+[20:31:51.325][127.0.0.1:34748] Client TLS handshake failed. The client does not trust the proxy's certificate for digitalassetlinks.googleapis.com (OpenSSL Error([('SSL routines', '', 'tls alert certificate unknown')]))
+[20:31:51.326][127.0.0.1:34748] client disconnect
+[20:31:51.326][127.0.0.1:34748] server disconnect digitalassetlinks.googleapis.com:443 (172.217.118.4:443)
+[20:31:51.388][127.0.0.1:34760] client connect
+[20:31:51.398][127.0.0.1:34768] client connect
+[20:31:51.406][127.0.0.1:34760] server connect connectivitycheck.gstatic.com:80 (142.251.150.120:80)
+MITM GET connectivitycheck.gstatic.com /generate_204 range None 204 0
+127.0.0.1:34760: GET http://connectivitycheck.gstatic.com/generate_204
+              << 204 No Content 0b
+[20:31:51.414][127.0.0.1:34768] server connect www.google.com:443 (142.251.154.119:443)
+[20:31:51.415][127.0.0.1:34760] server disconnect connectivitycheck.gstatic.com:80 (142.251.150.120:80)
+[20:31:51.416][127.0.0.1:34760] client disconnect
+[20:31:51.434][127.0.0.1:34768] Client TLS handshake failed. The client does not trust the proxy's certificate for www.google.com (OpenSSL Error([('SSL routines', '', 'tls alert certificate unknown')]))
+[20:31:51.434][127.0.0.1:34768] client disconnect
+[20:31:51.436][127.0.0.1:34768] server disconnect www.google.com:443 (142.251.154.119:443)
+[20:31:51.436][127.0.0.1:34784] client connect
+[20:31:51.444][127.0.0.1:34784] server connect play.googleapis.com:80 (172.217.114.4:80)
+MITM GET play.googleapis.com /generate_204 range None 204 0
+127.0.0.1:34784: GET http://play.googleapis.com/generate_204
+              << 204 No Content 0b
+[20:31:51.449][127.0.0.1:34784] server disconnect play.googleapis.com:80 (172.217.114.4:80)
+[20:31:51.449][127.0.0.1:34784] client disconnect
+[20:31:52.594][127.0.0.1:35450] client connect
+[20:31:52.604][127.0.0.1:35450] server connect gmscompliance-pa.googleapis.com:443 (172.217.115.4:443)
+[20:31:52.617][127.0.0.1:35450] Client TLS handshake failed. The client does not trust the proxy's certificate for gmscompliance-pa.googleapis.com (OpenSSL Error([('SSL routines', '', 'tls alert certificate unknown')]))
+[20:31:52.618][127.0.0.1:35450] client disconnect
+[20:31:52.618][127.0.0.1:35450] server disconnect gmscompliance-pa.googleapis.com:443 (172.217.115.4:443)
+[20:31:52.630][127.0.0.1:35458] client connect
+[20:31:52.641][127.0.0.1:35458] server connect gmscompliance-pa.googleapis.com:443 (172.217.116.4:443)
+[20:31:52.662][127.0.0.1:35458] Client TLS handshake failed. The client does not trust the proxy's certificate for gmscompliance-pa.googleapis.com (OpenSSL Error([('SSL routines', '', 'tls alert certificate unknown')]))
+[20:31:52.664][127.0.0.1:35458] client disconnect
+[20:31:52.665][127.0.0.1:35458] server disconnect gmscompliance-pa.googleapis.com:443 (172.217.116.4:443)
+[20:31:52.996][127.0.0.1:35466] client connect
+[20:31:53.002][127.0.0.1:35466] server connect digitalassetlinks.googleapis.com:443 (172.217.118.4:443)
+[20:31:53.015][127.0.0.1:35466] Client TLS handshake failed. The client does not trust the proxy's certificate for digitalassetlinks.googleapis.com (OpenSSL Error([('SSL routines', '', 'tls alert certificate unknown')]))
+[20:31:53.015][127.0.0.1:35466] client disconnect
+[20:31:53.016][127.0.0.1:35466] server disconnect digitalassetlinks.googleapis.com:443 (172.217.118.4:443)
+[20:31:53.137][127.0.0.1:35476] client connect
+[20:31:53.143][127.0.0.1:35476] server connect www.google.com:443 (142.251.155.119:443)
+[20:31:53.156][127.0.0.1:35476] Client TLS handshake failed. The client does not trust the proxy's certificate for www.google.com (OpenSSL Error([('SSL routines', '', 'tls alert certificate unknown')]))
+[20:31:53.157][127.0.0.1:35476] client disconnect
+[20:31:53.157][127.0.0.1:35476] server disconnect www.google.com:443 (142.251.155.119:443)
+[20:31:54.548][127.0.0.1:35492] client connect
+[20:31:54.554][127.0.0.1:35502] client connect
+[20:31:54.555][127.0.0.1:35492] server connect www.google.com:443 (142.251.152.119:443)
+[20:31:54.562][127.0.0.1:35502] server connect www.google.com:443 (142.251.155.119:443)
+[20:31:54.562][127.0.0.1:35492] Client TLS handshake failed. The client does not trust the proxy's certificate for www.google.com (OpenSSL Error([('SSL routines', '', 'tls alert certificate unknown')]))
+[20:31:54.563][127.0.0.1:35492] client disconnect
+[20:31:54.564][127.0.0.1:35492] server disconnect www.google.com:443 (142.251.152.119:443)
+[20:31:54.571][127.0.0.1:35502] Client TLS handshake failed. The client does not trust the proxy's certificate for www.google.com (OpenSSL Error([('SSL routines', '', 'tls alert certificate unknown')]))
+[20:31:54.572][127.0.0.1:35502] client disconnect
+[20:31:54.572][127.0.0.1:35502] server disconnect www.google.com:443 (142.251.155.119:443)
+[20:31:55.932][127.0.0.1:35506] client connect
+[20:31:55.947][127.0.0.1:35506] server connect digitalassetlinks.googleapis.com:443 (172.217.114.4:443)
+[20:31:55.961][127.0.0.1:35506] Client TLS handshake failed. The client does not trust the proxy's certificate for digitalassetlinks.googleapis.com (OpenSSL Error([('SSL routines', '', 'tls alert certificate unknown')]))
+[20:31:55.961][127.0.0.1:35506] client disconnect
+[20:31:55.962][127.0.0.1:35506] server disconnect digitalassetlinks.googleapis.com:443 (172.217.114.4:443)
+[20:31:56.959][127.0.0.1:35512] client connect
+[20:31:56.970][127.0.0.1:35512] server connect www.gstatic.com:443 (142.251.152.120:443)
+[20:31:56.997][127.0.0.1:35512] Client TLS handshake failed. The client does not trust the proxy's certificate for www.gstatic.com (OpenSSL Error([('SSL routines', '', 'tls alert certificate unknown')]))
+[20:31:56.998][127.0.0.1:35512] client disconnect
+[20:31:56.998][127.0.0.1:35512] server disconnect www.gstatic.com:443 (142.251.152.120:443)
+[20:31:57.269][127.0.0.1:35514] client connect
+[20:31:57.275][127.0.0.1:35514] server connect digitalassetlinks.googleapis.com:443 (172.217.119.4:443)
+[20:31:57.289][127.0.0.1:35514] Client TLS handshake failed. The client does not trust the proxy's certificate for digitalassetlinks.googleapis.com (OpenSSL Error([('SSL routines', '', 'tls alert certificate unknown')]))
+[20:31:57.289][127.0.0.1:35514] client disconnect
+[20:31:57.289][127.0.0.1:35514] server disconnect digitalassetlinks.googleapis.com:443 (172.217.119.4:443)
+[20:31:58.165][127.0.0.1:35520] client connect
+[20:31:58.171][127.0.0.1:35520] server connect digitalassetlinks.googleapis.com:443 (172.217.113.4:443)
+[20:31:58.182][127.0.0.1:35520] Client TLS handshake failed. The client does not trust the proxy's certificate for digitalassetlinks.googleapis.com (OpenSSL Error([('SSL routines', '', 'tls alert certificate unknown')]))
+[20:31:58.183][127.0.0.1:35520] client disconnect
+[20:31:58.183][127.0.0.1:35520] server disconnect digitalassetlinks.googleapis.com:443 (172.217.113.4:443)
+[20:31:59.604][127.0.0.1:35530] client connect
+[20:31:59.610][127.0.0.1:35530] server connect digitalassetlinks.googleapis.com:443 (172.217.113.4:443)
+[20:31:59.618][127.0.0.1:35530] Client TLS handshake failed. The client does not trust the proxy's certificate for digitalassetlinks.googleapis.com (OpenSSL Error([('SSL routines', '', 'tls alert certificate unknown')]))
+[20:31:59.619][127.0.0.1:35530] client disconnect
+[20:31:59.619][127.0.0.1:35530] server disconnect digitalassetlinks.googleapis.com:443 (172.217.113.4:443)
+[20:32:00.283][127.0.0.1:35546] client connect
+[20:32:00.288][127.0.0.1:35546] server connect gmscompliance-pa.googleapis.com:443 (172.217.118.4:443)
+[20:32:00.296][127.0.0.1:35546] Client TLS handshake failed. The client does not trust the proxy's certificate for gmscompliance-pa.googleapis.com (OpenSSL Error([('SSL routines', '', 'tls alert certificate unknown')]))
+[20:32:00.297][127.0.0.1:35546] client disconnect
+[20:32:00.297][127.0.0.1:35546] server disconnect gmscompliance-pa.googleapis.com:443 (172.217.118.4:443)
+[20:32:01.923][127.0.0.1:49454] client disconnect
+[20:32:01.924][127.0.0.1:49454] server disconnect remoteprovisioning.googleapis.com:443 (172.217.112.4:443)
+[20:32:01.969][127.0.0.1:35552] client connect
+[20:32:01.992][127.0.0.1:35552] server connect mobileconfiguration-pa.googleapis.com:443 (142.251.155.8:443)
+[20:32:02.022][127.0.0.1:35554] client connect
+[20:32:02.027][127.0.0.1:35554] server connect www.googleapis.com:443 (172.217.112.4:443)
+[20:32:02.035][127.0.0.1:35554] Client TLS handshake failed. The client does not trust the proxy's certificate for www.googleapis.com (OpenSSL Error([('SSL routines', '', 'tls alert certificate unknown')]))
+[20:32:02.036][127.0.0.1:35554] client disconnect
+[20:32:02.036][127.0.0.1:35554] server disconnect www.googleapis.com:443 (172.217.112.4:443)
+MITM POST mobileconfiguration-pa.googleapis.com /google.internal.communications.mobileconfiguration.v1.Mobil range None 200 None
+127.0.0.1:35552: POST https://mobileconfiguration-pa.googleapis.com/google.in… HTTP/2.0
+     << HTTP/2.0 200 OK 4.5k
+[20:32:02.120][127.0.0.1:35566] client connect
+[20:32:02.146][127.0.0.1:35566] server connect instantmessaging-pa.googleapis.com:443 (172.217.113.4:443)
+MITM POST instantmessaging-pa.googleapis.com /google.internal.communications.instantmessaging.v1.Registra range None 200 0
+127.0.0.1:35566: POST https://instantmessaging-pa.googleapis.com/google.inter… HTTP/2.0
+     << HTTP/2.0 200 OK 0b
+[20:32:02.998][127.0.0.1:49344] client disconnect
+[20:32:02.999][127.0.0.1:49344] server disconnect clients3.google.com:443 (142.251.150.14:443)
+[20:32:04.474][127.0.0.1:46626] client connect
+[20:32:04.479][127.0.0.1:46626] server connect digitalassetlinks.googleapis.com:443 (172.217.114.4:443)
+[20:32:04.488][127.0.0.1:46626] Client TLS handshake failed. The client does not trust the proxy's certificate for digitalassetlinks.googleapis.com (OpenSSL Error([('SSL routines', '', 'tls alert certificate unknown')]))
+[20:32:04.489][127.0.0.1:46626] client disconnect
+[20:32:04.489][127.0.0.1:46626] server disconnect digitalassetlinks.googleapis.com:443 (172.217.114.4:443)
+[20:32:07.067][127.0.0.1:46630] client connect
+[20:32:07.073][127.0.0.1:46630] server connect digitalassetlinks.googleapis.com:443 (172.217.113.4:443)
+[20:32:07.087][127.0.0.1:46630] Client TLS handshake failed. The client does not trust the proxy's certificate for digitalassetlinks.googleapis.com (OpenSSL Error([('SSL routines', '', 'tls alert certificate unknown')]))
+[20:32:07.087][127.0.0.1:46630] client disconnect
+[20:32:07.088][127.0.0.1:46630] server disconnect digitalassetlinks.googleapis.com:443 (172.217.113.4:443)
+[20:32:07.220][127.0.0.1:46636] client connect
+[20:32:07.226][127.0.0.1:46636] server connect www.googleapis.com:443 (172.217.115.4:443)
+[20:32:07.235][127.0.0.1:46636] Client TLS handshake failed. The client does not trust the proxy's certificate for www.googleapis.com (OpenSSL Error([('SSL routines', '', 'tls alert certificate unknown')]))
+[20:32:07.236][127.0.0.1:46636] client disconnect
+[20:32:07.236][127.0.0.1:46636] server disconnect www.googleapis.com:443 (172.217.115.4:443)
+[20:32:09.250][127.0.0.1:46648] client connect
+[20:32:09.256][127.0.0.1:46648] server connect digitalassetlinks.googleapis.com:443 (172.217.115.4:443)
+[20:32:09.266][127.0.0.1:46648] Client TLS handshake failed. The client does not trust the proxy's certificate for digitalassetlinks.googleapis.com (OpenSSL Error([('SSL routines', '', 'tls alert certificate unknown')]))
+[20:32:09.266][127.0.0.1:46648] client disconnect
+[20:32:09.266][127.0.0.1:46648] server disconnect digitalassetlinks.googleapis.com:443 (172.217.115.4:443)
+[20:32:09.366][127.0.0.1:46660] client connect
+[20:32:09.372][127.0.0.1:46660] server connect gmscompliance-pa.googleapis.com:443 (172.217.113.4:443)
+[20:32:09.381][127.0.0.1:46660] Client TLS handshake failed. The client does not trust the proxy's certificate for gmscompliance-pa.googleapis.com (OpenSSL Error([('SSL routines', '', 'tls alert certificate unknown')]))
+[20:32:09.382][127.0.0.1:46660] client disconnect
+[20:32:09.382][127.0.0.1:46660] server disconnect gmscompliance-pa.googleapis.com:443 (172.217.113.4:443)
+[20:32:10.334][127.0.0.1:46666] client connect
+[20:32:10.339][127.0.0.1:46666] server connect gmscompliance-pa.googleapis.com:443 (172.217.118.4:443)
+[20:32:10.347][127.0.0.1:46666] Client TLS handshake failed. The client does not trust the proxy's certificate for gmscompliance-pa.googleapis.com (OpenSSL Error([('SSL routines', '', 'tls alert certificate unknown')]))
+[20:32:10.348][127.0.0.1:46666] client disconnect
+[20:32:10.348][127.0.0.1:46666] server disconnect gmscompliance-pa.googleapis.com:443 (172.217.118.4:443)
+[20:32:14.221][127.0.0.1:44022] client connect
+[20:32:14.227][127.0.0.1:44022] server connect digitalassetlinks.googleapis.com:443 (172.217.117.4:443)
+[20:32:14.237][127.0.0.1:44022] Client TLS handshake failed. The client does not trust the proxy's certificate for digitalassetlinks.googleapis.com (OpenSSL Error([('SSL routines', '', 'tls alert certificate unknown')]))
+[20:32:14.237][127.0.0.1:44022] client disconnect
+[20:32:14.237][127.0.0.1:44022] server disconnect digitalassetlinks.googleapis.com:443 (172.217.117.4:443)
+[20:32:16.163][127.0.0.1:44036] client connect
+[20:32:16.174][127.0.0.1:44036] server connect digitalassetlinks.googleapis.com:443 (172.217.118.4:443)
+[20:32:16.188][127.0.0.1:44036] Client TLS handshake failed. The client does not trust the proxy's certificate for digitalassetlinks.googleapis.com (OpenSSL Error([('SSL routines', '', 'tls alert certificate unknown')]))
+[20:32:16.188][127.0.0.1:44036] client disconnect
+[20:32:16.189][127.0.0.1:44036] server disconnect digitalassetlinks.googleapis.com:443 (172.217.118.4:443)
+[20:32:16.418][127.0.0.1:44052] client connect
+[20:32:16.423][127.0.0.1:44052] server connect www.googleapis.com:443 (172.217.119.4:443)
+[20:32:16.432][127.0.0.1:44052] Client TLS handshake failed. The client does not trust the proxy's certificate for www.googleapis.com (OpenSSL Error([('SSL routines', '', 'tls alert certificate unknown')]))
+[20:32:16.432][127.0.0.1:44052] client disconnect
+[20:32:16.432][127.0.0.1:44052] server disconnect www.googleapis.com:443 (172.217.119.4:443)
+[20:32:18.285][127.0.0.1:44056] client connect
+[20:32:18.291][127.0.0.1:44056] server connect www.googleapis.com:443 (172.217.114.4:443)
+[20:32:18.301][127.0.0.1:44056] Client TLS handshake failed. The client does not trust the proxy's certificate for www.googleapis.com (OpenSSL Error([('SSL routines', '', 'tls alert certificate unknown')]))
+[20:32:18.301][127.0.0.1:44056] client disconnect
+[20:32:18.301][127.0.0.1:44056] server disconnect www.googleapis.com:443 (172.217.114.4:443)
+[20:32:18.395][127.0.0.1:44066] client connect
+[20:32:18.402][127.0.0.1:44066] server connect gmscompliance-pa.googleapis.com:443 (172.217.113.4:443)
+[20:32:18.424][127.0.0.1:44066] Client TLS handshake failed. The client does not trust the proxy's certificate for gmscompliance-pa.googleapis.com (OpenSSL Error([('SSL routines', '', 'tls alert certificate unknown')]))
+[20:32:18.424][127.0.0.1:44066] client disconnect
+[20:32:18.425][127.0.0.1:44066] server disconnect gmscompliance-pa.googleapis.com:443 (172.217.113.4:443)
+[20:32:18.668][127.0.0.1:44070] client connect
+[20:32:18.693][127.0.0.1:44070] server connect clientservices.googleapis.com:443 (142.251.40.110:443)
+[20:32:18.705][127.0.0.1:44080] client connect
+[20:32:18.720][127.0.0.1:44080] server connect fonts.gstatic.com:443 (142.251.34.67:443)
+[20:32:18.732][127.0.0.1:44092] client connect
+[20:32:18.752][127.0.0.1:44092] server connect update.googleapis.com:443 (142.251.210.142:443)
+[20:32:18.757][127.0.0.1:44080] Client TLS handshake failed. The client does not trust the proxy's certificate for fonts.gstatic.com (OpenSSL Error([('SSL routines', '', 'tls alert certificate unknown')]))
+[20:32:18.758][127.0.0.1:44080] client disconnect
+[20:32:18.759][127.0.0.1:44080] server disconnect fonts.gstatic.com:443 (142.251.34.67:443)
+[20:32:18.807][127.0.0.1:44094] client connect
+MITM GET clientservices.googleapis.com /chrome-variations/seed?osname=android_webview&milestone=133 range None 200 None
+127.0.0.1:44070: GET https://clientservices.googleapis.com/chrome-variations…
+              << 200 OK 27.6k
+[20:32:18.814][127.0.0.1:44094] server connect www.google.com:443 (142.251.152.119:443)
+MITM POST update.googleapis.com /service/update2/json?cup2key=14:ImfgCIC5iBnpJHhs4QIUFE3lwSm range None 200 None
+127.0.0.1:44092: POST https://update.googleapis.com/service/update2/json?cup2…
+              << 200 OK 588b
+MITM GET www.google.com /gen_204 range None 204 0
+127.0.0.1:44094: GET https://www.google.com/gen_204 HTTP/2.0
+     << HTTP/2.0 204 No Content 0b
+[20:32:18.865][127.0.0.1:44100] client connect
+[20:32:18.876][127.0.0.1:44100] server connect edgedl.me.gvt1.com:443 (34.104.35.123:443)
+MITM GET edgedl.me.gvt1.com /edgedl/release2/chrome_component/acmmwq7dser4xm5sepzjv74g65 range None 200 6188
+127.0.0.1:44100: GET https://edgedl.me.gvt1.com/edgedl/release2/chrome_compo…
+              << 200 OK 6.0k
+MITM POST update.googleapis.com /service/update2/json range None 200 None
+127.0.0.1:44092: POST https://update.googleapis.com/service/update2/json
+              << 200 OK 171b
+[20:32:19.585][127.0.0.1:44106] client connect
+[20:32:19.589][127.0.0.1:44106] server connect gmscompliance-pa.googleapis.com:443 (172.217.115.4:443)
+[20:32:19.598][127.0.0.1:44106] Client TLS handshake failed. The client does not trust the proxy's certificate for gmscompliance-pa.googleapis.com (OpenSSL Error([('SSL routines', '', 'tls alert certificate unknown')]))
+[20:32:19.599][127.0.0.1:44106] client disconnect
+[20:32:19.599][127.0.0.1:44106] server disconnect gmscompliance-pa.googleapis.com:443 (172.217.115.4:443)
+[20:32:21.113][127.0.0.1:44114] client connect
+[20:32:21.120][127.0.0.1:44114] server connect gmscompliance-pa.googleapis.com:443 (172.217.113.4:443)
+[20:32:21.143][127.0.0.1:44114] Client TLS handshake failed. The client does not trust the proxy's certificate for gmscompliance-pa.googleapis.com (OpenSSL Error([('SSL routines', '', 'tls alert certificate unknown')]))
+[20:32:21.143][127.0.0.1:44114] client disconnect
+[20:32:21.144][127.0.0.1:44114] server disconnect gmscompliance-pa.googleapis.com:443 (172.217.113.4:443)
+[20:32:21.949][127.0.0.1:44126] client connect
+[20:32:21.955][127.0.0.1:44126] server connect www.googleapis.com:443 (172.217.112.4:443)
+[20:32:21.964][127.0.0.1:44126] Client TLS handshake failed. The client does not trust the proxy's certificate for www.googleapis.com (OpenSSL Error([('SSL routines', '', 'tls alert certificate unknown')]))
+[20:32:21.964][127.0.0.1:44126] client disconnect
+[20:32:21.965][127.0.0.1:44126] server disconnect www.googleapis.com:443 (172.217.112.4:443)
+[20:32:21.975][127.0.0.1:44142] client connect
+[20:32:21.982][127.0.0.1:44142] server connect www.googleapis.com:443 (172.217.112.4:443)
+[20:32:21.990][127.0.0.1:44142] Client TLS handshake failed. The client does not trust the proxy's certificate for www.googleapis.com (OpenSSL Error([('SSL routines', '', 'tls alert certificate unknown')]))
+[20:32:21.992][127.0.0.1:44142] client disconnect
+[20:32:21.992][127.0.0.1:44142] server disconnect www.googleapis.com:443 (172.217.112.4:443)
+[20:32:22.060][127.0.0.1:44158] client connect
+[20:32:22.067][127.0.0.1:44158] server connect android.googleapis.com:443 (172.217.114.4:443)
+[20:32:22.076][127.0.0.1:44158] Client TLS handshake failed. The client does not trust the proxy's certificate for android.googleapis.com (OpenSSL Error([('SSL routines', '', 'tls alert certificate unknown')]))
+[20:32:22.077][127.0.0.1:44158] client disconnect
+[20:32:22.077][127.0.0.1:44158] server disconnect android.googleapis.com:443 (172.217.114.4:443)
+[20:32:22.874][127.0.0.1:34544] client disconnect
+[20:32:22.875][127.0.0.1:34544] server disconnect firebaseinstallations.googleapis.com:443 (172.217.116.4:443)
+[20:32:23.648][127.0.0.1:59030] client connect
+[20:32:23.653][127.0.0.1:59030] server connect gmscompliance-pa.googleapis.com:443 (172.217.116.4:443)
+[20:32:23.662][127.0.0.1:59030] Client TLS handshake failed. The client does not trust the proxy's certificate for gmscompliance-pa.googleapis.com (OpenSSL Error([('SSL routines', '', 'tls alert certificate unknown')]))
+[20:32:23.662][127.0.0.1:59030] client disconnect
+[20:32:23.662][127.0.0.1:59030] server disconnect gmscompliance-pa.googleapis.com:443 (172.217.116.4:443)
+[20:32:23.984][127.0.0.1:59032] client connect
+[20:32:23.985][127.0.0.1:59044] client connect
+[20:32:23.990][127.0.0.1:59032] server connect www.google.com:443 (142.251.151.119:443)
+[20:32:23.991][127.0.0.1:59044] server connect connectivitycheck.gstatic.com:80 (142.251.150.120:80)
+MITM GET connectivitycheck.gstatic.com /generate_204 range None 204 0
+127.0.0.1:59044: GET http://connectivitycheck.gstatic.com/generate_204
+              << 204 No Content 0b
+[20:32:23.995][127.0.0.1:59044] server disconnect connectivitycheck.gstatic.com:80 (142.251.150.120:80)
+[20:32:23.995][127.0.0.1:59044] client disconnect
+[20:32:24.032][127.0.0.1:44100] client disconnect
+[20:32:24.033][127.0.0.1:44100] server disconnect edgedl.me.gvt1.com:443 (34.104.35.123:443)
+[20:32:24.033][127.0.0.1:44092] client disconnect
+[20:32:24.033][127.0.0.1:44070] client disconnect
+[20:32:24.033][127.0.0.1:44092] server disconnect update.googleapis.com:443 (142.251.210.142:443)
+[20:32:24.034][127.0.0.1:44070] server disconnect clientservices.googleapis.com:443 (142.251.40.110:443)
+[20:32:24.081][127.0.0.1:59050] client connect
+[20:32:24.086][127.0.0.1:59050] server connect digitalassetlinks.googleapis.com:443 (172.217.112.4:443)
+[20:32:24.096][127.0.0.1:59050] Client TLS handshake failed. The client does not trust the proxy's certificate for digitalassetlinks.googleapis.com (OpenSSL Error([('SSL routines', '', 'tls alert certificate unknown')]))
+[20:32:24.096][127.0.0.1:59050] client disconnect
+[20:32:24.097][127.0.0.1:59050] server disconnect digitalassetlinks.googleapis.com:443 (172.217.112.4:443)
+[20:32:24.580][127.0.0.1:59056] client connect
+[20:32:24.581][127.0.0.1:59072] client connect
+[20:32:24.589][127.0.0.1:59080] client connect
+[20:32:24.600][127.0.0.1:59032] Client TLS handshake failed. The client does not trust the proxy's certificate for www.google.com (OpenSSL Error([('SSL routines', '', 'tls alert certificate unknown')]))
+[20:32:24.602][127.0.0.1:59032] client disconnect
+[20:32:24.603][127.0.0.1:59032] server disconnect www.google.com:443 (142.251.151.119:443)
+[20:32:24.605][127.0.0.1:59056] server connect www.google.com:443 (142.251.151.119:443)
+[20:32:24.606][127.0.0.1:59080] server connect www.google.com:443 (142.251.152.119:443)
+[20:32:24.606][127.0.0.1:59072] server connect www.google.com:443 (142.251.154.119:443)
+[20:32:24.608][127.0.0.1:59096] client connect
+[20:32:24.617][127.0.0.1:59056] Client TLS handshake failed. The client does not trust the proxy's certificate for www.google.com (OpenSSL Error([('SSL routines', '', 'tls alert certificate unknown')]))
+[20:32:24.618][127.0.0.1:59080] Client TLS handshake failed. The client does not trust the proxy's certificate for www.google.com (OpenSSL Error([('SSL routines', '', 'tls alert certificate unknown')]))
+[20:32:24.619][127.0.0.1:59056] client disconnect
+[20:32:24.619][127.0.0.1:59096] server connect www.google.com:80 (142.251.154.119:80)
+[20:32:24.619][127.0.0.1:59056] server disconnect www.google.com:443 (142.251.151.119:443)
+[20:32:24.619][127.0.0.1:59080] client disconnect
+[20:32:24.620][127.0.0.1:59072] Client TLS handshake failed. The client does not trust the proxy's certificate for www.google.com (OpenSSL Error([('SSL routines', '', 'tls alert certificate unknown')]))
+[20:32:24.620][127.0.0.1:59080] server disconnect www.google.com:443 (142.251.152.119:443)
+[20:32:24.620][127.0.0.1:59072] client disconnect
+[20:32:24.620][127.0.0.1:59072] server disconnect www.google.com:443 (142.251.154.119:443)
+MITM GET www.google.com /gen_204 range None 204 0
+127.0.0.1:59096: GET http://www.google.com/gen_204
+              << 204 No Content 0b
+[20:32:24.634][127.0.0.1:59096] server disconnect www.google.com:80 (142.251.154.119:80)
+[20:32:24.634][127.0.0.1:59096] client disconnect
+[20:32:24.683][127.0.0.1:59098] client connect
+[20:32:24.688][127.0.0.1:59098] server connect gmscompliance-pa.googleapis.com:443 (172.217.118.4:443)
+[20:32:24.697][127.0.0.1:59098] Client TLS handshake failed. The client does not trust the proxy's certificate for gmscompliance-pa.googleapis.com (OpenSSL Error([('SSL routines', '', 'tls alert certificate unknown')]))
+[20:32:24.697][127.0.0.1:59098] client disconnect
+[20:32:24.698][127.0.0.1:59098] server disconnect gmscompliance-pa.googleapis.com:443 (172.217.118.4:443)
+[20:32:27.845][127.0.0.1:59102] client connect
+[20:32:27.850][127.0.0.1:59102] server connect gmscompliance-pa.googleapis.com:443 (172.217.112.4:443)
+[20:32:27.860][127.0.0.1:59102] Client TLS handshake failed. The client does not trust the proxy's certificate for gmscompliance-pa.googleapis.com (OpenSSL Error([('SSL routines', '', 'tls alert certificate unknown')]))
+[20:32:27.860][127.0.0.1:59102] client disconnect
+[20:32:27.860][127.0.0.1:59102] server disconnect gmscompliance-pa.googleapis.com:443 (172.217.112.4:443)
+[20:32:30.619][127.0.0.1:59118] client connect
+[20:32:30.627][127.0.0.1:59118] server connect digitalassetlinks.googleapis.com:443 (172.217.116.4:443)
+[20:32:30.635][127.0.0.1:59118] Client TLS handshake failed. The client does not trust the proxy's certificate for digitalassetlinks.googleapis.com (OpenSSL Error([('SSL routines', '', 'tls alert certificate unknown')]))
+[20:32:30.636][127.0.0.1:59118] client disconnect
+[20:32:30.636][127.0.0.1:59118] server disconnect digitalassetlinks.googleapis.com:443 (172.217.116.4:443)
+[20:32:32.135][127.0.0.1:59124] client connect
+[20:32:32.145][127.0.0.1:59124] server connect digitalassetlinks.googleapis.com:443 (172.217.115.4:443)
+[20:32:32.172][127.0.0.1:59124] Client TLS handshake failed. The client does not trust the proxy's certificate for digitalassetlinks.googleapis.com (OpenSSL Error([('SSL routines', '', 'tls alert certificate unknown')]))
+[20:32:32.172][127.0.0.1:59124] client disconnect
+[20:32:32.173][127.0.0.1:59124] server disconnect digitalassetlinks.googleapis.com:443 (172.217.115.4:443)
+[20:32:33.208][127.0.0.1:50682] client connect
+[20:32:33.219][127.0.0.1:50682] server connect gmscompliance-pa.googleapis.com:443 (172.217.119.4:443)
+[20:32:33.237][127.0.0.1:50682] Client TLS handshake failed. The client does not trust the proxy's certificate for gmscompliance-pa.googleapis.com (OpenSSL Error([('SSL routines', '', 'tls alert certificate unknown')]))
+[20:32:33.237][127.0.0.1:50682] client disconnect
+[20:32:33.238][127.0.0.1:50682] server disconnect gmscompliance-pa.googleapis.com:443 (172.217.119.4:443)
+[20:32:36.619][127.0.0.1:50684] client connect
+[20:32:36.624][127.0.0.1:50684] server connect digitalassetlinks.googleapis.com:443 (172.217.116.4:443)
+[20:32:36.634][127.0.0.1:50684] Client TLS handshake failed. The client does not trust the proxy's certificate for digitalassetlinks.googleapis.com (OpenSSL Error([('SSL routines', '', 'tls alert certificate unknown')]))
+[20:32:36.635][127.0.0.1:50684] client disconnect
+[20:32:36.635][127.0.0.1:50684] server disconnect digitalassetlinks.googleapis.com:443 (172.217.116.4:443)
+[20:32:37.192][127.0.0.1:50694] client connect
+[20:32:37.200][127.0.0.1:50694] server connect gmscompliance-pa.googleapis.com:443 (172.217.116.4:443)
+[20:32:37.209][127.0.0.1:50694] Client TLS handshake failed. The client does not trust the proxy's certificate for gmscompliance-pa.googleapis.com (OpenSSL Error([('SSL routines', '', 'tls alert certificate unknown')]))
+[20:32:37.209][127.0.0.1:50694] client disconnect
+[20:32:37.210][127.0.0.1:50694] server disconnect gmscompliance-pa.googleapis.com:443 (172.217.116.4:443)
+[20:32:41.887][127.0.0.1:50696] client connect
+[20:32:41.892][127.0.0.1:50696] server connect gmscompliance-pa.googleapis.com:443 (172.217.117.4:443)
+[20:32:41.901][127.0.0.1:50696] Client TLS handshake failed. The client does not trust the proxy's certificate for gmscompliance-pa.googleapis.com (OpenSSL Error([('SSL routines', '', 'tls alert certificate unknown')]))
+[20:32:41.902][127.0.0.1:50696] client disconnect
+[20:32:41.902][127.0.0.1:50696] server disconnect gmscompliance-pa.googleapis.com:443 (172.217.117.4:443)
+MITM GET raw.githubusercontent.com /KarlAgathon/SignumPDF-updates/main/stable.json range None 200 3792
+127.0.0.1:49440: GET https://raw.githubusercontent.com/KarlAgathon/SignumPDF…
+              << 200 OK 3.7k
+[20:32:55.474][127.0.0.1:58566] client connect
+[20:32:55.479][127.0.0.1:58566] server connect gmscompliance-pa.googleapis.com:443 (172.217.113.4:443)
+[20:32:55.489][127.0.0.1:58566] Client TLS handshake failed. The client does not trust the proxy's certificate for gmscompliance-pa.googleapis.com (OpenSSL Error([('SSL routines', '', 'tls alert certificate unknown')]))
+[20:32:55.489][127.0.0.1:58566] client disconnect
+[20:32:55.490][127.0.0.1:58566] server disconnect gmscompliance-pa.googleapis.com:443 (172.217.113.4:443)
+[20:32:57.103][127.0.0.1:58572] client connect
+[20:32:57.109][127.0.0.1:58572] server connect gmscompliance-pa.googleapis.com:443 (172.217.115.4:443)
+[20:32:57.118][127.0.0.1:58572] Client TLS handshake failed. The client does not trust the proxy's certificate for gmscompliance-pa.googleapis.com (OpenSSL Error([('SSL routines', '', 'tls alert certificate unknown')]))
+[20:32:57.118][127.0.0.1:58572] client disconnect
+[20:32:57.118][127.0.0.1:58572] server disconnect gmscompliance-pa.googleapis.com:443 (172.217.115.4:443)
+MITM GET raw.githubusercontent.com /KarlAgathon/SignumPDF-updates/main/stable.json range None 200 3792
+127.0.0.1:49440: GET https://raw.githubusercontent.com/KarlAgathon/SignumPDF…
+              << 200 OK 3.7k
+[20:33:04.240][127.0.0.1:51068] client connect
+[20:33:04.295][127.0.0.1:51068] server connect github.com:443 (140.82.113.4:443)
+MITM GET github.com /KarlAgathon/SignumPDF/releases/download/v1.8.1/SIGNUM-PDF-v range None 200 267476931
+127.0.0.1:51068: GET https://github.com/KarlAgathon/SignumPDF/releases/downl…
+              << 200 OK 255m
+[20:33:05.802][127.0.0.1:51072] client connect
+[20:33:05.815][127.0.0.1:51078] client connect
+[20:33:06.044][127.0.0.1:51078] server connect digitalassetlinks.googleapis.com:443 (172.217.112.4:443)
+[20:33:06.044][127.0.0.1:51072] server connect digitalassetlinks.googleapis.com:443 (172.217.115.4:443)
+[20:33:06.150][127.0.0.1:51072] Client TLS handshake failed. The client does not trust the proxy's certificate for digitalassetlinks.googleapis.com (OpenSSL Error([('SSL routines', '', 'tls alert certificate unknown')]))
+[20:33:06.151][127.0.0.1:51072] client disconnect
+[20:33:06.151][127.0.0.1:51072] server disconnect digitalassetlinks.googleapis.com:443 (172.217.115.4:443)
+[20:33:06.243][127.0.0.1:51078] Client TLS handshake failed. The client does not trust the proxy's certificate for digitalassetlinks.googleapis.com (OpenSSL Error([('SSL routines', '', 'tls alert certificate unknown')]))
+[20:33:06.244][127.0.0.1:51078] client disconnect
+[20:33:06.244][127.0.0.1:51078] server disconnect digitalassetlinks.googleapis.com:443 (172.217.112.4:443)
+[20:33:16.896][127.0.0.1:48102] client connect
+[20:33:16.908][127.0.0.1:48102] server connect digitalassetlinks.googleapis.com:443 (172.217.114.4:443)
+[20:33:16.927][127.0.0.1:48102] Client TLS handshake failed. The client does not trust the proxy's certificate for digitalassetlinks.googleapis.com (OpenSSL Error([('SSL routines', '', 'tls alert certificate unknown')]))
+[20:33:16.927][127.0.0.1:48102] client disconnect
+[20:33:16.928][127.0.0.1:48102] server disconnect digitalassetlinks.googleapis.com:443 (172.217.114.4:443)
+[20:33:17.267][127.0.0.1:48116] client connect
+[20:33:17.276][127.0.0.1:48116] server connect www.gstatic.com:443 (142.251.154.120:443)
+[20:33:17.317][127.0.0.1:48116] Client TLS handshake failed. The client does not trust the proxy's certificate for www.gstatic.com (OpenSSL Error([('SSL routines', '', 'tls alert certificate unknown')]))
+[20:33:17.318][127.0.0.1:48116] client disconnect
+[20:33:17.318][127.0.0.1:48116] server disconnect www.gstatic.com:443 (142.251.154.120:443)
+[20:33:18.319][127.0.0.1:48128] client connect
+[20:33:18.332][127.0.0.1:48128] server connect gmscompliance-pa.googleapis.com:443 (172.217.118.4:443)
+[20:33:18.356][127.0.0.1:48128] Client TLS handshake failed. The client does not trust the proxy's certificate for gmscompliance-pa.googleapis.com (OpenSSL Error([('SSL routines', '', 'tls alert certificate unknown')]))
+[20:33:18.356][127.0.0.1:48128] client disconnect
+[20:33:18.357][127.0.0.1:48128] server disconnect gmscompliance-pa.googleapis.com:443 (172.217.118.4:443)
+[20:33:18.554][127.0.0.1:48138] client connect
+[20:33:18.566][127.0.0.1:48138] server connect digitalassetlinks.googleapis.com:443 (172.217.119.4:443)
+[20:33:18.588][127.0.0.1:48138] Client TLS handshake failed. The client does not trust the proxy's certificate for digitalassetlinks.googleapis.com (OpenSSL Error([('SSL routines', '', 'tls alert certificate unknown')]))
+[20:33:18.588][127.0.0.1:48138] client disconnect
+[20:33:18.589][127.0.0.1:48138] server disconnect digitalassetlinks.googleapis.com:443 (172.217.119.4:443)
+[20:33:29.007][127.0.0.1:48982] client connect
+[20:33:29.036][127.0.0.1:48982] server connect gmscompliance-pa.googleapis.com:443 (172.217.115.4:443)
+[20:33:29.061][127.0.0.1:48982] Client TLS handshake failed. The client does not trust the proxy's certificate for gmscompliance-pa.googleapis.com (OpenSSL Error([('SSL routines', '', 'tls alert certificate unknown')]))
+[20:33:29.062][127.0.0.1:48982] client disconnect
+[20:33:29.062][127.0.0.1:48982] server disconnect gmscompliance-pa.googleapis.com:443 (172.217.115.4:443)
+[20:33:29.151][127.0.0.1:48994] client connect
+[20:33:29.172][127.0.0.1:48994] server connect www.google.com:443 (142.251.155.119:443)
+[20:33:29.206][127.0.0.1:48998] client connect
+[20:33:29.237][127.0.0.1:48998] server connect connectivitycheck.gstatic.com:80 (142.251.150.120:80)
+MITM GET connectivitycheck.gstatic.com /generate_204 range None 204 0
+127.0.0.1:48998: GET http://connectivitycheck.gstatic.com/generate_204
+              << 204 No Content 0b
+[20:33:29.241][127.0.0.1:48998] server disconnect connectivitycheck.gstatic.com:80 (142.251.150.120:80)
+[20:33:29.241][127.0.0.1:48998] client disconnect
+[20:33:29.245][127.0.0.1:48994] Client TLS handshake failed. The client does not trust the proxy's certificate for www.google.com (OpenSSL Error([('SSL routines', '', 'tls alert certificate unknown')]))
+[20:33:29.245][127.0.0.1:48994] client disconnect
+[20:33:29.246][127.0.0.1:48994] server disconnect www.google.com:443 (142.251.155.119:443)
+[20:33:29.496][127.0.0.1:49012] client connect
+[20:33:29.739][127.0.0.1:49012] server connect www.google.com:80 (142.251.156.119:80)
+MITM GET www.google.com /gen_204 range None 204 0
+127.0.0.1:49012: GET http://www.google.com/gen_204
+              << 204 No Content 0b
+[20:33:29.754][127.0.0.1:49012] server disconnect www.google.com:80 (142.251.156.119:80)
+[20:33:29.755][127.0.0.1:49012] client disconnect
+[20:33:31.539][127.0.0.1:49022] client connect
+[20:33:31.577][127.0.0.1:49022] server connect gmscompliance-pa.googleapis.com:443 (172.217.118.4:443)
+[20:33:31.711][127.0.0.1:49022] Client TLS handshake failed. The client does not trust the proxy's certificate for gmscompliance-pa.googleapis.com (OpenSSL Error([('SSL routines', '', 'tls alert certificate unknown')]))
+[20:33:31.712][127.0.0.1:49022] client disconnect
+[20:33:31.712][127.0.0.1:49022] server disconnect gmscompliance-pa.googleapis.com:443 (172.217.118.4:443)
+[20:33:40.360][127.0.0.1:56560] client connect
+[20:33:40.366][127.0.0.1:56560] server connect digitalassetlinks.googleapis.com:443 (172.217.119.4:443)
+[20:33:40.393][127.0.0.1:56560] Client TLS handshake failed. The client does not trust the proxy's certificate for digitalassetlinks.googleapis.com (OpenSSL Error([('SSL routines', '', 'tls alert certificate unknown')]))
+[20:33:40.394][127.0.0.1:56560] client disconnect
+[20:33:40.394][127.0.0.1:56560] server disconnect digitalassetlinks.googleapis.com:443 (172.217.119.4:443)
+[20:33:44.874][127.0.0.1:51068] server disconnect github.com:443 (140.82.113.4:443)
+[20:33:49.330][127.0.0.1:37794] client connect
+[20:33:49.337][127.0.0.1:37794] server connect digitalassetlinks.googleapis.com:443 (172.217.113.4:443)
+[20:33:49.357][127.0.0.1:37794] Client TLS handshake failed. The client does not trust the proxy's certificate for digitalassetlinks.googleapis.com (OpenSSL Error([('SSL routines', '', 'tls alert certificate unknown')]))
+[20:33:49.358][127.0.0.1:37794] client disconnect
+[20:33:49.359][127.0.0.1:37794] server disconnect digitalassetlinks.googleapis.com:443 (172.217.113.4:443)
+[20:33:49.460][127.0.0.1:37810] client connect
+[20:33:49.585][127.0.0.1:37810] server connect www.googleapis.com:443 (172.217.114.4:443)
+[20:33:49.603][127.0.0.1:37810] Client TLS handshake failed. The client does not trust the proxy's certificate for www.googleapis.com (OpenSSL Error([('SSL routines', '', 'tls alert certificate unknown')]))
+[20:33:49.604][127.0.0.1:37810] client disconnect
+[20:33:49.604][127.0.0.1:37810] server disconnect www.googleapis.com:443 (172.217.114.4:443)
+[20:33:49.962][127.0.0.1:37816] client connect
+[20:33:50.356][127.0.0.1:37816] server connect gmscompliance-pa.googleapis.com:443 (172.217.116.4:443)
+[20:33:50.398][127.0.0.1:37816] Client TLS handshake failed. The client does not trust the proxy's certificate for gmscompliance-pa.googleapis.com (OpenSSL Error([('SSL routines', '', 'tls alert certificate unknown')]))
+[20:33:50.398][127.0.0.1:37816] client disconnect
+[20:33:50.399][127.0.0.1:37816] server disconnect gmscompliance-pa.googleapis.com:443 (172.217.116.4:443)
+[20:33:50.476][127.0.0.1:37818] client connect
+[20:33:50.491][127.0.0.1:37818] server connect www.google.com:443 (142.251.154.119:443)
+[20:33:50.776][127.0.0.1:37822] client connect
+[20:33:50.781][127.0.0.1:37822] server connect gmscompliance-pa.googleapis.com:443 (172.217.117.4:443)
+[20:33:50.791][127.0.0.1:37822] Client TLS handshake failed. The client does not trust the proxy's certificate for gmscompliance-pa.googleapis.com (OpenSSL Error([('SSL routines', '', 'tls alert certificate unknown')]))
+[20:33:50.792][127.0.0.1:37822] client disconnect
+[20:33:50.792][127.0.0.1:37822] server disconnect gmscompliance-pa.googleapis.com:443 (172.217.117.4:443)
+[20:33:52.430][127.0.0.1:37838] client connect
+[20:33:52.435][127.0.0.1:37838] server connect gmscompliance-pa.googleapis.com:443 (172.217.116.4:443)
+[20:33:52.445][127.0.0.1:37838] Client TLS handshake failed. The client does not trust the proxy's certificate for gmscompliance-pa.googleapis.com (OpenSSL Error([('SSL routines', '', 'tls alert certificate unknown')]))
+[20:33:52.445][127.0.0.1:37838] client disconnect
+[20:33:52.445][127.0.0.1:37838] server disconnect gmscompliance-pa.googleapis.com:443 (172.217.116.4:443)
+MITM POST www.google.com /m/voice-search/down?pair=f4022eae-1d59-4dff-a258-3e89437ba3 range None 400 1660
+127.0.0.1:37818: POST https://www.google.com/m/voice-search/down?pair=f4022ea… HTTP/2.0
+     << HTTP/2.0 400 Bad Request 1.6k
