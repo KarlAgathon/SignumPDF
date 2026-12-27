@@ -229,7 +229,9 @@ class Update180Test {
         ui { App.go(Screen.Reader(id)) }; Thread.sleep(1500); wait("dock180_plus"); finger(Offset(w * .3f, h * .29f), hold = 900); wait("marks180_UNDERLINE"); Thread.sleep(600); shot("197_marks_reader_${e(false)}"); inside("marks180_copy") }
 
     /** Smart Read: the four markers on the left; words chosen by hand get the marks beside them */
-    @Test fun n_smart() { val id = open("Smart", letter + "\n\n" + letter); fun hits() = PdfTools.annotationIndex(ses(id).current.rev).size; ui { App.go(Screen.SmartRead(id)) }; Thread.sleep(1500); wait("dock180_mark_HIGHLIGHT"); dialSmart()
+    @Test fun n_smart() { val id = open("Smart", letter + "\n\n" + letter); 
+        fun hits(): Int { return PdfTools.annotationIndex(ses(id).current.rev).size }
+        ui { App.go(Screen.SmartRead(id)) }; Thread.sleep(1500); wait("dock180_mark_HIGHLIGHT"); dialSmart()
         tap("dock180_mark_HIGHLIGHT"); finger(Offset(w * .3f, h * .36f), Offset(w * .8f, h * .36f)); rule.waitUntil(20_000) { hits() == 1 }; Thread.sleep(700); shot("199_smart_marked_${e(false)}"); tap("dock180_mark_HIGHLIGHT")
         finger(Offset(w * .4f, h * .6f), hold = 900); wait("marks180_UNDERLINE"); Thread.sleep(500); shot("199_smart_chosen_${e(false)}"); inside("marks180_copy"); tap("marks180_UNDERLINE"); rule.waitUntil(20_000) { hits() == 2 }
         tap("sr_menu_handle"); sheet("doc180"); shot("199_smart_menu_${e(false)}"); back(); gone("doc180") }
