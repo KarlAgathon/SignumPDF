@@ -180,7 +180,7 @@ fun UpdateSection() {
         else -> Unit
     }
     if (phase == UpdatePhase.CONFIRMATION) {
-        // left without an answer: only after two minutes and only by the user's own tap (see SmartUpdate.askAgain)
+        // left without an answer: only after half a minute and only by the user's own tap (see SmartUpdate.askAgain)
         var may by remember { mutableStateOf(false) }
         androidx.compose.runtime.LaunchedEffect(Unit) { while (true) { may = SmartUpdate.mayShowAgain(ctx); kotlinx.coroutines.delay(3000) } }
         if (may) SButton(stringResource(R.string.u180_show_again), { SmartUpdate.showAgain(ctx); may = false }, Modifier.fillMaxWidth().testTag("update_show_again180"))

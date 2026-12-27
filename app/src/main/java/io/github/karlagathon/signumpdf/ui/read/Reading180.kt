@@ -144,7 +144,10 @@ internal fun BoxScope.QuickMarks180(at: Rect?, who: Any?, onCopy: () -> Unit, di
         Column(Modifier.align(androidx.compose.ui.BiasAbsoluteAlignment(-1f, -1f)).absoluteOffset { if (h == 0) IntOffset(-9999, 0) else place }
             .onSizeChanged { h = it.height; w = it.width }.shadow(10.dp, shape).clip(shape).background(Color(0xFF101012)).border(1.dp, Color(0xFFA88F5B), shape)
             // the whole menu can be taken with the finger; a tap still belongs to the icon under it
-            .pointerInput(who, from, to, room) { detectDragGestures { ch, by -> ch.consume(); val p = now; hand = IntOffset((p.x + by.x.roundToInt()).coerceIn(from, (to - w).coerceAtLeast(from)), (p.y + by.y.roundToInt()).coerceIn(0, (room - h).coerceAtLeast(0))) } }
+            // (the way is added up here: several movements come between two pictures of the screen, none of them may be lost)
+            .pointerInput(who, from, to, room) { var x = 0f; var y = 0f
+                detectDragGestures(onDragStart = { x = now.x.toFloat(); y = now.y.toFloat() }) { ch, by -> ch.consume()
+                    x = (x + by.x).coerceIn(from.toFloat(), (to - w).coerceAtLeast(from).toFloat()); y = (y + by.y).coerceIn(0f, (room - h).coerceAtLeast(0).toFloat()); hand = IntOffset(x.roundToInt(), y.roundToInt()) } }
             .clickable(MutableInteractionSource(), null) {}.padding(horizontal = 4.dp).testTag("marks180")) {
             val moveName = stringResource(R.string.dp_move)
             Box(Modifier.width(cell * (if (more == null) 5 else 6)).heightIn(min = 34.dp).semantics { contentDescription = moveName }.testTag("marks180_grip")) {

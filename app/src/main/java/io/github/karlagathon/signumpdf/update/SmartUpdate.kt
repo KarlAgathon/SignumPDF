@@ -515,7 +515,7 @@ object SmartUpdate {
     /** the user left Android's question without an answer: he may open it again himself, once nothing can be running any more */
     fun mayShowAgain(ctx: Context): Boolean = phase == UpdatePhase.CONFIRMATION && question != null && waitedEnough(shownAt, android.os.SystemClock.elapsedRealtime()) &&
         runCatching { ctx.packageManager.packageInstaller.getSessionInfo(cache(ctx).getInt("installer_session", -1)) != null }.getOrDefault(false)
-    internal fun waitedEnough(shown: Long, now: Long) = shown > 0 && now - shown >= 120_000L
+    internal fun waitedEnough(shown: Long, now: Long) = shown > 0 && now - shown >= 30_000L
     fun showAgain(ctx: Context) { question?.let { if (mayShowAgain(ctx)) show(ctx, it) } }
 
     internal fun installResult(ctx: Context, intent: Intent) {

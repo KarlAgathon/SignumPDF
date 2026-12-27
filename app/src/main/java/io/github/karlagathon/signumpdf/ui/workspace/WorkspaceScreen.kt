@@ -35,6 +35,7 @@ import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -1671,7 +1672,13 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
                 val pxPerDp = 1.dp.toPx()
                 zoomGeo.pageBaseOf = { i -> s.geoms.getOrNull(i)?.let { base157(i, it).value * pxPerDp } ?: zoomGeo.basePagePx }
             }
-            Box(Modifier.fillMaxSize().horizontalScroll(hScroll, enabled = st.zoom > 1.01f)) {
+            var corner180 by remember { mutableStateOf(androidx.compose.ui.geometry.Offset.Zero) }
+            Box(Modifier.fillMaxSize().onGloballyPositioned { corner180 = it.positionInWindow() }
+                // 1.8.0: a tap on the dark place beside or below the page also lets go of the chosen words
+                .pointerInput(st) { detectTapGestures { p -> val at = p + corner180
+                    val onPage = st.pagePlacement.any { (n, v) -> s.geoms.getOrNull(n)?.let { g -> at.x in v.first.x..(v.first.x + g.width * v.second) && at.y in v.first.y..(v.first.y + g.height * v.second) } == true }
+                    if (!onPage && st.textSel != null) { st.textSel = null; st.selDragging = false } } }
+                .horizontalScroll(hScroll, enabled = st.zoom > 1.01f)) {
                 LazyColumn(
                     state = listState,
                     modifier = Modifier.width(maxOf(boxW, pageW + side157)).fillMaxSize()

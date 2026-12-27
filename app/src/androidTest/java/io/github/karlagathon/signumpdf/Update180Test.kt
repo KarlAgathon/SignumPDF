@@ -255,7 +255,7 @@ class Update180Test {
     private fun marksMove(land: Boolean) { val id = open("Move", letter + "\n\n" + letter); turn(land); wait("dock180_plus"); Thread.sleep(1200); val x = e(land); val near = if (land) 60f else 90f
         fun choose() { val p = at(id, 75f, near); finger(if (p.y in 40f..h * .8f) p else at(id, 75f, near + 60f), hold = 900); wait("marks180"); Thread.sleep(700); rule.waitForIdle() }
         choose(); inside("marks180"); apart("marks180", "dock180_trash"); shot("240_beside_$x")
-        val a = box("marks180"); val g = box("marks180_grip").let { Offset(it.left + it.width * .3f, it.center.y) }; finger(g, Offset(w * .75f, h * .75f), steps = 20); Thread.sleep(400); val b = box("marks180"); shot("241_moved_$x"); assertTrue("it followed: $a $b", b.top > a.top + 20 || b.left > a.left + 20); inside("marks180"); apart("marks180", "dock180_trash")
+        val a = box("marks180"); val g = box("marks180_grip").let { Offset(it.left + it.width * .3f, it.center.y) }; finger(g, Offset(w * .75f, h * .75f), steps = 20); Thread.sleep(400); val b = box("marks180"); shot("241_moved_$x"); assertTrue("it followed: $a $b", b.top > a.top + h * if (land) .15f else .3f); inside("marks180"); apart("marks180", "dock180_trash")
         finger(box("marks180_grip").let { Offset(it.left + it.width * .3f, it.center.y) }, Offset(2f, 2f), steps = 20); Thread.sleep(400); inside("marks180"); apart("marks180", "dock180_trash"); shot("242_corner_$x")
         tap("marks180_hide"); gone("marks180"); assertTrue("the words stay chosen", on { state(id).textSel } != null && has("dock144_text")); shot("243_hidden_$x")
         back(); rule.waitUntil(10_000) { on { state(id).textSel } == null }; choose(); shot("244_again_$x")
