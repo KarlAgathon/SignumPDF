@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.github.karlagathon.signumpdf.SignumD2Test" tests="16" skipped="0" failures="0" errors="0" timestamp="2026-12-27T12:11:43" hostname="runnervmee2he" time="4.546">
+  <properties/>
+  <testcase name="glareStaysWhite" classname="io.github.karlagathon.signumpdf.SignumD2Test" time="0.56"/>
+  <testcase name="pensKeepTheirColour" classname="io.github.karlagathon.signumpdf.SignumD2Test" time="0.461"/>
+  <testcase name="strongColoursGetDeeperMarkersStayClean" classname="io.github.karlagathon.signumpdf.SignumD2Test" time="0.16"/>
+  <testcase name="theYellowPaperTurnsWhite" classname="io.github.karlagathon.signumpdf.SignumD2Test" time="0.165"/>
+  <testcase name="nearlyBlackBlueInkIsBlueInEverySize" classname="io.github.karlagathon.signumpdf.SignumD2Test" time="0.89"/>
+  <testcase name="theFieldBetweenLightLettersStaysDark" classname="io.github.karlagathon.signumpdf.SignumD2Test" time="0.41"/>
+  <testcase name="theStripeKeepsItsColour" classname="io.github.karlagathon.signumpdf.SignumD2Test" time="0.193"/>
+  <testcase name="aWordIsJudgedAgainstTheBlackInkOfItsPage" classname="io.github.karlagathon.signumpdf.SignumD2Test" time="0.077"/>
+  <testcase name="textIsDarkAGreyMarkStaysAndAFaintOneGoes" classname="io.github.karlagathon.signumpdf.SignumD2Test" time="0.059"/>
+  <testcase name="blackInkUnderAWarmLampIsNotBrown" classname="io.github.karlagathon.signumpdf.SignumD2Test" time="0.198"/>
+  <testcase name="aTinyPictureIsLeftAloneAndTheFilterIsForPaperOnly" classname="io.github.karlagathon.signumpdf.SignumD2Test" time="0.081"/>
+  <testcase name="aBlueSignatureIsBlueAlongTheWholeStroke" classname="io.github.karlagathon.signumpdf.SignumD2Test" time="0.169"/>
+  <testcase name="aCardInOneColourKeepsIt" classname="io.github.karlagathon.signumpdf.SignumD2Test" time="0.338"/>
+  <testcase name="aBlueBoxKeepsItsBandAndGetsWhiteLetters" classname="io.github.karlagathon.signumpdf.SignumD2Test" time="0.191"/>
+  <testcase name="aHazeIsTakenOffTheColours" classname="io.github.karlagathon.signumpdf.SignumD2Test" time="0.391"/>
+  <testcase name="aBrightLetterheadKeepsItsRed" classname="io.github.karlagathon.signumpdf.SignumD2Test" time="0.202"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

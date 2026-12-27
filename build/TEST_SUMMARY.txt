@@ -1,0 +1,5 @@
+Release110Test > noTrackersAndOnlyApprovedNetworkHosts FAILED
+Release111UnitTest > noHardcodedTextInUi FAILED
+619 tests completed, 2 failed
+> Task :app:testReleaseUnitTest FAILED
+BUILD FAILED in 1m 12s
