@@ -105,6 +105,7 @@ import io.github.karlagathon.signumpdf.R
 import io.github.karlagathon.signumpdf.data.Prefs
 import io.github.karlagathon.signumpdf.ui.theme.Champagne
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
 /*
@@ -196,7 +197,9 @@ fun BoxScope.Sheet180(id: String, bar: BarSpot157, title: String, icon: ImageVec
         var hint by remember { mutableIntStateOf(0) }
         LaunchedEffect(id, ownH > 0) { if (ownH > 0 && Prefs.showHint("sheet180_$id", 1)) { Prefs.bumpHint("sheet180_$id"); delay(500); hint++ } }
         val ghost = remember { Animatable(0f) }
-        LaunchedEffect(hint) { if (hint > 0) { ghost.snapTo(0f); ghost.animateTo(1f, tween(3000, easing = LinearEasing)); hint = 0 } }
+        LaunchedEffect(hint) { if (hint > 0) { ghost.snapTo(0f)
+            // also there for its time when the phone has its animations switched off
+            kotlinx.coroutines.coroutineScope { launch { ghost.animateTo(1f, tween(3000, easing = LinearEasing)) }; delay(3200) }; hint = 0 } }
         val lift = with(density) { 90.dp.toPx() }.coerceAtMost((room - ownH).coerceAtLeast(0).toFloat())
         val wave = if (hint > 0) (1f - kotlin.math.cos(2f * Math.PI.toFloat() * ((ghost.value - .1f) / .75f).coerceIn(0f, 1f))) / 2f * lift else 0f
         val ghostAt = began ?: if (hint > 0) IntOffset(at.x, (at.y + if (at.y > (room - ownH) / 2) -wave else wave).roundToInt()) else null
@@ -205,7 +208,7 @@ fun BoxScope.Sheet180(id: String, bar: BarSpot157, title: String, icon: ImageVec
 
         val now by rememberUpdatedState(at); val free by rememberUpdatedState(room - ownH); val roomNow by rememberUpdatedState(roomX)
         val shape = RoundedCornerShape(22.dp)
-        Column(Modifier.offset { if (ownH == 0) IntOffset(areaW * 2, 0) else at }.width(w).heightIn(max = with(density) { room.toDp() })
+        Column(Modifier.offset { if (ownH == 0) IntOffset(areaW * 2, 0) else at }.width(w).heightIn(max = with(density) { (if (lying && held != null && keys == 0) (room * .62f).roundToInt() else room).toDp() })
             .onGloballyPositioned { val p = it.positionInWindow(); if (ownH > 0) { bar.top159 = p.y; bar.bottom179 = p.y + it.size.height } }
             .onSizeChanged { ownH = it.height; ownW = it.width }.shadow(12.dp, shape).clip(shape).background(Ground180).border(1.dp, Color(0xFFA88F5B), shape)
             // nothing goes through to the page

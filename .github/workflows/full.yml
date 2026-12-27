@@ -32,6 +32,7 @@ jobs:
           - { name: n, tests: "Update169Test" }
           - { name: o, tests: "Update170Test Update173Test Flat174Test" }
           - { name: p, tests: "Update178Test Update179Test" }
+          - { name: q, tests: "Update180Test" }
           - { name: release, tests: "" }
     steps:
       - name: Free disk space

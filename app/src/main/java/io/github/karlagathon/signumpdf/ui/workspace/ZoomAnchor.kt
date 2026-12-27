@@ -219,11 +219,11 @@ class ZoomGeo(
      * Scrolls (without zooming) so the page point [yPt] is about a third from the top of the viewport and [xPt] is
      * visible in a zoomed column – used to bring the next form field into view (Smart Fill, Next on the keyboard).
      */
-    suspend fun reveal(page: Int, xPt: Float, yPt: Float, pageWidthPt: Float, z: Float) {
+    suspend fun reveal(page: Int, xPt: Float, yPt: Float, pageWidthPt: Float, z: Float, share: Float = 1 / 3f) {
         if (pageWidthPt <= 0f) return
         val k = pageBaseOf(page) * z / pageWidthPt
         val viewH = list.layoutInfo.viewportSize.height.takeIf { it > 0 } ?: 1200
-        val offset = (yPt * k - cutTop(page, pageBaseOf(page) * z) - viewH / 3f).toInt().coerceAtLeast(0)
+        val offset = (yPt * k - cutTop(page, pageBaseOf(page) * z) - viewH * share).toInt().coerceAtLeast(0)
         runCatching { list.animateScrollToItem(page, offset) }
         if (z > 1.01f) {
             val col = ZoomAnchor.columnWidth(viewportPx, basePagePx, z, paddingPx)

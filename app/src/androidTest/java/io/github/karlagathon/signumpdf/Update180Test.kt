@@ -184,7 +184,7 @@ class Update180Test {
     @Test fun d_document() = document(false)
     @Test fun d_documentLand() = document(true)
     private fun document(land: Boolean) { val id = start(land, "Doc"); val x = e(land); tap(dots); sheet("doc180"); shot("130_document_$x"); for (k in listOf("save", "share", "search", "goto", "read")) assertTrue(k, has("one159_$k")); for (k in listOf("edit", "insert", "mark", "sign")) assertTrue("$k is not here", !has("one159_$k"))
-        tap("one159_save"); wait("save180"); Thread.sleep(500); inside("doc180"); shot("131_save_$x"); assertTrue(has("one159_save_as") && has("one159_save_replace") && has("one159_locked")); if (!land) assertTrue("the copy stands first", box("one159_save_as").top < box("one159_save_replace").top)
+        tap("one159_save"); wait("save180"); Thread.sleep(500); inside("doc180"); shot("131_save_$x"); assertTrue(has("one159_save_as") && has("one159_locked")); val own = on { ses(id).sourceWritable }; assertEquals("the original can be replaced", own, has("one159_save_replace")); if (!land && own) assertTrue("the copy stands first", box("one159_save_as").top < box("one159_save_replace").top)
         runCatching { rule.onNodeWithTag("one159_format", useUnmergedTree = true).performScrollTo() }; rule.onNodeWithTag("one159_format", useUnmergedTree = true).performClick(); wait("one159_word"); Thread.sleep(500); shot("132_format_$x"); tap("doc180_back"); wait("save180"); tap("doc180_back"); wait("one159_goto"); tap("doc180_hide"); gone("doc180") }
 
     /** hiding icons makes the menu smaller, the button for the order stays, everything can be brought back */
@@ -200,8 +200,14 @@ class Update180Test {
     /** the page number and the bookmark on the clean page, in the document and in both ways of reading */
     @Test fun g_page() { val id = open("Pages", (1..5).joinToString("\n\n") { letter + "\n\n" + letter }); val pages = on { ses(id).geoms.size }; assertTrue(pages > 1)
         for ((k, s) in listOf("doc" to Screen.Workspace(id, WsMode.VIEW), "smart" to Screen.SmartRead(id))) { ui { App.go(s) }; Thread.sleep(1500); waitDots(); finger(Offset(w * .6f, h * .5f)); rule.waitUntil(10_000) { !has(dots) }
-            finger(Offset(w * .6f, h * .7f), Offset(w * .6f, h * .3f)); wait("page180", 6000); raw("160_${k}_page_${e(false)}"); val had = on { Prefs.bookmarks180(ses(id).sourceUri.toString()).size }; tap("page180_mark"); rule.waitUntil(5_000) { on { Prefs.bookmarks180(ses(id).sourceUri.toString()).size } != had }; rule.waitUntil(12_000) { !has("page180") } }
+            held(Offset(w * .6f, h * .7f), Offset(w * .6f, h * .3f)) { wait("page180", 6000) }; wait("page180", 6000); raw("160_${k}_page_${e(false)}"); val had = on { Prefs.bookmarks180(ses(id).sourceUri.toString()).size }; tap("page180_mark"); rule.waitUntil(5_000) { on { Prefs.bookmarks180(ses(id).sourceUri.toString()).size } != had }; rule.waitUntil(12_000) { !has("page180") } }
         ui { Prefs.putBookmarks180(ses(id).sourceUri.toString(), emptyList()) } }
+
+    /** the finger stays on the page while [during] looks */
+    private fun held(a: Offset, b: Offset, during: () -> Unit) { val o = origin(); val t0 = android.os.SystemClock.uptimeMillis()
+        fun send(what: Int, p: Offset) = android.view.MotionEvent.obtain(t0, android.os.SystemClock.uptimeMillis(), what, p.x, p.y, 0).also { it.source = android.view.InputDevice.SOURCE_TOUCHSCREEN; instr.uiAutomation.injectInputEvent(it, true); it.recycle() }
+        send(android.view.MotionEvent.ACTION_DOWN, a + o); for (i in 1..12) { Thread.sleep(12); send(android.view.MotionEvent.ACTION_MOVE, a + o + (b - a) * (i / 12f)) }
+        try { during() } finally { send(android.view.MotionEvent.ACTION_UP, b + o); rule.waitForIdle() } }
 
     /** from both ways of reading the same icons, and afterwards back to the same page */
     @Test fun h_reading() = reading(false)
@@ -210,12 +216,30 @@ class Update180Test {
         tap("dock180_plus"); wait("insert180"); assertTrue(App.top is Screen.Workspace); shot("171_insert_${e(land)}"); tap("insert180_hide"); rule.waitUntil(15_000) { on { App.top is Screen.Reader } }
         ui { App.go(Screen.SmartRead(id)) }; Thread.sleep(1500); wait("dock144"); Thread.sleep(700); shot("172_smart_${e(land)}") }
 
+    /** Cover: first in Shapes, always white, can be chosen, coloured and deleted; it is also there after saving */
+    @Test fun k_cover() { val id = start(false, "Cover"); tap("dock144_shapes"); wait("dock144_cover"); tap("dock144_cover"); Thread.sleep(500); rule.waitForIdle(); rule.waitUntil(10_000) { on { state(id).pendingPlace } != null }
+        roll(id, 560f); val p = at(id, 300f, 560f); finger(p); rule.waitUntil(10_000) { on { ses(id).current.overlays.any { it.kind == io.github.karlagathon.signumpdf.pdf.OverlayKind.WHITEOUT } } }; Thread.sleep(900); rule.waitForIdle()
+        val c = on { ses(id).current.overlays.first { it.kind == io.github.karlagathon.signumpdf.pdf.OverlayKind.WHITEOUT } }; assertEquals("white", 0xFFFFFFFF.toInt(), c.color); shot("190_cover_${e(false)}")
+        if (on { state(id).selected } != c.id) { finger(at(id, c.cx, c.cy)); rule.waitUntil(10_000) { on { state(id).selected } == c.id } }; tap("dock144_shapes"); wait("dock144_panel"); Thread.sleep(800); shot("191_cover_colours_${e(false)}"); assertTrue("no width for a cover", !has("mk_width_2.0")); tap("dock144_close"); gone("dock144_panel")
+        tap("dock180_trash"); rule.waitUntil(10_000) { on { ses(id).current.overlays.none { it.kind == io.github.karlagathon.signumpdf.pdf.OverlayKind.WHITEOUT } } } }
+
+    /** words are chosen: the marks stand right beside them, in the document and while reading */
+    @Test fun l_marks() { val id = open("Marks", letter); waitDots(); Thread.sleep(1500); val p = at(id, 120f, 90f)
+        finger(p, hold = 900); wait("marks180_HIGHLIGHT"); Thread.sleep(700); shot("195_marks_${e(false)}"); inside("marks180_HIGHLIGHT"); inside("marks180_copy"); val was = on { ses(id).current.rev.name }; tap("marks180_HIGHLIGHT"); rule.waitUntil(20_000) { on { ses(id).current.rev.name } != was && on { App.busy } == null }; Thread.sleep(700); shot("196_marked_${e(false)}")
+        ui { App.go(Screen.Reader(id)) }; Thread.sleep(1500); wait("dock180_plus"); finger(Offset(w * .3f, h * .29f), hold = 900); wait("marks180_UNDERLINE"); Thread.sleep(600); shot("197_marks_reader_${e(false)}"); inside("marks180_copy") }
+
+    /** diagnostics say why an update did not work */
+    @Test fun m_updates() { val info = io.github.karlagathon.signumpdf.update.UpdateInfo(999, "9.9.9", "", "", 180_000_000, "", emptyMap(), 28, "")
+        try { io.github.karlagathon.signumpdf.update.UpdateLog180.apply { begin(ctx, info); failed(ctx, io.github.karlagathon.signumpdf.update.Why180.INTERNET, "SocketTimeoutException: timeout"); begin(ctx, info); change(ctx) { it.copy(step = io.github.karlagathon.signumpdf.update.Step180.ASKED, bytes = 180_000_000, loadMs = 74_000, fileOk = true) }; failed(ctx, io.github.karlagathon.signumpdf.update.Why180.CANCELLED, "STATUS_FAILURE_ABORTED") }
+            for (land in listOf(false, true)) { ui { App.go(Screen.ProfileSection(R.string.diag_title)) }; turn(land); wait("diag_updates180"); runCatching { rule.onNodeWithTag("diag_updates180", useUnmergedTree = true).performScrollTo() }; Thread.sleep(600); shot("198_updates_${e(land)}") } }
+        finally { turn(false); ctx.getSharedPreferences("update_log180", 0).edit().clear().commit() } }
+
     /** nothing falls over when everything is opened, turned and closed again and again */
     @Test fun i_rough() { val id = start(false, "Rough"); repeat(3) { for (k in listOf("dock180_plus", "dock144_shapes")) { tap(k); Thread.sleep(120) }; turn(it % 2 == 0); ui { state(id).dock144 = null; state(id).one159 = null }; Thread.sleep(900); rule.waitForIdle() }
         turn(false); pickSig(id); repeat(4) { tap("dock144_move"); Thread.sleep(150) }; turn(true); turn(false); wait("dock180_plus"); ui { state(id).selected = null } }
 
     /** the home screen: broom, search and the selection of Continue reading */
-    @Test fun j_home() { for (n in listOf("Vertrag", "Rechnung", "Rezept")) { val id = open(n, letter); ui { App.closeWorkspace(id) } }; ui { App.home() }; Thread.sleep(1200); rule.waitForIdle(); shot("180_home_${e(false)}"); turn(true); shot("180_home_${e(true)}"); turn(false) }
+    @Test fun j_home() { closeAll(); File(ctx.filesDir, "drafts").deleteRecursively(); for (n in listOf("Vertrag", "Rechnung", "Rezept")) { val id = open(n, letter); ui { App.closeWorkspace(id) } }; ui { App.home() }; Thread.sleep(1200); rule.waitForIdle(); shot("180_home_${e(false)}"); turn(true); shot("180_home_${e(true)}"); turn(false) }
 
     private fun keys() = ui { ctx.getSystemService(android.view.inputmethod.InputMethodManager::class.java).hideSoftInputFromWindow(view().windowToken, 0) }
 }
