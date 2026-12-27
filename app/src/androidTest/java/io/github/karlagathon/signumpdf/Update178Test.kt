@@ -203,16 +203,16 @@ class Update178Test {
         runCatching { rule.onNodeWithTag("speed178_row_calm", useUnmergedTree = true).performScrollTo() }; tap("speed178_row_calm"); assertEquals("CALM", Prefs.scanSpeed178.name); shot("842_calm_$n"); ui { App.home() }
     }
     private fun camera(n: String, lang: String?) {
-        val land = ctx.resources.displayMetrics.let { App.activity!!.window.decorView.width > App.activity!!.window.decorView.height }; var picked: io.github.karlagathon.signumpdf.scan.Speed178? = null; var after by androidx.compose.runtime.mutableStateOf(3); val now = io.github.karlagathon.signumpdf.scan.Speed178.CALM
+        val land = ctx.resources.displayMetrics.let { App.activity!!.window.decorView.width > App.activity!!.window.decorView.height }; var picked: io.github.karlagathon.signumpdf.scan.Speed178? = null; val after = androidx.compose.runtime.mutableStateOf(3); val now = io.github.karlagathon.signumpdf.scan.Speed178.CALM
         show { val base = androidx.compose.ui.platform.LocalContext.current; val conf = android.content.res.Configuration(base.resources.configuration).apply { if (lang != null) setLocale(java.util.Locale.forLanguageTag(lang)) }
             androidx.compose.runtime.CompositionLocalProvider(androidx.compose.ui.platform.LocalContext provides object : android.view.ContextThemeWrapper(base, 0) { private val r = base.createConfigurationContext(conf).resources; override fun getResources() = r }, androidx.compose.ui.platform.LocalConfiguration provides conf) {
                 androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.fillMaxSize()) {
                     if (land) CamSide158("Dokument", true, {}, {}, true, {}, 0, false, true, {}, now, true, {}, androidx.compose.ui.Modifier.width(108.dp).fillMaxHeight().padding(vertical = 30.dp))
                     else CamTop158("Dokument", true, {}, {}, true, {}, 0, false, true, {}, now, true, {})
-                    SpeedPanel178(now, {}, after, { after = it }) { picked = it } } } }
+                    SpeedPanel178(now, {}, after.value, { after.value = it }) { picked = it } } } }
         wait("speed178_panel"); val t = listOf("fast", "normal", "calm", "slow").map { "speed178_$it" }; t.forEach { whole(it) }; whole("cam_speed178"); whole("cam_auto"); whole("cam_flash158"); assertEquals("boxes of one size in $lang", 1, t.map { all(it)[0].size }.toSet().size)
         val a = listOf("0", "1", "3", "5", "-1").map { "after181_$it" }; a.forEach { whole(it) }; whole("speed178_panel"); assertEquals("boxes after the picture of one size in $lang", 1, a.map { all(it)[0].size }.toSet().size)
-        assertTrue("nothing covers its neighbour", box("speed178_slow").let { x -> val y = box("after181_0"); !x.overlaps(y) }); tap("after181_-1"); assertEquals(-1, after); tap("after181_5"); assertEquals(5, after); assertTrue("it stays open", has("speed178_panel"))
+        assertTrue("nothing covers its neighbour", box("speed178_slow").let { x -> val y = box("after181_0"); !x.overlaps(y) }); tap("after181_-1"); assertEquals(-1, after.value); tap("after181_5"); assertEquals(5, after.value); assertTrue("it stays open", has("speed178_panel"))
         if (shots181 || lang == null || lang == "de" || lang == "ru" || lang == "fi") shot("843_camera_${lang ?: "en"}_$n"); tap("speed178_slow"); assertEquals("SLOW", picked?.name)
     }
     @Test fun f_speed() {
