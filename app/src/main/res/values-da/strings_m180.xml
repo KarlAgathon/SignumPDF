@@ -67,4 +67,6 @@
     <string name="u180_why_closed">Signum blev lukket, før opdateringen var færdig.</string>
     <string name="u180_why_paused">Downloaden er sat på pause.</string>
     <string name="u180_why_other">Android stoppede installationen uden at angive en grund.</string>
+    <string name="m180_search">Søg i værktøjer og PDF\'er</string>
+    <string name="m180_nothing">Intet fundet for “%1$s”</string>
 </resources>

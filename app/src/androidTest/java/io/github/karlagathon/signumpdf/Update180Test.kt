@@ -265,6 +265,15 @@ class Update180Test {
     @Test fun r_padAside() { ui { for (st in listOf(1)) Prefs.padAway179 = false }; val id = open("Aside", letter); ui { state(id).padHome180 = null; ses(id).setOverlays(listOf(o1.copy(cx = 480f, cy = 700f), text())) }; Thread.sleep(800); rule.waitForIdle(); wait("dock180_plus"); val s = at(id, 410f, 700f); finger(at(id, 412f, 720f)); rule.waitUntil(10_000) { on { state(id).selected } == "sig" }; wait("move_pad"); Thread.sleep(900); shot("245_pad_${e(false)}")
         val (o, k) = on { state(id).pagePlacement[0]!! }; val p = box("move_pad"); val t = o.y + 670f * k; val b = o.y + 730f * k; assertTrue("the signature is free: pad $p, signature $t..$b $s", p.bottom <= t + 1 || p.top >= b - 1); inside("move_pad"); apart("move_pad", dots) }
 
+    /** the search on the first screen finds every tool, also with its English name, and the PDFs of the phone */
+    @Test fun s_search() { closeAll(); ui { App.home() }; Thread.sleep(800); tap("home_search180"); wait("search158"); shot("250_search_${e(false)}")
+        fun ask(t: String) { rule.onNodeWithTag("search158", useUnmergedTree = true).performTextReplacement(t); Thread.sleep(900); rule.waitForIdle() }
+        for ((q, id) in listOf("convert" to R.string.t_convert, "merge" to R.string.merge, "compress" to R.string.compress, "scan" to R.string.t_scan, "watermark" to R.string.watermark, "protect" to R.string.t_protect, "ocr" to R.string.t_ocr, "compare" to R.string.compare, "stamp" to R.string.t_stamps)) { ask(q); assertTrue("$q finds its tool", has("home_tool_$id")); if (q == "convert") { keys(); shot("251_convert_${e(false)}") } }
+        ask("qqqzzz"); wait("home_nothing180")
+        val f = File(folder, "Übergabe Čađa 2026.pdf"); PdfTools.textToPdf(letter, f, 13f); ui { Prefs.addRecent(io.github.karlagathon.signumpdf.data.RecentDoc(android.net.Uri.fromFile(f).toString(), f.name, f.length(), "application/pdf", System.currentTimeMillis(), f.absolutePath, false)) }
+        ask("ubergabe cada"); rule.waitUntil(8_000) { rule.onAllNodes(androidx.compose.ui.test.hasText("Übergabe Čađa 2026.pdf")).fetchSemanticsNodes().isNotEmpty() }; keys(); shot("252_pdf_${e(false)}")
+        ask("convert"); keys(); tap("home_tool_${R.string.t_convert}"); rule.waitUntil(8_000) { App.top is Screen.Convert }; ui { App.back() } }
+
     /** diagnostics say why an update did not work */
     @Test fun m_updates() { val info = io.github.karlagathon.signumpdf.update.UpdateInfo(999, "9.9.9", "", "", 180_000_000, "", emptyMap(), 28, "")
         try { io.github.karlagathon.signumpdf.update.UpdateLog180.apply { begin(ctx, info); failed(ctx, io.github.karlagathon.signumpdf.update.Why180.INTERNET, "SocketTimeoutException: timeout"); begin(ctx, info); change(ctx) { it.copy(step = io.github.karlagathon.signumpdf.update.Step180.ASKED, bytes = 180_000_000, loadMs = 74_000, fileOk = true) }; failed(ctx, io.github.karlagathon.signumpdf.update.Why180.CANCELLED, "STATUS_FAILURE_ABORTED") }

@@ -1,5 +1,6 @@
 package io.github.karlagathon.signumpdf.ui.home
 
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.foundation.layout.Box
 import androidx.activity.compose.BackHandler
 import androidx.compose.material.icons.outlined.SaveAs
@@ -293,12 +294,15 @@ fun HomeScreen() {
                         }
                     }
                     if (searching) {
-                        STextField(query, { query = it }, stringResource(R.string.search_hint))
-                        Spacer(Modifier.height(10.dp))
-                        // next update: the same search also finds tools
-                        if (query.isNotBlank()) SButton(stringResource(R.string.home_search_tools, query.trim()), { toolQuery = query.trim(); tab = 1 },
-                            Modifier.fillMaxWidth().testTag("home_search_tools"), outlined = false)
+                        // 1.8.0: the field comes with the keyboard, and what is found stands right below it
+                        val ask = remember { androidx.compose.ui.focus.FocusRequester() }
+                        LaunchedEffect(Unit) { homeScroll.scrollTo(0); runCatching { ask.requestFocus() } }
+                        Row(Modifier.fillMaxWidth().padding(bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Search158(query, { query = it }, stringResource(R.string.m180_search), Modifier.weight(1f).height(52.dp).focusRequester(ask))
+                            IconButton(onClick = { searching = false; query = "" }, modifier = Modifier.testTag("home_search_close180")) { Icon(Icons.Outlined.Close, stringResource(R.string.close), tint = c.text) }
+                        }
                     }
+                    BackHandler(enabled = searching) { searching = false; query = "" }
                     val q = query.trim()
                     val tiles = if (q.isEmpty()) homeTiles else emptyList()
                     // starred in Recents or in Files (same star everywhere)
@@ -359,6 +363,7 @@ fun HomeScreen() {
                         }
                     }
 
+                    if (q.isNotEmpty()) Results180(q, { openRecent(it, HomeAction.OPEN) }, { r -> docMenu(r, inRecents = false) }) else {
                     Spacer(Modifier.height(20.dp))
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(stringResource(R.string.recent_documents), color = c.text, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
@@ -372,6 +377,7 @@ fun HomeScreen() {
                     }
                     // 1.4.0: recents scroll up/down without a limit (no separate "view all" page needed)
                     RecentRows(q)
+                    }
                     Spacer(Modifier.height(16.dp))
                 }
             }

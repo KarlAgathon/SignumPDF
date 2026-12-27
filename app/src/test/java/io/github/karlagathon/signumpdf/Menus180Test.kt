@@ -76,6 +76,12 @@ class Menus180Test {
         for (t in 0..1900 step 50) for (h in listOf(0f, -400f, -1300f)) assertTrue(y(h, t.toFloat(), t + 150f) in -1300f..0f)
     }
 
+    @Test fun theSearchForgivesMarksAndFindsEveryWord() {
+        val f = io.github.karlagathon.signumpdf.ui.home.Find180
+        assertTrue(f.hit("Pretvori · Čitaj đački", "citaj dacki")); assertTrue(f.hit("Antrag_Straße 2026.pdf", "strasse 2026")); assertTrue(f.hit("Convert", "CONV")); assertTrue(!f.hit("Convert", "convert word")); assertTrue(!f.hit("x", " "))
+        assertEquals(listOf(0, 1, 2, 3), listOf("Convert", "PDF convert", "Reconvert", "Merge").map { f.rank(it, "convert") })
+    }
+
     @Test fun theColourOfThePaper() {
         val w = 40; val h = 20; val paper = 0xFFF4F1E6.toInt()
         val px = IntArray(w * h) { i -> val x = i % w; val y = i / w; if (x in 6..33 && y in 6..13) 0xFF000000.toInt() else if (x == 0 && y < 6) 0xFF222222.toInt() else paper }

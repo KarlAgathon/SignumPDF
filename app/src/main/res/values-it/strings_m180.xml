@@ -67,4 +67,6 @@
     <string name="u180_why_closed">Signum è stato chiuso prima della fine dell\'aggiornamento.</string>
     <string name="u180_why_paused">Il download è in pausa.</string>
     <string name="u180_why_other">Android ha interrotto l\'installazione senza dare un motivo.</string>
+    <string name="m180_search">Cerca strumenti e PDF</string>
+    <string name="m180_nothing">Nessun risultato per «%1$s»</string>
 </resources>

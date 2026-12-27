@@ -67,4 +67,6 @@
     <string name="u180_why_closed">Signum stängdes innan uppdateringen var klar.</string>
     <string name="u180_why_paused">Hämtningen är pausad.</string>
     <string name="u180_why_other">Android stoppade installationen utan att ange orsak.</string>
+    <string name="m180_search">Sök verktyg och PDF-filer</string>
+    <string name="m180_nothing">Inget hittades för ”%1$s”</string>
 </resources>

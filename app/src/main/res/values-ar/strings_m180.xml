@@ -67,4 +67,6 @@
     <string name="u180_why_closed">أُغلق Signum قبل انتهاء التحديث.</string>
     <string name="u180_why_paused">التنزيل متوقف مؤقتاً.</string>
     <string name="u180_why_other">أوقف Android التثبيت دون ذكر السبب.</string>
+    <string name="m180_search">ابحث في الأدوات وملفات PDF</string>
+    <string name="m180_nothing">لا نتائج لـ «%1$s»</string>
 </resources>

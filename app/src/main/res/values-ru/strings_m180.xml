@@ -67,4 +67,6 @@
     <string name="u180_why_closed">Signum был закрыт до окончания обновления.</string>
     <string name="u180_why_paused">Загрузка приостановлена.</string>
     <string name="u180_why_other">Android остановил установку без объяснения причины.</string>
+    <string name="m180_search">Поиск инструментов и PDF</string>
+    <string name="m180_nothing">Ничего не найдено: «%1$s»</string>
 </resources>

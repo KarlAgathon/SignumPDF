@@ -110,7 +110,7 @@ import io.github.karlagathon.signumpdf.ui.components.Wordmark
 import io.github.karlagathon.signumpdf.ui.theme.Dims
 import io.github.karlagathon.signumpdf.ui.theme.LocalSignum
 
-private class ToolEntry(val icon: ImageVector, val title: Int, val sub: Int, val cat: Int, val run: () -> Unit)
+internal class ToolEntry(val icon: ImageVector, val title: Int, val sub: Int, val cat: Int, val run: () -> Unit)
 
 // next update: 5 groups — Create & edit, Pages, Convert & read, Security, Advanced (rarely used tools)
 private const val C_CREATE = 1; private const val C_EDIT = 1; private const val C_PAGES = 3; private const val C_CONVERT = 4; private const val C_READ = 5; private const val C_SECURE = 6; private const val C_ADV = 7
@@ -126,7 +126,7 @@ private fun groupColours(cat: Int): Pair<androidx.compose.ui.graphics.Color, and
 }
 
 /** 1.4.0 (owner: the Advanced tools looked grey): every Advanced tool has its own colour, like the other groups */
-private fun toolColours(e: ToolEntry): Pair<androidx.compose.ui.graphics.Color, androidx.compose.ui.graphics.Color> {
+internal fun toolColours(e: ToolEntry): Pair<androidx.compose.ui.graphics.Color, androidx.compose.ui.graphics.Color> {
     if (e.cat != C_ADV) return groupColours(e.cat)
     return when (e.title) {
         R.string.t_cert_sign -> androidx.compose.ui.graphics.Color(0xFFC9A464) to androidx.compose.ui.graphics.Color(0xFF8E6E33)
@@ -146,19 +146,15 @@ fun ToolsScreen() {
     }
 }
 
-/** All tools as cards in 5 groups (Napravi i uredi · Stranice · Pretvori i čitaj · Sigurnost · Napredno) with search. */
+/** every tool of the app, for the Tools screen and for the search on the first screen */
 @Composable
-fun ToolsBody(embedded: Boolean, initialQuery: String = "") {
-    val c = LocalSignum.current
-    val searchFocus = remember { FocusRequester() }
-    var query by remember(initialQuery) { mutableStateOf(initialQuery) }
-    var cat by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(0) }
+internal fun tools180(): List<ToolEntry> {
     var after by remember { mutableStateOf<(android.net.Uri) -> Unit>({}) }
     val pick = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { it?.let(after) }
     fun withPdf(block: (android.net.Uri) -> Unit) { after = block; pick.launch(arrayOf("application/pdf")) }
     fun ws(mode: WsMode, act: StartAction = StartAction.NONE) = withPdf { u -> App.openDocument(u) { App.go(Screen.Workspace(it.id, mode, act)) } }
 
-    val tools = listOf(
+    return listOf(
         ToolEntry(Icons.Outlined.DocumentScanner, R.string.t_scan, R.string.d_scan, C_CREATE) { App.go(Screen.Scan) },
         ToolEntry(Icons.Outlined.NoteAdd, R.string.t_create, R.string.d_create, C_CREATE) { App.go(Screen.Create) },
         ToolEntry(Icons.Outlined.Image, R.string.tool_images_pdf, R.string.d_images_pdf, C_CREATE) { App.go(Screen.ImagesToPdf(emptyList())) },
@@ -194,6 +190,16 @@ fun ToolsBody(embedded: Boolean, initialQuery: String = "") {
         ToolEntry(Icons.Outlined.CleaningServices, R.string.t_sanitize, R.string.d_sanitize, C_SECURE) { App.go(Screen.Tool(ToolKind.SANITIZE)) },
         ToolEntry(Icons.Outlined.Block, R.string.redact, R.string.d_redact, C_SECURE) { ws(WsMode.REDACT) },
     ).filter { io.github.karlagathon.signumpdf.data.Prefs.aiSummary || it.title != R.string.t_summary }   // 1.4.0: AI summary off = hidden
+}
+
+/** All tools as cards in 5 groups (Napravi i uredi · Stranice · Pretvori i čitaj · Sigurnost · Napredno) with search. */
+@Composable
+fun ToolsBody(embedded: Boolean, initialQuery: String = "") {
+    val c = LocalSignum.current
+    val searchFocus = remember { FocusRequester() }
+    var query by remember(initialQuery) { mutableStateOf(initialQuery) }
+    var cat by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(0) }
+    val tools = tools180()
     val categories = listOf(
         Triple(C_CREATE, Icons.Outlined.NoteAdd, R.string.cat_create_edit),
         Triple(C_PAGES, Icons.Outlined.Layers, R.string.cat_pages_organise),
@@ -291,11 +297,7 @@ fun ToolsBody(embedded: Boolean, initialQuery: String = "") {
                 }
             } else {
                 // the tools of a group (or of a search) as equal tiles
-                val shown = tools.filter { entry ->
-                    val label = App.str(entry.title); val summary = App.str(entry.sub)
-                    (query.isBlank() && entry.cat == cat) || (query.isNotBlank() &&
-                        (label.contains(query.trim(), true) || summary.contains(query.trim(), true)))
-                }
+                val shown = if (query.isBlank()) tools.filter { it.cat == cat } else found180(tools, query)
                 val columns = when {
                     maxWidth >= 900.dp -> 4
                     maxWidth >= 600.dp -> 3

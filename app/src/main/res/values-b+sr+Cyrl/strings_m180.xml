@@ -67,4 +67,6 @@
     <string name="u180_why_closed">Signum је затворен пре краја ажурирања.</string>
     <string name="u180_why_paused">Преузимање је паузирано.</string>
     <string name="u180_why_other">Android је прекинуо инсталацију без објашњења.</string>
+    <string name="m180_search">Тражи све алате и PDF-ове</string>
+    <string name="m180_nothing">Ништа није нађено за „%1$s“</string>
 </resources>
