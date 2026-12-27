@@ -124,7 +124,8 @@ class Update179Test {
     private fun text() = io.github.karlagathon.signumpdf.ui.workspace.OverlayRender.measureText(ctx, "Dom Breza", 16f, false).let { (w, h) -> io.github.karlagathon.signumpdf.pdf.Overlay("t", io.github.karlagathon.signumpdf.pdf.OverlayKind.TEXT, 0, 330f, 380f, w, h, text = "Dom Breza", fontSize = 16f) }
     private fun at(id: String, x: Float, y: Float): Offset { val (p, k) = on { state(id).pagePlacement[0]!! }; return p + Offset(x * k, y * k) }
     /** the place is in the free middle of the screen */
-    private fun roll(id: String, y: Float) { for (n in 0 until 6) { val p = at(id, 300f, y).y; if (p > h * .25f && p < h * .6f) return; val up = p >= h * .6f; finger(Offset(w * .7f, h * if (up) .7f else .35f), Offset(w * .7f, h * if (up) .4f else .65f)); Thread.sleep(900); rule.waitForIdle() } }
+    // beside the signature: a drag on it would move it
+    private fun roll(id: String, y: Float) { for (n in 0 until 6) { val p = at(id, 300f, y).y; if (p > h * .25f && p < h * .6f) return; val up = p >= h * .6f; finger(Offset(w * .3f, h * if (up) .7f else .35f), Offset(w * .3f, h * if (up) .4f else .65f)); Thread.sleep(900); rule.waitForIdle() } }
     /** the three dots have another name upright and lying */
     private val dots get() = if (has("viewer_restore_controls")) "viewer_restore_controls" else "sr_menu_handle"
     /** an empty place of the page that is on the screen: while typing the page is large */
@@ -158,7 +159,7 @@ class Update179Test {
             roll(id, 470f); finger(at(id, 342f, 480f)); rule.waitUntil(10_000) { on { state(id).selected } == "sig" }; wait("move_pad"); Thread.sleep(700); shot("916_joystick_$x"); assertTrue("no bar by itself", !has("edit_tools153")); apart("move_pad", dots); inside("move_pad"); inside("pad146_holder")
             val before = on { state(id).selectedOverlay()!! }; tap("pad_right"); Thread.sleep(500); assertTrue(on { state(id).selectedOverlay()!!.cx } > before.cx); val p = box("move_pad"); finger(Offset(p.left + 30, p.top + 30), Offset(5f, 5f)); Thread.sleep(500); shot("917_moved_$x"); apart("move_pad"); finger(Offset(box("move_pad").left + 30, box("move_pad").top + 30), Offset(p.left + 30, p.top + 30))
             // put away it stays away, the icon brings it back
-            tap("move_pad_hide"); gone("move_pad"); shot("918_away_$x"); finger(Offset(w * .3f, h * .7f), Offset(w * .3f, h * .5f)); Thread.sleep(900); roll(id, 470f); said("let go of the signature", id, beside(id)) { !state(id).editing153 }; waitDots(); Thread.sleep(900); roll(id, 470f); said("signature again", id, at(id, 342f, 480f)) { state(id).selected == "sig" }; Thread.sleep(900); assertTrue("stays away", !has("move_pad")); tap("dock144_move"); wait("move_pad")
+            tap("move_pad_hide"); gone("move_pad"); shot("918_away_$x"); said("let go of the signature", id, beside(id)) { !state(id).editing153 }; waitDots(); Thread.sleep(900); roll(id, 470f); said("signature again", id, at(id, 342f, 480f)) { state(id).selected == "sig" }; Thread.sleep(900); assertTrue("stays away", !has("move_pad")); tap("dock144_move"); wait("move_pad")
             // the dots open what can be done with it; Hide puts it back into the dots
             tap(dots); wait("edit_tools153"); Thread.sleep(800); shot("919_called_$x"); apart("edit_tools153"); assertTrue("one is open at a time", !has("move_pad")); tap("tool153_move"); wait("move_pad"); rule.waitUntil(10_000) { !has("edit_tools153") }; Thread.sleep(500); shot("919b_move_$x"); apart("move_pad", dots); said("let go with the joystick", id, beside(id)) { !state(id).editing153 }; waitDots(); Thread.sleep(900)
             // a text: the second touch opens it with its options
@@ -167,7 +168,7 @@ class Update179Test {
             // another object is touched while writing: the text is kept, the object is chosen, one thing is open
             val s1 = at(id, 342f, 480f); if (s1.x in w * .15f..w * .95f && s1.y in h * .12f..h * .72f) { said("the signature while writing", id, s1) { state(id).newTextDraft == null && state(id).selected == "sig" }; Thread.sleep(1500); shot("922b_other_$x") }
             else said("typing ends", id, beside(id)) { state(id).newTextDraft == null }; Thread.sleep(1800); rule.waitForIdle(); shot("923_written_$x")
-            if (on { state(id).editing153 }) said("clean again", id, beside(id)) { !state(id).editing153 }; Thread.sleep(700); shot("924_clean_$x"); assertTrue("still there", on { ses(id).current.overlays.any { it.id == "sig" } && ses(id).current.overlays.any { it.text == "Dom Breza" } }) }
+            if (on { state(id).editing153 }) said("clean again", id, beside(id)) { !state(id).editing153 }; Thread.sleep(700); shot("924_clean_$x"); assertEquals("nothing moved by itself", 480f, on { ses(id).current.overlays.first { it.id == "sig" }.cy }, 1f); assertTrue("still there", on { ses(id).current.overlays.any { it.id == "sig" } && ses(id).current.overlays.any { it.text == "Dom Breza" } }) }
         turn(false); ui { App.closeWorkspace(id) } }
 
     /** from Reading and Smart Read the icons lead to the same place in the document; the switch takes them away */
