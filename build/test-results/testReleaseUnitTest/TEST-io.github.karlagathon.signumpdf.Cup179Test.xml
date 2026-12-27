@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.github.karlagathon.signumpdf.Cup179Test" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-27T02:40:15" hostname="runnervmee2he" time="0.008">
+  <properties/>
+  <testcase name="afterPayPalItIsQuietForThirtyDays" classname="io.github.karlagathon.signumpdf.Cup179Test" time="0.008"/>
+  <testcase name="theLinkCarriesTheChosenAmount" classname="io.github.karlagathon.signumpdf.Cup179Test" time="0.0"/>
+  <testcase name="twoSoftBeatsAndThenRest" classname="io.github.karlagathon.signumpdf.Cup179Test" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

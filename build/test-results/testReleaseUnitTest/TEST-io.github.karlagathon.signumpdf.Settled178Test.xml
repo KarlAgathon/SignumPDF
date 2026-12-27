@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.github.karlagathon.signumpdf.Settled178Test" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-27T02:40:42" hostname="runnervmee2he" time="0.574">
+  <properties/>
+  <testcase name="itWaitsUntilTheOutlineIsFinal" classname="io.github.karlagathon.signumpdf.Settled178Test" time="0.252"/>
+  <testcase name="anotherPageDoesNotWaitAndAHangingSearchIsLeft" classname="io.github.karlagathon.signumpdf.Settled178Test" time="0.322"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
