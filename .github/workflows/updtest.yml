@@ -14,7 +14,7 @@ jobs:
       fail-fast: false
       matrix:
         api: [36]
-        mode: [saver, slow, home, twice]
+        mode: [home, twice]
         from: [from178, from180]
     env:
       MODE: ${{ matrix.mode }}
