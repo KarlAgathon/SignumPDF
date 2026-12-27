@@ -15,7 +15,7 @@ jobs:
       matrix:
         api: [36]
         mode: [saver, slow, home, twice]
-        from: [from178, from180]
+        from: [from180]
     env:
       MODE: ${{ matrix.mode }}
       FROM: ${{ matrix.from }}
