@@ -103,6 +103,20 @@ class Release157Test {
         assertEquals(listOf("Chapter 2: The Man Who was Going Nowhere"), heads.map { it.text }); assertNotNull(heads)
     }
 
+    /** 1.8.0, owner's video: a white title on a coloured picture became purple when it was moved */
+    @Test fun theColourOfTheLettersComesFromTheDocument() {
+        val f = File(ctx.cacheDir, "ink180.pdf")
+        PDDocument().use { d -> val p = PDPage(PDRectangle.A4); d.addPage(p)
+            PDPageContentStream(d, p).use { c ->
+                for (n in 0 until 60) { c.setNonStrokingColor(200 - n * 2, 60, 80 + n * 2); c.addRect(n * 10f, 500f, 10f, 300f); c.fill() }
+                fun t(y: Float, v: String, r: Int, g: Int, b: Int) { c.setNonStrokingColor(r, g, b); c.beginText(); c.setFont(PDType1Font.HELVETICA_BOLD, 40f); c.newLineAtOffset(60f, y); c.showText(v); c.endText() }
+                t(700f, "Welcome Guide", 255, 255, 255); t(400f, "Blue words", 21, 101, 192); t(300f, "Dark", 17, 17, 17)
+            }; d.save(f) }
+        val runs = io.github.karlagathon.signumpdf.pdf.PdfEngine.scanPage(f, 0).runs
+        fun ink(t: String) = io.github.karlagathon.signumpdf.pdf.Ink161.exact(runs.first { it.text == t }.ink!!)
+        assertEquals(0xFFFFFFFF.toInt(), ink("Welcome Guide")); assertEquals(0xFF1565C0.toInt(), ink("Blue words")); assertEquals(0xFF000000.toInt(), ink("Dark"))
+    }
+
     /** generated card: blue with bright bars up to the edge, round corners, [rim] pixels of a brown table around it */
     private fun card(rim: Int, frame: Boolean = false, w: Int = 900, h: Int = 567): IntArray {
         val r = 33

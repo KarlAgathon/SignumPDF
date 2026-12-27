@@ -147,6 +147,8 @@ data class TextRun(
     val unicodeComplete: Boolean,
     /** Invisible text (OCR layer over a scanned image): editing it must also change what is visible. */
     val invisible: Boolean = false,
+    /** 1.8.0: the colour the document itself gives to the letters; null = a pattern, an outline or see-through, then it is measured on the page */
+    val ink: Int? = null,
 )
 
 /** An existing image XObject drawn directly in the page content stream. */

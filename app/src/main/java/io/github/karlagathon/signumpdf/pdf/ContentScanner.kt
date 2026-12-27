@@ -56,6 +56,7 @@ class GlyphRec(
     val trm: FloatArray,                                         // a b c d e f in user space
     val adv: Float = 0f,                                         // advance along the text direction (user space)
     val invisible: Boolean = false,                              // rendering mode 3 (e.g. OCR text layer)
+    val ink: Int? = null,
 )
 
 class ImageRec(val opIndex: Int, val ctm: FloatArray, val bounds: RectF2, val pxW: Int, val pxH: Int)
@@ -114,13 +115,15 @@ class ContentScanner(private val page: PDPage, private val geom: PageGeom) : PDF
         val p = arrayOf(pt(0f, -0.22f), pt(w, -0.22f), pt(w, 0.9f), pt(0f, 0.9f))
         val o = pt(0f, 0f)
         val size = hypot(c.toDouble(), d.toDouble()).toFloat()
-        val color = runCatching { graphicsState.nonStrokingColor.toRGB() }.getOrDefault(0)
+        val filled = runCatching { graphicsState.nonStrokingColor.toRGB() }.getOrNull(); val color = filled ?: 0
+        val plain = graphicsState.textState.renderingMode?.isFill != false && graphicsState.nonStrokeAlphaConstant >= .99
         glyphs += GlyphRec(
             opIndex, unicode,
             p.minOf { it[0] }, p.minOf { it[1] }, p.maxOf { it[0] }, p.maxOf { it[1] },
             o[0], o[1], size, font, color, floatArrayOf(a, b, c, d, e, f),
             hypot(a.toDouble(), b.toDouble()).toFloat() * w,
             graphicsState.textState.renderingMode == com.tom_roush.pdfbox.pdmodel.graphics.state.RenderingMode.NEITHER,
+            if (plain) filled else null,
         )
     }
 
@@ -176,6 +179,7 @@ class ContentScanner(private val page: PDPage, private val geom: PageGeom) : PDF
                     fontSize = f.size,
                     unicodeComplete = complete,
                     invisible = cur.all { it.invisible },
+                    ink = cur.filter { !it.unicode.isNullOrBlank() }.groupingBy { it.ink }.eachCount().maxByOrNull { it.value }?.key,
                 ) to ArrayList(cur)
             }
             cur = ArrayList()

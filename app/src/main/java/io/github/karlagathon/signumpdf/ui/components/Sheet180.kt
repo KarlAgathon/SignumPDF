@@ -336,6 +336,9 @@ private fun Groups180(id: String, groups: List<Group180>, width: Dp, itemTag: (S
                     if (g.name != null) Caption180(g.name) else Spacer(Modifier.height(8.dp))
                     when {
                         g.body != null -> g.body.invoke()
+                        // lying there is no height for a second row of colours: one row that is moved sideways
+                        g.grid > 0 && tile < 56.dp && g.items.size > g.grid * 2 -> { val n = g.grid * 2; val row = rememberScrollState()
+                            Row(Modifier.fillMaxWidth().horizontalScroll(row).testTag("${id}_row_${g.key}"), horizontalArrangement = Arrangement.spacedBy(7.dp)) { g.items.forEach { Cell180(it, itemTag(it.key), Modifier.width((width - 7.dp * n) / (n + .4f)), tile) } } }
                         g.grid > 0 -> { val n = if (width > 520.dp) g.items.size.coerceAtMost(g.grid * 2) else g.grid
                             Column(verticalArrangement = Arrangement.spacedBy(7.dp)) { g.items.chunked(n).forEach { r -> Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
                                 r.forEach { Cell180(it, itemTag(it.key), Modifier.weight(1f), tile) }; repeat(n - r.size) { Spacer(Modifier.weight(1f)) } } } } }

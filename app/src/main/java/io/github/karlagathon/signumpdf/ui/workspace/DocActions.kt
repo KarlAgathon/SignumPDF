@@ -801,7 +801,9 @@ class DocActions(val st: WsState, val ctx: Context) {
             val rest = lineRects.flatMap { r -> sc.runs.filter { q -> !q.invisible && parts.none { it.first === q && it.second === r } &&
                 overlap(q.bounds, r) > 0f && chosen.any { ch -> ((ch.box.left + ch.box.right) / 2).let { x -> ((ch.box.top + ch.box.bottom) / 2).let { y -> r.contains(x, y) && q.bounds.contains(x, y) } } } &&
                 parts.none { (p, pr) -> pr === r && p.bounds.contains((q.bounds.left + q.bounds.right) / 2, (q.bounds.top + q.bounds.bottom) / 2) } }.map { it to r } }
-            val ink = lineRects.maxByOrNull { it.width }?.let { inkOf161(sel.page, it) } ?: 0xFF000000.toInt()
+            // 1.8.0 (owner's video): white letters on a coloured picture were measured as "paper"; the document says itself which colour they have
+            val ink = parts.maxByOrNull { it.second.width }?.first?.ink?.let { io.github.karlagathon.signumpdf.pdf.Ink161.exact(it) }
+                ?: lineRects.maxByOrNull { it.width }?.let { inkOf161(sel.page, it) } ?: 0xFF000000.toInt()
             if (cut) s.commitNative { src, out ->
                 // 1.5.9: only the chosen letters leave the line, the rest of it does not move
                 if (runCatching { io.github.karlagathon.signumpdf.pdf.TextCut159.cut(src, out, sel.page, chosen) }.getOrDefault(false)) return@commitNative

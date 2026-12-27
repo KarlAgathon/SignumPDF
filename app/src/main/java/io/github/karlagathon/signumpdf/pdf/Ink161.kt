@@ -4,6 +4,8 @@ import kotlin.math.abs
 
 /** Pure (tested): the colour of the writing in a small picture of it. */
 internal object Ink161 {
+    /** the colour written in the document; nearly black is black, as in [of] */
+    fun exact(rgb: Int): Int = if (((rgb shr 16) and 255) < 40 && ((rgb shr 8) and 255) < 40 && (rgb and 255) < 40) 0xFF000000.toInt() else (0xFF shl 24) or (rgb and 0xFFFFFF)
     fun of(px: IntArray): Int {
         if (px.isEmpty()) return 0xFF000000.toInt()
         fun coarse(p: Int) = ((p shr 20) and 15 shl 8) or ((p shr 12) and 15 shl 4) or ((p shr 4) and 15)
