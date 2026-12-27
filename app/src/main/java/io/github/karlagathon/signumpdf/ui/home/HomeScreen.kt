@@ -149,7 +149,8 @@ fun HomeScreen() {
     var discardDraft by remember { mutableStateOf<String?>(null) }
     var searching by remember { mutableStateOf(false) }
     var query by remember { mutableStateOf("") }
-    var clearRecentDialog by rememberSaveable { mutableStateOf(false) }
+    /** 1.8.0 (owner: "no need to ask"): cleared at once, with Undo for a moment */
+    fun clearNow180() { val before = Prefs.recents; Prefs.clearRecents(); App.toastAction(App.str(R.string.m180_cleared), App.str(R.string.undo)) { Prefs.putRecents180(before) } }
     var renameTarget by remember { mutableStateOf<RecentDoc?>(null) }
     var trashTarget by remember { mutableStateOf<RecentDoc?>(null) }
     var drafts by remember { mutableStateOf(Sessions.recoverable(ctx)) }
@@ -247,18 +248,15 @@ fun HomeScreen() {
         if (tab == 3) Column(Modifier.weight(1f)) {
             SignumTopBar(stringResource(R.string.recent_documents), onBack = { tab = 0 })
             Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(Dims.margin)) {
-                if (Prefs.recents.isNotEmpty()) SButton(stringResource(R.string.recents_clear_all), { clearRecentDialog = true })
+                if (Prefs.recents.isNotEmpty()) ClearKey180("home_clear_all180") { clearNow180() }
                 RecentRows("")
             }
         }
         BackHandler(enabled = tab != 0) { tab = 0 }
         if (tab == 0) Column(Modifier.weight(1f)) {
             Column(Modifier.windowInsetsPadding(WindowInsets.statusBars)) {
-                Row(Modifier.fillMaxWidth().height(if (low) 46.dp else 60.dp).padding(start = Dims.margin, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                Row(Modifier.fillMaxWidth().height(if (low) 46.dp else 64.dp).padding(start = Dims.margin, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                     Wordmark(Modifier.weight(1f), showVersion = !low)
-                    IconButton(onClick = { searching = !searching; query = "" }) {
-                        Icon(if (searching) Icons.Outlined.Close else Icons.Outlined.Search, stringResource(R.string.search), tint = c.text)
-                    }
                     CupKey179(low)
                 }
                 HorizontalDivider(color = c.separator)
@@ -365,8 +363,13 @@ fun HomeScreen() {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(stringResource(R.string.recent_documents), color = c.text, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
                         if (Prefs.recents.size > 3 && q.isEmpty() && recentHint) HintChip(stringResource(R.string.home_hint_recents), "home_hint_recents")
+                        // 1.8.0: search and the broom belong to the list they work on
+                        val find = stringResource(if (searching) R.string.close else R.string.search)
+                        Box(Modifier.size(48.dp).clickable(remember { androidx.compose.foundation.interaction.MutableInteractionSource() }, null, onClickLabel = find) { searching = !searching; query = "" }.testTag("home_search180"), contentAlignment = Alignment.Center) {
+                            Box(Modifier.size(38.dp).clip(androidx.compose.foundation.shape.CircleShape).background(c.surface).border(1.dp, c.cardOutline, androidx.compose.foundation.shape.CircleShape), contentAlignment = Alignment.Center) {
+                                Icon(if (searching) Icons.Outlined.Close else Icons.Outlined.Search, find, tint = c.homeIcon, modifier = Modifier.size(21.dp)) } }
+                        if (Prefs.recents.isNotEmpty()) ClearKey180("home_clear180") { clearNow180() }
                     }
-                    if (Prefs.recents.isNotEmpty()) SButton(stringResource(R.string.recents_clear), { clearRecentDialog = true }, outlined = false)
                     // 1.4.0: recents scroll up/down without a limit (no separate "view all" page needed)
                     RecentRows(q)
                     Spacer(Modifier.height(16.dp))
@@ -378,14 +381,6 @@ fun HomeScreen() {
             App.go(Screen.Settings)
         })
     }
-
-    if (clearRecentDialog) SignumDialog(
-        stringResource(R.string.recents_clear_title), { clearRecentDialog = false },
-        stringResource(R.string.recents_clear_all), {
-            Prefs.clearRecents()
-            clearRecentDialog = false
-        },
-    ) { Text(stringResource(R.string.recents_clear_body), color = c.text) }
 
     discardDraft?.let { id ->
         SignumDialog(stringResource(R.string.discard), { discardDraft = null }, stringResource(R.string.discard), {

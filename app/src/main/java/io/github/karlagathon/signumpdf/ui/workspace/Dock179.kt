@@ -17,7 +17,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.Category
+import androidx.compose.material.icons.outlined.DeleteOutline
 import androidx.compose.material.icons.outlined.OpenWith
 import androidx.compose.material.icons.outlined.TextFields
 import androidx.compose.material3.Icon
@@ -77,32 +79,8 @@ object Dock179 {
     }
 }
 
-/** the three icons alone; also Reading and Smart Read show them. [barTop]/[barBottom] in the window, -1 = no bar */
-@Composable
-internal fun BoxScope.Dial179(on: String?, movable: Boolean, aside: Boolean = false, barTop: Float = -1f, barBottom: Float = -1f, onPick: (String) -> Unit) {
-    var room by remember { mutableIntStateOf(0) }; var from by remember { mutableFloatStateOf(0f) }
-    val d = LocalDensity.current
-    Box(Modifier.matchParentSize().windowInsetsPadding(WindowInsets.displayCutout.only(WindowInsetsSides.Horizontal)).onSizeChanged { room = it.height }.onGloballyPositioned { from = it.positionInWindow().y }) {
-        if (room == 0) return@Box
-        val y = with(d) { Dock179.place(room.toFloat(), Dock179.HIGH.dp.toPx(), if (barTop < 0f) null else barTop - from, if (barTop < 0f) null else barBottom - from, 8.dp.toPx()) } ?: return@Box
-        Column(Modifier.offset { IntOffset((if (aside) 54.dp else 4.dp).roundToPx(), y.toInt()) }.testTag("dock144"), verticalArrangement = Arrangement.spacedBy(Dock179.GAP.dp)) {
-            Key179(Icons.Outlined.TextFields, stringResource(R.string.text), "dock144_text", on == "text", true) { onPick("text") }
-            Key179(Icons.Outlined.Category, stringResource(R.string.mk_shapes), "dock144_shapes", on == "shapes" || on == "object", true) { onPick("shapes") }
-            Key179(Icons.Outlined.OpenWith, stringResource(R.string.dp_move), "dock144_move", on == "move", movable) { onPick("move") }
-        }
-    }
-}
-
-@Composable
-private fun Key179(icon: ImageVector, label: String, tag: String, on: Boolean, lit: Boolean, run: () -> Unit) {
-    val s = RoundedCornerShape(14.dp); val gold = Color(0xFFE2C98F); val grey = Color(0xFF8A8A8F)
-    Box(Modifier.size(Dock179.ICON.dp).clip(s).background(if (on) Champagne.Chosen else Color(0xFF17171A).copy(alpha = .92f)).border(if (on) 2.dp else 1.dp, (if (lit) gold else grey).copy(alpha = .7f), s)
-        .clickable(role = Role.Button, onClickLabel = label, onClick = run).semantics { contentDescription = label; selected = on }.testTag(tag), contentAlignment = Alignment.Center) {
-        Icon(icon, null, tint = if (lit) gold else grey, modifier = Modifier.size(26.dp)) }
-}
-
 /** Text or Shapes stands open on the page; the bar and the three dots wait until it is closed */
-internal fun panel179(st: WsState): Boolean = (st.dock144 == "text" || st.dock144 == "shapes") && paletteKind(st) == null && dockAvailable144(st)
+internal fun panel179(st: WsState): Boolean = st.dock144 == "shapes" && dockAvailable144(st)
 
 /** the document is taken into editing first, and is clean again when nothing was added */
 internal fun begin179(st: WsState): Boolean {
@@ -117,29 +95,35 @@ internal fun movable179(st: WsState): Boolean = movable144(st) || (st.nativeSel 
 
 /** the icons and their panels in the document itself; [show] = the page was not cleared by a touch and nothing else is open */
 @Composable
-internal fun BoxScope.LeftDock179(st: WsState, show: Boolean, openSymbolPanel: (String) -> Unit) {
+internal fun BoxScope.LeftDock179(st: WsState, actions: DocActions, show: Boolean) {
     if (!dockAvailable144(st)) return
     val scope = rememberCoroutineScope(); val sel = st.selectedOverlay()
-    /** lets go of the chosen thing; the dock is closed by that, so it opens a moment later */
-    fun fresh(key: String) = scope.launch {
-        st.closeMenus144(); st.selected = null; st.textSel = null; st.annotSel = null; repeat(3) { withFrameNanos { } }; st.dock144 = key }
+    val typing = st.newTextDraft != null || st.inlineEdit != null || st.nativeEdit != null
+    val words = typing || st.textSel != null || sel?.kind == OverlayKind.TEXT
+    val moves = movable179(st) || (st.textSel != null && st.s.info?.canModify == true)
+    val shape = sel != null && (sel.kind in SYMBOL_KINDS || sel.kind == OverlayKind.WHITEOUT)
+    val gone = stringResource(R.string.m180_deleted); val undo = stringResource(R.string.undo)
+    fun deleted() = App.toastAction(gone, undo) { App.scope.launch { st.selected = null; st.s.undo() } }
     fun pick(key: String) {
         st.choice144 = null; st.ctxMenu144 = false
-        // one thing is open at a time
-        if (st.dock144 == key || (key == "shapes" && st.dock144 == "object")) { st.dock144 = null; if (key == "move") Prefs.padAway179 = true; return }
-        if (key == "move") Prefs.padAway179 = false
-        st.group161 = null; if (key != "move") st.one159 = null
         when (key) {
-            "text" -> if (sel?.kind == OverlayKind.TEXT || st.newTextDraft != null || st.inlineEdit != null || (sel == null && paletteKind(st) == null)) st.dock144 = "text" else fresh("text")
-            "shapes" -> when {
-                sel != null && sel.kind in SYMBOL_KINDS -> { st.dock144 = null; openSymbolPanel(sel.id) }
-                sel != null && sel.kind != OverlayKind.TEXT -> st.dock144 = "object"
-                st.newTextDraft != null || st.inlineEdit != null || st.nativeEdit != null -> Unit
-                sel == null && paletteKind(st) == null -> st.dock144 = "shapes"
-                else -> fresh("shapes")
-            }
-            // nothing is chosen yet: the next thing that is touched gets the joystick
-            else -> if (movable179(st)) st.dock144 = "move" else { st.one159 = null; if (begin179(st)) { st.selected = null; st.dock144 = "move" } }
+            "plus" -> if (st.one159 != null && Where180.sheet(st.one159!!) == "insert180") st.one159 = null else {
+                // what is being written is finished first
+                st.work180 = if (st.editing153) st.oneBar159.clear159 else null
+                st.group161 = null; st.bar179 = false; st.dock144 = null; if (st.editing153) st.does159?.leave?.invoke(); st.one159 = "insert" }
+            "text" -> { val open = st.bar179; st.dock144 = null; st.group161 = null; st.one159 = null; if (open) st.bar179 = false else { val ts = st.textSel; if (st.editing153 || begin179(st)) { if (ts != null) st.textSel = ts; st.bar179 = true } } }
+            "shapes" -> if (st.dock144 == "shapes") st.dock144 = null else { st.one159 = null; st.group161 = null; st.bar179 = false
+                if (typing) st.does159?.leave?.invoke()
+                if (shape) st.dock144 = "shapes" else scope.launch { st.closeMenus144(); st.selected = null; st.textSel = null; st.annotSel = null; repeat(3) { withFrameNanos { } }; st.dock144 = "shapes" } }
+            "move" -> if (st.dock144 == "move") { st.dock144 = null; Prefs.padAway179 = true } else { st.one159 = null; st.group161 = null; st.bar179 = false
+                val ts = st.textSel
+                if (ts != null) { if (begin179(st)) { st.wantMove179 = true; actions.liftSelection(ts) } } else st.dock144 = "move" }
+            "trash" -> { val ts = st.textSel; val n = st.nativeSel; val an = st.annotSel; val r = st.region146; st.group161 = null; st.bar179 = false; st.dock144 = null
+                when { sel != null -> { st.remove(sel.id); deleted() }
+                    n != null -> { actions.applyNativeImage(n, delete = true); deleted() }
+                    ts != null -> actions.eraseSelection(ts)
+                    an != null -> actions.deleteAnnotation(an.first, an.second, offerUndo = true)
+                    r != null -> actions.eraseRegion180(r) } }
         }
     }
     // whatever is touched gets the joystick by itself; once it was put away it comes only when it is called
@@ -147,23 +131,58 @@ internal fun BoxScope.LeftDock179(st: WsState, show: Boolean, openSymbolPanel: (
         val o = st.selectedOverlay() ?: return@LaunchedEffect
         if (st.editing153 && !st.bar179 && !Prefs.padAway179 && st.dock144 == null && st.newTextDraft == null && o.kind != OverlayKind.REDACT) st.dock144 = "move"
     }
-    if (show && Prefs.dial179) Dial179(st.dock144, movable179(st), aside = st.oneBar159.side < 0, barTop = st.oneBar159.top159, barBottom = st.oneBar159.bottom179, onPick = ::pick)
-    if (panel179(st)) when (st.dock144) {
-        "text" -> DockPanel144(stringResource(R.string.b144_text_defaults), { st.dock144 = null }, key = "text") { TextDefaults144(st) }
-        "shapes" -> DockPanel144(stringResource(R.string.mk_shapes), { st.dock144 = null }, key = "shapes") { ShapesDefaults144(st) }
+    val some = !typing && ((sel != null && sel.kind != OverlayKind.REDACT) || st.nativeSel != null || st.textSel != null || st.annotSel != null || st.region146 != null)
+    if (show && Prefs.dial179) Dial180(listOf(
+        Key180("plus", Icons.Outlined.Add, stringResource(R.string.insert), on = st.one159?.let { Where180.sheet(it) == "insert180" } == true),
+        Key180("text", Icons.Outlined.TextFields, stringResource(R.string.text), on = st.bar179 && words, lit = words && st.textSel?.let { true } != false, why = R.string.m180_first_text, tag = "dock144_text"),
+        Key180("shapes", Icons.Outlined.Category, stringResource(R.string.mk_shapes), on = st.dock144 == "shapes", tag = "dock144_shapes"),
+        Key180("move", Icons.Outlined.OpenWith, stringResource(R.string.dp_move), on = st.dock144 == "move", lit = moves, why = R.string.m180_first_move, tag = "dock144_move")) +
+        listOfNotNull(if (some) Key180("trash", Icons.Outlined.DeleteOutline, stringResource(R.string.delete), red = true) else null),
+        barTop = st.oneBar159.top159, barBottom = st.oneBar159.bottom179, faint = st.selDragging || st.live != null, onPick = ::pick)
+    if (panel179(st)) DockPanel144(stringResource(R.string.mk_shapes), { st.dock144 = null }, key = "shapes") { ShapesDefaults144(st) }
+}
+
+/** 1.8.0: a white box that lies over something that can not be deleted; the user gives it another colour if he likes */
+@Composable
+internal fun cover180(st: WsState): Item144 = Item144("cover", null, stringResource(R.string.b144_cover), glyph = {
+    Box(Modifier.size(26.dp, 18.dp).clip(RoundedCornerShape(2.dp)).background(Color.White).border(1.5.dp, Color(0xFFE3C98F), RoundedCornerShape(2.dp))) }) {
+    st.closeMenus144(); st.selected = null
+    if (st.mode == io.github.karlagathon.signumpdf.ui.WsMode.VIEW && st.s.info?.canModify == true) st.mode = io.github.karlagathon.signumpdf.ui.WsMode.EDIT
+    st.pendingPlace = io.github.karlagathon.signumpdf.pdf.Overlay(newId(), OverlayKind.WHITEOUT, 0, 0f, 0f, 140f, 24f, color = 0xFFFFFFFF.toInt(), lockAspect = false)
+    placeHint159(st)
+}
+
+/** the colour of the paper around a cover: what most of the points just outside its edge have. Pure part in [Paper180] (tested). */
+internal suspend fun paper180(st: WsState, o: io.github.karlagathon.signumpdf.pdf.Overlay): Int? {
+    val g = st.s.geoms.getOrNull(o.page) ?: return null; val k = 1.5f; val air = 5f
+    val l = (o.cx - o.w / 2 - air).coerceAtLeast(0f); val t = (o.cy - o.h / 2 - air).coerceAtLeast(0f)
+    val w = ((o.w + 2 * air).coerceAtMost(g.width - l) * k).toInt().coerceIn(4, 1500); val h = ((o.h + 2 * air).coerceAtMost(g.height - t) * k).toInt().coerceIn(4, 1500)
+    val b = runCatching { st.s.renderer?.renderPart(o.page, (g.width * k).toInt(), (g.height * k).toInt(), (l * k).toInt(), (t * k).toInt(), w, h) }.getOrNull() ?: return null
+    return kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { val px = IntArray(b.width * b.height); b.getPixels(px, 0, b.width, 0, 0, b.width, b.height); val bw = b.width; val bh = b.height; b.recycle(); Paper180.of(px, bw, bh, (air * k * .7f).toInt().coerceAtLeast(1)) }
+}
+internal object Paper180 {
+    /** the most frequent colour of the outer ring, averaged inside its own group so that the grain of a scan does not matter */
+    fun of(px: IntArray, w: Int, h: Int, ring: Int): Int? {
+        val n = IntArray(4096); val sum = Array(3) { LongArray(4096) }
+        for (y in 0 until h) for (x in 0 until w) { if (x >= ring && x < w - ring && y >= ring && y < h - ring) continue
+            val c = px[y * w + x]; val r = c shr 16 and 255; val g = c shr 8 and 255; val b = c and 255; val i = (r shr 4 shl 8) or (g shr 4 shl 4) or (b shr 4)
+            n[i]++; sum[0][i] += r.toLong(); sum[1][i] += g.toLong(); sum[2][i] += b.toLong() }
+        val i = n.indices.maxByOrNull { n[it] } ?: return null; if (n[i] == 0) return null
+        return (0xFF shl 24) or ((sum[0][i] / n[i]).toInt() shl 16) or ((sum[1][i] / n[i]).toInt() shl 8) or (sum[2][i] / n[i]).toInt()
     }
 }
 
-/** the menu of the chosen text or object from the left stands open */
-private fun menu179(st: WsState) = st.dock144 in setOf("text", "object") && paletteKind(st) != null
-
-/** the bar instead of the joystick: only one of them is open */
-private fun openBar179(st: WsState) { st.wantMove179 = false; st.oneBar159.again(); if (st.dock144 == "move") st.dock144 = null; st.bar179 = true }
+/** the menu of what is chosen, or of the whole document when nothing is */
+private fun openBar179(st: WsState) {
+    st.oneBar159.again(); st.dock144 = null; st.wantMove179 = false
+    if (st.newTextDraft != null || editTarget144(st) || st.selectedOverlay() != null) st.bar179 = !st.bar179
+    else { st.does159?.leave?.invoke(); st.one159 = "doc" }
+}
 
 /** the bar of editing, put away: the same three dots as while reading */
 @Composable
 internal fun BoxScope.QuickDots179(st: WsState, flat: Boolean, pages: Int, page: Int) {
-    if (menu179(st) || st.dialog != null) return
+    if (st.dialog != null) return
     if (!flat) { Dots153(App.background != null) { openBar179(st) }; return }
     Box(Modifier.align(Alignment.BottomEnd).windowInsetsPadding(WindowInsets.displayCutout.only(WindowInsetsSides.Horizontal)).padding(end = 10.dp, bottom = 12.dp)) {
         io.github.karlagathon.signumpdf.ui.read.Dots154(if (pages <= 1) 1f else (page + 1f) / pages, { openBar179(st) }) }
@@ -174,10 +193,9 @@ internal fun BoxScope.QuickDots179(st: WsState, flat: Boolean, pages: Int, page:
 internal fun Quick179(st: WsState) {
     if (!st.editing153) return
     val typing = st.newTextDraft != null || st.inlineEdit != null || st.nativeEdit != null
-    LaunchedEffect(typing) { if (typing) { st.bar179 = true; if (st.dock144 == "move") st.dock144 = null } else if (st.quick179) { st.bar179 = false
-        if (st.dock144 == null && !Prefs.padAway179 && st.selectedOverlay() != null && movable179(st)) st.dock144 = "move" } }
-    LaunchedEffect(st.oneBar159.side) { if (st.oneBar159.side != 0) { st.oneBar159.side = 0; st.group161 = null; st.bar179 = false
-        if (st.dock144 == null && !typing && !Prefs.padAway179 && movable179(st)) st.dock144 = "move" } }
+    // 1.8.0 (owner: "the menu below comes without being asked"): writing opens nothing; the menus come only when they are called
+    LaunchedEffect(typing) { if (typing) { if (st.dock144 == "move") st.dock144 = null } else {
+        if (st.dock144 == null && !st.bar179 && !Prefs.padAway179 && st.selectedOverlay() != null && movable179(st)) st.dock144 = "move" } }
     LaunchedEffect(st.wantMove179, st.selected, st.dock144, typing) { if (st.wantMove179) {
         if (st.selected == null || typing) { kotlinx.coroutines.delay(20_000); st.wantMove179 = false }
         else { if (!Prefs.padAway179 && movable179(st)) { st.dock144 = "move"; st.group161 = null; st.bar179 = false }; kotlinx.coroutines.delay(400); st.wantMove179 = false } } }

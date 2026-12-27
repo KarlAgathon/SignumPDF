@@ -686,6 +686,7 @@ internal object Diagnostics {
                     appendLine("\n[TIMELINE]")
                     timeline(200).forEach { appendLine(it) }
                 }
+                Diag2.appCtx()?.let { appendLine(); append(io.github.karlagathon.signumpdf.update.UpdateLog180.report(it)) }
                 appendLine("\n[LIMITATIONS]")
                 appendLine("The model and display details may identify a device in combination. Missing data is N/A.")
                 appendLine("Observed process exits may be incomplete. Android 8–10 do not expose historical exit reasons. Exit history is limited to the latest consent interval.")

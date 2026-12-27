@@ -163,11 +163,17 @@ internal fun relook161(ctx: Context, o: Overlay, l: Look161): Overlay {
 
 private fun lookOf161(o: Overlay) = Look161(o.text, o.fontFamilyId, o.fontSize, o.bold, o.italic, o.underline, o.strike, o.color, o.highlight, o.align)
 
+/** 1.8.0: every group at once, for the menus that show them together */
+internal class All180 {
+    var rows: Map<String, () -> List<BarItem157>> = emptyMap(); var look: Look161? = null; var isText = false; var picture = false; var strength: (@Composable () -> Unit)? = null
+    var size: ((Boolean) -> Unit)? = null; var annot = false; var title = 0; var undo: BarItem157? = null
+}
+
 /** what is shown in the bar now */
 internal class Row161(val key: String, val items: List<BarItem157>, val words: Boolean, val back: (() -> Unit)?, val inside: (@Composable RowScope.() -> Unit)? = null)
 
 @Composable
-internal fun row161(st: WsState, actions: DocActions, h: BarHooks, keyboard: Pair<Boolean, () -> Unit>?): Row161? {
+internal fun row161(st: WsState, actions: DocActions, h: BarHooks, keyboard: Pair<Boolean, () -> Unit>?, all: All180? = null): Row161? {
     val s = st.s; val ctx = LocalContext.current; val scope = rememberCoroutineScope(); val d = st.does159
     val may = s.info?.canModify == true; val annotate = s.info?.canAnnotate == true; val copyable = s.info?.canCopy != false
     val draft = st.newTextDraft; val ts = if (draft == null) st.textSel else null
@@ -375,6 +381,15 @@ internal fun row161(st: WsState, actions: DocActions, h: BarHooks, keyboard: Pai
             listOf("1.", "1)", "a)", "A.", "I.").map { n -> i("list_$n", Icons.Outlined.FormatListNumbered, n, draw = { Letters161(n) }) { list(TextLayout145.ListKind.NUMBER, n) } } }
     }
 
+    if (all != null) {
+        all.rows = rows; all.look = look; all.isText = isText; all.picture = picture; all.annot = annot != null; all.size = { up -> change { it.copy(size = Path161.size(it.size, up)) } }
+        all.title = if (annot != null) R.string.note else if (isText) R.string.text else if (picture) (if (sel?.kind == OverlayKind.SIGNATURE) R.string.signature else R.string.image) else R.string.shape
+        all.undo = BarItem157("undo", Icons.AutoMirrored.Outlined.Undo, stringResource(R.string.undo), dim = !s.canUndo, long = { if (s.undoSteps().isNotEmpty()) st.dialog = Dlg.History(redo = false) }) { scope.launch { st.selected = null; s.undo() } }
+        all.strength = if ("colour/strength" !in rows) null else ({ androidx.compose.foundation.layout.Row(verticalAlignment = Alignment.CenterVertically) { Strength161(((look?.color ?: sel?.color ?: -1) ushr 24).let { if (it == 0) 255 else it }, Modifier.weight(1f), isTs = ts != null) { a ->
+            val o = st.selectedOverlay(); if (o != null && o.kind != OverlayKind.TEXT) st.update(o.copy(color = (o.color and 0xFFFFFF) or (a shl 24))) else change { it.copy(color = (it.color and 0xFFFFFF) or (a shl 24)) } } } })
+        if (annot != null) { val (ap, ah) = annot; rows["annot"] = { listOf(i("change", Icons153.Pen, App.str(R.string.d153_change)) { st.dialog = Dlg.NoteView(ap, ah) }) } }
+        if (st.group161 == null) return null
+    }
     // ---------------------------------------------------------------- the row that is seen
     val shown = Path161.shown(open, rows.keys)
     if (shown != null) {

@@ -381,11 +381,17 @@ class WsState(val s: DocumentSession, initialMode: WsMode) {
     /** 1.7.9 (owner and Leo 26.12.2026): a thing was only touched: its handles and the joystick, no bar; the page is clean again as soon as it is let go */
     var quick179 by mutableStateOf(false)
     /** the bar of editing is open; false = it waits in the three dots */
-    var bar179 by mutableStateOf(true)
+    var bar179 by mutableStateOf(false)
+    /** 1.8.0: a page chosen in the list of bookmarks; -1 = none */
+    var goPage180 by mutableIntStateOf(-1)
+    /** 1.8.0: the part of the text menu that was used last (0 text, 1 colour, 2 more) */
+    var tab180 by mutableIntStateOf(0)
+    /** 1.8.0: upper and lower edge in the window of what was being worked on when a menu was called */
+    var work180 by mutableStateOf<Pair<Float, Float>?>(null)
     fun startEditing153(quick: Boolean = false): Boolean {
         if (s.info?.canModify != true) { dialog = Dlg.Restricted; return false }
         closeMenus144(); dock144 = null; sub153 = null; note153 = null; marking154 = false; markTool154 = null
-        tool = Tool.SELECT; mode = WsMode.EDIT; editing153 = true; lens159 = false; quick179 = quick; bar179 = !quick
+        tool = Tool.SELECT; mode = WsMode.EDIT; editing153 = true; lens159 = false; quick179 = quick; bar179 = false
         return true
     }
 

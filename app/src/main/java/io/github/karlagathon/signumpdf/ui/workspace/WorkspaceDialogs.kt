@@ -984,12 +984,8 @@ fun WorkspaceDialogs(st: WsState, a: DocActions, list: LazyListState, scope: Cor
         }
 
         // next update: Smart Save — Save changes (original) or Save as new copy
-        Dlg.Save -> SignumDialog(stringResource(R.string.save), dismiss, stringResource(R.string.save_changes), {
-            st.dialog = null; s.sourceUri?.let { a.saveTo(it, newCopy = false) }
-        }, extraLabel = stringResource(R.string.save_new_copy), onExtra = { st.dialog = null; a.saveAs() }) {
-            Text(stringResource(R.string.save_choice_body), color = c.text)
-            SwitchRow(stringResource(R.string.keep_signatures_editable), stringResource(R.string.keep_signatures_editable_sub), !Prefs.flattenOnSave) { Prefs.setFlatten(!it) }
-
+        Dlg.Save -> SignumDialog(stringResource(R.string.save), dismiss) {
+            SaveChoice180(st, a) { st.dialog = null; if (it != null) st.dialog = Dlg.SaveFormat }
         }
 
         // 1.4.5 item 23 (mockup "SIGNUM_1.4.5_Nespremljene_promjene"): Save (gold), Save as, Discard changes (red, apart)

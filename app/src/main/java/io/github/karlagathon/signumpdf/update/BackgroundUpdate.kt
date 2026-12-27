@@ -42,6 +42,7 @@ object BackgroundUpdate {
             runCatching { app.startForegroundService(Intent(app, UpdateService::class.java)) }
             try {
                 if (!SmartUpdate.canInstall(app)) {
+                    SmartUpdate.notAllowed(app)
                     io.github.karlagathon.signumpdf.ui.App.toast(app.getString(R.string.update_allow_install))
                     runCatching { app.startActivity(Intent(android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
                         android.net.Uri.parse("package:" + app.packageName)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }

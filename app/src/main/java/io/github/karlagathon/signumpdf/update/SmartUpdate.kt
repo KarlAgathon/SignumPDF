@@ -231,6 +231,7 @@ object SmartUpdate {
     suspend fun startupCheck(ctx: Context) {
         if (!configured) return
         restoreAvailability(ctx)
+        UpdateLog180.settle(ctx, UpdateRules.installedCode(ctx), busy() || BackgroundUpdate.running || phase == UpdatePhase.READY)
         if (reconcileInstaller(ctx) || phase == UpdatePhase.COMPLETED) return
         if (!io.github.karlagathon.signumpdf.data.Prefs.updateCheck || busy()) return
         val now = android.os.SystemClock.elapsedRealtime()
@@ -249,7 +250,7 @@ object SmartUpdate {
         if (busy()) return false
         restoreAvailability(ctx)
         phase = UpdatePhase.CHECKING
-        error = null
+        error = null; why = null
         val result = try { withContext(Dispatchers.IO) {
             runCatching(fetch)
         } } catch (cancel: kotlinx.coroutines.CancellationException) {
@@ -291,6 +292,7 @@ object SmartUpdate {
             }
         }, { e ->
             stale = info != null
+            why = UpdateLog180.whyLoad(e.javaClass.simpleName, e.message, false, UpdateLog180.online(ctx))
             error = e.message ?: e.javaClass.simpleName
             phase = UpdatePhase.FAILED
             false
@@ -315,6 +317,8 @@ object SmartUpdate {
     suspend fun download(ctx: Context): File? {
         if (!check(ctx)) return null
         val i = info ?: return null
+        UpdateLog180.begin(ctx, i); why = null
+        val began = android.os.SystemClock.elapsedRealtime()
         phase = UpdatePhase.DOWNLOADING; bytes = 0; total = i.sizeBytes.coerceAtLeast(0); error = null
         val out = File(dir(ctx), "SIGNUM-${i.versionCode}.apk")
         val part = File(dir(ctx), out.name + ".part")
@@ -329,6 +333,7 @@ object SmartUpdate {
                 }
                 // files of older versions only take room
                 dir(ctx).listFiles()?.forEach { if (it.name != out.name && it.name != part.name) it.delete() }
+                UpdateLog180.change(ctx) { it.copy(step = Step180.DOWNLOAD) }
                 PartFile.fetch(part, i.sizeBytes, { got, all -> bytes = got; if (total <= 0) total = all }) { have ->
                     val c = (URL(i.apkUrl).openConnection() as HttpURLConnection).apply {
                         connectTimeout = 15_000; readTimeout = 30_000
@@ -337,24 +342,35 @@ object SmartUpdate {
                     try { c.responseCode; if (c.url.protocol != "https") error("redirected to ${c.url.protocol}"); c } catch (e: Exception) { c.disconnect(); throw e }
                 }
                 phase = UpdatePhase.VERIFYING
+                UpdateLog180.change(ctx) { it.copy(step = Step180.CHECK, bytes = part.length(), loadMs = it.loadMs + android.os.SystemClock.elapsedRealtime() - began) }
                 UpdateRules.verifyDownload(part, i)?.let { error(it) }
                 UpdateRules.verifyArchive(ctx, part, i, UpdateRules.installedCode(ctx))?.let { error(it) }
                 if (out.exists()) out.delete()
                 if (!part.renameTo(out)) error("rename")
             }
+            UpdateLog180.change(ctx) { it.copy(step = Step180.CHECK, bytes = out.length(), fileOk = true) }
             phase = UpdatePhase.READY
             return out
         } catch (e: kotlinx.coroutines.CancellationException) {
             // paused / cancelled: the part already downloaded is kept for the next start (1.4.5 item 30)
+            UpdateLog180.change(ctx) { it.copy(why = Why180.PAUSED, bytes = bytes, loadMs = it.loadMs + android.os.SystemClock.elapsedRealtime() - began) }
             phase = UpdatePhase.AVAILABLE; throw e
         } catch (e: Exception) {
             // a failed check deletes the part (never install or resume something that did not verify); a network
             // error keeps it so the download can continue
-            if (phase == UpdatePhase.VERIFYING) part.delete()
+            val checking = phase == UpdatePhase.VERIFYING
+            if (checking) part.delete()
+            fail(ctx, UpdateLog180.whyLoad(e.javaClass.simpleName, e.message, checking, UpdateLog180.online(ctx)), "${e.javaClass.simpleName}: ${e.message}") { it.copy(bytes = bytes, fileOk = if (checking) false else it.fileOk) }
             error = e.message ?: e.javaClass.simpleName; phase = UpdatePhase.FAILED
             return null
         }
     }
+
+    /** 1.8.0: what the screen says about the last failure */
+    var why by mutableStateOf<Why180?>(null); private set
+    private fun fail(ctx: Context, w: Why180, detail: String?, more: (Attempt180) -> Attempt180 = { it }) { why = w; UpdateLog180.change(ctx, more); UpdateLog180.failed(ctx, w, detail) }
+    /** the phone does not let SIGNUM install: noted, because the user only sees Android's settings page */
+    fun notAllowed(ctx: Context) { info?.let { UpdateLog180.begin(ctx, it) }; UpdateLog180.failed(ctx, Why180.PERMISSION, null); why = Why180.PERMISSION }
 
     fun canInstall(ctx: Context) = Build.VERSION.SDK_INT < 26 || ctx.packageManager.canRequestPackageInstalls()
 
@@ -398,6 +414,7 @@ object SmartUpdate {
                 // and the update is offered again (the checked file is still there) instead of waiting for ever
                 runCatching { ctx.packageManager.packageInstaller.abandonSession(id) }
                 clearInstaller(ctx)
+                UpdateLog180.settle(ctx, installed, false)
                 return false
             }
         } else {
@@ -416,6 +433,7 @@ object SmartUpdate {
         val selected = info ?: return
         val installer = ctx.packageManager.packageInstaller
         phase = UpdatePhase.STAGING
+        UpdateLog180.change(ctx) { it.copy(step = Step180.INSTALL) }
         var id = -1
         var committed = false
         try {
@@ -457,6 +475,7 @@ object SmartUpdate {
             if (!committed) phase = UpdatePhase.READY
             throw cancel
         } catch (failure: Exception) {
+            fail(ctx, if (UpdateLog180.whyLoad("", failure.message, false, true) == Why180.SPACE) Why180.SPACE else Why180.OTHER, "${failure.javaClass.simpleName}: ${failure.message}")
             phase = UpdatePhase.FAILED
             error = failure.javaClass.simpleName
         } finally {
@@ -475,12 +494,29 @@ object SmartUpdate {
     fun wanted(ctx: Context): Boolean = stillWanted(cache(ctx).getLong("wanted_at", 0L), System.currentTimeMillis())
     internal fun stillWanted(at: Long, now: Long) = at > 0 && now - at in 0..30 * 60_000L
 
-    /** back in the app: opens Android's question again when it is still waiting. true = there was one */
+    /** 1.8.0: Android's question was on the screen; when it was, and that it was */
+    private var shownAt = 0L
+
+    private fun show(ctx: Context, q: Intent): Boolean = runCatching { ctx.startActivity(Intent(q).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }.isSuccess.also { ok ->
+        if (ok) { shownAt = android.os.SystemClock.elapsedRealtime(); UpdateLog180.change(ctx) { it.copy(step = Step180.ASKED) } } }
+
+    /**
+     * back in the app: opens Android's question when it could not be shown before. true = there is one, shown now or already.
+     * 1.8.0: never a second time by itself. Android closes its question as soon as it is answered and installs behind SIGNUM; 1.7.8 took that
+     * for "still waiting", asked again in the middle and the phone said the update could not be completed.
+     */
     fun askAgain(ctx: Context): Boolean {
         val q = question ?: return false
         if (phase != UpdatePhase.CONFIRMATION) { question = null; return false }
-        return runCatching { ctx.startActivity(Intent(q).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }.isSuccess
+        if (shownAt == 0L) show(ctx, q)
+        return true
     }
+
+    /** the user left Android's question without an answer: he may open it again himself, once nothing can be running any more */
+    fun mayShowAgain(ctx: Context): Boolean = phase == UpdatePhase.CONFIRMATION && question != null && waitedEnough(shownAt, android.os.SystemClock.elapsedRealtime()) &&
+        runCatching { ctx.packageManager.packageInstaller.getSessionInfo(cache(ctx).getInt("installer_session", -1)) != null }.getOrDefault(false)
+    internal fun waitedEnough(shown: Long, now: Long) = shown > 0 && now - shown >= 120_000L
+    fun showAgain(ctx: Context) { question?.let { if (mayShowAgain(ctx)) show(ctx, it) } }
 
     internal fun installResult(ctx: Context, intent: Intent) {
         val id = intent.getIntExtra(PackageInstaller.EXTRA_SESSION_ID, -1)
@@ -490,9 +526,10 @@ object SmartUpdate {
                 phase = UpdatePhase.CONFIRMATION
                 val confirm = if (Build.VERSION.SDK_INT >= 33) intent.getParcelableExtra(Intent.EXTRA_INTENT, Intent::class.java)
                     else @Suppress("DEPRECATION") intent.getParcelableExtra(Intent.EXTRA_INTENT)
-                question = confirm
+                question = confirm; shownAt = 0L
                 if (confirm != null && !BackgroundUpdate.foreground) UpdateService.notifyReady(ctx) // opened by askAgain when the user comes back
-                else if (confirm == null || runCatching { ctx.startActivity(confirm.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }.isFailure) {
+                else if (confirm == null || !show(ctx, confirm)) {
+                    fail(ctx, Why180.OTHER, "Android's question could not be opened")
                     runCatching { ctx.packageManager.packageInstaller.abandonSession(id) }
                     clearInstaller(ctx)
                     phase = UpdatePhase.UNRESOLVED
@@ -500,18 +537,21 @@ object SmartUpdate {
             }
             PackageInstaller.STATUS_SUCCESS -> if (!reconcileInstaller(ctx)) phase = UpdatePhase.UNRESOLVED
             PackageInstaller.STATUS_FAILURE_ABORTED -> {
-                clearInstaller(ctx)
+                clearInstaller(ctx); question = null
+                fail(ctx, Why180.CANCELLED, intent.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE))
                 phase = if (info != null) UpdatePhase.READY else UpdatePhase.IDLE
             }
             else -> {
-                clearInstaller(ctx)
+                clearInstaller(ctx); question = null
+                val said = intent.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE)
+                fail(ctx, UpdateLog180.whyInstall(status), "Android ($status) ${said.orEmpty()}".trim())
                 phase = UpdatePhase.FAILED
                 error = "Android ($status)"
             }
         }
     }
 
-    fun reset() { if (phase == UpdatePhase.FAILED) phase = if (info != null) UpdatePhase.AVAILABLE else UpdatePhase.IDLE; error = null }
+    fun reset() { if (phase == UpdatePhase.FAILED) phase = if (info != null) UpdatePhase.AVAILABLE else UpdatePhase.IDLE; error = null; why = null }
     fun cleanup(ctx: Context) { File(ctx.cacheDir, "updates").listFiles()?.forEach { it.delete() } }
 }
 

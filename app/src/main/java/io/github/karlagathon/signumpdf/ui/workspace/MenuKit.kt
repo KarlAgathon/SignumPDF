@@ -170,10 +170,11 @@ internal fun MkStepper(value: String, label: String, onMinus: () -> Unit, onPlus
 
 /** the colour choice of every menu: big round dots, the chosen one with a gold ring, then the user's own colour */
 @Composable
-internal fun MkColours(current: Int, onPick: (Int) -> Unit) {
-    val colours = listOf(0xFF111111, 0xFF1E3A8A, 0xFF3B82F6, 0xFF0F766E, 0xFF15803D, 0xFFC2410C, 0xFFDC2626, 0xFFC7AA72,
+internal fun MkColours(current: Int, first: List<Int> = emptyList(), onPick: (Int) -> Unit) {
+    val colours0 = listOf(0xFF111111, 0xFF1E3A8A, 0xFF3B82F6, 0xFF0F766E, 0xFF15803D, 0xFFC2410C, 0xFFDC2626, 0xFFC7AA72,
         0xFFFFEB3B, 0xFFFFFFFF).map { it.toInt() }
     val rgb = current and 0x00FFFFFF
+    val colours = (first + colours0).distinctBy { it and 0xFFFFFF }
     Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 12.dp, vertical = 4.dp),
         horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
         colours.forEach { col ->

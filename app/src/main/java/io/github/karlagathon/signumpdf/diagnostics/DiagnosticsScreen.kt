@@ -113,6 +113,7 @@ internal fun DiagnosticsScreen() {
                 io.github.karlagathon.signumpdf.ui.scan.Switch160(Diagnostics.enabled)
             }
         }
+        Updates180 { open(false) }
         // 1.6.9: what the app uses, with pictures
         Resources169Cards()
         Card162("diag_parts") {

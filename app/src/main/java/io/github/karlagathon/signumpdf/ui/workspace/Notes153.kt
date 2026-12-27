@@ -34,6 +34,7 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Add
+import androidx.compose.material.icons.outlined.BookmarkBorder
 import androidx.compose.material.icons.outlined.BorderColor
 import androidx.compose.material.icons.outlined.Category
 import androidx.compose.material.icons.outlined.Close
@@ -91,7 +92,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /** what a note is; the tabs and the icons follow this order */
-enum class NoteKind153 { COMMENT, MARK, DRAWING, TEXT, SHAPE, STAMP }
+enum class NoteKind153 { BOOKMARK, COMMENT, MARK, DRAWING, TEXT, SHAPE, STAMP }
 
 /** one entry of "My notes": a note of the PDF ([hit]) or something added in Signum and not yet written ([mark]) */
 data class Note153(val page: Int, val kind: NoteKind153, val bounds: RectF2, val text: String, val date: Long?, val hit: AnnotHit?, val mark: String?)
@@ -143,6 +144,7 @@ internal object Notes153 {
 }
 
 internal fun noteName153(k: NoteKind153): Int = when (k) {
+    NoteKind153.BOOKMARK -> R.string.m180_bookmark
     NoteKind153.COMMENT -> R.string.comment
     NoteKind153.MARK -> R.string.d153_marked
     NoteKind153.DRAWING -> R.string.d153_drawing
@@ -152,6 +154,7 @@ internal fun noteName153(k: NoteKind153): Int = when (k) {
 }
 
 private fun noteTab153(k: NoteKind153): Int = when (k) {
+    NoteKind153.BOOKMARK -> R.string.outline
     NoteKind153.COMMENT -> R.string.dm145_comments
     NoteKind153.DRAWING -> R.string.d153_drawings
     NoteKind153.SHAPE -> R.string.mk_shapes
@@ -160,6 +163,7 @@ private fun noteTab153(k: NoteKind153): Int = when (k) {
 }
 
 private fun noteIcon153(k: NoteKind153): ImageVector = when (k) {
+    NoteKind153.BOOKMARK -> Icons.Outlined.BookmarkBorder
     NoteKind153.COMMENT -> Icons153.Note
     NoteKind153.MARK -> Icons.Outlined.BorderColor
     NoteKind153.DRAWING -> Icons.Outlined.Gesture
@@ -184,7 +188,7 @@ internal fun NotesSheet153(st: WsState, onDismiss: () -> Unit) = NotesSheet154(s
         st.selected = null; st.textSel = null; st.tool = Tool.NOTE
         if (st.mode == io.github.karlagathon.signumpdf.ui.WsMode.VIEW) st.mode = io.github.karlagathon.signumpdf.ui.WsMode.ANNOTATE
         App.toast(App.str(R.string.tap_to_place))
-    }, onPick = { n -> st.selected = null; st.annotSel = null; st.textSel = null; st.dialog = null; st.note153 = n })
+    }, onPick = { n -> st.selected = null; st.annotSel = null; st.textSel = null; st.dialog = null; if (n.kind == NoteKind153.BOOKMARK) st.goPage180 = n.page else st.note153 = n })
 
 /** the same list for the document and for Smart Read (1.5.4) */
 @Composable
@@ -205,7 +209,9 @@ internal fun NotesSheet154(s: io.github.karlagathon.signumpdf.data.DocumentSessi
         } catch (cancel: kotlinx.coroutines.CancellationException) { throw cancel }
         catch (error: Exception) { onDismiss(); App.fail(error) }
     }
-    val all = remember(native, under, revision) { native?.let { Notes153.list(it, revision.overlays, under) } }
+    // 1.8.0 (owner: "bookmarks, notes, marks, how is that organised?"): everything the user left in this document stands in one list
+    val pages = s.sourceUri?.toString()?.let { io.github.karlagathon.signumpdf.data.Prefs.bookmarks180(it) }.orEmpty()
+    val all = remember(native, under, revision, pages) { native?.let { l -> (pages.map { Note153(it, NoteKind153.BOOKMARK, RectF2(0f, 0f, 0f, 0f), "", null, null, null) } + Notes153.list(l, revision.overlays, under)).sortedBy { it.page } } }
     var tab by remember { mutableStateOf<NoteKind153?>(null) }
     var searching by remember { mutableStateOf(false) }
     var query by remember { mutableStateOf("") }
@@ -216,7 +222,7 @@ internal fun NotesSheet154(s: io.github.karlagathon.signumpdf.data.DocumentSessi
                 .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {}
                 .windowInsetsPadding(WindowInsets.navigationBars).windowInsetsPadding(WindowInsets.ime).padding(horizontal = 16.dp, vertical = 10.dp).testTag("notes153")) {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    Text(stringResource(R.string.d153_my_notes), color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                    Text(stringResource(R.string.m180_notes_marks), color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
                     if (!all.isNullOrEmpty()) {
                         RoundIcon153(if (searching) Icons.Outlined.Close else Icons.Outlined.Search, stringResource(if (searching) R.string.close else R.string.search), "notes_search153") {
                             searching = !searching; query = "" }

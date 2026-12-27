@@ -251,20 +251,8 @@ internal fun EditingSettings() {
             Text(stringResource(R.string.settings_saving_section), color = c.text, fontSize = 17.sp, fontWeight = FontWeight.SemiBold,
                 modifier = Modifier.padding(start = 12.dp))
         }
-        var mode by remember { mutableStateOf(Prefs.saveMode) }
-        Row(Modifier.fillMaxWidth().padding(top = 12.dp).clip(RoundedCornerShape(16.dp)).background(c.surface2).padding(4.dp)) {
-            listOf(R.string.ed_save_same, R.string.ed_save_copy, R.string.ed_save_ask).forEachIndexed { i, l ->
-                val on = mode == i
-                Box(Modifier.weight(1f).heightIn(min = 44.dp).clip(RoundedCornerShape(12.dp)).background(if (on) Color.White else Color.Transparent)
-                    .clickable(role = Role.RadioButton) { mode = i; Prefs.saveMode = i }.semantics { selected = on }.testTag("ed_save_$i"),
-                    contentAlignment = Alignment.Center) {
-                    Text(stringResource(l), color = if (on) Color(0xFF111111) else c.text2, fontSize = 14.sp, fontWeight = FontWeight.SemiBold,
-                        maxLines = 1, overflow = TextOverflow.Ellipsis)
-                }
-            }
-        }
-        Text(stringResource(when (mode) { 0 -> R.string.ed_save_same_sub; 1 -> R.string.ed_save_copy_sub; else -> R.string.ed_save_ask_sub }),
-            color = c.text2, fontSize = 13.sp, modifier = Modifier.padding(top = 6.dp))
+        // 1.8.0 (owner 27.12.2026): Signum always asks before it writes over a document
+        Text(stringResource(R.string.ed_save_ask_sub), color = c.text2, fontSize = 13.sp, modifier = Modifier.padding(top = 6.dp))
         var editable by remember { mutableStateOf(!Prefs.flattenOnSave) }
         ToggleLine(Icons.Outlined.Edit, stringResource(R.string.keep_signatures_editable), stringResource(R.string.keep_signatures_editable_sub),
             editable, "ed_sig_editable") { editable = it; Prefs.setFlatten(!it) }

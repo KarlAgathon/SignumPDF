@@ -42,6 +42,7 @@ import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material.icons.outlined.Smartphone
 import androidx.compose.material.icons.outlined.Speed
 import androidx.compose.material.icons.outlined.Summarize
+import androidx.compose.material.icons.outlined.SystemUpdate
 import androidx.compose.material.icons.outlined.TableChart
 import androidx.compose.material.icons.outlined.Verified
 import androidx.compose.material3.HorizontalDivider
@@ -230,6 +231,7 @@ private fun Parts162(report: String, onFormats: () -> Unit) {
                 "OPERATIONS" -> Icons.Outlined.PictureAsPdf to R.string.w162_documents
                 "ERRORS_AND_EXIT_REASONS" -> Icons.Outlined.ReportProblem to R.string.w162_exits
                 "TIMELINE" -> Icons.Outlined.Schedule to R.string.diag_timeline
+                "UPDATES" -> Icons.Outlined.SystemUpdate to R.string.u180_title
                 "LIMITATIONS" -> Icons.Outlined.Info to R.string.w162_notes
                 else -> Icons.Outlined.Description to null }
             fun whole(d: Double?, unit: String) = d?.let { String.format(Locale.getDefault(), "%.0f", it) + unit }

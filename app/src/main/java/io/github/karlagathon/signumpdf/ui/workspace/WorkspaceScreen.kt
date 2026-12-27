@@ -343,6 +343,8 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
         }
     }
     // 1.6.8: closing a magnifier that a reading view opened leads back to that view
+    // 1.8.0: from a reading view for one thing; when it is done he is back there
+    var back180 by remember(s.id) { mutableStateOf<Screen?>(null) }
     var lensBack168 by remember(s.id) { mutableStateOf<Screen?>(null) }
     fun closeLens168() {
         st.lens159 = false
@@ -714,6 +716,7 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
     LaunchedEffect(s, scr.action) {
         if (scr.action == StartAction.NONE) return@LaunchedEffect
         if (App.top == scr) App.replace(scr.copy(action = StartAction.NONE))
+        back180 = io.github.karlagathon.signumpdf.ui.read.Back180.take(s.id)
         // 1.6.8: a reading view asked for the magnifier or for Edit at one place of one page
         val jump = if (scr.action == StartAction.EDIT || scr.action == StartAction.LENS) io.github.karlagathon.signumpdf.ui.read.Hand168.take(s.id) else null
         if (jump != null && jump.page in s.geoms.indices) {
@@ -743,12 +746,14 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
             StartAction.EXPORT -> st.dialog = Dlg.Export
             StartAction.SAVE_FORMAT -> st.dialog = Dlg.SaveFormat
             StartAction.TRANSLATE -> App.launchBusy(App.str(R.string.loading)) { actions.pageTexts().let { t -> st.dialog = Dlg.TranslatePick(t.joinToString("\n\n").take(20000), t) } }
-            StartAction.EDIT -> if (st.startEditing153()) { fullScreen = false; st.one159 = null
-                if (jump != null && jump.chosen) loadScan(jump.page) { choose(it, jump.page, jump) } }
+            StartAction.EDIT -> if (st.startEditing153(quick = back180 != null)) { fullScreen = false; st.one159 = null; val move = io.github.karlagathon.signumpdf.ui.read.Hand180.take()
+                if (jump != null && jump.chosen) loadScan(jump.page) { choose(it, jump.page, jump); if (back180 != null) { val ts = st.textSel; if (move && ts != null) { st.wantMove179 = true; actions.liftSelection(ts) } else st.bar179 = true } } }
             StartAction.MARK -> { cleanPage153(); if (s.info?.canAnnotate == true) { st.markBar154.side = 0; st.marking154 = true; st.markTool154 = io.github.karlagathon.signumpdf.ui.components.MarkTool154.HIGHLIGHT } else st.dialog = Dlg.Restricted }
             StartAction.TOOLS -> { fullScreen = false; bars153 = true }
             // 1.7.9: the icons of Reading and Smart Read
-            StartAction.DIAL_TEXT, StartAction.DIAL_SHAPES -> { cleanPage153(); st.dock144 = if (scr.action == StartAction.DIAL_TEXT) "text" else "shapes" }
+            StartAction.DIAL_PLUS -> { cleanPage153(); st.one159 = "insert" }
+            StartAction.DIAL_TEXT -> cleanPage153()
+            StartAction.DIAL_SHAPES -> { cleanPage153(); st.dock144 = "shapes" }
             StartAction.DIAL_MOVE -> if (st.startEditing153(quick = true)) { fullScreen = false; dots153 = true; st.one159 = null; st.dock144 = "move" }
             StartAction.LENS -> { cleanPage153()
                 if (jump != null) { st.lensAt159 = Triple(jump.page, jump.x, jump.y); lensBack168 = jump.back
@@ -1363,6 +1368,7 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
         kotlinx.coroutines.delay(30)
         st.dock144 = "text"; st.paletteSub = want
     }
+    LaunchedEffect(st.goPage180) { val p = st.goPage180; if (p >= 0) { st.goPage180 = -1; listState.scrollToItem(p.coerceIn(0, s.geoms.lastIndex)) } }
     // a note picked in My notes: go there; a changed document makes it stale
     LaunchedEffect(st.note153) {
         val n = st.note153 ?: return@LaunchedEffect
@@ -1722,7 +1728,14 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
             // page indicator
             if (fullScreen && !st.lensOn160 && st.touched159 == null) {
                 val chosen = st.textSel?.takeIf { !st.selDragging && st.dialog == null }
-                if (chosen != null && !st.marking154) LaunchedEffect(Unit) { st.marking154 = true }
+                // 1.8.0: the marks stand right beside the chosen words
+                val beside180 = chosen != null && st.markTool154 == null
+                if (beside180) { KeepClear159(st, st.markBar154)
+                    val box = chosen?.let { ts -> st.scans[st.scanKey(ts.page)]?.let { sc -> selectionLines(sc, ts.norm()) }?.takeIf { it.isNotEmpty() }?.let { l -> st.pagePlacement[ts.page]?.let { (o, k) ->
+                        androidx.compose.ui.geometry.Rect(o.x + l.minOf { it.left } * k, o.y + l.minOf { it.top } * k, o.x + l.maxOf { it.right } * k, o.y + l.maxOf { it.bottom } * k) } } }
+                    if (st.note153 == null) io.github.karlagathon.signumpdf.ui.read.QuickMarks180(box, onCopy = { chosen?.let { actions.copySelection(it) }; st.textSel = null }) { t -> val ts = chosen ?: return@QuickMarks180
+                        if (s.info?.canAnnotate != true) st.dialog = Dlg.Restricted else if (t == io.github.karlagathon.signumpdf.ui.components.MarkTool154.NOTE) st.dialog = Dlg.Comment(ts)
+                        else actions.markSelection(ts, t.type, null, io.github.karlagathon.signumpdf.ui.components.MarkStyles156.of(t.type)) } }
                 if (chosen != null && st.one159 != null) LaunchedEffect(Unit) { st.one159 = null }
                 val quiet = !waying157 && !looking157 && st.note153 == null && !panel179(st)
                 val open159: () -> Unit = { quiet159(); st.dock144 = null; st.oneBar159.again(); st.one159 = "doc" }
@@ -1742,26 +1755,31 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
                         if (l != io.github.karlagathon.signumpdf.ui.read.ReaderLayout.VERTICAL) { s.lastPage = listState.firstVisibleItemIndex; s.sourceUri?.let { Prefs.setPagePosition(it.toString(), s.lastPage) }; App.go(Screen.Reader(s.id)) } }) { waying157 = false }
                     if (looking157) PageLook157(st, lookBar157, zoomGeo, docSize157) { looking157 = false; lookBar157.open = null }
                 }
-                if (quiet && chosen == null && !st.marking154 && st.dialog == null) OneBar159(st, actions)
-                if (st.marking154 && st.dialog == null && quiet) MarkLayer154(st, actions)
+                if (quiet && chosen == null && !st.marking154 && st.dialog == null) DocMenu180(st, actions)
+                if (st.marking154 && !beside180 && st.dialog == null && quiet) MarkLayer154(st, actions)
+                io.github.karlagathon.signumpdf.ui.read.PageTag180((pageNo161(listState) - 1).coerceAtLeast(0), s.geoms.size, s.sourceUri?.toString(), !dots153 && chosen == null && st.dialog == null && !st.search156.open && st.one159 == null, listState.isScrollInProgress) { st.dialog = Dlg.GoTo }
             } else if (!fullScreen && !st.search156.open) PageNo161(pageNo161(listState), s.geoms.size, Modifier.align(Alignment.TopEnd).padding(horizontal = 10.dp, vertical = 4.dp)) { st.dialog = Dlg.GoTo }
             Insert159(st); Lifted159(st)
             // 1.7.9: Text, Shapes and the joystick on the left, while reading and while editing
             Quick179(st)
-            if (fullScreen || st.editing153) LeftDock179(st, dots153 && st.dialog == null && !st.sheet && !st.search156.open && !st.lensOn160 && st.touched159 == null && st.note153 == null && st.region146 == null && !st.marking154 &&
-                !waying157 && !looking157 && st.pendingPlace == null && st.pendingField == null && st.newTextStyle == null && !st.smartTap && st.smartPick == null && (st.textSel == null || st.editing153) && !st.selDragging && st.nativeEdit == null &&
-                st.tool != Tool.INK && st.group161 == null) { symbolPanel = it }
+            if (fullScreen || st.editing153) LeftDock179(st, actions, dots153 && st.dialog == null && !st.sheet && !st.search156.open && !st.lensOn160 && st.touched159 == null && st.note153 == null && !st.marking154 &&
+                !waying157 && !looking157 && st.pendingPlace == null && st.pendingField == null && st.newTextStyle == null && !st.smartTap && st.smartPick == null && st.nativeEdit == null &&
+                st.tool != Tool.INK)
+            val doing180 = st.one159 != null || st.dock144 != null || st.editing153 || st.dialog != null || App.busy != null || st.pendingPlace != null || st.pendingField != null || st.newTextStyle != null || st.tool != Tool.SELECT || st.smartTap || st.sfRun != null || st.textSel != null || st.sheet
+            LaunchedEffect(back180, doing180) { val b = back180; if (b != null && !doing180) { kotlinx.coroutines.delay(900); back180 = null; App.go(b) } }
             // 1.5.9: while editing nothing takes room from the page; the tools stand on it in the one bar
             if (st.editing153 && !fullScreen && !st.search156.open) {
                 val keys161 = WindowInsets.ime.getBottom(androidx.compose.ui.platform.LocalDensity.current) > 0
                 when {
                     panel179(st) -> Unit
                     st.region146 != null && st.newTextDraft == null && st.newTextStyle == null -> Unit
-                    st.newTextDraft != null && !st.bar179 -> QuickDots179(st, flat157, s.geoms.size, listState.firstVisibleItemIndex)
-                    st.newTextDraft != null -> EditOne159(st, actions, bars159, keys161 to { if (keys161) textKeyboard?.hide() else textKeyboard?.show() })
+                    st.newTextDraft != null && !st.bar179 -> { QuickDots179(st, flat157, s.geoms.size, listState.firstVisibleItemIndex)
+                        // 1.8.0: the keyboard is always one touch away, right beside the dots
+                        Keys180(keys161) { if (keys161) textKeyboard?.hide() else textKeyboard?.show() }; KeepClear159(st, st.oneBar159) }
+                    st.newTextDraft != null -> EditMenu180(st, actions, bars159, keys161 to { if (keys161) textKeyboard?.hide() else textKeyboard?.show() })
                     st.newTextStyle != null || st.pendingPlace != null || st.pendingField != null -> Ask161(st, actions, bars159)
-                    !st.bar179 && bar144Visible(st) && st.bar144 == null -> QuickDots179(st, flat157, s.geoms.size, listState.firstVisibleItemIndex)
-                    bar144Visible(st) && st.bar144 == null -> if (st.inserting159 == null || editTarget144(st) || st.selectedOverlay() != null) EditOne159(st, actions, bars159)
+                    !st.bar179 && bar144Visible(st) && st.bar144 == null -> { QuickDots179(st, flat157, s.geoms.size, listState.firstVisibleItemIndex); KeepClear159(st, st.oneBar159) }
+                    bar144Visible(st) && st.bar144 == null -> if (st.inserting159 == null || editTarget144(st) || st.selectedOverlay() != null) EditMenu180(st, actions, bars159)
                     st.nativeEdit != null -> Unit
                     else -> EditCard159 { WorkspaceBottomBar(st, actions, listState, barScroll, bars159) }
                 }

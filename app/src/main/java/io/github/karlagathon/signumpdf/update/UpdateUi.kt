@@ -114,6 +114,8 @@ fun UpdateSection() {
             }
             Text(status, color = c.text, style = MaterialTheme.typography.bodyLarge,
                 textAlign = TextAlign.Center, modifier = Modifier.testTag("update_status"))
+            // 1.8.0: the real reason, in words
+            SmartUpdate.why?.takeIf { !active }?.let { Text(stringResource(it.text), color = c.accent, textAlign = TextAlign.Center, modifier = Modifier.testTag("update_why180")) }
             Text(stringResource(R.string.update_installed, version, versionCode), color = c.text2, textAlign = TextAlign.Center)
             if (SmartUpdate.lastSuccess > 0L) {
                 val time = java.text.DateFormat.getDateTimeInstance(java.text.DateFormat.MEDIUM, java.text.DateFormat.SHORT, locale)
@@ -177,6 +179,12 @@ fun UpdateSection() {
         }
         else -> Unit
     }
+    if (phase == UpdatePhase.CONFIRMATION) {
+        // left without an answer: only after two minutes and only by the user's own tap (see SmartUpdate.askAgain)
+        var may by remember { mutableStateOf(false) }
+        androidx.compose.runtime.LaunchedEffect(Unit) { while (true) { may = SmartUpdate.mayShowAgain(ctx); kotlinx.coroutines.delay(3000) } }
+        if (may) SButton(stringResource(R.string.u180_show_again), { SmartUpdate.showAgain(ctx); may = false }, Modifier.fillMaxWidth().testTag("update_show_again180"))
+    }
     if (!active && phase != UpdatePhase.CHECKING && phase != UpdatePhase.NOT_CONFIGURED) {
         SButton(stringResource(if (phase == UpdatePhase.FAILED || phase == UpdatePhase.UNRESOLVED) R.string.retry else R.string.update_check_now),
             { if (job?.isActive != true) job = scope.launch { SmartUpdate.check(ctx) } },
@@ -218,6 +226,7 @@ fun UpdateSection() {
 /** download (if needed), verify, then Android's own install confirmation; asks for "unknown apps" permission first */
 internal suspend fun downloadAndInstall(ctx: android.content.Context) {
     if (!SmartUpdate.canInstall(ctx)) {
+        SmartUpdate.notAllowed(ctx)
         io.github.karlagathon.signumpdf.ui.App.toast(ctx.getString(R.string.update_allow_install))
         runCatching { ctx.startActivity(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + ctx.packageName)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
         return

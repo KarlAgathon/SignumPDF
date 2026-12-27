@@ -45,6 +45,10 @@ import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.OpenWith
+import androidx.compose.material.icons.outlined.Category
+import androidx.compose.material.icons.outlined.TextFields
+import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.AutoStories
 import androidx.compose.material.icons.outlined.ViewAgenda
 import androidx.compose.material.icons.outlined.ViewCarousel
@@ -231,11 +235,12 @@ fun ReaderScreen(sessionId: String) {
     val scans = remember(revision) { androidx.compose.runtime.mutableStateMapOf<Int, io.github.karlagathon.signumpdf.pdf.PageScan>() }
     var picked by remember(revision) { mutableStateOf<io.github.karlagathon.signumpdf.ui.workspace.TextSel?>(null) }
     var picking by remember { mutableStateOf(false) }
+    var place180 by remember { mutableStateOf<androidx.compose.ui.geometry.Rect?>(null) }; var note180 by remember { mutableStateOf(false) }; var moving180 by remember { mutableStateOf(false) }
     val scope168 = androidx.compose.runtime.rememberCoroutineScope()
     fun loadScan(i: Int) { if (scans[i] == null) scope168.launch {
         kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { runCatching { io.github.karlagathon.signumpdf.pdf.PdfEngine.scanPage(revision.rev, i) }.getOrNull() }?.let { scans[i] = it } } }
     val over168: @Composable (Int, PageGeom, FloatArray?) -> Unit = { i, g, crop ->
-        Box(Modifier.fillMaxSize()) { Pick168(i, g, crop, scans[i], picked, { loadScan(i) }, { picked = it; options = false }, { picking = it }) { App.toast(App.str(R.string.d159_no_text)) } }
+        Box(Modifier.fillMaxSize()) { Pick168(i, g, crop, scans[i], picked, { loadScan(i) }, { picked = it; options = false }, { picking = it }, { place180 = it }) { App.toast(App.str(R.string.d159_no_text)) } }
     }
     fun leave(action: io.github.karlagathon.signumpdf.ui.StartAction) { s.lastPage = page; Prefs.setPagePosition(key, page); leaveTo151(s.id, action) }
     BackHandler {
@@ -340,6 +345,7 @@ fun ReaderScreen(sessionId: String) {
             when (layout) {
                 ReaderLayout.VERTICAL -> {
                     val list = rememberLazyListState(page)
+                    LaunchedEffect(list.isScrollInProgress) { moving180 = list.isScrollInProgress }
                     val paddingPx = with(density) { (if (scale == ReaderScale.MARGINLESS) 20.dp else 16.dp).toPx() }
                     val viewportW = boxW - paddingPx
                     val viewportH = boxH - paddingPx
@@ -476,8 +482,21 @@ fun ReaderScreen(sessionId: String) {
         }
         if (dots && !options && !panel && picked == null) Box(Modifier.align(Alignment.BottomEnd).windowInsetsPadding(WindowInsets.displayCutout).padding(end = 10.dp, bottom = 12.dp)) {
             Dots154(if (count <= 1) 1f else (page + 1f) / count, { options = true }) }
-        // 1.7.9: the same three icons as in the document; what is added there is added on this page
-        if (dots && !options && !panel && !waying && picked == null && !find.open && !contents && !notes && !goto151 && Prefs.dial179 && s.info?.canModify == true) Dial179(null, false) { leave(dial179(it)) }
+        // 1.8.0: the same four icons as in the document, in every way of reading; afterwards the user is back on this page
+        fun back180() { io.github.karlagathon.signumpdf.ui.read.Back180.next = s.id to io.github.karlagathon.signumpdf.ui.Screen.Reader(s.id) }
+        fun hand(action: io.github.karlagathon.signumpdf.ui.StartAction, back: io.github.karlagathon.signumpdf.ui.Screen?) {
+            val t = picked ?: return; val sc = scans[t.page] ?: return; val n = t.norm()
+            val a = sc.chars.getOrNull(n.a)?.box ?: return; val b = sc.chars.getOrNull(n.b)?.box ?: return
+            Hand168.next = Jump168(s.id, n.page, (a.left + a.right) / 2, (a.top + a.bottom) / 2, (b.left + b.right) / 2, (b.top + b.bottom) / 2, true, back)
+            picked = null; page = n.page; leave(action)
+        }
+        if (dots && !options && !panel && !waying && !find.open && !contents && !notes && !goto151 && Prefs.dial179 && s.info?.canModify == true) io.github.karlagathon.signumpdf.ui.workspace.Dial180(listOf(
+            io.github.karlagathon.signumpdf.ui.workspace.Key180("plus", Icons.Outlined.Add, stringResource(R.string.insert)),
+            io.github.karlagathon.signumpdf.ui.workspace.Key180("text", Icons.Outlined.TextFields, stringResource(R.string.text), lit = picked != null, why = R.string.m180_first_text, tag = "dock144_text"),
+            io.github.karlagathon.signumpdf.ui.workspace.Key180("shapes", Icons.Outlined.Category, stringResource(R.string.mk_shapes), tag = "dock144_shapes"),
+            io.github.karlagathon.signumpdf.ui.workspace.Key180("move", Icons.Outlined.OpenWith, stringResource(R.string.dp_move), lit = picked != null, why = R.string.m180_first_move, tag = "dock144_move")), faint = picking) { k ->
+            back180(); if (picked != null && (k == "text" || k == "move")) { Hand180.move = k == "move"; hand(io.github.karlagathon.signumpdf.ui.StartAction.EDIT, null) } else leave(dial179(k)) }
+        PageTag180(page, count, key, !dots && !options && !panel && picked == null && !find.open && !contents && !notes, moving180) { goto151 = true }
         if (options) {
             fun opt(key: String, icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, run: () -> Unit) = Option154(key, icon, label) { options = false; run() }
             OptionsRow154(listOf(
@@ -498,30 +517,24 @@ fun ReaderScreen(sessionId: String) {
                 opt("edit", io.github.karlagathon.signumpdf.ui.components.Icons153.Pen, stringResource(R.string.document_edit)) { leave(io.github.karlagathon.signumpdf.ui.StartAction.EDIT) },
                 opt("tools", io.github.karlagathon.signumpdf.ui.components.Icons153.Bars, stringResource(R.string.d153_fan_tools)) { leave(io.github.karlagathon.signumpdf.ui.StartAction.TOOLS) })) { options = false }
         }
-        // 1.6.8: what can be done with the chosen text
+        // 1.8.0: right beside the chosen words: Highlight, Underline, Strike, Note, Copy
         val t168 = picked; val sc168 = t168?.let { scans[it.page] }
         if (t168 != null && sc168 != null && !picking && !options) {
             val n = t168.norm()
-            fun hand(action: io.github.karlagathon.signumpdf.ui.StartAction, back: io.github.karlagathon.signumpdf.ui.Screen?) {
-                val a = sc168.chars.getOrNull(n.a)?.box ?: return; val b = sc168.chars.getOrNull(n.b)?.box ?: return
-                Hand168.next = Jump168(s.id, n.page, (a.left + a.right) / 2, (a.top + a.bottom) / 2, (b.left + b.right) / 2, (b.top + b.bottom) / 2, true, back)
-                picked = null; page = n.page; leave(action)
+            fun write(t: io.github.karlagathon.signumpdf.ui.components.MarkTool154, comment: String?) {
+                val lines = io.github.karlagathon.signumpdf.ui.workspace.selectionLines(sc168, n); val look = io.github.karlagathon.signumpdf.ui.components.MarkStyles156.of(t.type)
+                picked = null
+                App.scope.launch { runCatching { s.commitNative(access = io.github.karlagathon.signumpdf.data.DocumentAccess.ANNOTATE) { a, b ->
+                    io.github.karlagathon.signumpdf.pdf.PdfTools.addMarkup(a, b, n.page, lines, t.type, look.argb, comment, width = look.width, opacity = look.opacity) } }.onFailure { App.fail(it) } }
             }
-            OptionsRow154(listOf(
-                Option154("copy", Icons.Outlined.ContentCopy, stringResource(R.string.sel_copy_short)) {
-                    if (s.info?.canCopy == false) App.toast(App.str(R.string.restricted_text)) else {
-                        ctxR.getSystemService(android.content.ClipboardManager::class.java)?.setPrimaryClip(android.content.ClipData.newPlainText("text", io.github.karlagathon.signumpdf.ui.workspace.selectionText(sc168, n)))
-                        App.toast(App.str(R.string.copied)); picked = null } },
-                Option154("highlight", Icons.Outlined.BorderColor, stringResource(R.string.highlight)) {
-                    if (s.info?.canAnnotate != true) App.toast(App.str(R.string.restricted_text)) else {
-                        val lines = io.github.karlagathon.signumpdf.ui.workspace.selectionLines(sc168, n)
-                        val look = io.github.karlagathon.signumpdf.ui.components.MarkStyles156.of(io.github.karlagathon.signumpdf.pdf.MarkupType.HIGHLIGHT)
-                        picked = null
-                        App.scope.launch { runCatching { s.commitNative(access = io.github.karlagathon.signumpdf.data.DocumentAccess.ANNOTATE) { a, b ->
-                            io.github.karlagathon.signumpdf.pdf.PdfTools.addMarkup(a, b, n.page, lines, io.github.karlagathon.signumpdf.pdf.MarkupType.HIGHLIGHT, look.argb, null, width = look.width, opacity = look.opacity) } }
-                            .onFailure { App.fail(it) } } } },
-                Option154("magnifier", Icons.Outlined.ZoomIn, stringResource(R.string.d159_lens)) { hand(io.github.karlagathon.signumpdf.ui.StartAction.LENS, io.github.karlagathon.signumpdf.ui.Screen.Reader(s.id)) },
-                Option154("edit", io.github.karlagathon.signumpdf.ui.components.Icons153.Pen, stringResource(R.string.document_edit)) { hand(io.github.karlagathon.signumpdf.ui.StartAction.EDIT, null) })) { picked = null }
+            if (!note180) QuickMarks180(place180, onCopy = {
+                if (s.info?.canCopy == false) App.toast(App.str(R.string.restricted_text)) else {
+                    ctxR.getSystemService(android.content.ClipboardManager::class.java)?.setPrimaryClip(android.content.ClipData.newPlainText("text", io.github.karlagathon.signumpdf.ui.workspace.selectionText(sc168, n)))
+                    App.toast(App.str(R.string.copied)); picked = null } }) { t ->
+                if (s.info?.canAnnotate != true) App.toast(App.str(R.string.restricted_text)) else if (t == io.github.karlagathon.signumpdf.ui.components.MarkTool154.NOTE) note180 = true else write(t, null) }
+            if (note180) { var text by remember { mutableStateOf("") }
+                io.github.karlagathon.signumpdf.ui.components.SignumDialog(stringResource(R.string.note), { note180 = false }, stringResource(R.string.apply), { note180 = false; write(io.github.karlagathon.signumpdf.ui.components.MarkTool154.NOTE, text) }, confirmEnabled = text.isNotBlank()) {
+                    io.github.karlagathon.signumpdf.ui.components.STextField(text, { text = it }, stringResource(R.string.comment), singleLine = false) } }
         }
         if (waying && !options && !panel) WayBar157(wayBar, layout, landscape151 || androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp >= 600, {
             chooseLayout(it); waying = false }) { waying = false }

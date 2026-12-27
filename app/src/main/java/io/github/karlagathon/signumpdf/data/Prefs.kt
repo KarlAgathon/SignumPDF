@@ -605,6 +605,18 @@ object Prefs {
     var sepia157 by mutableStateOf(false)
         private set
     fun putSepia157(on: Boolean) { sepia157 = on; sp.edit().putBoolean("paper_sepia157", on).apply() }
+    /** 1.8.0: where a menu was put by hand, as a share of the free room; NaN = never moved, it finds its place itself. Upright and lying apart. */
+    fun sheet180(key: String, lying: Boolean): Pair<Float, Float> = sp.getFloat("sheet180_${key}_${lying}_x", Float.NaN) to sp.getFloat("sheet180_${key}_${lying}_y", Float.NaN)
+    fun putSheet180(key: String, lying: Boolean, x: Float, y: Float) { sp.edit().putFloat("sheet180_${key}_${lying}_x", x).putFloat("sheet180_${key}_${lying}_y", y).apply() }
+    /** 1.8.0: pages the user marked himself; kept on the phone, the PDF is not changed */
+    fun bookmarks180(doc: String): List<Int> { markRevision180; return io.github.karlagathon.signumpdf.ui.read.Marks180.read(sp.getString("marks180_$doc", null)) }
+    fun putBookmarks180(doc: String, l: List<Int>) { sp.edit().apply { if (l.isEmpty()) remove("marks180_$doc") else putString("marks180_$doc", l.joinToString(",")) }.apply(); markRevision180++ }
+    private var markRevision180 by mutableStateOf(0)
+    /** 1.8.0: order and hidden icons of one group of a menu; null = as it came */
+    fun order180(key: String): List<Pair<String, Boolean>>? { orderRevision180; return sp.getString("order180_$key", null)?.split(',')?.mapNotNull { e -> e.split(':').takeIf { it.size == 2 }?.let { it[0] to (it[1] == "1") } } }
+    fun putOrder180(key: String, list: List<Pair<String, Boolean>>?) { sp.edit().apply { if (list == null) remove("order180_$key") else putString("order180_$key", list.joinToString(",") { "${it.first}:${if (it.second) 1 else 0}" }) }.apply(); orderRevision180++ }
+    private var orderRevision180 by mutableStateOf(0)
+
     fun putPanel149(key: String, x: Float, y: Float, scale: Float) {
         sp.edit().putFloat("p149_${key}_x", x).putFloat("p149_${key}_y", y).putFloat("p149_${key}_s", scale).apply()
     }
@@ -731,6 +743,8 @@ object Prefs {
         keepReading159(if (keepReading) continueReading152() else emptyList())
         recents = emptyList(); storeRecents()
     }
+
+    @Synchronized fun putRecents180(list: List<RecentDoc>) { recents = (recents + list.filterNot { o -> recents.any { sameRecent(it, o) } }).take(30); storeRecents() }
 
     /** 1.5.9 (owner 23.12.2026): being read, but no longer among the recent documents. "Continue reading" has its own button for removing */
     private var reading159 by mutableStateOf<List<RecentDoc>>(emptyList())

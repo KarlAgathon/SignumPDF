@@ -92,9 +92,7 @@ internal fun MovePad(
             verticalAlignment = Alignment.CenterVertically) {
             Icon(Icons.Outlined.DragIndicator, null, tint = c.text2, modifier = Modifier.size(20.dp))
             Text("✥ " + stringResource(R.string.dp_move), color = V2.Gold, fontWeight = FontWeight.Bold, fontSize = 14.sp, modifier = Modifier.weight(1f))
-            Box(Modifier.size(34.dp).clip(CircleShape).clickable(onClick = onHide).testTag("move_pad_hide"), contentAlignment = Alignment.Center) {
-                Icon(Icons.Outlined.ChevronLeft, stringResource(R.string.sr_hide), tint = c.text2)
-            }
+            io.github.karlagathon.signumpdf.ui.components.Hide180(Modifier.testTag("move_pad_hide"), onHide)
         }
         // arrows around the analog knob
         Box(Modifier.size(128.dp), contentAlignment = Alignment.Center) {

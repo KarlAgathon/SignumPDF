@@ -108,6 +108,12 @@ internal fun DocActions.coverRegion(r: RegionSel) {
         color = 0xFFFFFFFF.toInt(), lockAspect = false))
 }
 
+/** 1.8.0: the part is really taken out of the page, also out of a scanned picture */
+internal fun DocActions.eraseRegion180(r: RegionSel) {
+    val b = r.bounds; st.region146 = null
+    eraseArea(Overlay(newId(), OverlayKind.WHITEOUT, r.page, (b.left + b.right) / 2, (b.top + b.bottom) / 2, b.width, b.height, color = 0xFFFFFFFF.toInt(), lockAspect = false))
+}
+
 /** "Move (covers the old place)": a picture of the part becomes a movable object; its old place is covered white */
 internal fun DocActions.liftRegion(r: RegionSel) {
     App.launchBusy(App.str(R.string.applying)) {

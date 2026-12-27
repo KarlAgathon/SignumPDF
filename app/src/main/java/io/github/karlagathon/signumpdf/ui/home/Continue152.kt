@@ -46,6 +46,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -106,11 +107,7 @@ internal fun ContinueSection152(docs: List<RecentDoc>, onOpen: (RecentDoc) -> Un
         if (!low) Row(Modifier.fillMaxWidth().padding(bottom = 2.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(stringResource(R.string.d151_continue), color = c.text, fontSize = 20.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
             // 1.5.5 (mockup "Početni ekran A2"): the icon alone, without a frame
-            val label = stringResource(R.string.d152_remove_from)
-            Box(Modifier.size(48.dp).clip(RoundedCornerShape(14.dp))
-                .clickable(role = Role.Button, onClickLabel = label) { picking = true }.testTag("continue_remove152"), contentAlignment = Alignment.Center) {
-                Icon(Icons.Outlined.PlaylistRemove, label, tint = c.homeIcon, modifier = Modifier.size(30.dp))
-            }
+            ClearKey180("continue_remove152") { picking = true }
         }
         Box {
             val shape = RoundedCornerShape(20.dp)
@@ -200,11 +197,16 @@ private fun RemoveSheet152(docs: List<RecentDoc>, onClose: () -> Unit) {
                         }
                     }
                 }
-                CameraRow153(
-                    Round153(Icons.Outlined.Close, stringResource(R.string.close), "continue_close152", run = onClose),
-                    Round153(Icons.Outlined.Remove, stringResource(R.string.d153_remove_n, chosen.size), "continue_remove_picked152", chosen.isNotEmpty()) { removeFromContinue152(chosen); onClose() },
-                    Round153(Icons.Outlined.PlaylistRemove, stringResource(R.string.d152_remove_all), "continue_remove_all152") { removeFromContinue152(docs.map { it.uri }.toSet()); onClose() },
-                    Modifier.padding(top = 8.dp))
+                // 1.8.0: three clear choices; both act at once, Undo stays for a moment
+                Row(Modifier.fillMaxWidth().padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+                    @Composable fun key(icon: androidx.compose.ui.graphics.vector.ImageVector, text: String, tag: String, ground: Color, edge: Color, tone: Color, on: Boolean = true, run: () -> Unit) {
+                        val shape = RoundedCornerShape(17.dp)
+                        Column(Modifier.weight(1f).heightIn(min = 64.dp).clip(shape).background(ground).border(1.dp, edge, shape).clickable(enabled = on, role = Role.Button, onClick = run).testTag(tag).then(if (on) Modifier else Modifier.alpha(.4f)).padding(horizontal = 4.dp, vertical = 9.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+                            Icon(icon, null, tint = tone, modifier = Modifier.size(24.dp)); io.github.karlagathon.signumpdf.ui.components.AdaptiveLabel(text, tone, Modifier.fillMaxWidth().padding(top = 3.dp), maxSp = 13.5f, minSp = 9f, lines = 1) } }
+                    key(Icons.Outlined.Close, stringResource(R.string.cancel), "continue_close152", Color(0xFF17171A), Color(0xFF4D4330), Champagne.Soft, run = onClose)
+                    key(Icons.Outlined.Check, stringResource(R.string.m180_selected_n, chosen.size), "continue_remove_picked152", Color(0xFF211413), Color(0xFF5B2A27), Soft180, chosen.isNotEmpty()) { removeFromContinue152(chosen); onClose() }
+                    key(Broom180, stringResource(R.string.recents_clear_all), "continue_remove_all152", Color(0xFF3A1A18), Color(0xFF8D3C36), Color(0xFFFFB1A9)) { removeFromContinue152(docs.map { it.uri }.toSet()); onClose() }
+                }
             }
         }
     }

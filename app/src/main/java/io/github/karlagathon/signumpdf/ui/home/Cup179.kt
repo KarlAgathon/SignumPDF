@@ -82,58 +82,56 @@ import kotlin.math.exp
 object Cup179 {
     /** whole euros, small to large */
     val EUROS = listOf(3, 5, 10)
-    const val QUIET = 30L * 86_400_000L
-    const val EVERY = 10_000L
-    const val BEAT = 1_100
+    const val EVERY = 8_000L
+    const val BEAT = 2_600
 
     fun link(euro: Int): String { require(euro in EUROS); return "https://paypal.me/svire/${euro}EUR" }
-    /** who has gone to PayPal is left in peace for 30 days; a clock that was put back does not silence it for ever */
-    fun beats(now: Long, went: Long): Boolean = went <= 0L || now < went || now - went >= QUIET
-    /** two soft beats like a heart; [t] in seconds, the answer 0..1 */
-    fun beat(t: Float): Float = if (t <= 0f || t >= BEAT / 1000f) 0f else maxOf(bump(t, .25f, .13f), .7f * bump(t, .65f, .15f))
-    private fun bump(t: Float, at: Float, w: Float): Float { val x = (t - at) / w; return exp(-x * x) }
-
     internal var open by mutableStateOf(false)
     /** a test looks at the beat itself */
     internal var beatInTest = false
 }
 
-private val GOLD = listOf(Color(0xFFF5E6BF), Color(0xFFE2C98F), Color(0xFFB08D4F))
 
-/** the cup of the mockup on a field of 132; [steam] 0..1 */
+/** the cup of the mockup "Solica" on a field of 132; [t] 0..1 = steam and a golden light that runs over it, null = it stands still */
 @Composable
-internal fun CupPicture179(modifier: Modifier, glow: () -> Float = { 0f }, steam: () -> Float) {
-    val letter = remember { Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xFF17130A.toInt(); textAlign = Paint.Align.CENTER; textSize = 42f; typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD) } }
+internal fun CupPicture179(modifier: Modifier, t: () -> Float?) {
+    val p = remember { fun q(d: String) = androidx.compose.ui.graphics.vector.PathParser().parsePathString(d).toPath()
+        listOf(q("M98 57 H104 C114 57 119 63 119 71 C119 81 111 88 101 88 H94"), q("M20 48 H100 V68 C100 92 84 104 60 104 C36 104 20 92 20 68Z"), q("M60 52.6c-6 -2.4 -9 -4 -7 -5.8 1.8 -1.5 5 -1 7 .7 2 -1.7 5.2 -2.2 7 -.7 2 1.8 -1 3.4 -7 5.8Z"), q("M29 66 C30 82 38 92 48 96")) }
     Canvas(modifier) {
-        val g = glow(); if (g > 0f) drawCircle(Brush.radialGradient(listOf(Color(0xFFF0D79A).copy(alpha = .42f * g), Color.Transparent), center, size.minDimension * .82f), size.minDimension * .82f)
-        val k = size.minDimension / 132f
+        val now = t(); val e = if (now == null) 0f else kotlin.math.sin(Math.PI.toFloat() * now).coerceAtLeast(0f); val k = size.minDimension / 132f
+        if (e > 0f) drawCircle(Brush.radialGradient(listOf(Color(0xFFF0D79A).copy(alpha = .38f * e), Color.Transparent), center, size.minDimension * .62f), size.minDimension * .62f)
         scale(k, k, Offset.Zero) {
-            val gold = Brush.linearGradient(GOLD, Offset(24f, 40f), Offset(104f, 112f))
-            val s = steam(); if (s > 0f) for (x in listOf(50f, 70f)) drawPath(Path().apply { moveTo(x, 32f); relativeCubicTo(-7f, -7f, 6f, -11f, 0f, -20f) }, Color(0xFFE2C98F).copy(alpha = .85f * s), style = Stroke(4f, cap = StrokeCap.Round))
-            drawPath(Path().apply { moveTo(88f, 52f); lineTo(97f, 52f); cubicTo(105.3f, 52f, 112f, 58.7f, 112f, 67f); cubicTo(112f, 75.3f, 105.3f, 82f, 97f, 82f); lineTo(86f, 82f) }, gold, style = Stroke(7f))
-            drawPath(Path().apply { moveTo(27f, 42f); lineTo(93f, 42f); lineTo(93f, 72f); cubicTo(93f, 86.9f, 80.9f, 99f, 66f, 99f); lineTo(54f, 99f); cubicTo(39.1f, 99f, 27f, 86.9f, 27f, 72f); close() }, gold)
-            drawRoundRect(gold, Offset(22f, 104f), Size(76f, 7f), CornerRadius(3.5f))
-            drawIntoCanvas { it.nativeCanvas.drawText("S", 60f, 85f, letter) }
+            val gold = Brush.linearGradient(listOf(Color(0xFFFBEDC8), Color(0xFFE4C684), Color(0xFFA9823F)), Offset(20f, 40f), Offset(112f, 112f))
+            listOf(46f, 60f, 74f).forEachIndexed { i, x -> val w = if (now == null) .35f else (now * 1.6f - i * .14f).coerceIn(0f, 1f)
+                val a = if (now == null) (if (i == 1) .55f else .35f) else kotlin.math.sin(Math.PI.toFloat() * w).coerceAtLeast(0f) * .95f
+                drawPath(Path().apply { moveTo(x, 34f - w * 14f); relativeCubicTo(-7f, -6f, 7f, -10f, 0f, -17f); relativeCubicTo(-5f, -5f, 3f, -8f, 1f, -11f) }, Color(0xFFF3DFB0).copy(alpha = a), style = Stroke(3.6f, cap = StrokeCap.Round)) }
+            drawPath(p[0], gold, style = Stroke(7.5f, cap = StrokeCap.Round)); drawPath(p[1], gold)
+            drawOval(Color(0xFFF7E6BC), Offset(20f, 39.5f), Size(80f, 17f)); drawOval(Color(0xFF5A3516), Offset(25.5f, 42.6f), Size(69f, 12f)); drawPath(p[2], Color(0xFFF3DFB0))
+            drawPath(p[3], Color.White.copy(alpha = .5f), style = Stroke(4f, cap = StrokeCap.Round))
+            if (now != null) androidx.compose.ui.graphics.drawscope.clipPath(p[1]) { val x = -40f + 190f * now
+                drawRect(Brush.linearGradient(listOf(Color.Transparent, Color.White.copy(alpha = .75f * e), Color.Transparent), Offset(x, 40f), Offset(x + 26f, 48f)), Offset(x, 30f), Size(30f, 90f)) }
+            drawRoundRect(gold, Offset(24f, 110f), Size(74f, 6.5f), CornerRadius(3.2f))
         }
     }
 }
 
-/** top right of the home screen */
+/** top right of the home screen: the cup with its words; now and then it steams and a light runs over it */
 @Composable
 internal fun CupKey179(low: Boolean) {
-    val c = LocalSignum.current; val about = stringResource(R.string.cup179_title); val t = remember { Animatable(0f) }; val life = LocalLifecycleOwner.current; val ctx = LocalContext.current
+    val about = stringResource(R.string.cup179_title); val t = remember { Animatable(-1f) }; val life = LocalLifecycleOwner.current; val ctx = LocalContext.current
     LaunchedEffect(Unit) {
         val still = runCatching { android.provider.Settings.Global.getFloat(ctx.contentResolver, android.provider.Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f }.getOrDefault(false)
         if (still || (underTest() && !Cup179.beatInTest)) return@LaunchedEffect
         life.lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
-            while (true) { delay(Cup179.EVERY); if (Cup179.open || !Cup179.beats(System.currentTimeMillis(), Prefs.cupWent179)) continue
-                t.snapTo(0f); t.animateTo(Cup179.BEAT / 1000f, tween(Cup179.BEAT, easing = LinearEasing)); t.snapTo(0f) }
+            delay(1500)
+            while (true) { if (!Cup179.open) { t.snapTo(0f); t.animateTo(1f, tween(Cup179.BEAT, easing = LinearEasing)); t.snapTo(-1f) }; delay(Cup179.EVERY) }
         }
     }
+    val now = { t.value.takeIf { it >= 0f } }
     Column(Modifier.clip(RoundedCornerShape(14.dp)).clickable(remember { MutableInteractionSource() }, androidx.compose.material3.ripple(), role = Role.Button) { Cup179.open = true }
-        .semantics { contentDescription = about }.widthIn(min = 48.dp).heightIn(min = if (low) 44.dp else 54.dp).testTag("home_cup"), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-        CupPicture179(Modifier.size(if (low) 38.dp else 40.dp).graphicsLayer { val b = Cup179.beat(t.value); scaleX = 1f + .13f * b; scaleY = scaleX }, { Cup179.beat(t.value) }) { Cup179.beat(t.value) }
-        if (!low) Text(stringResource(R.string.cup179_label), color = c.text2, fontSize = 10.sp, lineHeight = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center, modifier = Modifier.widthIn(max = 64.dp))
+        .semantics { contentDescription = about }.widthIn(min = 48.dp).heightIn(min = if (low) 44.dp else 58.dp).padding(horizontal = 6.dp).testTag("home_cup"), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+        CupPicture179(Modifier.size(if (low) 40.dp else 42.dp).graphicsLayer { val x = now() ?: 0f; rotationZ = 3.2f * kotlin.math.sin(2 * Math.PI.toFloat() * x); scaleX = 1f + .05f * kotlin.math.sin(Math.PI.toFloat() * x); scaleY = scaleX }, now)
+        if (!low) io.github.karlagathon.signumpdf.ui.components.AdaptiveLabel(about, if (LocalSignum.current.dark) Color(0xFFF3DDA6) else LocalSignum.current.homeIcon, Modifier.widthIn(max = 116.dp), maxSp = 11.5f, minSp = 8f, lines = 1)
     }
 }
 
@@ -155,7 +153,7 @@ private fun CupPanel179(wide: Boolean, modifier: Modifier, below: Boolean, close
     val c = LocalSignum.current; val name = stringResource(R.string.cup179_title); var chosen by rememberSaveable { mutableIntStateOf(0) }
     val shape = if (below) RoundedCornerShape(topStart = 26.dp, topEnd = 26.dp) else RoundedCornerShape(26.dp)
     val about: @Composable ColumnScope.() -> Unit = {
-        CupPicture179(Modifier.size(if (wide) 62.dp else 74.dp).align(Alignment.CenterHorizontally)) { .9f }
+        CupPicture179(Modifier.size(if (wide) 62.dp else 78.dp).align(Alignment.CenterHorizontally)) { null }
         Text(name, color = c.text, fontSize = 23.sp, lineHeight = 28.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(top = 6.dp))
         Text(stringResource(R.string.cup179_text), color = c.text2, fontSize = 15.sp, lineHeight = 21.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(top = 6.dp, bottom = 14.dp))
         Column(Modifier.fillMaxWidth().border(1.dp, c.cardOutline, RoundedCornerShape(16.dp)).background(c.homeIcon.copy(alpha = .07f), RoundedCornerShape(16.dp)).padding(horizontal = 14.dp, vertical = 8.dp)) {

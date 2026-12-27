@@ -76,15 +76,16 @@ class DocActions(val st: WsState, val ctx: Context) {
         if (!redactionGate()) return
         if (closeAfterSave && (!s.sourceWritable || s.sourceUri == null)) { saveAs(); return }
         warnSignedEdit()
-        if (s.dirty && s.sourceUri != null && s.sourceWritable) {
-            // beta.26 (1.4.4 Saving): the same file / a new copy / ask
-            when (Prefs.saveMode) {
-                0 -> saveTo(s.sourceUri!!, newCopy = false)
-                1 -> saveAs()
-                else -> st.dialog = Dlg.Save
-            }
-        }
+        // 1.8.0: always asked (the setting "same file without asking" is gone); from "unsaved changes" the user has just answered
+        if (s.dirty && s.sourceUri != null && s.sourceWritable) { if (closeAfterSave) replaceOriginal180() else st.dialog = Dlg.Save }
         else st.dialog = Dlg.SaveFormat
+    }
+
+    /** 1.8.0: writes over the original; what was there before is kept, and one tap opens it again as a copy */
+    fun replaceOriginal180() {
+        val uri = s.sourceUri ?: return saveAs()
+        if (!redactionGate()) return
+        warnSignedEdit(); saveTo(uri, newCopy = false)
     }
 
     fun saveAs() { if (redactionGate()) { warnSignedEdit(); saveAsLauncher("$base.pdf") } }
@@ -226,9 +227,15 @@ class DocActions(val st: WsState, val ctx: Context) {
                     System.currentTimeMillis(), FileIO.realPath(ctx, uri))
             }
             Prefs.addRecent(recent)
-            App.toast(App.str(R.string.saved))
+            val before = if (newCopy || shouldClose) null else withContext(Dispatchers.IO) { io.github.karlagathon.signumpdf.data.Versions.list(ctx, uri.toString()).firstOrNull() }
+            if (before == null) App.toast(App.str(R.string.saved)) else App.toastAction(App.str(R.string.saved), App.str(R.string.m180_old_back)) { openVersion180(before) }
             if (shouldClose && s.current === intended) finishClose()
         }
+    }
+
+    fun openVersion180(v: io.github.karlagathon.signumpdf.data.Versions.Version) {
+        val label = java.text.DateFormat.getDateTimeInstance(java.text.DateFormat.MEDIUM, java.text.DateFormat.SHORT).format(java.util.Date(v.time))
+        App.openFile(v.file, s.name.removeSuffix(".pdf") + " (" + label.replace(':', '.') + ").pdf") { o -> App.go(io.github.karlagathon.signumpdf.ui.Screen.Workspace(o.id, io.github.karlagathon.signumpdf.ui.WsMode.VIEW)) }
     }
 
     /** 1.3.7 beta.4 (redesign 1.19): Share opens the share sheet (format, pages, password, hidden info). */

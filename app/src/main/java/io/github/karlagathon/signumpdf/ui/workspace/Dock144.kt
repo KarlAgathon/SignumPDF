@@ -179,24 +179,26 @@ internal fun BoxScope.DockPanel144(title: String, onClose: () -> Unit, key: Stri
     val density = LocalDensity.current
     var parent by remember { mutableStateOf(IntSize.Zero) }
     var own by remember { mutableStateOf(IntSize.Zero) }
-    val saved = remember(key) { Prefs.panel149(key) }
-    var pos by remember(key) { mutableStateOf(Offset(saved.first, saved.second)) }
-    var scale by remember(key) { mutableStateOf(saved.third.coerceIn(.7f, 1.4f)) }
+    // 1.8.0: upright and lying each have their own place and size
+    val lying180 = androidx.compose.ui.platform.LocalConfiguration.current.let { it.screenWidthDp > it.screenHeightDp }
+    val saved = remember(key, lying180) { Prefs.panel149(if (lying180) "${key}_flat" else key) }
+    var pos by remember(key, lying180) { mutableStateOf(Offset(saved.first, saved.second)) }
+    var scale by remember(key, lying180) { mutableStateOf((if (saved.first.isNaN()) .72f else saved.third).coerceIn(.6f, 1.4f)) }
     // 1.7.9: the icons beside it stay free at every place and size, upright and lying
     val startX = with(density) { Dock179.BESIDE.dp.toPx() }
     val rtl = androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl
     val wide179 = with(density) { 330.dp.toPx() }
     val most = if (parent.width == 0) 1.4f else ((parent.width - startX) / wide179).coerceIn(.5f, 1.4f)
-    scale = scale.coerceIn(minOf(.7f, most), most)
+    scale = scale.coerceIn(minOf(.6f, most), most)
     fun clamp(p: Offset): Offset {
         if (parent == IntSize.Zero || own == IntSize.Zero) return p
         val w = own.width * scale; val h = own.height * scale
         return Offset(p.x.coerceIn(startX, (parent.width - w).coerceAtLeast(startX)), p.y.coerceIn(0f, (parent.height - h).coerceAtLeast(0f)))
     }
-    fun save() { Prefs.putPanel149(key, pos.x, pos.y, scale) }
+    fun save() { Prefs.putPanel149(if (lying180) "${key}_flat" else key, pos.x, pos.y, scale) }
     Box(Modifier.fillMaxSize().onSizeChanged { parent = it }) {
         val start = if (pos.x.isNaN() || pos.y.isNaN())
-            Offset(startX, ((parent.height - own.height * scale) / 2f).coerceAtLeast(0f)) else pos
+            Offset(parent.width - own.width * scale - 12f * density.density, parent.height - own.height * scale - 76f * density.density) else pos
         val at = clamp(start)
         Box(Modifier.offset { IntOffset(at.x.roundToInt(), at.y.roundToInt()) }
             .layout { m, c ->
@@ -210,7 +212,7 @@ internal fun BoxScope.DockPanel144(title: String, onClose: () -> Unit, key: Stri
             .widthIn(max = 330.dp).onSizeChanged { own = it }
             .testTag("dock144_panel_holder")) {
             MkCard(Modifier.fillMaxWidth().heightIn(max = if (parent.height == 0) 460.dp else minOf(460.dp, with(density) { (parent.height / scale).toDp() })).testTag("dock144_panel")) {
-                MkHeader(title, onClose = onClose, closeTag = "dock144_close",
+                MkHeader(title, onClose = null, extra = { io.github.karlagathon.signumpdf.ui.components.Hide180(Modifier.testTag("dock144_close"), onClose) },
                     handle = Modifier.pointerInput(key) {
                         detectDragGestures(onDragEnd = { save() }) { ch, d ->
                             ch.consume()
@@ -227,7 +229,7 @@ internal fun BoxScope.DockPanel144(title: String, onClose: () -> Unit, key: Stri
                     detectDragGestures(onDragEnd = { save() }) { ch, d ->
                         ch.consume()
                         val w = own.width.coerceAtLeast(1)
-                        scale = (scale + (if (rtl) -d.x else d.x) / w).coerceIn(minOf(.7f, most), most)
+                        scale = (scale + (if (rtl) -d.x else d.x) / w).coerceIn(minOf(.6f, most), most)
                         if (!pos.x.isNaN()) pos = clamp(pos)
                     }
                 }.semantics { contentDescription = App.str(R.string.d149_resize) }.testTag("dock144_panel_resize"),
@@ -292,8 +294,10 @@ private fun SmallTool144(icon: ImageVector, label: String, on: Boolean, onClick:
 internal fun ShapesDefaults144(st: WsState) {
     // 1.4.9 (owner 21.12.2026: "row 1 all shapes, row 2 colours, row 3 thickness — each scrolls left/right"):
     // three rows instead of a big grid, so the panel is about half as tall
-    val items = shapeItems144(st)
-    LoopRow149(items, tag = "dock144_shapes_row") { it ->
+    // 1.8.0: Cover stands first; with a shape chosen its colour and thickness are changed right here
+    val chosen = st.selectedOverlay()?.takeIf { it.kind in SYMBOL_KINDS || it.kind == OverlayKind.WHITEOUT }; val cover = chosen?.kind == OverlayKind.WHITEOUT
+    val items = listOf(cover180(st)) + shapeItems144(st)
+    LoopRow149(items, loop = false, tag = "dock144_shapes_row") { it ->
         Column(Modifier.width(76.dp).heightIn(min = 78.dp).clip(RoundedCornerShape(14.dp)).background(Color(0xFF222225))
             .clickable(role = Role.Button) { if (begin179(st)) { st.dock144 = null; it.onClick() } }.testTag("dock144_" + it.key).padding(6.dp),
             horizontalAlignment = Alignment.CenterHorizontally) {
@@ -305,12 +309,18 @@ internal fun ShapesDefaults144(st: WsState) {
         }
     }
     Spacer(Modifier.height(6.dp))
-    MkColours(st.shapeColor) { st.shapeColor = it; Prefs.shapeColor144 = it }
+    if (cover) {
+        var paper by remember(chosen?.id) { mutableStateOf<Int?>(null) }
+        androidx.compose.runtime.LaunchedEffect(chosen?.id, chosen?.cx, chosen?.cy, chosen?.w, chosen?.h) { chosen?.let { paper = paper180(st, it) } }
+        MkColours(chosen!!.color, first = listOfNotNull(0xFFFFFFFF.toInt(), paper)) { c -> st.selectedOverlay()?.let { st.update(it.copy(color = c or (0xFF shl 24))) } }
+        MkHint(stringResource(R.string.m180_cover_hint)); return
+    }
+    MkColours(chosen?.color ?: st.shapeColor) { st.shapeColor = it; Prefs.shapeColor144 = it; chosen?.let { o -> st.update(o.copy(color = (it and 0xFFFFFF) or (o.color and 0xFF000000.toInt()))) } }
     LoopRow149(listOf(1f, 2f, 3f, 4f, 6f, 9f, 12f, 16f), tag = "dock144_width_row") { w ->
         val on = kotlin.math.abs(w - st.shapeWidth) < 0.01f
         Column(Modifier.width(70.dp).clip(RoundedCornerShape(12.dp)).background(if (on) Color(0xFF3A3122) else Color(0xFF222225))
             .border(1.dp, if (on) G144 else Color.Transparent, RoundedCornerShape(12.dp))
-            .clickable(role = Role.Button) { st.shapeWidth = w; Prefs.shapeWidth144 = w }.testTag("mk_width_$w").padding(vertical = 8.dp),
+            .clickable(role = Role.Button) { st.shapeWidth = w; Prefs.shapeWidth144 = w; chosen?.let { o -> st.update(o.copy(strokeWidth = w)) } }.testTag("mk_width_$w").padding(vertical = 8.dp),
             horizontalAlignment = Alignment.CenterHorizontally) {
             Box(Modifier.height(18.dp), contentAlignment = Alignment.Center) {
                 Box(Modifier.width(36.dp).height((w * 0.9f).coerceIn(1f, 14f).dp).clip(RoundedCornerShape(6.dp))

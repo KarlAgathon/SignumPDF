@@ -7,6 +7,7 @@ import kotlinx.coroutines.async
 import androidx.compose.ui.graphics.layer.drawLayer
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
+import androidx.compose.material.icons.outlined.Palette
 import androidx.compose.material.icons.outlined.PictureAsPdf
 import androidx.compose.material.icons.outlined.TouchApp
 import androidx.compose.material.icons.outlined.Close
@@ -858,7 +859,7 @@ fun SmartReadScreen(sessionId: String, autoPlay: Boolean = false) {
         if (searching) SearchBar156(query, searchAt, if (query.isBlank()) null else places.size, { query = it },
             onStep = { d -> if (places.isNotEmpty()) { searchAt = (searchAt + d).mod(places.size); searchJump++ } }, onList = { searchList = true }) { closeSearch() }
         val sheetOpen = options || contents || goTo || notes || searchList
-        if (marking && !waying && !panel && !choosing && !sheetOpen && noteFor == null && openMark == null) MarkBar154(bar, tool, extras =
+        if (marking && (chosen != null || bar.styling != 0) && !waying && !panel && !choosing && !sheetOpen && noteFor == null && openMark == null) MarkBar154(bar, tool, extras =
             chosen?.let { c -> listOf(MarkExtra154("copy", Icons.Outlined.ContentCopy, stringResource(R.string.sel_copy_short)) {
                 if (s.info?.canCopy == false) App.toast(App.str(R.string.restricted_text)) else {
                     val text = (c.from.block..c.to.block).filter { it in shown }.mapNotNull { k -> c.inBlock(k, b[k].text.length)?.let { b[k].text.substring(it.first, it.last + 1) } }.joinToString("\n")
@@ -877,7 +878,14 @@ fun SmartReadScreen(sessionId: String, autoPlay: Boolean = false) {
             }
             Dots154(read, { options = true })
         }
-        if (dots && !sheetOpen && openMark == null && chosen == null && !waying && !panel && !marking && !choosing && !searching && noteFor == null && Prefs.dial179 && s.info?.canModify == true) Dial179(null, false) { toPage(pageNow(), dial179(it)) }
+        if (dots && !sheetOpen && openMark == null && chosen == null && !waying && !panel && !searching && noteFor == null && Prefs.dial179 && mayMark) io.github.karlagathon.signumpdf.ui.workspace.Dial180(
+            // 1.8.0 (owner 27.12.2026): here is only text, so the icons are the markers: choose one and draw the finger over the words
+            MarkTool154.entries.map { t -> io.github.karlagathon.signumpdf.ui.workspace.Key180("mark_" + t.name, t.icon, stringResource(t.label), on = marking && tool == t) } +
+                listOfNotNull(if (marking && tool != null) io.github.karlagathon.signumpdf.ui.workspace.Key180("colour", Icons.Outlined.Palette, stringResource(R.string.sel_colour), on = bar.styling != 0) else null),
+            faint = choosing) { k ->
+            if (k == "colour") { bar.side = 0; bar.styling = if (bar.styling == 0) 1 else 0 }
+            else { val t = MarkTool154.entries.first { "mark_" + it.name == k }; bar.styling = 0; if (marking && tool == t) closeMarking() else { bar.side = 0; marking = true; tool = t } } }
+        PageTag180(pageNow(), s.geoms.size.coerceAtLeast(1), s.sourceUri?.toString(), !dots && !sheetOpen && !marking && !searching && chosen == null, list.isScrollInProgress || listR.isScrollInProgress) { goTo = true }
         openMark?.let { m -> MarkPanel154(m.hit?.contents.orEmpty(), mayMark && m.hit != null, { removeMark(m) }, m.type, MarkStyle156(m.argb, m.width, m.opacity), restyle, { restyle = it }, { applyRestyle(m) }) { openMark = null } }
         if (options) {
             fun opt(key: String, icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, run: () -> Unit) = Option154(key, icon, label) { options = false; run() }
@@ -1131,7 +1139,7 @@ private fun Sign156(f: java.io.File, sp: Float) {
 
 /** 1.5.1: leave Smart Read to the document underneath (or open it when Smart Read was the first screen). */
 /** 1.7.9: what an icon on the left opens in the document */
-internal fun dial179(key: String): StartAction = when (key) { "text" -> StartAction.DIAL_TEXT; "shapes" -> StartAction.DIAL_SHAPES; else -> StartAction.DIAL_MOVE }
+internal fun dial179(key: String): StartAction = when (key) { "plus" -> StartAction.DIAL_PLUS; "text" -> StartAction.DIAL_TEXT; "shapes" -> StartAction.DIAL_SHAPES; else -> StartAction.DIAL_MOVE }
 
 internal fun leaveTo151(sessionId: String, action: StartAction) {
     val below = App.stack.getOrNull(App.stack.size - 2)

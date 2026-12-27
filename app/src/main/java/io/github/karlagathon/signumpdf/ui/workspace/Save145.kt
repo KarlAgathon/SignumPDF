@@ -133,8 +133,8 @@ internal fun SaveSheet145(st: WsState, actions: DocActions, onClose: () -> Unit)
 internal fun UnsavedDialog145(name: String, onContinue: () -> Unit, onSave: () -> Unit, onSaveAs: () -> Unit, onDiscard: () -> Unit) {
     val ui = io.github.karlagathon.signumpdf.ui.components.Kind162.MAIN; val del = io.github.karlagathon.signumpdf.ui.components.Kind162.DANGER
     io.github.karlagathon.signumpdf.ui.components.Question162(Icons.Outlined.EditNote, stringResource(R.string.unsaved_title), name, listOf(
-        io.github.karlagathon.signumpdf.ui.components.Answer162(Icons.Outlined.Save, stringResource(R.string.save), stringResource(R.string.s145_save_sub), "unsaved145_save", ui, onSave),
-        io.github.karlagathon.signumpdf.ui.components.Answer162(Icons.Outlined.SaveAs, stringResource(R.string.save_as), stringResource(R.string.s145_save_as_sub), "unsaved145_save_as", run = onSaveAs),
+        io.github.karlagathon.signumpdf.ui.components.Answer162(Icons.Outlined.SaveAs, stringResource(R.string.m180_copy), stringResource(R.string.m180_copy_sub), "unsaved145_save_as", ui, onSaveAs),
+        io.github.karlagathon.signumpdf.ui.components.Answer162(Icons.Outlined.Save, stringResource(R.string.m180_replace), stringResource(R.string.m180_replace_sub), "unsaved145_save", run = onSave),
         io.github.karlagathon.signumpdf.ui.components.Answer162(Icons.Outlined.Edit, stringResource(R.string.w162_go_on), stringResource(R.string.w162_edit_back), "unsaved145_continue", run = onContinue),
         io.github.karlagathon.signumpdf.ui.components.Answer162(Icons.Outlined.Delete, stringResource(R.string.w162_discard), stringResource(R.string.u145_discard_sub), "unsaved145_discard", del, onDiscard)), "unsaved145", onContinue)
 }

@@ -943,8 +943,8 @@ private fun OverlayBox(o: Overlay, scale: Float, selected: Boolean, cb: androidx
                     drawLine(Color(o.color), Offset(0f, size.height / 2), Offset(size.width, size.height / 2), o.strokeWidth * scale, cap = StrokeCap.Round)
                 }
                 OverlayKind.WHITEOUT -> Canvas(Modifier.requiredSize(wDp, hDp)) {
-                    drawRect(Color.White)
-                    if (selected) drawRect(Color(0xFF9E9E9E), style = Stroke(1.dp.toPx(), pathEffect = androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(8f, 6f))))
+                    drawRect(Color(o.color or (0xFF shl 24)))
+                    if (selected) drawRect(Color(0xFFA88F5B), style = Stroke(1.dp.toPx(), pathEffect = androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(8f, 6f))))
                 }
                 OverlayKind.REDACT -> Canvas(Modifier.requiredSize(wDp, hDp)) {
                     drawRect(Color.Black.copy(alpha = 0.55f))

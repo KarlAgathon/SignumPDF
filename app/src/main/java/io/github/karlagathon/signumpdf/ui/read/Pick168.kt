@@ -23,6 +23,8 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
@@ -54,7 +56,7 @@ internal object Hand168 {
  * part of the page ([crop] as fractions, null = all of it). Nothing in the document is changed here.
  */
 @Composable
-internal fun BoxScope.Pick168(page: Int, geom: PageGeom, crop: FloatArray?, scan: PageScan?, sel: TextSel?, load: () -> Unit, onPick: (TextSel?) -> Unit, onBusy: (Boolean) -> Unit, onNoText: () -> Unit) {
+internal fun BoxScope.Pick168(page: Int, geom: PageGeom, crop: FloatArray?, scan: PageScan?, sel: TextSel?, load: () -> Unit, onPick: (TextSel?) -> Unit, onBusy: (Boolean) -> Unit, onPlace: (androidx.compose.ui.geometry.Rect?) -> Unit = {}, onNoText: () -> Unit) {
     LaunchedEffect(page, scan == null) { if (scan == null) load() }
     val view = LocalView.current
     val sc by rememberUpdatedState(scan); val chosen by rememberUpdatedState(sel); val part by rememberUpdatedState(crop)
@@ -88,7 +90,8 @@ internal fun BoxScope.Pick168(page: Int, geom: PageGeom, crop: FloatArray?, scan
     val lines = selectionLines(s, t)
     if (lines.isEmpty()) return
     val density = LocalDensity.current
-    BoxWithConstraints(Modifier.matchParentSize()) {
+    var spot by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(Offset.Zero) }
+    BoxWithConstraints(Modifier.matchParentSize().onGloballyPositioned { spot = it.positionInWindow() }) {
         val w = constraints.maxWidth.toFloat(); val h = constraints.maxHeight.toFloat()
         val l = crop?.get(0) ?: 0f; val top = crop?.get(1) ?: 0f
         val kx = w / (((crop?.get(2) ?: 1f) - l) * geom.width).coerceAtLeast(1f); val ky = h / (((crop?.get(3) ?: 1f) - top) * geom.height).coerceAtLeast(1f)
@@ -97,6 +100,8 @@ internal fun BoxScope.Pick168(page: Int, geom: PageGeom, crop: FloatArray?, scan
         Canvas(Modifier.fillMaxSize().testTag("picked168")) {
             lines.forEach { r -> drawRect(Color(0x553B82F6), Offset(px(r.left), py(r.top)), Size(r.width * kx, r.height * ky)) }
         }
+        val place = androidx.compose.ui.geometry.Rect(px(lines.minOf { it.left }) + spot.x, py(lines.minOf { it.top }) + spot.y, px(lines.maxOf { it.right }) + spot.x, py(lines.maxOf { it.bottom }) + spot.y)
+        LaunchedEffect(place) { onPlace(place) }
         val grip = with(density) { 36.dp.toPx() }
         val ends = listOf(Offset(px(lines.first().left), py(lines.first().bottom)), Offset(px(lines.last().right), py(lines.last().bottom)))
         ends.forEachIndexed { k, end ->
