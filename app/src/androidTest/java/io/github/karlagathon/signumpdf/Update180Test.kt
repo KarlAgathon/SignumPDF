@@ -297,10 +297,13 @@ class Update180Test {
         tap("text_bold156"); rule.waitUntil(5_000) { on { state(id).nativeEdit!!.bold } }; tap("tool153_larger")
         ui { state(id).tab180 = 1 }; Thread.sleep(600); shot("262_native_colour_$x"); tap("text_colour_8156"); rule.waitUntil(5_000) { on { state(id).nativeEdit!!.color } == 0xFFD32F2F.toInt() }
         ui { state(id).tab180 = 2 }; Thread.sleep(600); inside("text_all156"); inside("text_cancel156"); shot("263_native_more_$x"); ui { state(id).tab180 = 0 }; tap("tool153_font"); Thread.sleep(700); shot("264_native_fonts_$x"); back()
+        if (has("text180_back")) tap("text180_back"); wait("text_original156")
+        // larger and bold it has no room between its neighbours, then Signum says so and changes nothing; with its own letters only the colour is new
+        tap("text_original156"); rule.waitUntil(5_000) { on { state(id).nativeEdit!!.family } == null }
         val was = on { ses(id).current.rev }; tap("editing_done151"); rule.waitUntil(40_000) { on { state(id).nativeEdit } == null && on { ses(id).current.rev } != was }; Thread.sleep(900); shot("265_native_done_$x") }
 
     /** the search on the first screen finds every tool, also with its English name, and the PDFs of the phone */
-    @Test fun s_search() { closeAll(); File(ctx.filesDir, "drafts").deleteRecursively(); ui { App.home() }; Thread.sleep(800); tap("home_search180"); wait("search158"); shot("250_search_${e(false)}")
+    @Test fun s_search() { closeAll(); File(ctx.filesDir, "drafts").deleteRecursively(); ui { App.home() }; Thread.sleep(800); runCatching { rule.onNodeWithTag("home_search180", useUnmergedTree = true).performScrollTo() }; tap("home_search180"); wait("search158"); shot("250_search_${e(false)}")
         fun ask(t: String) { rule.onNodeWithTag("search158", useUnmergedTree = true).performTextReplacement(t); Thread.sleep(900); rule.waitForIdle() }
         for ((q, id) in listOf("convert" to R.string.t_convert, "merge" to R.string.merge, "compress" to R.string.compress, "scan" to R.string.t_scan, "watermark" to R.string.watermark, "protect" to R.string.t_protect, "ocr" to R.string.t_ocr, "compare" to R.string.compare, "stamp" to R.string.t_stamps)) { ask(q); assertTrue("$q finds its tool", has("home_tool_$id")); if (q == "convert") { keys(); shot("251_convert_${e(false)}") } }
         ask("qqqzzz"); wait("home_nothing180")
