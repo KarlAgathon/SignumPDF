@@ -198,7 +198,7 @@ internal fun Quick179(st: WsState) {
         if (st.dock144 == null && !st.bar179 && !Prefs.padAway179 && st.selectedOverlay() != null && movable179(st)) st.dock144 = "move" } }
     LaunchedEffect(st.wantMove179, st.selected, st.dock144, typing) { if (st.wantMove179) {
         if (st.selected == null || typing) { kotlinx.coroutines.delay(20_000); st.wantMove179 = false }
-        else { if (!Prefs.padAway179 && movable179(st)) { st.dock144 = "move"; st.group161 = null; st.bar179 = false }; kotlinx.coroutines.delay(400); st.wantMove179 = false } } }
+        else { if (movable179(st)) { /* it was called with the icon, so it comes also after it was put away */ st.dock144 = "move"; st.group161 = null; st.bar179 = false }; kotlinx.coroutines.delay(400); st.wantMove179 = false } } }
     // owner 26.12.2026: "if I tapped Move, what do I need the other one for?" - the bar goes into the dots while the joystick is there
     LaunchedEffect(st.dock144 == "move") { if (st.dock144 == "move" && !typing) { st.group161 = null; st.bar179 = false } }
     val busy = typing || st.dock144 != null || st.dialog != null || App.busy != null || st.pendingPlace != null || st.pendingField != null || st.newTextStyle != null || st.selected != null || st.textSel != null || st.nativeSel != null ||

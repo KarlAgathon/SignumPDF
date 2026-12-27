@@ -992,7 +992,7 @@ class Release111Test {
             // 1.8.0: the broom clears the list at once, Undo brings it back; the file is never touched
             rule.onNodeWithTag("home_clear180").performScrollTo().performClick()
             rule.waitUntil(10_000) { rule.onAllNodesWithText("SAMPLE-HISTORY", substring = true).fetchSemanticsNodes().isEmpty() }
-            rule.onNodeWithText(ctx.getString(R.string.undo)).performClick()
+            rule.onNodeWithText(ctx.getString(R.string.undo), ignoreCase = true).performClick()
             rule.waitUntil(10_000) { rule.onAllNodesWithText("SAMPLE-HISTORY", substring = true).fetchSemanticsNodes().isNotEmpty() }
             rule.onNodeWithTag("home_clear180").performScrollTo().performClick()
             rule.waitUntil(10_000) { rule.onAllNodesWithText("SAMPLE-HISTORY", substring = true).fetchSemanticsNodes().isEmpty() }

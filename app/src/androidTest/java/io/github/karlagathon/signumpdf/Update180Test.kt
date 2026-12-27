@@ -216,6 +216,13 @@ class Update180Test {
         tap("dock180_plus"); wait("insert180"); assertTrue(App.top is Screen.Workspace); shot("171_insert_${e(land)}"); tap("insert180_hide"); rule.waitUntil(15_000) { on { App.top is Screen.Reader } }
         ui { App.go(Screen.SmartRead(id)) }; Thread.sleep(1500); wait("dock144"); Thread.sleep(700); shot("172_smart_${e(land)}") }
 
+    /** Continue reading: the broom opens a list with ticks; Cancel changes nothing, Selected takes only the ticked one, the file and the favourites stay */
+    @Test fun o_continue() { closeAll(); File(ctx.filesDir, "drafts").deleteRecursively(); val files = listOf("Handbuch", "Skript", "Vertrag").map { n -> File(folder, "$n.pdf").also { PdfTools.textToPdf(letter, it, 13f) } }
+        ui { for (f in files) { val d = io.github.karlagathon.signumpdf.data.RecentDoc(android.net.Uri.fromFile(f).toString(), f.name, f.length(), "application/pdf", System.currentTimeMillis(), f.absolutePath, false); Prefs.addRecent(d); Prefs.setPageCount151(d.uri, 9); Prefs.setPagePosition(d.uri, 3) }; App.home() }
+        wait("continue_remove152"); shot("185_continue_${e(false)}"); val n = on { Prefs.continueReading152().size }; tap("continue_remove152"); wait("continue_sheet152"); shot("186_list_${e(false)}"); tap("continue_close152"); gone("continue_sheet152"); assertEquals(n, on { Prefs.continueReading152().size })
+        tap("continue_remove152"); wait("continue_pick152"); rule.onAllNodesWithTag("continue_pick152", useUnmergedTree = true)[0].performClick(); shot("187_ticked_${e(false)}"); tap("continue_remove_picked152"); rule.waitUntil(10_000) { on { Prefs.continueReading152().size } == n - 1 }; shot("188_undo_${e(false)}")
+        assertTrue("the files stay", files.all { it.exists() }); tap("continue_remove152"); tap("continue_remove_all152"); rule.waitUntil(10_000) { on { Prefs.continueReading152().isEmpty() } } }
+
     /** Cover: first in Shapes, always white, can be chosen, coloured and deleted; it is also there after saving */
     @Test fun k_cover() { val id = start(false, "Cover"); tap("dock144_shapes"); wait("dock144_cover"); tap("dock144_cover"); Thread.sleep(500); rule.waitForIdle(); rule.waitUntil(10_000) { on { state(id).pendingPlace } != null }
         roll(id, 560f); val p = at(id, 300f, 560f); finger(p); rule.waitUntil(10_000) { on { ses(id).current.overlays.any { it.kind == io.github.karlagathon.signumpdf.pdf.OverlayKind.WHITEOUT } } }; Thread.sleep(900); rule.waitForIdle()
