@@ -104,10 +104,10 @@ internal fun BoxScope.PageTag180(page: Int, pages: Int, key: String?, clean: Boo
     val marked = key != null && page in Prefs.bookmarks180(key)
     val go = stringResource(R.string.go_to_page); val mark = stringResource(if (marked) R.string.m180_unmark else R.string.bookmark_add); val edge = Color(0xFFA88F5B); val ground = Color(0xF2222120)
     Row(Modifier.align(Alignment.TopEnd).windowInsetsPadding(WindowInsets.displayCutout).padding(top = 6.dp, end = 10.dp).alpha(a).testTag("page180"), horizontalArrangement = Arrangement.spacedBy(3.dp), verticalAlignment = Alignment.CenterVertically) {
-        if (key != null) Box(Modifier.size(46.dp).clickable(MutableInteractionSource(), null, role = Role.Switch, onClickLabel = mark) { Prefs.putBookmarks180(key, Marks180.toggle(Prefs.bookmarks180(key), page)); touched++ }
+        if (key != null) Box(Modifier.size(46.dp).clickable(remember { MutableInteractionSource() }, null, role = Role.Switch, onClickLabel = mark) { Prefs.putBookmarks180(key, Marks180.toggle(Prefs.bookmarks180(key), page)); touched++ }
             .semantics { contentDescription = mark; selected = marked }.testTag("page180_mark"), contentAlignment = Alignment.Center) {
             Box(Modifier.size(36.dp).clip(CircleShape).background(ground).border(1.dp, edge, CircleShape), contentAlignment = Alignment.Center) { Icon(if (marked) Icons.Filled.Bookmark else Icons.Outlined.BookmarkBorder, null, tint = Champagne.Soft, modifier = Modifier.size(21.dp)) } }
-        Box(Modifier.heightIn(min = 46.dp).clickable(MutableInteractionSource(), null, role = Role.Button, onClickLabel = go, onClick = onGo).testTag("page180_go"), contentAlignment = Alignment.Center) {
+        Box(Modifier.heightIn(min = 46.dp).clickable(remember { MutableInteractionSource() }, null, role = Role.Button, onClickLabel = go, onClick = onGo).testTag("page180_go"), contentAlignment = Alignment.Center) {
             Text("${page + 1} / $pages", color = Color.White, fontSize = with(LocalDensity.current) { 15.dp.toSp() }, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false,
                 modifier = Modifier.clip(RoundedCornerShape(18.dp)).background(ground).border(1.dp, edge, RoundedCornerShape(18.dp)).padding(horizontal = 14.dp, vertical = 8.dp)) }
     }
@@ -148,7 +148,7 @@ internal fun BoxScope.QuickMarks180(at: Rect?, who: Any?, onCopy: () -> Unit, di
             .pointerInput(who, from, to, room) { var x = 0f; var y = 0f
                 detectDragGestures(onDragStart = { x = now.x.toFloat(); y = now.y.toFloat() }) { ch, by -> ch.consume()
                     x = (x + by.x).coerceIn(from.toFloat(), (to - w).coerceAtLeast(from).toFloat()); y = (y + by.y).coerceIn(0f, (room - h).coerceAtLeast(0).toFloat()); hand = IntOffset(x.roundToInt(), y.roundToInt()) } }
-            .clickable(MutableInteractionSource(), null) {}.padding(horizontal = 4.dp).testTag("marks180")) {
+            .clickable(remember { MutableInteractionSource() }, null) {}.padding(horizontal = 4.dp).testTag("marks180")) {
             val moveName = stringResource(R.string.dp_move)
             Box(Modifier.width(cell * (if (more == null) 5 else 6)).heightIn(min = 34.dp).semantics { contentDescription = moveName }.testTag("marks180_grip")) {
                 Box(Modifier.align(Alignment.Center).size(46.dp, 5.dp).clip(CircleShape).background(Color(0xFFA39A86)))

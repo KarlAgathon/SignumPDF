@@ -862,7 +862,9 @@ class Release111UnitTest {
         val src = listOf(File("src/main/java"), File("app/src/main/java")).first { it.exists() }
         val allowed = setOf("Signum", "PDF", "PREMIUM", "PNG", "JPEG", "—", "?", "+", "−", "A−", "A+",
             // letter samples of a font and a number format, the same in every language
-            "%+.1f°", "Aa Čć Шш", "Čć Šš Žž Đđ · Ђђ Љљ Џџ")
+            "%+.1f°", "Aa Čć Шш", "Čć Šš Žž Đđ · Ђђ Љљ Џџ",
+            // the name of the service, the same in every language
+            "Apple Pay")
         val bad = ArrayList<String>()
         src.walkTopDown().filter { it.extension == "kt" && "/ui/" in it.path }.forEach { f ->
             Regex("""(?<![A-Za-z])(?:Text|SButton|Hint)\(\s*"([^"$]{2,})"""").findAll(f.readText()).forEach { m ->

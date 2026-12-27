@@ -42,7 +42,7 @@ internal val Soft180 = Color(0xFFF0786F)
 @Composable
 internal fun ClearKey180(tag: String, run: () -> Unit) {
     val dark = LocalSignum.current.dark; val tone = if (dark) Soft180 else Color(0xFFB3362D); val shape = RoundedCornerShape(19.dp)
-    Box(Modifier.heightIn(min = 48.dp).clickable(androidx.compose.foundation.interaction.MutableInteractionSource(), null, role = Role.Button, onClick = run).testTag(tag), contentAlignment = Alignment.Center) {
+    Box(Modifier.heightIn(min = 48.dp).clickable(androidx.compose.runtime.remember { androidx.compose.foundation.interaction.MutableInteractionSource() }, null, role = Role.Button, onClick = run).testTag(tag), contentAlignment = Alignment.Center) {
         Row(Modifier.heightIn(min = 38.dp).clip(shape).background(if (dark) Color(0xFF211413) else Color(0xFFFBE9E7)).border(1.dp, if (dark) Color(0xFF5B2A27) else Color(0xFFE5B5B0), shape).padding(start = 11.dp, end = 14.dp), verticalAlignment = Alignment.CenterVertically) {
             Icon(Broom180, null, tint = tone, modifier = Modifier.size(21.dp))
             Text(stringResource(R.string.recents_clear), color = tone, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, modifier = Modifier.padding(start = 7.dp)) } }

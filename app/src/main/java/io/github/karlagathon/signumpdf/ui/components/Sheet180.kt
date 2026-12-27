@@ -228,7 +228,7 @@ fun BoxScope.Sheet180(id: String, bar: BarSpot157, title: String, icon: ImageVec
             .onGloballyPositioned { val p = it.positionInWindow(); if (ownH > 0) { bar.top159 = p.y; bar.bottom179 = p.y + it.size.height } }
             .onSizeChanged { ownH = it.height; ownW = it.width }.shadow(12.dp, shape).clip(shape).background(Ground180).border(1.dp, Color(0xFFA88F5B), shape)
             // nothing goes through to the page
-            .clickable(MutableInteractionSource(), null) {}.testTag(id).padding(start = 11.dp, end = 11.dp)) {
+            .clickable(remember { MutableInteractionSource() }, null) {}.testTag(id).padding(start = 11.dp, end = 11.dp)) {
             val moveName = stringResource(R.string.dp_move)
             Column(Modifier.fillMaxWidth().systemGestureExclusion().pointerInput(id, phone) {
                 awaitEachGesture {

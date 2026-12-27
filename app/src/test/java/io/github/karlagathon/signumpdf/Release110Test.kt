@@ -209,7 +209,9 @@ class Release110Test {
                         line.contains("/pynicolas/fairscan-segmentation-model/releases/download/v1.2.0/")
                     // 1.7.9 (owner 26.12.2026): the coffee cup opens this one page in the browser, only after a touch; the app sends nothing there itself
                     val coffeeCup = f.name == "Cup179.kt" && h == "paypal.me" && line.contains("https://paypal.me/svire/")
-                    if (!archivalMetadata && !modelRelease && !coffeeCup && h !in allowedHosts && namespaceHosts.none { h.endsWith(it) }) {
+                    // 1.8.0 (owner 27.12.2026): the same for a card, Google Pay or Apple Pay; this one line only checks the address of the payment page, the browser opens it
+                    val coffeeCard = f.name == "Cup180.kt" && line.contains("""private val PAGE = Regex("https://buy\\.stripe\\.com/[A-Za-z0-9_-]{6,80}")""")
+                    if (!archivalMetadata && !modelRelease && !coffeeCup && !coffeeCard && h !in allowedHosts && namespaceHosts.none { h.endsWith(it) }) {
                         bad += "undefined: $h"
                     }
                 }

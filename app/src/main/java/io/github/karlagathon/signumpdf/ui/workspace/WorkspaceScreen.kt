@@ -448,7 +448,7 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
         if (menu180) {
             val at = st.near180() ?: return@LaunchedEffect; val g = s.geoms.getOrNull(at.first) ?: return@LaunchedEffect
             // lying there is only a strip left: the chosen thing comes up into it
-            if (ctx.resources.configuration.let { it.screenWidthDp > it.screenHeightDp }) { zoomGeo.reveal(at.first, at.second, at.third, g.width, st.zoom, .19f); return@LaunchedEffect }
+            if (flat157) { zoomGeo.reveal(at.first, at.second, at.third, g.width, st.zoom, .19f); return@LaunchedEffect }
             val z0 = st.zoom; if (st.autoZoom != null || z0 !in .98f..1.02f) return@LaunchedEffect
             var z = z0
             for (i in 1..NEAR180_STEPS) { androidx.compose.runtime.withFrameNanos { }; if (kotlin.math.abs(st.zoom - z) > .001f) return@LaunchedEffect
