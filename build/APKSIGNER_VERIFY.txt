@@ -1,0 +1,18 @@
+Verifies
+Verified using v1 scheme (JAR signing): false
+Verified using v2 scheme (APK Signature Scheme v2): true
+Verified using v3 scheme (APK Signature Scheme v3): true
+Verified using v3.1 scheme (APK Signature Scheme v3.1): false
+Verified using v3.2 scheme (APK Signature Scheme v3.2): false
+Verified using v4 scheme (APK Signature Scheme v4): false
+Verified for SourceStamp: false
+Number of signers: 1
+V3.0 Signer: certificate DN: CN=Signum PDF, O=Signum, C=DE
+V3.0 Signer: certificate SHA-256 digest: c62672aa3282d152ccdc62426bce3e01822f7ed0a68ce8ee831bf7baf600929b
+V3.0 Signer: certificate SHA-1 digest: c1a61f1a07623d8d93c6e7c4c62dcef9f3378607
+V3.0 Signer: certificate MD5 digest: 414227e6b77228d693e73c651b845c02
+V3.0 Signer: key algorithm: RSA
+V3.0 Signer: key size (bits): 4096
+V3.0 Signer: public key SHA-256 digest: cac5a0db8f2dccd4fc9a13f52fa46692d87a49e602502e34765be88f9529e82b
+V3.0 Signer: public key SHA-1 digest: 1c2b04498c5aa99f58fd6ea8ddb59cd302522212
+V3.0 Signer: public key MD5 digest: b792ba61304bb228bf099522b9459fff
