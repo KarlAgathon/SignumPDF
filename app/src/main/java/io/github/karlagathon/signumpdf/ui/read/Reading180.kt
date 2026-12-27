@@ -1,5 +1,6 @@
 package io.github.karlagathon.signumpdf.ui.read
 
+import androidx.compose.material.icons.outlined.MoreHoriz
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -110,13 +111,13 @@ internal object Near180 { fun y(top: Float, bottom: Float, h: Int, room: Int, ai
 
 /** the marks right beside the chosen words: one touch and it is done. [at] = the words in the window */
 @Composable
-internal fun BoxScope.QuickMarks180(at: Rect?, onCopy: () -> Unit, onTool: (MarkTool154) -> Unit) {
+internal fun BoxScope.QuickMarks180(at: Rect?, onCopy: () -> Unit, more: (() -> Unit)? = null, onTool: (MarkTool154) -> Unit) {
     if (at == null) return
     var room by remember { mutableIntStateOf(0) }; var wide by remember { mutableIntStateOf(0) }; var top by remember { mutableFloatStateOf(0f) }; var left by remember { mutableFloatStateOf(0f) }
     var h by remember { mutableIntStateOf(0) }; var w by remember { mutableIntStateOf(0) }; val d = LocalDensity.current
     Box(Modifier.matchParentSize().onSizeChanged { room = it.height; wide = it.width }.onGloballyPositioned { val p = it.positionInWindow(); top = p.y; left = p.x }) {
         if (room == 0) return@Box
-        val shape = RoundedCornerShape(16.dp); val cell = with(d) { ((wide.toDp() - 24.dp) / 5).coerceAtMost(72.dp) }
+        val shape = RoundedCornerShape(16.dp); val cell = with(d) { ((wide.toDp() - 24.dp) / (if (more == null) 5 else 6)).coerceAtMost(72.dp) }
         Row(Modifier.align(androidx.compose.ui.BiasAbsoluteAlignment(-1f, -1f)).absoluteOffset { if (h == 0) IntOffset(-9999, 0) else IntOffset((at.center.x - left - w / 2).roundToInt().coerceIn(8.dp.roundToPx(), (wide - w - 8.dp.roundToPx()).coerceAtLeast(8.dp.roundToPx())), Near180.y(at.top - top, at.bottom - top, h, room, 26.dp.toPx())) }
             .onSizeChanged { h = it.height; w = it.width }.shadow(10.dp, shape).clip(shape).background(Color(0xFF101012)).border(1.dp, Color(0xFFA88F5B), shape).padding(horizontal = 4.dp).testTag("marks180")) {
             @Composable fun one(icon: ImageVector, label: Int, tag: String, run: () -> Unit) { val name = stringResource(label)
@@ -124,6 +125,7 @@ internal fun BoxScope.QuickMarks180(at: Rect?, onCopy: () -> Unit, onTool: (Mark
                     Icon(icon, null, tint = Champagne.Soft, modifier = Modifier.size(24.dp)); AdaptiveLabel(name, Color.White, Modifier.padding(horizontal = 2.dp, vertical = 2.dp), maxSp = 12f, minSp = 8f, lines = 1) } }
             MarkTool154.entries.forEach { t -> one(t.icon, t.label, "marks180_${t.name}") { onTool(t) } }
             one(Icons.Outlined.ContentCopy, R.string.sel_copy_short, "marks180_copy", onCopy)
+            if (more != null) one(Icons.Outlined.MoreHoriz, R.string.more, "marks180_more", more)
         }
     }
 }

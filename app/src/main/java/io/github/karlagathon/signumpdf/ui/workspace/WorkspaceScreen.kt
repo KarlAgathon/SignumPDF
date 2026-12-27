@@ -1249,6 +1249,8 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
     fun mark154() {
         val ts = st.textSel; val t = st.markTool154
         if (!fullScreen || ts == null) return
+        // 1.8.0: without a tool nothing is switched on: the marks stand beside the words and the icons on the left stay
+        if (t == null) { dots153 = true; return }
         st.marking154 = true
         when (t) {
             null -> Unit
@@ -1424,6 +1426,7 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
             st.search156.list -> st.search156.list = false
             st.search156.open -> st.search156.close()
             fullScreen && st.marking154 -> { if (st.textSel != null) st.textSel = null else { st.marking154 = false; st.markTool154 = null } }
+            fullScreen && st.textSel != null && st.dialog == null -> st.textSel = null
             st.note153 != null -> st.note153 = null
             st.touched159 != null -> st.touched159 = null
             st.choice144 != null -> { st.choice144 = null; st.orderTab153 = 0 }

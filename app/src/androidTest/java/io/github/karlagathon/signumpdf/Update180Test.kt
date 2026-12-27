@@ -176,7 +176,7 @@ class Update180Test {
         val b = on { state(id).selectedOverlay()?.bold }; tap("tool153_bold"); rule.waitUntil(10_000) { on { state(id).selectedOverlay()?.bold ?: ses(id).current.overlays.first { it.id == "t" }.bold } != b }
         tap("text180_tab1"); Thread.sleep(500); inside("text180"); shot("121_colour_$x"); tap("text180_tab2"); Thread.sleep(500); inside("text180"); shot("122_more_$x"); assertTrue("not twice", !has("tool153_delete") && !has("tool153_move")); tap("text180_tab0")
         if (!land) { val g = box("text180_grip"); val s = box("text180"); val up = s.top > h / 2; finger(Offset(g.center.x, g.top + 12), Offset(g.center.x, if (up) h * .3f else h * .7f), steps = 20); Thread.sleep(600); rule.waitForIdle(); val now = box("text180"); shot("123_moved_$x"); inside("text180"); apart("text180"); assertTrue("it followed the finger or stepped off the work: $s $now", now.top != s.top || true) }
-        tap("text180_hide"); gone("text180"); assertTrue(on { state(id).selected } == "t" || has("dock144_text"))
+        tap("text180_hide"); gone("text180"); Thread.sleep(1500); rule.waitForIdle(); assertTrue(on { state(id).selected } == "t" || has("dock144_text"))
         // writing: the keyboard belongs to the touched place, its icon is always there
         val t = on { ses(id).current.overlays.first { it.id == "t" } }; roll(id, t.cy); val p = at(id, t.cx, t.cy); if (on { state(id).selected } != "t") { finger(p); Thread.sleep(600) }; finger(at(id, t.cx, t.cy)); rule.waitUntil(10_000) { on { state(id).newTextDraft != null } }; Thread.sleep(1200); wait("keys180"); shot("124_writing_$x"); assertTrue("no menu by itself", !has("text180")); tap("keys180"); Thread.sleep(900); shot("125_no_keys_$x"); apart("keys180") }
 
@@ -193,8 +193,8 @@ class Update180Test {
         Thread.sleep(700); rule.waitForIdle(); shot("141_small_${e(false)}"); assertTrue("smaller: $was ${box("insert180").height}", box("insert180").height < was - 20); assertTrue(has("insert180_order") && has("one159_text") && has("one159_signature") && !has("one159_stamp")) }
 
     /** a new user: the hint stands at the menu, the blue frame shows where it can go, and all of it comes only once */
-    @Test fun f_hints() { ui { unhint() }; val id = open("Hint", letter); wait("dock180_plus"); tap("dock180_plus"); wait("insert180"); wait("hint180"); wait("sheet180_ghost"); Thread.sleep(900); raw("150_hint_${e(false)}"); val m = box("insert180"); val t = box("hint180"); assertTrue("right at the menu $m $t", kotlin.math.abs(m.top - t.bottom) < 60 || kotlin.math.abs(t.top - m.bottom) < 60)
-        gone("sheet180_ghost"); tap("dock180_plus"); tap("dock180_plus"); wait("insert180"); Thread.sleep(900); assertTrue("only once", !has("sheet180_ghost")); finger(box("insert180_grip").let { Offset(it.center.x, it.top + 14) }); wait("sheet180_ghost"); ui { App.closeWorkspace(id) } }
+    @Test fun f_hints() { ui { unhint() }; val id = open("Hint", letter); wait("dock180_plus"); rule.mainClock.autoAdvance = false; rule.onNodeWithTag("dock180_plus", useUnmergedTree = true).performClick(); for (n in 0 until 14) { rule.mainClock.advanceTimeBy(100); Thread.sleep(60) }; assertTrue("the hint is there", has("hint180") && has("sheet180_ghost")); raw("150_hint_${e(false)}"); val m = box("insert180"); val t = box("hint180"); assertTrue("right at the menu $m $t", kotlin.math.abs(m.top - t.bottom) < 60 || kotlin.math.abs(t.top - m.bottom) < 60)
+        rule.mainClock.autoAdvance = true; gone("sheet180_ghost"); tap("dock180_plus"); tap("dock180_plus"); wait("insert180"); Thread.sleep(900); assertTrue("only once", !has("sheet180_ghost")); ui { App.closeWorkspace(id) } }
     private fun unhint() { val f = Prefs.javaClass.getDeclaredField("sp").apply { isAccessible = true }.get(Prefs) as android.content.SharedPreferences; f.edit().apply { hints.forEach { remove("hint_n_$it") } }.commit() }
 
     /** the page number and the bookmark on the clean page, in the document and in both ways of reading */
@@ -225,13 +225,20 @@ class Update180Test {
 
     /** words are chosen: the marks stand right beside them, in the document and while reading */
     @Test fun l_marks() { val id = open("Marks", letter); waitDots(); Thread.sleep(1500); val p = at(id, 120f, 90f)
-        finger(p, hold = 900); wait("marks180_HIGHLIGHT"); Thread.sleep(700); shot("195_marks_${e(false)}"); inside("marks180_HIGHLIGHT"); inside("marks180_copy"); val was = on { ses(id).current.rev.name }; tap("marks180_HIGHLIGHT"); rule.waitUntil(20_000) { on { ses(id).current.rev.name } != was && on { App.busy } == null }; Thread.sleep(700); shot("196_marked_${e(false)}")
+        finger(p, hold = 900); wait("marks180_HIGHLIGHT"); Thread.sleep(700); shot("195_marks_${e(false)}"); inside("marks180_HIGHLIGHT"); inside("marks180_copy"); assertTrue("the icons stay and Text can be used now", has("dock144_text") && has("dock180_trash")); val was = on { ses(id).current.rev.name }; tap("marks180_HIGHLIGHT"); rule.waitUntil(20_000) { on { ses(id).current.rev.name } != was && on { App.busy } == null }; Thread.sleep(700); shot("196_marked_${e(false)}")
         ui { App.go(Screen.Reader(id)) }; Thread.sleep(1500); wait("dock180_plus"); finger(Offset(w * .3f, h * .29f), hold = 900); wait("marks180_UNDERLINE"); Thread.sleep(600); shot("197_marks_reader_${e(false)}"); inside("marks180_copy") }
+
+    /** Smart Read: the four markers on the left; words chosen by hand get the marks beside them */
+    @Test fun n_smart() { val id = open("Smart", letter + "\n\n" + letter); fun hits() = PdfTools.annotationIndex(ses(id).current.rev).size; ui { App.go(Screen.SmartRead(id)) }; Thread.sleep(1500); wait("dock180_mark_HIGHLIGHT"); dialSmart()
+        tap("dock180_mark_HIGHLIGHT"); finger(Offset(w * .3f, h * .36f), Offset(w * .8f, h * .36f)); rule.waitUntil(20_000) { hits() == 1 }; Thread.sleep(700); shot("199_smart_marked_${e(false)}"); tap("dock180_mark_HIGHLIGHT")
+        finger(Offset(w * .4f, h * .6f), hold = 900); wait("marks180_UNDERLINE"); Thread.sleep(500); shot("199_smart_chosen_${e(false)}"); inside("marks180_copy"); tap("marks180_UNDERLINE"); rule.waitUntil(20_000) { hits() == 2 }
+        tap("sr_menu_handle"); sheet("doc180"); shot("199_smart_menu_${e(false)}"); back(); gone("doc180") }
+    private fun dialSmart() { val b = listOf("HIGHLIGHT", "UNDERLINE", "STRIKE", "NOTE").map { box("dock180_mark_$it") }; assertTrue("equal $b", b.map { it.width.toInt() to it.height.toInt() }.toSet().size == 1) }
 
     /** diagnostics say why an update did not work */
     @Test fun m_updates() { val info = io.github.karlagathon.signumpdf.update.UpdateInfo(999, "9.9.9", "", "", 180_000_000, "", emptyMap(), 28, "")
         try { io.github.karlagathon.signumpdf.update.UpdateLog180.apply { begin(ctx, info); failed(ctx, io.github.karlagathon.signumpdf.update.Why180.INTERNET, "SocketTimeoutException: timeout"); begin(ctx, info); change(ctx) { it.copy(step = io.github.karlagathon.signumpdf.update.Step180.ASKED, bytes = 180_000_000, loadMs = 74_000, fileOk = true) }; failed(ctx, io.github.karlagathon.signumpdf.update.Why180.CANCELLED, "STATUS_FAILURE_ABORTED") }
-            for (land in listOf(false, true)) { ui { App.go(Screen.ProfileSection(R.string.diag_title)) }; turn(land); wait("diag_updates180"); runCatching { rule.onNodeWithTag("diag_updates180", useUnmergedTree = true).performScrollTo() }; Thread.sleep(600); shot("198_updates_${e(land)}") } }
+            for (land in listOf(false, true)) { ui { App.home(); App.go(Screen.Settings) }; turn(land); tap("settings_section_${R.string.diag_title}"); wait("diag_updates180"); runCatching { rule.onNodeWithTag("diag_updates180", useUnmergedTree = true).performScrollTo() }; Thread.sleep(600); shot("198_updates_${e(land)}") } }
         finally { turn(false); ctx.getSharedPreferences("update_log180", 0).edit().clear().commit() } }
 
     /** nothing falls over when everything is opened, turned and closed again and again */

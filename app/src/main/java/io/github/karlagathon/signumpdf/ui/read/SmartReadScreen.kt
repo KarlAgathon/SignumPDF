@@ -224,6 +224,8 @@ fun SmartReadScreen(sessionId: String, autoPlay: Boolean = false) {
     var choosing by remember { mutableStateOf(false) }
     var tool by remember { mutableStateOf<MarkTool154?>(null) }
     var marking by remember { mutableStateOf(false) }
+    /** 1.8.0: the whole bar for the chosen words (colour, magnifier, edit) was called with the three dots beside them */
+    var all180 by remember { mutableStateOf(false) }
     var marks by remember { mutableStateOf<List<Mark154>>(emptyList()) }
     var waiting by remember { mutableStateOf<List<Mark154>>(emptyList()) }
     var openMark by remember { mutableStateOf<Mark154?>(null) }
@@ -413,7 +415,7 @@ fun SmartReadScreen(sessionId: String, autoPlay: Boolean = false) {
         scope.launch { androidx.compose.runtime.withFrameNanos { }; visibleIndex(b, open, i)?.let { list.scrollToItem(it) }; then() }
     }
     fun jump(page: Int) { val b = blocks ?: return; showBlock(b.indexOfFirst { it.page >= page }.let { if (it < 0) b.lastIndex else it }) }
-    fun closeMarking() { marking = false; tool = null; chosen = null; bar.styling = 0 }
+    fun closeMarking() { all180 = false; marking = false; tool = null; chosen = null; bar.styling = 0 }
     fun openSearch() { searchFrom = firstShown(); searching = true }
     fun closeSearch() { searching = false; searchList = false; query = "" }
 
@@ -529,8 +531,9 @@ fun SmartReadScreen(sessionId: String, autoPlay: Boolean = false) {
     fun finished() {
         choosing = false
         val c = chosen ?: return
-        marking = true
+        all180 = false
         val t = tool ?: return
+        marking = true
         if (t == MarkTool154.NOTE) noteFor = c else { write(c, t, null); chosen = null }
     }
     fun tapped(p: Offset) {
@@ -859,7 +862,19 @@ fun SmartReadScreen(sessionId: String, autoPlay: Boolean = false) {
         if (searching) SearchBar156(query, searchAt, if (query.isBlank()) null else places.size, { query = it },
             onStep = { d -> if (places.isNotEmpty()) { searchAt = (searchAt + d).mod(places.size); searchJump++ } }, onList = { searchList = true }) { closeSearch() }
         val sheetOpen = options || contents || goTo || notes || searchList
-        if (marking && (chosen != null || bar.styling != 0) && !waying && !panel && !choosing && !sheetOpen && noteFor == null && openMark == null) MarkBar154(bar, tool, extras =
+        val copy180 = { chosen?.let { c -> if (s.info?.canCopy == false) App.toast(App.str(R.string.restricted_text)) else {
+            val text = (c.from.block..c.to.block).filter { it in shown }.mapNotNull { k -> c.inBlock(k, b[k].text.length)?.let { b[k].text.substring(it.first, it.last + 1) } }.joinToString("\n")
+            ctx.getSystemService(android.content.ClipboardManager::class.java)?.setPrimaryClip(android.content.ClipData.newPlainText("text", text)); App.toast(App.str(R.string.copied)); chosen = null } }; Unit }
+        // right beside the words: one touch and it is done
+        if (chosen != null && !all180 && bar.styling == 0 && !waying && !panel && !choosing && !sheetOpen && noteFor == null && openMark == null) {
+            list.firstVisibleItemScrollOffset; list.firstVisibleItemIndex; val c = chosen!!
+            fun corner(sp: Spot154, first: Boolean): Offset? { val pl = holds157(sp) ?: return null; val co = pl.at?.takeIf { it.isAttached } ?: return null; val lay = pl.layout ?: return null
+                val box = runCatching { lay.getBoundingBox((sp.at + pl.lead).coerceIn(0, (lay.layoutInput.text.length - 1).coerceAtLeast(0))) }.getOrNull() ?: return null
+                return co.localToWindow(Offset(if (first) box.left else box.right, if (first) box.top else box.bottom)) }
+            val p = corner(c.from, true); val q = corner(c.to, false); val at = p ?: q
+            val rect = if (at == null) null else (q ?: at).let { z -> androidx.compose.ui.geometry.Rect(minOf(at.x, z.x), minOf(at.y, z.y), maxOf(at.x, z.x), maxOf(at.y, z.y)) }
+            QuickMarks180(rect, onCopy = copy180, more = { all180 = true; bar.side = 0 }) { use(it) } }
+        if (((all180 && chosen != null) || bar.styling != 0) && !waying && !panel && !choosing && !sheetOpen && noteFor == null && openMark == null) MarkBar154(bar, tool, extras =
             chosen?.let { c -> listOf(MarkExtra154("copy", Icons.Outlined.ContentCopy, stringResource(R.string.sel_copy_short)) {
                 if (s.info?.canCopy == false) App.toast(App.str(R.string.restricted_text)) else {
                     val text = (c.from.block..c.to.block).filter { it in shown }.mapNotNull { k -> c.inBlock(k, b[k].text.length)?.let { b[k].text.substring(it.first, it.last + 1) } }.joinToString("\n")

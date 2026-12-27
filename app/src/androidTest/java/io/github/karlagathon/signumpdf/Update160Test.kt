@@ -265,7 +265,7 @@ class Update160Test {
             val p = at(); assertTrue("a swipe turns the page", p > 0f)
             finger(Offset(v.width * .25f, v.height * .45f), Offset(v.width * .6f, v.height * .45f), hold = 320); Thread.sleep(900); rule.waitForIdle()
             assertEquals("the text stays where it is", p, at(), .5f); assertTrue("text is chosen", has("mark_bar154")); shot("693_smart_${e(land)}")
-            tap("mark_close157"); Thread.sleep(500); if (App.top is Screen.SmartRead) back(); rule.waitUntil(20_000) { App.top is Screen.Workspace }
+            back(); Thread.sleep(500); if (App.top is Screen.SmartRead) back(); rule.waitUntil(20_000) { App.top is Screen.Workspace }
         }
         turn(false)
     }
