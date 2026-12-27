@@ -1,0 +1,210 @@
+-rw-r--r-- 1 runner runner 267232389 Dec 27 05:24 /tmp/old.apk
+x86_64
+13
+Could not open file or uri for loading certificate from /home/runner/.mitmproxy/mitmproxy-ca-cert.pem: No such file or directory
+cp: cannot stat '/home/runner/.mitmproxy/mitmproxy-ca-cert.pem': No such file or directory
+adb: error: cannot stat '/tmp/.0': No such file or directory
+/tmp/ca.sh: 1 file pushed, 0 skipped. 4.2 MB/s (471 bytes in 0.000s)
+cp: bad '/data/local/tmp/.0': No such file or directory
+125
+Performing Streamed Install
+adb: failed to install /tmp/old.apk: 
+Exception occurred while executing 'install':
+java.lang.IllegalArgumentException: ABI arm64-v8a not supported on this device
+	at com.android.server.pm.PackageManagerShellCommand.checkAbiArgument(PackageManagerShellCommand.java:3416)
+	at com.android.server.pm.PackageManagerShellCommand.makeInstallParams(PackageManagerShellCommand.java:3113)
+	at com.android.server.pm.PackageManagerShellCommand.runInstall(PackageManagerShellCommand.java:1408)
+	at com.android.server.pm.PackageManagerShellCommand.onCommand(PackageManagerShellCommand.java:221)
+	at com.android.modules.utils.BasicShellCommandHandler.exec(BasicShellCommandHandler.java:97)
+	at android.os.ShellCommand.exec(ShellCommand.java:38)
+	at com.android.server.pm.PackageManagerService$IPackageManagerImpl.onShellCommand(PackageManagerService.java:5996)
+	at android.os.Binder.shellCommand(Binder.java:1049)
+	at android.os.Binder.onTransact(Binder.java:877)
+	at android.content.pm.IPackageManager$Stub.onTransact(IPackageManager.java:4313)
+	at com.android.server.pm.PackageManagerService$IPackageManagerImpl.onTransact(PackageManagerService.java:5980)
+	at android.os.Binder.execTransactInternal(Binder.java:1285)
+	at android.os.Binder.execTransact(Binder.java:1244)
+
+Error: No UID for io.github.karlagathon.signumpdf in user 0
+
+Exception occurred while executing 'start':
+java.lang.IllegalArgumentException: Bad component name: No
+	at android.content.Intent.parseCommandArgs(Intent.java:8236)
+	at com.android.server.am.ActivityManagerShellCommand.makeIntent(ActivityManagerShellCommand.java:381)
+	at com.android.server.am.ActivityManagerShellCommand.runStartActivity(ActivityManagerShellCommand.java:484)
+	at com.android.server.am.ActivityManagerShellCommand.onCommand(ActivityManagerShellCommand.java:208)
+	at com.android.modules.utils.BasicShellCommandHandler.exec(BasicShellCommandHandler.java:97)
+	at android.os.ShellCommand.exec(ShellCommand.java:38)
+	at com.android.server.am.ActivityManagerService.onShellCommand(ActivityManagerService.java:9285)
+	at android.os.Binder.shellCommand(Binder.java:1049)
+	at android.os.Binder.onTransact(Binder.java:877)
+	at android.app.IActivityManager$Stub.onTransact(IActivityManager.java:4731)
+	at com.android.server.am.ActivityManagerService.onTransact(ActivityManagerService.java:2628)
+	at android.os.Binder.execTransactInternal(Binder.java:1285)
+	at android.os.Binder.execTransact(Binder.java:1244)
+[05:24:56] start: Sun, Dec 27|Gmail|Photos|YouTube|Phone|Messages|Chrome|Gmail|
+tap Skip|Continue|Next|Start|Got it|OK|Allow|Not now|Close|Later|Update -> 
+[05:25:02] intro: Sun, Dec 27|Gmail|Photos|YouTube|Phone|Messages|Chrome|Gmail|
+tap Skip|Continue|Next|Start|Got it|OK|Allow|Not now|Close|Later|Update -> 
+[05:25:09] intro: Sun, Dec 27|Gmail|Photos|YouTube|Phone|Messages|Chrome|Gmail|
+tap Skip|Continue|Next|Start|Got it|OK|Allow|Not now|Close|Later|Update -> 
+[05:25:16] intro: Sun, Dec 27|Gmail|Photos|YouTube|Phone|Messages|Chrome|Gmail|
+tap Skip|Continue|Next|Start|Got it|OK|Allow|Not now|Close|Later|Update -> 
+[05:25:23] intro: Sun, Dec 27|Gmail|Photos|YouTube|Phone|Messages|Chrome|Gmail|
+tap Skip|Continue|Next|Start|Got it|OK|Allow|Not now|Close|Later|Update -> 
+[05:25:30] intro: Sun, Dec 27|Gmail|Photos|YouTube|Phone|Messages|Chrome|Gmail|
+tap Skip|Continue|Next|Start|Got it|OK|Allow|Not now|Close|Later|Update -> 
+[05:25:37] intro: Sun, Dec 27|Gmail|Photos|YouTube|Phone|Messages|Chrome|Gmail|
+
+Exception occurred while executing 'start':
+java.lang.IllegalArgumentException: Bad component name: No
+	at android.content.Intent.parseCommandArgs(Intent.java:8236)
+	at com.android.server.am.ActivityManagerShellCommand.makeIntent(ActivityManagerShellCommand.java:381)
+	at com.android.server.am.ActivityManagerShellCommand.runStartActivity(ActivityManagerShellCommand.java:484)
+	at com.android.server.am.ActivityManagerShellCommand.onCommand(ActivityManagerShellCommand.java:208)
+	at com.android.modules.utils.BasicShellCommandHandler.exec(BasicShellCommandHandler.java:97)
+	at android.os.ShellCommand.exec(ShellCommand.java:38)
+	at com.android.server.am.ActivityManagerService.onShellCommand(ActivityManagerService.java:9285)
+	at android.os.Binder.shellCommand(Binder.java:1049)
+	at android.os.Binder.onTransact(Binder.java:877)
+	at android.app.IActivityManager$Stub.onTransact(IActivityManager.java:4731)
+	at com.android.server.am.ActivityManagerService.onTransact(ActivityManagerService.java:2628)
+	at android.os.Binder.execTransactInternal(Binder.java:1285)
+	at android.os.Binder.execTransact(Binder.java:1244)
+[05:25:46] again: Sun, Dec 27|Gmail|Photos|YouTube|Phone|Messages|Chrome|Gmail|
+tap Check now|Check for updates|Check again -> 
+[05:25:56] checked: Sun, Dec 27|Gmail|Photos|YouTube|Phone|Messages|Chrome|Gmail|
+tap Update now|Update|Download and install|Download -> 
+[05:26:04] run: Sun, Dec 27|Gmail|Photos|YouTube|Phone|Messages|Chrome|Gmail|
+ls: /data/data/io.github.karlagathon.signumpdf/cache/updates: No such file or directory
+cat: /data/data/io.github.karlagathon.signumpdf/shared_prefs/stable_availability.xml: No such file or directory
+
+[05:26:12] run: Sun, Dec 27|Gmail|Photos|YouTube|Phone|Messages|Chrome|Gmail|
+[05:26:20] run: Sun, Dec 27|Gmail|Photos|YouTube|Phone|Messages|Chrome|Gmail|
+[05:26:27] run: Sun, Dec 27|Gmail|Photos|YouTube|Phone|Messages|Chrome|Gmail|
+[05:26:35] run: Sun, Dec 27|Gmail|Photos|YouTube|Phone|Messages|Chrome|Gmail|
+ls: /data/data/io.github.karlagathon.signumpdf/cache/updates: No such file or directory
+cat: /data/data/io.github.karlagathon.signumpdf/shared_prefs/stable_availability.xml: No such file or directory
+
+[05:26:43] run: Sun, Dec 27|Gmail|Photos|YouTube|Phone|Messages|Chrome|Gmail|
+[05:26:51] run: Sun, Dec 27|Gmail|Photos|YouTube|Phone|Messages|Chrome|Gmail|
+[05:26:58] run: Sun, Dec 27|Gmail|Photos|YouTube|Phone|Messages|Chrome|Gmail|
+[05:27:06] run: Sun, Dec 27|Gmail|Photos|YouTube|Phone|Messages|Chrome|Gmail|
+ls: /data/data/io.github.karlagathon.signumpdf/cache/updates: No such file or directory
+cat: /data/data/io.github.karlagathon.signumpdf/shared_prefs/stable_availability.xml: No such file or directory
+
+[05:27:14] run: Sun, Dec 27|Gmail|Photos|YouTube|Phone|Messages|Chrome|Gmail|
+[05:27:22] run: Sun, Dec 27|Gmail|Photos|YouTube|Phone|Messages|Chrome|Gmail|
+[05:27:29] run: Sun, Dec 27|Gmail|Photos|YouTube|Phone|Messages|Chrome|Gmail|
+[05:27:37] run: Sun, Dec 27|Gmail|Photos|YouTube|Phone|Messages|Chrome|Gmail|
+ls: /data/data/io.github.karlagathon.signumpdf/cache/updates: No such file or directory
+cat: /data/data/io.github.karlagathon.signumpdf/shared_prefs/stable_availability.xml: No such file or directory
+
+[05:27:45] run: Sun, Dec 27|Gmail|Photos|YouTube|Phone|Messages|Chrome|Gmail|
+[05:27:52] run: Sun, Dec 27|Gmail|Photos|YouTube|Phone|Messages|Chrome|Gmail|
+[05:28:00] run: Sun, Dec 27|Gmail|Photos|YouTube|Phone|Messages|Chrome|Gmail|
+[05:28:08] run: Sun, Dec 27|Gmail|Photos|YouTube|Phone|Messages|Chrome|Gmail|
+ls: /data/data/io.github.karlagathon.signumpdf/cache/updates: No such file or directory
+cat: /data/data/io.github.karlagathon.signumpdf/shared_prefs/stable_availability.xml: No such file or directory
+
+[05:28:16] run: Sun, Dec 27|Gmail|Photos|YouTube|Phone|Messages|Chrome|Gmail|
+[05:28:23] run: Sun, Dec 27|Gmail|Photos|YouTube|Phone|Messages|Chrome|Gmail|
+[05:28:31] run: Sun, Dec 27|Gmail|Photos|YouTube|Phone|Messages|Chrome|Gmail|
+[05:28:39] run: Sun, Dec 27|Gmail|Photos|YouTube|Phone|Messages|Chrome|Gmail|
+ls: /data/data/io.github.karlagathon.signumpdf/cache/updates: No such file or directory
+cat: /data/data/io.github.karlagathon.signumpdf/shared_prefs/stable_availability.xml: No such file or directory
+
+[05:28:47] run: Sun, Dec 27|Gmail|Photos|YouTube|Phone|Messages|Chrome|Gmail|
+[05:28:55] run: Sun, Dec 27|Gmail|Photos|YouTube|Phone|Messages|Chrome|Gmail|
+[05:29:02] run: Sun, Dec 27|Gmail|Photos|YouTube|Phone|Messages|Chrome|Gmail|
+[05:29:10] run: Sun, Dec 27|Gmail|Photos|YouTube|Phone|Messages|Chrome|Gmail|
+ls: /data/data/io.github.karlagathon.signumpdf/cache/updates: No such file or directory
+cat: /data/data/io.github.karlagathon.signumpdf/shared_prefs/stable_availability.xml: No such file or directory
+
+[05:29:18] run: Sun, Dec 27|Gmail|Photos|YouTube|Phone|Messages|Chrome|Gmail|
+[05:29:26] run: Sun, Dec 27|Gmail|Photos|YouTube|Phone|Messages|Chrome|Gmail|
+[05:29:33] run: Sun, Dec 27|Gmail|Photos|YouTube|Phone|Messages|Chrome|Gmail|
+[05:29:41] run: Sun, Dec 27|Gmail|Photos|YouTube|Phone|Messages|Chrome|Gmail|
+ls: /data/data/io.github.karlagathon.signumpdf/cache/updates: No such file or directory
+cat: /data/data/io.github.karlagathon.signumpdf/shared_prefs/stable_availability.xml: No such file or directory
+
+[05:29:49] run: Sun, Dec 27|Gmail|Photos|YouTube|Phone|Messages|Chrome|Gmail|
+[05:29:57] run: Sun, Dec 27|Gmail|Photos|YouTube|Phone|Messages|Chrome|Gmail|
+[05:30:04] run: Sun, Dec 27|Gmail|Photos|YouTube|Phone|Messages|Chrome|Gmail|
+[05:30:12] run: Sun, Dec 27|Gmail|Photos|YouTube|Phone|Messages|Chrome|Gmail|
+ls: /data/data/io.github.karlagathon.signumpdf/cache/updates: No such file or directory
+cat: /data/data/io.github.karlagathon.signumpdf/shared_prefs/stable_availability.xml: No such file or directory
+
+[05:30:20] run: Sun, Dec 27|Gmail|Photos|YouTube|Phone|Messages|Chrome|Gmail|
+[05:30:27] run: Sun, Dec 27|Gmail|Photos|YouTube|Phone|Messages|Chrome|Gmail|
+[05:30:35] run: Sun, Dec 27|Gmail|Photos|YouTube|Phone|Messages|Chrome|Gmail|
+[05:30:43] run: Sun, Dec 27|Gmail|Photos|YouTube|Phone|Messages|Chrome|Gmail|
+ls: /data/data/io.github.karlagathon.signumpdf/cache/updates: No such file or directory
+cat: /data/data/io.github.karlagathon.signumpdf/shared_prefs/stable_availability.xml: No such file or directory
+
+[05:30:51] run: Sun, Dec 27|Gmail|Photos|YouTube|Phone|Messages|Chrome|Gmail|
+[05:30:58] run: Sun, Dec 27|Gmail|Photos|YouTube|Phone|Messages|Chrome|Gmail|
+[05:31:06] run: Sun, Dec 27|Gmail|Photos|YouTube|Phone|Messages|Chrome|Gmail|
+[05:31:14] run: Sun, Dec 27|Gmail|Photos|YouTube|Phone|Messages|Chrome|Gmail|
+ls: /data/data/io.github.karlagathon.signumpdf/cache/updates: No such file or directory
+cat: /data/data/io.github.karlagathon.signumpdf/shared_prefs/stable_availability.xml: No such file or directory
+
+[05:31:21] run: Sun, Dec 27|Gmail|Photos|YouTube|Phone|Messages|Chrome|Gmail|
+[05:31:29] run: Sun, Dec 27|Gmail|Photos|YouTube|Phone|Messages|Chrome|Gmail|
+[05:31:37] run: Sun, Dec 27|Gmail|Photos|YouTube|Phone|Messages|Chrome|Gmail|
+[05:31:45] run: Sun, Dec 27|Gmail|Photos|YouTube|Phone|Messages|Chrome|Gmail|
+ls: /data/data/io.github.karlagathon.signumpdf/cache/updates: No such file or directory
+cat: /data/data/io.github.karlagathon.signumpdf/shared_prefs/stable_availability.xml: No such file or directory
+
+[05:31:52] run: Sun, Dec 27|Gmail|Photos|YouTube|Phone|Messages|Chrome|Gmail|
+[05:32:00] run: Sun, Dec 27|Gmail|Photos|YouTube|Phone|Messages|Chrome|Gmail|
+[05:32:08] run: Sun, Dec 27|Gmail|Photos|YouTube|Phone|Messages|Chrome|Gmail|
+[05:32:16] run: Sun, Dec 27|Gmail|Photos|YouTube|Phone|Messages|Chrome|Gmail|
+ls: /data/data/io.github.karlagathon.signumpdf/cache/updates: No such file or directory
+cat: /data/data/io.github.karlagathon.signumpdf/shared_prefs/stable_availability.xml: No such file or directory
+
+[05:32:23] run: Sun, Dec 27|Gmail|Photos|YouTube|Phone|Messages|Chrome|Gmail|
+[05:32:31] run: Sun, Dec 27|Gmail|Photos|YouTube|Phone|Messages|Chrome|Gmail|
+[05:32:39] run: Sun, Dec 27|Gmail|Photos|YouTube|Phone|Messages|Chrome|Gmail|
+[05:32:46] run: Sun, Dec 27|Gmail|Photos|YouTube|Phone|Messages|Chrome|Gmail|
+ls: /data/data/io.github.karlagathon.signumpdf/cache/updates: No such file or directory
+cat: /data/data/io.github.karlagathon.signumpdf/shared_prefs/stable_availability.xml: No such file or directory
+
+[05:32:54] run: Sun, Dec 27|Gmail|Photos|YouTube|Phone|Messages|Chrome|Gmail|
+[05:33:02] run: Sun, Dec 27|Gmail|Photos|YouTube|Phone|Messages|Chrome|Gmail|
+[05:33:10] run: Sun, Dec 27|Gmail|Photos|YouTube|Phone|Messages|Chrome|Gmail|
+[05:33:17] run: Sun, Dec 27|Gmail|Photos|YouTube|Phone|Messages|Chrome|Gmail|
+ls: /data/data/io.github.karlagathon.signumpdf/cache/updates: No such file or directory
+cat: /data/data/io.github.karlagathon.signumpdf/shared_prefs/stable_availability.xml: No such file or directory
+
+[05:33:25] run: Sun, Dec 27|Gmail|Photos|YouTube|Phone|Messages|Chrome|Gmail|
+[05:33:33] run: Sun, Dec 27|Gmail|Photos|YouTube|Phone|Messages|Chrome|Gmail|
+[05:33:41] run: Sun, Dec 27|Gmail|Photos|YouTube|Phone|Messages|Chrome|Gmail|
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+[05:35:44] end: Sun, Dec 27|Gmail|Photos|YouTube|Phone|Messages|Chrome|Gmail|
+ls: /data/data/io.github.karlagathon.signumpdf/cache/updates: No such file or directory
+cat: /data/data/io.github.karlagathon.signumpdf/shared_prefs/stable_availability.xml: No such file or directory
+
