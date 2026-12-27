@@ -1,9 +1,9 @@
 #!/bin/bash
 # not -e: every step is written down
-O=$PWD/out; echo "mode $MODE"; mkdir -p $O; P=io.github.karlagathon.signumpdf; S=$PWD/.github/scripts
+O=$PWD/out; echo "mode $MODE $FROM"; W=$(cat /tmp/want); mkdir -p $O; P=io.github.karlagathon.signumpdf; S=$PWD/.github/scripts
 exec > >(tee $O/steps.txt) 2>&1
-$(command -v mitmdump || ls /opt/pipx_bin/mitmdump ~/.local/bin/mitmdump 2>/dev/null | head -1) -p 8088 -s $S/upd_mitm.py --set stream_large_files=1m > $O/mitm.txt 2>&1 &
-curl -sL -o /tmp/old.apk https://github.com/KarlAgathon/SignumPDF/releases/download/v1.7.8/SIGNUM-PDF-v1.7.8-STABLE.apk; ls -l /tmp/old.apk
+$(command -v mitmdump || ls /opt/pipx_bin/mitmdump ~/.local/bin/mitmdump 2>/dev/null | head -1) -p 8088 -s $S/upd_mitm.py > $O/mitm.txt 2>&1 &
+ls -l /tmp/old.apk
 adb root; sleep 3; adb wait-for-device; adb shell getprop ro.product.cpu.abilist; adb shell getprop ro.build.version.release
 C=$HOME/.mitmproxy/mitmproxy-ca-cert.pem; for i in $(seq 20); do [ -f $C ] && break; sleep 1; done
 H=$(openssl x509 -inform PEM -subject_hash_old -in $C | head -1); cp $C /tmp/$H.0; adb push /tmp/$H.0 /data/local/tmp/
@@ -47,7 +47,7 @@ for i in $(seq 1 60); do sleep 4; look run; [ $((i%4)) = 1 ] && state
     tap "Update|Install"; for q in 1 2 3 4 5 6 7 8; do sleep 1; adb exec-out screencap -p > $O/q$q.png; done; look question; break; }
   grep -q "could not be completed" /tmp/u.xml && { echo "FAILED after $(( $(date +%s)-T )) s"; state; break; }
 done
-for i in $(seq 1 24); do sleep 5; V=$(adb shell dumpsys package $P | grep -m1 versionName); echo "$V"; case "$V" in *1.7.9*) echo "UPDATED OK"; break;; esac; done; look end; state
+for i in $(seq 1 24); do sleep 5; V=$(adb shell dumpsys package $P | grep -m1 versionName); echo "$V"; case "$V" in *$W*) echo "UPDATED OK"; break;; esac; done; look end; state
 adb shell dumpsys package $P | grep -m1 versionName
 grep -E "PackageInstaller|PackageManager|signumpdf|AndroidRuntime|InstallRepository|installd" $O/logcat_all.txt | tail -400 > $O/logcat.txt; rm $O/logcat_all.txt; [ $(ls $O/*.png | wc -l) -gt 30 ] && ls $O/*_run.png | awk 'NR%3' | xargs rm -f
 exit 0
