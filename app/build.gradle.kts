@@ -56,9 +56,9 @@ android {
             // 1.7.8 (owner 26.12.2026): -PsignumBeta=true is an app of its own ("Signum Beta", own data, no updates) that stands
             // beside the released one. Tags are always built without it.
             if (providers.gradleProperty("signumBeta").orNull == "true") {
-                applicationIdSuffix = ".beta"
-                versionNameSuffix = "-BETA4"
-                manifestPlaceholders["appLabel"] = "Signum Beta"
+                applicationIdSuffix = ".proba"
+                versionNameSuffix = "-PROBA1"
+                manifestPlaceholders["appLabel"] = "Signum Proba"
                 manifestPlaceholders["appIcon"] = "@mipmap/ic_launcher_beta"
             }
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")

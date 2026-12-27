@@ -207,7 +207,7 @@ internal fun FilterSwatch(f: ScanFilter, size: androidx.compose.ui.unit.Dp, smal
         ScanFilter.WHITEBOARD -> Color(0xFFF4F6F2); ScanFilter.DOCUMENT_COLOR, ScanFilter.SCAN -> Color(0xFFFFFDF6); else -> Color.White }
     if (f == ScanFilter.SIGNUM_D) { io.github.karlagathon.signumpdf.ui.scan.SignumDBadge(size); return }
     val ink: List<Color> = when (f) {
-        ScanFilter.SIGNUM_D2 -> listOf(Color(0xFF2447C9), Color(0xFF333333), Color(0xFFC8325A), Color(0xFF2447C9))
+        ScanFilter.SIGNUM_D2, ScanFilter.SIGNUM_D3 -> listOf(Color(0xFF2447C9), Color(0xFF333333), Color(0xFFC8325A), Color(0xFF2447C9))
         ScanFilter.DOCUMENT_COLOR, ScanFilter.SCAN, ScanFilter.HIGH_CONTRAST -> listOf(Color(0xFF2350D8), Color(0xFF2350D8), Color(0xFFD83A3A), Color(0xFF2350D8))
         ScanFilter.WHITEBOARD -> listOf(Color(0xFF1FAE5B), Color(0xFFD83A3A), Color(0xFF1FAE5B), Color(0xFF2350D8))
         ScanFilter.GRAY, ScanFilter.RECEIPT -> List(4) { Color(0xFF7A7A7A) }

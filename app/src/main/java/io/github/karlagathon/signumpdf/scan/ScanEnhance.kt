@@ -15,11 +15,13 @@ enum class ScanFilter { SCAN, GRAY, BW, ORIGINAL, WHITEBOARD, DOCUMENT_BW, DOCUM
     SMART_BW,
     // 1.7.7 test: white paper (also yellow forms), colours and pale marks kept, no model
     SIGNUM_D2,
+    // 27.12.2026, a trial: SD2 and then grain, cloth at the edge and bluish print cleaned ([SignumD3]); never chosen by itself
+    SIGNUM_D3,
     // 1.7.3 test: cleaned by a model in its own process; paper documents only, always last
     SIGNUM_D;
 
     /** not offered for identity documents */
-    val paperOnly: Boolean get() = this == SIGNUM_D2 || this == SIGNUM_D
+    val paperOnly: Boolean get() = this == SIGNUM_D2 || this == SIGNUM_D3 || this == SIGNUM_D
 
     val isDocumentBw: Boolean get() = this == DOCUMENT_BW || this == DOCUMENT_BW_EXPLICIT
 
@@ -29,7 +31,7 @@ enum class ScanFilter { SCAN, GRAY, BW, ORIGINAL, WHITEBOARD, DOCUMENT_BW, DOCUM
     companion object {
         /** the first four keep their 1.2.3 places; the new looks follow */
         /** next update: those shown first (Auto, 1.7.8: SD2, Document, Colour, Original); the rest sit under "Other filters" */
-        val main = listOf(AUTO, SIGNUM_D2, DOCUMENT_CLEAN, DOCUMENT_COLOR, ORIGINAL)
+        val main = listOf(AUTO, SIGNUM_D2, SIGNUM_D3, DOCUMENT_CLEAN, DOCUMENT_COLOR, ORIGINAL)
         val others = listOf(SMART_BW, DOCUMENT_BW, GRAY, SCAN, SHADOW_FREE, HIGH_CONTRAST, RECEIPT, INK, WHITEBOARD, PHOTO, SIGNUM_D)
         val documentOrder = main + others
 

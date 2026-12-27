@@ -868,7 +868,7 @@ private fun renderScanPageBase0(page: ScanPage, maxSide: Int): ScanRender? {
     // Signum D never touches identity documents; switched off after a failure it gives way to the filter from before
     if (page.filter == ScanFilter.SIGNUM_D && (page.kind.idDocument || io.github.karlagathon.signumpdf.scan.SignumD.blocked))
         return renderScanPageBase(page.copy(filter = if (page.kind.idDocument) ScanFilter.AUTO else io.github.karlagathon.signumpdf.scan.SignumD.previous()), maxSide)
-    if (page.filter == ScanFilter.SIGNUM_D2 && page.kind.idDocument) return renderScanPageBase(page.copy(filter = ScanFilter.AUTO), maxSide)
+    if ((page.filter == ScanFilter.SIGNUM_D2 || page.filter == ScanFilter.SIGNUM_D3) && page.kind.idDocument) return renderScanPageBase(page.copy(filter = ScanFilter.AUTO), maxSide)
     fun filter(file: File, crop: FloatArray): ScanRender? {
         val internal = page.recipe == 1
         if (internal) check(OpenCvScanner.initialize())
@@ -885,7 +885,7 @@ private fun renderScanPageBase0(page: ScanPage, maxSide: Int): ScanRender? {
             return if (cleaned != null) ScanRender(cleaned, false, false)
                 else renderScanPageBase(page.copy(filter = io.github.karlagathon.signumpdf.scan.SignumD.previous()), maxSide)
         }
-        if (page.filter == ScanFilter.SIGNUM_D2) {
+        if (page.filter == ScanFilter.SIGNUM_D2 || page.filter == ScanFilter.SIGNUM_D3) {
             val began = android.os.SystemClock.elapsedRealtime()
             if (!crop.contentEquals(Perspective.FULL)) {
                 check(OpenCvScanner.initialize())
@@ -897,8 +897,11 @@ private fun renderScanPageBase0(page: ScanPage, maxSide: Int): ScanRender? {
             }
             val w = source.width; val h = source.height
             val px = try { IntArray(w * h).also { source.getPixels(it, 0, w, 0, 0, w, h) } } finally { source.recycle() }
+            // a page in one strong colour has no white paper: there SD3 is the same as SD2
+            val more = page.filter == ScanFilter.SIGNUM_D3 && !io.github.karlagathon.signumpdf.scan.SignumD2.colouredPage(px, w, h)
             io.github.karlagathon.signumpdf.scan.SignumD2.clean(px, w, h)
-            Diagnostics.mark("SIGNUMD2_" + (android.os.SystemClock.elapsedRealtime() - began) + "ms")
+            if (more) io.github.karlagathon.signumpdf.scan.SignumD3.clean(px, w, h)
+            Diagnostics.mark((if (more) "SIGNUMD3_" else "SIGNUMD2_") + (android.os.SystemClock.elapsedRealtime() - began) + "ms")
             return ScanRender(Bitmap.createBitmap(px, w, h, Bitmap.Config.ARGB_8888), false, false)
         }
         // 1.2.6 S04: open book pages — straighten the bend, clean a finger from the margin (original untouched)
@@ -2763,6 +2766,7 @@ internal val scanFilterLabels = mapOf(
     ScanFilter.SMART_BW to R.string.p145_smart_bw,
     ScanFilter.SIGNUM_D to R.string.scan_look_signum_d,
     ScanFilter.SIGNUM_D2 to R.string.scan_look_signum_d2,
+    ScanFilter.SIGNUM_D3 to R.string.scan_look_signum_d3,
 )
 
 

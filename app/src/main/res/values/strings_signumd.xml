@@ -7,4 +7,5 @@
     <string name="signumd_off_text">SD1 stopped working last time. Your previous filter is back: %1$s. The picture is saved.</string>
     <string name="scan_look_signum_d" translatable="false">SD1</string>
     <string name="scan_look_signum_d2" translatable="false">SD2</string>
+    <string name="scan_look_signum_d3" translatable="false">SD3</string>
 </resources>

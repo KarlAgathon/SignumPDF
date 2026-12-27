@@ -307,7 +307,7 @@ internal fun CameraScan(
     // 1.7.8: how calmly the picture is taken; nothing is taken while the four steps stand open
     var speed178 by remember { mutableStateOf(Prefs.scanSpeed178) }; var speedOpen178 by remember { mutableStateOf(false) }
     val speedNow178 = rememberUpdatedState(speed178); val speedOpenNow178 = rememberUpdatedState(speedOpen178)
-    val patience178 = remember { io.github.karlagathon.signumpdf.scan.Patience178() }
+    val rest181 = remember { io.github.karlagathon.signumpdf.scan.Rest181() }
     val light163 = remember { io.github.karlagathon.signumpdf.scan.Light163() }
     val pace163 = remember { io.github.karlagathon.signumpdf.scan.Pace163() }
     // 1.6.3 (owner 24.12.2026: "our old system: four points, then green, and it takes the picture"): the careful way, the guide and
@@ -509,7 +509,7 @@ internal fun CameraScan(
     val nextFlash = { flashMode = (flashMode + 1) % 3; Prefs.scanFlashMode = flashMode }
     val turnSpeed178 = { speedOpen178 = !speedOpen178 }
     val speedPanel178: @Composable androidx.compose.foundation.layout.BoxScope.() -> Unit = {
-        if (speedOpen178) SpeedPanel178(speed178, { speedOpen178 = false }) { speed178 = it; Prefs.scanSpeed178 = it; calm178.reset(); speedOpen178 = false }
+        if (speedOpen178) SpeedPanel178(speed178, { speedOpen178 = false }) { speed178 = it; Prefs.scanSpeed178 = it; calm178.reset(); rest181.reset(); speedOpen178 = false }
     }
     val hasFlash = boundCamera?.cameraInfo?.hasFlashUnit() == true
     val step164 = GuideMath164.step(seen164, cardBack && turnCard164, cardTooSmall, confirmed || capturing, capturedFlash != 0L)
@@ -908,8 +908,9 @@ internal fun CameraScan(
                                             quality = detection.quality
                                             frameAspect = uw.toFloat() / uh; quad = sm; steady = st
                                             if (frameKind.idDocument) { shown164 = follow164.feed(q?.takeIf { it.size == 8 && sm != null }, now); seen164 = shown164 != null || sm != null}
+                                            if (frameKind == ScanKind.DOCUMENT) rest181.see(q)
                                             trustedOutline = if (stable && sm != null) CaptureOutline(sm.copyOf(), frameAspect, frameKind, now)
-                                                else if (still163 && q != null) CaptureOutline(q.copyOf(), frameAspect, frameKind, now) else null
+                                                else if (still163 && q != null) CaptureOutline(rest181.outline ?: q.copyOf(), frameAspect, frameKind, now) else null
                                             if (sm != null && pv.width > 0 && pv.height > 0) {
                                                 val imageWidth = minOf(pv.width.toFloat(), pv.height * frameAspect)
                                                 val imageHeight = imageWidth / frameAspect
@@ -977,20 +978,23 @@ internal fun CameraScan(
                                                 clearAutoPause()
                                             }
                                             val wanted178 = autoNow.value && !hold160Now.value && !speedOpenNow178.value && !autoPaused && ready && now > cooldown && sm != null && !capturing && !finishing
-                                            // 1.7.8: an outline that cannot be a sheet gets one more second, never longer; its picture is then taken all the same
-                                            val armed = if (kindNow.value == ScanKind.DOCUMENT && still163 && !stable && speedNow178.value.hurry) wanted178 // the telephone has rested long enough already
-                                                else if (kindNow.value == ScanKind.DOCUMENT && sm != null && !io.github.karlagathon.signumpdf.scan.Patience178.sheet(sm, frameAspect)) patience178.may(wanted178, sm, frameAspect, now)
-                                                else calm178.may(wanted178, sm, detection.quality == OpenCvScanner.Quality.BLURRED || glaring, speedNow178.value.calm, speedNow178.value.longest(idDoc), now) { number ->
-                                                    // the focus belongs before the picture, not after it
-                                                    val point = focusPoint; val control = camera.value?.cameraControl
-                                                    lastMetered = now; meteredOutline = sm
-                                                    if (point == null || control == null) calm178.focus(number, true)
-                                                    else runCatching {
-                                                        val f = control.startFocusAndMetering(androidx.camera.core.FocusMeteringAction.Builder(point, androidx.camera.core.FocusMeteringAction.FLAG_AF or androidx.camera.core.FocusMeteringAction.FLAG_AE)
-                                                            .setAutoCancelDuration(9, java.util.concurrent.TimeUnit.SECONDS).build())
-                                                        f.addListener({ calm178.focus(number, runCatching { f.get().isFocusSuccessful }.getOrDefault(false)) }, ContextCompat.getMainExecutor(vc))
-                                                    }.onFailure { calm178.focus(number, true) }
-                                                }
+                                            // the focus belongs before the picture, not after it
+                                            fun focusFirst(done: (Boolean) -> Unit) {
+                                                val point = focusPoint; val control = camera.value?.cameraControl
+                                                lastMetered = now; meteredOutline = sm
+                                                if (point == null || control == null) done(true)
+                                                else runCatching {
+                                                    val f = control.startFocusAndMetering(androidx.camera.core.FocusMeteringAction.Builder(point, androidx.camera.core.FocusMeteringAction.FLAG_AF or androidx.camera.core.FocusMeteringAction.FLAG_AE)
+                                                        .setAutoCancelDuration(9, java.util.concurrent.TimeUnit.SECONDS).build())
+                                                    f.addListener({ done(runCatching { f.get().isFocusSuccessful }.getOrDefault(false)) }, ContextCompat.getMainExecutor(vc))
+                                                }.onFailure { done(true) }
+                                            }
+                                            val soft178 = detection.quality == OpenCvScanner.Quality.BLURRED || glaring
+                                            // Leo 27.12.2026: a paper is taken while its outline rests, never because it jumps; what cannot be a sheet waits as long as a blurred one
+                                            val armed = if (kindNow.value == ScanKind.DOCUMENT) rest181.may(wanted178, stable, sm,
+                                                    soft178 || sm != null && !io.github.karlagathon.signumpdf.scan.Patience178.sheet(sm, frameAspect), speedNow178.value.calm, speedNow178.value.longest(false), now) { number ->
+                                                    focusFirst { rest181.focus(number, it) } }
+                                                else calm178.may(wanted178, sm, soft178, speedNow178.value.calm, speedNow178.value.longest(idDoc), now) { number -> focusFirst { calm178.focus(number, it) } }
                                             val reason = when {
                                                 !autoNow.value -> "manual"
                                                 capturing || finishing -> "busy"
@@ -1018,9 +1022,10 @@ internal fun CameraScan(
                                             if (armed) {
                                                 cooldown = now + 800
                                                 readyAt = android.os.SystemClock.elapsedRealtime()
-                                                Diagnostics.mark("CALMED_${calm178.took}ms" + if (calm178.gaveUp) "_LATE" else "")
-                                                if (still163) Diagnostics.mark("TAKEN_THOUGH_OUTLINE_JUMPS")
-                                                if (patience178.gaveUp && kindNow.value == ScanKind.DOCUMENT) Diagnostics.mark("TAKEN_WITH_ODD_OUTLINE")
+                                                val paper = kindNow.value == ScanKind.DOCUMENT
+                                                Diagnostics.mark((if (paper) "RESTED_${rest181.took}ms" else "CALMED_${calm178.took}ms") + (if (if (paper) rest181.gaveUp else calm178.gaveUp) "_LATE" else "") + "_SPEED_${speedNow178.value.name}")
+                                                if (still163 && !stable) Diagnostics.mark("TAKEN_THOUGH_OUTLINE_JUMPS")
+                                                if (paper && sm != null && !io.github.karlagathon.signumpdf.scan.Patience178.sheet(sm, frameAspect)) Diagnostics.mark("TAKEN_WITH_ODD_OUTLINE")
                                                 shootNow.value()
                                             }
                                         }
