@@ -1,0 +1,40 @@
+12-27 13:29:12.304 I/A       ( 1805): onActiveStateChangeEvent: IDLE => IDLE
+12-27 13:29:12.304 I/A       ( 1805): #onActiveStateChangeEvent, newState: IDLE, previousState: IDLE.
+12-27 13:29:12.305 E/ActivityManager(  544): Unable to freeze binder for 6542: -11
+12-27 13:29:12.307 D/DisplayManagerService(  544): Drop pending events for gone uid 10192
+12-27 13:29:12.309 I/ActivityManager(  544): Killing 6542:io.github.karlagathon.signumpdf.debug/u0a192 (adj 0): stop io.github.karlagathon.signumpdf.debug due to finished inst
+12-27 13:29:12.324 I/A       ( 1805): stopListening(NGA_PAUSED_UNKNOWN_REASON, NGA_CREATE), idleOverride=NOT_LISTENING
+12-27 13:29:12.324 I/A       ( 1805): Initialize
+12-27 13:29:12.328 I/A       ( 1805): on opa visibility changed false
+12-27 13:29:12.328 I/A       ( 1805): on opa visibility changed false
+12-27 13:29:12.329 I/NgaEntryPointEventSendr( 1805): setupConnection
+12-27 13:29:12.333 I/NgaEntryPointEventSendr( 1805): State changed: Disconnected => Connecting
+12-27 13:29:12.337 I/app_process( 6528): System.exit called, status: 0
+12-27 13:29:12.337 I/AndroidRuntime( 6528): VM exiting with result code 0.
+12-27 13:29:12.368 I/A       ( 1992): Creating pss binder().
+12-27 13:29:12.376 I/NgaEntryPointEventSendr( 1805): onServiceConnected
+12-27 13:29:12.384 I/A       ( 1992): Calling beginBinderSession().
+12-27 13:29:12.452 D/BtGatt.ScanManager( 1102): uid 10129 isForeground true scanMode -1
+12-27 13:29:12.452 D/BtGatt.ScanManager( 1102): uid 10129 isForeground true scanMode -1
+12-27 13:29:12.643 I/binder  (    0): undelivered TRANSACTION_COMPLETE
+12-27 13:29:12.647 I/binder  (    0): undelivered transaction 696090, process died.
+12-27 13:29:12.466 V/ActivityManager(  544): Got obituary of 6542:io.github.karlagathon.signumpdf.debug
+12-27 13:29:12.491 W/ActivityManager(  544): setHasOverlayUi called on unknown pid: 6542
+12-27 13:29:12.524 I/A       ( 1805): Successfully initialized all components
+12-27 13:29:12.528 I/Zygote  (  359): Process 6542 exited due to signal 9 (Killed)
+12-27 13:29:12.553 I/A       ( 1992): beginBinderSession(): calling binder
+12-27 13:29:12.565 I/NgaEntryPointEventSendr( 1805): State changed: Connecting => Ready
+12-27 13:29:12.572 W/ActivityManager(  544): Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+12-27 13:29:12.585 E/BpTransactionCompletedListener(  418): Failed to transact (-32)
+12-27 13:29:12.585 E/BpTransactionCompletedListener(  418): Failed to transact (-32)
+12-27 13:29:12.605 V/ClearcutMetricXmitter( 1805): Transmission is done.
+12-27 13:29:12.624 W/WindowOnBackDispatcher( 6067): sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@467c3e0
+12-27 13:29:12.626 D/CoreBackPreview(  544): Window{630541a u0 io.github.karlagathon.signumpdf.debug.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity}: Setting back callback null
+12-27 13:29:12.627 W/InputManager-JNI(  544): Input channel object '630541a io.github.karlagathon.signumpdf.debug.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity (client)' was disposed without first being removed with the input manager!
+12-27 13:29:12.737 W/A       ( 1992): UiCallbackStub-onGenericEvent[ServiceEvent = 241] task was not run. Callback from Service received after client was disposed.
+12-27 13:29:12.737 W/A       ( 1992): UiCallbackStub-onGenericEvent[ServiceEvent = 241] task was not run. Callback from Service received after client was disposed.
+12-27 13:29:12.738 I/NgaEntryPointEventSendr( 1805): State changed: Ready => Disconnected (onOpaDisconnected)
+12-27 13:29:12.757 W/A       ( 1992): UiCallbackStub-onGenericEvent[ServiceEvent = 60] task was not run. Callback from Service received after client was disposed.
+12-27 13:29:12.757 I/PBSessionCacheImpl( 1992): Deleted sessionId[8762707028101498] from persistence.
+12-27 13:29:12.764 W/SearchServiceCore( 1992): Abort, client detached.
+12-27 13:29:12.770 W/PageIndicator(  900): Total number of pages invalid: 0. Assuming 1 page.
