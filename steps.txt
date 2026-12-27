@@ -1,0 +1,59 @@
+-rw-r--r-- 1 runner runner 267455979 Dec 27 20:29 /tmp/old.apk
+x86_64,arm64-v8a
+16
+/tmp/c8750f0d.0: 1 file pushed, 0 skipped. 16.4 MB/s (1172 bytes in 0.000s)
+/tmp/ca.sh: 1 file pushed, 0 skipped. 7.0 MB/s (479 bytes in 0.000s)
+150
+Performing Streamed Install
+Success
+    primaryCpuAbi=arm64-v8a
+    versionName=1.8.0
+Starting: Intent { cmp=io.github.karlagathon.signumpdf/.MainActivity (has extras) }
+[20:32:18] start: Language|Search|System|English|Bosanski|Deutsch|Hrvatski|Српски (ћирилица)|Български|Dansk|Español|Français|Italiano|Continue|
+tap Continue -> 874 2184
+[20:32:25] settings: Settings|ME|Profile|Your account|Data|Form filling|Signatures|Signing certificates|APP|Appearance|Look, language|Scanning|Camera, filters|
+[20:32:31] scroll: Settings|ME|Profile|Your account|Data|Form filling|Signatures|Signing certificates|APP|Appearance|Look, language|Scanning|Camera, filters|
+[20:32:37] scroll: Settings|ME|Profile|Your account|Data|Form filling|Signatures|Signing certificates|APP|Appearance|Look, language|Scanning|Camera, filters|
+[20:32:43] scroll: Settings|APP|Edit|Text format|Saving|Files, export|Summary|Translate|Printing|Paper, pages|Default|PDF app|
+[20:32:48] scroll: Settings|APP|Edit|Text format|Saving|Files, export|Summary|Translate|Printing|Paper, pages|Default|PDF app|
+[20:32:54] scroll: Settings|SECURITY|Security|Privacy|Backup|Restore|SYSTEM|Updates|New version|Diagnostics|Reports|About|Version|
+tap Updates -> 285 1263
+[20:33:03] updates: Updates|Signum|PDF|── ver. 1.8.0 ──|INSTALLED|1.8.0 (175)|COMING|1.8.1 (176)|A new version is available|New: 1.8.1 (176)|An approved Stable update is available.|Installed: 1.8.0 (175)|Last successful check: Dec 27, 2026 8:31 PM|Update now|Check for updates|Check for updates at start|Only approved Stable builds are offered; nothing is installed without your confirmation.|MORE|What’s new|all changes in 1.8.1|Update security|how every version is checked|
+tap Check for updates|Retry -> 540 1505
+[20:33:15] checked: Updates|Signum|PDF|── ver. 1.8.0 ──|INSTALLED|1.8.0 (175)|COMING|1.8.1 (176)|A new version is available|New: 1.8.1 (176)|An approved Stable update is available.|Installed: 1.8.0 (175)|Last successful check: Dec 27, 2026 8:33 PM|Update now|Check for updates|Check for updates at start|Only approved Stable builds are offered; nothing is installed without your confirmation.|MORE|What’s new|all changes in 1.8.1|Update security|how every version is checked|
+ls: /data/data/io.github.karlagathon.signumpdf/cache/updates: No such file or directory
+<?xml version='1.0' encoding='utf-8' standalone='yes' ?><map>    <long name="last_success" value="1798403582511" /></map>
+tap Update now -> 540 1379
+[20:33:30] run: Updates|Signum|PDF|── ver. 1.8.0 ──|INSTALLED|1.8.0 (175)|COMING|1.8.1 (176)|Downloading 28.2 of 255.1 MB …|Installed: 1.8.0 (175)|Last successful check: Dec 27, 2026 8:33 PM|Check|Download|Security|Install|14 % · 3.2 MB/s · 1 min 7 s left|The download continues even if you leave this screen or the app.|Pause|Check for updates at start|Only approved Stable builds are offered; nothing is installed without your confirmation.|MORE|Update security|how every version is checked|
+total 47108
+-rw------- 1 u0_a216 u0_a216_cache 48234496 2026-12-27 20:33 SIGNUM-176.apk.part
+<?xml version='1.0' encoding='utf-8' standalone='yes' ?><map>    <long name="last_success" value="1798403594924" />    <long name="wanted_at" value="1798403594894" /></map>
+[20:33:39] run: Updates|Signum|PDF|── ver. 1.8.0 ──|INSTALLED|1.8.0 (175)|COMING|1.8.1 (176)|Downloading 71.3 of 255.1 MB …|Installed: 1.8.0 (175)|Last successful check: Dec 27, 2026 8:33 PM|Check|Download|Security|Install|27 % · 3.2 MB/s · 56 s left|The download continues even if you leave this screen or the app.|Pause|Check for updates at start|Only approved Stable builds are offered; nothing is installed without your confirmation.|MORE|Update security|how every version is checked|
+[20:33:48] run: Updates|Signum|PDF|── ver. 1.8.0 ──|INSTALLED|1.8.0 (175)|COMING|1.8.1 (176)|Downloading 102.0 of 255.1 MB …|Installed: 1.8.0 (175)|Last successful check: Dec 27, 2026 8:33 PM|Check|Download|Security|Install|39 % · 3.2 MB/s · 47 s left|The download continues even if you leave this screen or the app.|Pause|Check for updates at start|Only approved Stable builds are offered; nothing is installed without your confirmation.|MORE|Update security|how every version is checked|
+[20:33:57] run: Updates|Signum|PDF|── ver. 1.8.0 ──|INSTALLED|1.8.0 (175)|COMING|1.8.1 (176)|Downloading 134.2 of 255.1 MB …|Installed: 1.8.0 (175)|Last successful check: Dec 27, 2026 8:33 PM|Check|Download|Security|Install|52 % · 3.3 MB/s · 36 s left|The download continues even if you leave this screen or the app.|Pause|Check for updates at start|Only approved Stable builds are offered; nothing is installed without your confirmation.|MORE|Update security|how every version is checked|
+[20:34:07] run: Updates|Signum|PDF|── ver. 1.8.0 ──|INSTALLED|1.8.0 (175)|COMING|1.8.1 (176)|Downloading 166.4 of 255.1 MB …|Installed: 1.8.0 (175)|Last successful check: Dec 27, 2026 8:33 PM|Check|Download|Security|Install|65 % · 3.3 MB/s · 26 s left|The download continues even if you leave this screen or the app.|Pause|Check for updates at start|Only approved Stable builds are offered; nothing is installed without your confirmation.|MORE|Update security|how every version is checked|
+total 175556
+-rw------- 1 u0_a216 u0_a216_cache 179765248 2026-12-27 20:34 SIGNUM-176.apk.part
+<?xml version='1.0' encoding='utf-8' standalone='yes' ?><map>    <long name="last_success" value="1798403594924" />    <long name="wanted_at" value="1798403594894" /></map>
+[20:34:16] run: Updates|Signum|PDF|── ver. 1.8.0 ──|INSTALLED|1.8.0 (175)|COMING|1.8.1 (176)|Downloading 192.1 of 255.1 MB …|Installed: 1.8.0 (175)|Last successful check: Dec 27, 2026 8:33 PM|Check|Download|Security|Install|75 % · 3.2 MB/s · 19 s left|The download continues even if you leave this screen or the app.|Pause|Check for updates at start|Only approved Stable builds are offered; nothing is installed without your confirmation.|MORE|Update security|how every version is checked|
+[20:34:26] run: Updates|Signum|PDF|── ver. 1.8.0 ──|INSTALLED|1.8.0 (175)|COMING|1.8.1 (176)|Downloading 224.0 of 255.1 MB …|Installed: 1.8.0 (175)|Last successful check: Dec 27, 2026 8:33 PM|Check|Download|Security|Install|87 % · 3.2 MB/s · 9 s left|The download continues even if you leave this screen or the app.|Pause|Check for updates at start|Only approved Stable builds are offered; nothing is installed without your confirmation.|MORE|Update security|how every version is checked|
+[20:34:35] run: Updates|Signum|PDF|── ver. 1.8.0 ──|INSTALLED|1.8.0 (175)|COMING|1.8.1 (176)|Checking the download (SHA-256, package, signature) …|Installed: 1.8.0 (175)|Last successful check: Dec 27, 2026 8:33 PM|Check|Download|Security|Install|Pause|Check for updates at start|Only approved Stable builds are offered; nothing is installed without your confirmation.|MORE|Update security|how every version is checked|
+[20:34:43] run: Signum PDF|Do you want to update this app?|Cancel|Update|
+total 261212
+-rw------- 1 u0_a216 u0_a216_cache 267476931 2026-12-27 20:34 SIGNUM-176.apk
+<?xml version='1.0' encoding='utf-8' standalone='yes' ?><map>    <int name="installer_session" value="1909687613" />    <boolean name="installer_handoff" value="true" />    <long name="last_success" value="1798403594924" />    <long name="installer_target" value="176" /></map>
+total 261212
+-rw------- 1 u0_a216 u0_a216_cache 267476931 2026-12-27 20:34 SIGNUM-176.apk
+<?xml version='1.0' encoding='utf-8' standalone='yes' ?><map>    <int name="installer_session" value="1909687613" />    <boolean name="installer_handoff" value="true" />    <long name="last_success" value="1798403594924" />    <long name="installer_target" value="176" /></map>
+tap Cancel -> 711 1368
+[20:34:49] cancelled: Updates|Signum|PDF|── ver. 1.8.0 ──|INSTALLED|1.8.0 (175)|COMING|1.8.1 (176)|A new version is available|New: 1.8.1 (176)|Download checked. Android will ask you to confirm the installation.|The installation was cancelled in Android's window.|Installed: 1.8.0 (175)|Last successful check: Dec 27, 2026 8:33 PM|Check|Download|Security|Install|Install|Check for updates|Check for updates at start|Only approved Stable builds are offered; nothing is installed without your confirmation.|MORE|What’s new|all changes in 1.8.1|
+tap Install|Update now|Retry -> 540 1632
+[20:34:56] second: Signum PDF|Do you want to update this app?|Cancel|Update|
+tap Update|Install -> 888 1368
+[20:35:14] question: Sun, Dec 27|Gmail|Photos|YouTube|Phone|Messages|Chrome|Signum PDF|
+    versionName=1.8.1
+UPDATED OK
+[20:35:22] end: Sun, Dec 27|Gmail|Photos|YouTube|Phone|Messages|Chrome|Signum PDF|
+total 0
+<?xml version='1.0' encoding='utf-8' standalone='yes' ?><map>    <long name="last_success" value="1798403689046" /></map>
+    versionName=1.8.1
