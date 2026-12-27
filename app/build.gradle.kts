@@ -14,6 +14,7 @@ android {
         targetSdk = 35
         versionCode = 135
         versionName = "1.4.8"
+        manifestPlaceholders["appLabel"] = "@string/app_name"
         buildConfigField("boolean", "DIAGNOSTICS_INVITE", (project.findProperty("signumDiagnosticsInvite") == "true").toString())
         // 1.2.3 Smart Update: a public HTTPS manifest chosen by the owner (no token, no source code); empty = not set up
         // 1.2.6 (owner decision 07.12.2026): Stable channel in the public update repo (manifest + signed APK only,
@@ -51,6 +52,10 @@ android {
             isMinifyEnabled = true
             isShrinkResources = true
             isDebuggable = false
+            // trial for the owner (27.12.2026): 1.4.8 with the SD2 filter, an app of its own beside every other Signum
+            applicationIdSuffix = ".v148"
+            versionNameSuffix = "-SD2"
+            manifestPlaceholders["appLabel"] = "Signum 1.4.8"
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             // Without the owner key the build is signed with the debug key and labelled TEST by CI, never Stable.
             signingConfig = if (hasReleaseKey) signingConfigs.getByName("signum") else signingConfigs.getByName("debug")

@@ -454,7 +454,7 @@ object Prefs {
         get() = sp.getInt("scan_quality", 1).coerceIn(0, 2)
         set(v) { sp.edit().putInt("scan_quality", v.coerceIn(0, 2)).apply() }
     /** redesign 1.4.3: the filter a new page of each kind starts with ("AUTO" = Signum picks) */
-    fun scanStartFilter(kind: String): String = sp.getString("scan_start_filter_$kind", "AUTO") ?: "AUTO"
+    fun scanStartFilter(kind: String): String = (if (kind == "DOCUMENT") "SIGNUM_D2" else "AUTO").let { sp.getString("scan_start_filter_$kind", it) ?: it }
     fun setScanStartFilter(kind: String, filter: String) { sp.edit().putString("scan_start_filter_$kind", filter).apply() }
     /** 1.2.6 S04: remembered open-book choice ("left", "right", "both", "whole"); empty = ask each time */
     var scanBookChoice: String

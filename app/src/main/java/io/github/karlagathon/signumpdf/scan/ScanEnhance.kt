@@ -12,7 +12,12 @@ enum class ScanFilter { SCAN, GRAY, BW, ORIGINAL, WHITEBOARD, DOCUMENT_BW, DOCUM
     // next update: AUTO picks "Document" or "Colour" per page; DOCUMENT_CLEAN = white paper, ink with soft edges
     AUTO, DOCUMENT_CLEAN,
     // 1.4.5 item 43 (owner): white paper, black text, and only the parts that are really coloured keep their colour
-    SMART_BW;
+    SMART_BW,
+    // white paper (also yellow forms), colours and pale marks kept, no model; taken unchanged from 1.7.8
+    SIGNUM_D2;
+
+    /** not offered for identity documents */
+    val paperOnly: Boolean get() = this == SIGNUM_D2
 
     val isDocumentBw: Boolean get() = this == DOCUMENT_BW || this == DOCUMENT_BW_EXPLICIT
 
@@ -22,7 +27,7 @@ enum class ScanFilter { SCAN, GRAY, BW, ORIGINAL, WHITEBOARD, DOCUMENT_BW, DOCUM
     companion object {
         /** the first four keep their 1.2.3 places; the new looks follow */
         /** next update: the four shown first (Auto, Document, Colour, Original); the rest sit under "Other filters" */
-        val main = listOf(AUTO, DOCUMENT_CLEAN, DOCUMENT_COLOR, ORIGINAL)
+        val main = listOf(AUTO, SIGNUM_D2, DOCUMENT_CLEAN, DOCUMENT_COLOR, ORIGINAL)
         val others = listOf(SMART_BW, DOCUMENT_BW, GRAY, SCAN, SHADOW_FREE, HIGH_CONTRAST, RECEIPT, INK, WHITEBOARD, PHOTO)
         val documentOrder = main + others
 

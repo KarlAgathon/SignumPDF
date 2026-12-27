@@ -688,10 +688,26 @@ private fun renderIdSheet(page: ScanPage, maxSide: Int): ScanRender? {
 }
 
 @Synchronized private fun renderScanPageBase(page: ScanPage, maxSide: Int = Int.MAX_VALUE): ScanRender? {
+    if (page.filter == ScanFilter.SIGNUM_D2 && page.kind.idDocument) return renderScanPageBase(page.copy(filter = ScanFilter.AUTO), maxSide)
     fun filter(file: File, crop: FloatArray): ScanRender? {
         val internal = page.recipe == 1
         if (internal) check(OpenCvScanner.initialize())
         var source = straight(file, crop, page.rotation, maxSide, internal) ?: return null
+        if (page.filter == ScanFilter.SIGNUM_D2) {
+            val began = android.os.SystemClock.elapsedRealtime()
+            if (!crop.contentEquals(Perspective.FULL)) {
+                check(OpenCvScanner.initialize())
+                // a page in one strong colour has no paper colour to paint its rim with
+                val coloured = IntArray(source.width * source.height).let { source.getPixels(it, 0, source.width, 0, 0, source.width, source.height)
+                    io.github.karlagathon.signumpdf.scan.SignumD2.colouredPage(it, source.width, source.height) }
+                if (!coloured) { val trimmed = OpenCvScanner.cleanExterior(source); if (trimmed !== source) { source.recycle(); source = trimmed } }
+            }
+            val w = source.width; val h = source.height
+            val px = try { IntArray(w * h).also { source.getPixels(it, 0, w, 0, 0, w, h) } } finally { source.recycle() }
+            io.github.karlagathon.signumpdf.scan.SignumD2.clean(px, w, h)
+            Diagnostics.mark("SIGNUMD2_" + (android.os.SystemClock.elapsedRealtime() - began) + "ms")
+            return ScanRender(Bitmap.createBitmap(px, w, h, Bitmap.Config.ARGB_8888), false, false)
+        }
         // 1.2.6 S04: open book pages — straighten the bend, clean a finger from the margin (original untouched)
         if (page.kind == ScanKind.BOOK && page.filter != ScanFilter.ORIGINAL) {
             val w0 = source.width; val h0 = source.height
@@ -1994,8 +2010,9 @@ fun ScanScreen() {
                             style = MaterialTheme.typography.labelLarge, maxLines = 1, modifier = Modifier.padding(top = 4.dp))
                     }
                 }
-                ScanFilter.main.chunked(2).forEach { pair ->
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) { pair.forEach { LookTile(it, Modifier.weight(1f)) } }
+                ScanFilter.main.filter { !it.paperOnly || (!isCard && !editable.kind.idDocument) }.chunked(2).forEach { pair ->
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) { pair.forEach { LookTile(it, Modifier.weight(1f)) }
+                        if (pair.size == 1) Spacer(Modifier.weight(1f)) }
                 }
                 Row(Modifier.fillMaxWidth().clickable { showOthers = !showOthers }.padding(vertical = 8.dp).testTag("scan_filters_other"),
                     verticalAlignment = Alignment.CenterVertically) {
@@ -2350,6 +2367,7 @@ internal val scanFilterLabels = mapOf(
     ScanFilter.WHITEBOARD to R.string.scan_look_whiteboard,
     ScanFilter.PHOTO to R.string.scan_look_photo,
     ScanFilter.SMART_BW to R.string.p145_smart_bw,
+    ScanFilter.SIGNUM_D2 to R.string.scan_look_signum_d2,
 )
 
 

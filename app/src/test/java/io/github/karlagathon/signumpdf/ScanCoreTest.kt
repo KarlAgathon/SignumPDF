@@ -124,7 +124,7 @@ class ScanCoreTest {
 
     @Test fun filterOrderAndLegacySessionNamesStayConsistent() {
         // next update: Auto, Document, Colour, Original first; every older look still offered under "Other filters"
-        assertEquals(listOf(ScanFilter.AUTO, ScanFilter.DOCUMENT_CLEAN, ScanFilter.DOCUMENT_COLOR, ScanFilter.ORIGINAL), ScanFilter.documentOrder.take(4))
+        assertEquals(listOf(ScanFilter.AUTO, ScanFilter.SIGNUM_D2, ScanFilter.DOCUMENT_CLEAN, ScanFilter.DOCUMENT_COLOR, ScanFilter.ORIGINAL), ScanFilter.documentOrder.take(5))
         assertTrue(ScanFilter.documentOrder.containsAll(listOf(ScanFilter.DOCUMENT_BW, ScanFilter.GRAY, ScanFilter.SCAN)))
         assertEquals(ScanFilter.ORIGINAL, ScanFilter.restore("ORIGINAL"))
         assertEquals(ScanFilter.SCAN, ScanFilter.restore("SCAN"))

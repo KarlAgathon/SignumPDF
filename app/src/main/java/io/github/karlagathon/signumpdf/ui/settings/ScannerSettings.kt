@@ -61,6 +61,7 @@ import io.github.karlagathon.signumpdf.scan.ScanFilter
 import io.github.karlagathon.signumpdf.scan.ScannerSelection
 import io.github.karlagathon.signumpdf.ui.components.goldTopLine
 import io.github.karlagathon.signumpdf.ui.scan.ScanKind
+import io.github.karlagathon.signumpdf.ui.scan.idDocument
 import io.github.karlagathon.signumpdf.ui.scan.scanFilterLabels
 import io.github.karlagathon.signumpdf.ui.theme.LocalSignum
 import kotlin.math.roundToInt
@@ -170,7 +171,7 @@ internal fun ScannerSettings() {
                 }
                 if (expanded) Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(start = 10.dp, end = 10.dp, bottom = 12.dp),
                     horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    (listOf(ScanFilter.AUTO) + ScanFilter.documentOrder.filter { it != ScanFilter.AUTO }).forEach { f ->
+                    (listOf(ScanFilter.AUTO) + ScanFilter.documentOrder.filter { it != ScanFilter.AUTO && (!it.paperOnly || !kind.idDocument) }).forEach { f ->
                         val on = f == filter
                         Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.width(72.dp)
                             .clickable { chosen = f.name; Prefs.setScanStartFilter(kind.name, f.name) }
