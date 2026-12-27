@@ -48,8 +48,9 @@ class Release160Test {
 
     @Test fun everyKindBeginsWithItsOwnLook() {
         val look = { k: ScanKind -> io.github.karlagathon.signumpdf.data.Prefs.startLook160(k.name) }
-        for (k in listOf(ScanKind.CARD, ScanKind.PASSPORT)) assertEquals("AUTO", look(k)); assertEquals("DOCUMENT_BW", look(ScanKind.BOOK))
-        assertEquals("SIGNUM_D3", look(ScanKind.DOCUMENT)); for (k in listOf(ScanKind.BUSINESS, ScanKind.WHITEBOARD)) assertEquals("WHITEBOARD", look(k))
+        for (k in listOf(ScanKind.CARD, ScanKind.PASSPORT, ScanKind.BUSINESS)) assertEquals("AUTO", look(k)); assertEquals("DOCUMENT_BW", look(ScanKind.BOOK))
+        assertEquals("SIGNUM_D3", look(ScanKind.DOCUMENT)); assertEquals("WHITEBOARD", look(ScanKind.WHITEBOARD))
+        assertEquals(io.github.karlagathon.signumpdf.scan.Speed178.SLOW, io.github.karlagathon.signumpdf.scan.Speed178.of(null))
         for (k in ScanKind.entries) assertTrue(look(k), io.github.karlagathon.signumpdf.scan.ScanFilter.entries.any { it.name == look(k) })
     }
 
@@ -82,6 +83,6 @@ class Release160Test {
 
     @Test fun version() {
         val g = listOf(java.io.File("build.gradle.kts"), java.io.File("app/build.gradle.kts")).first { it.exists() && it.readText().contains("versionCode") }.readText()
-        assertTrue(g.contains("versionCode = 175")); assertTrue(g.contains("versionName = \"1.8.0\""))
+        assertTrue(g.contains("versionCode = 176")); assertTrue(g.contains("versionName = \"1.8.1\""))
     }
 }

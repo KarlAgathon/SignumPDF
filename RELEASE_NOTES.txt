@@ -1,3 +1,13 @@
+SIGNUM PDF 1.8.1 • build 176
+
+- [FIXED] Papers on difficult ground (patterned or crocheted cloth): the picture is taken while the outline rests, never at the moment it jumps.
+- [NEW] Filter SD3 for paper documents, now the starting filter: a narrow strip of cloth at the edge, grain and a blue cast on black letters are cleaned away; pens, stamps and coloured print stay. Whoever began with SD2 gets SD3, any other choice stays.
+- [NEW] Labels and receipts, long and narrow, are taken by themselves.
+- [NEW] The menu Speed in the scanner has two parts: how fast the picture is taken, and how long it is shown afterwards.
+- [CHANGED] Manual crop: the corners are see-through, and a loupe above the finger shows the place enlarged.
+- [CHANGED] Business cards begin with Auto, like ID cards and passports.
+- [CHANGED] Diagnostics record at the most detailed level from the start. They stay on this phone; the level can be changed or switched off.
+
 SIGNUM PDF 1.8.0 • build 175
 
 - [FIXED] Update: Android's question about the installation is shown once. Before, it was opened again while the phone was already installing, and that stopped the update.

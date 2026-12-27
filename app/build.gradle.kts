@@ -12,8 +12,8 @@ android {
         applicationId = "io.github.karlagathon.signumpdf"
         minSdk = 26
         targetSdk = 35
-        versionCode = 175
-        versionName = "1.8.0"
+        versionCode = 176
+        versionName = "1.8.1"
         buildConfigField("boolean", "DIAGNOSTICS_INVITE", (project.findProperty("signumDiagnosticsInvite") == "true").toString())
         // 1.2.3 Smart Update: a public HTTPS manifest chosen by the owner (no token, no source code); empty = not set up
         // 1.2.6 (owner decision 07.12.2026): Stable channel in the public update repo (manifest + signed APK only,
@@ -56,9 +56,9 @@ android {
             // 1.7.8 (owner 26.12.2026): -PsignumBeta=true is an app of its own ("Signum Beta", own data, no updates) that stands
             // beside the released one. Tags are always built without it.
             if (providers.gradleProperty("signumBeta").orNull == "true") {
-                applicationIdSuffix = ".proba"
-                versionNameSuffix = "-PROBA3"
-                manifestPlaceholders["appLabel"] = "Signum Proba"
+                applicationIdSuffix = ".beta"
+                versionNameSuffix = "-BETA2"
+                manifestPlaceholders["appLabel"] = "Signum Beta"
                 manifestPlaceholders["appIcon"] = "@mipmap/ic_launcher_beta"
             }
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")

@@ -182,7 +182,7 @@ internal fun Diag2LevelCard() {
                 Column(Modifier.weight(1f).heightIn(min = 64.dp).clip(RoundedCornerShape(16.dp)).choice152(on, RoundedCornerShape(16.dp), c.surface2, c.separator)
                     .clickable(role = Role.RadioButton) { level = l; Diag2.setLevel(l) }.padding(vertical = 8.dp).testTag("diag2_level_${l.name.lowercase()}"),
                     horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text(l.name, color = if (on) Champagne.Soft else c.text, fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+                    Text(l.name, color = if (on) Champagne.Soft else c.text, fontSize = 11.sp, letterSpacing = 0.sp, fontWeight = FontWeight.Bold, maxLines = 1)
                     Text(stringResource(sub), color = if (on) Color(0xFFBDB49E) else c.text2, fontSize = 11.sp, maxLines = 1)
                 }
             }
