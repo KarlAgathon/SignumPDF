@@ -1241,7 +1241,8 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
                 st.selected = null
             }
         },
-        onSelect = { st.selected = it },
+        // 1.7.9: another object is touched while a text is being written: the text is finished first, only one thing is open
+        onSelect = { id -> if (st.newTextDraft != null && st.newTextDraft?.editing != id) finishEditing(); st.selected = id },
         // 1.4.4: the ⋯ beside the rotation handle opens the object's own context menu (Copy … Delete)
         onObjectMenu = { st.ctxArrange144 = false; st.ctxMenu144 = !st.ctxMenu144; st.dock144 = null; st.bar144 = null; st.choice144 = null },
         onLive = { o ->

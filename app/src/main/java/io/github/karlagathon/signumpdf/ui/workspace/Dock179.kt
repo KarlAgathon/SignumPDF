@@ -174,7 +174,8 @@ internal fun BoxScope.QuickDots179(st: WsState, flat: Boolean, pages: Int, page:
 internal fun Quick179(st: WsState) {
     if (!st.editing153) return
     val typing = st.newTextDraft != null || st.inlineEdit != null || st.nativeEdit != null
-    LaunchedEffect(typing) { if (typing) { st.bar179 = true; if (st.dock144 == "move") st.dock144 = null } else if (st.quick179) st.bar179 = false }
+    LaunchedEffect(typing) { if (typing) { st.bar179 = true; if (st.dock144 == "move") st.dock144 = null } else if (st.quick179) { st.bar179 = false
+        if (st.dock144 == null && !Prefs.padAway179 && st.selectedOverlay() != null && movable179(st)) st.dock144 = "move" } }
     LaunchedEffect(st.oneBar159.side) { if (st.oneBar159.side != 0) { st.oneBar159.side = 0; st.group161 = null; st.bar179 = false
         if (st.dock144 == null && !typing && !Prefs.padAway179 && movable179(st)) st.dock144 = "move" } }
     LaunchedEffect(st.wantMove179, st.selected, st.dock144, typing) { if (st.wantMove179) {

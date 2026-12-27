@@ -75,7 +75,8 @@ class Update179Test {
     private fun tap(tag: String) { wait(tag); if (tag.startsWith("sb_") || tag.startsWith("scan_page_") || tag.startsWith("settings_section_") || tag.startsWith("way_")) runCatching { rule.onNodeWithTag(tag, useUnmergedTree = true).performScrollTo() }; rule.onNodeWithTag(tag, useUnmergedTree = true).performClick(); rule.waitForIdle() }
     /** a real finger through the whole system, not a simulated Compose event */
     private fun finger(a: Offset, b: Offset? = null, hold: Long = 0, steps: Int = 12) {
-        val pts = listOfNotNull(a, b)
+        // lying, the window can begin beside the camera: what is known in the window is touched on the screen
+        val from = origin(); val pts = listOfNotNull(a, b).map { it + from }
         val t0 = android.os.SystemClock.uptimeMillis()
         fun send(what: Int, o: Offset) = android.view.MotionEvent.obtain(t0, android.os.SystemClock.uptimeMillis(), what, o.x, o.y, 0)
             .also { it.source = android.view.InputDevice.SOURCE_TOUCHSCREEN; instr.uiAutomation.injectInputEvent(it, true); it.recycle() }
@@ -127,7 +128,7 @@ class Update179Test {
     /** the three dots have another name upright and lying */
     private val dots get() = if (has("viewer_restore_controls")) "viewer_restore_controls" else "sr_menu_handle"
     /** an empty place of the page that is on the screen: while typing the page is large */
-    private fun beside(id: String): Offset = listOf(230f to 620f, 230f to 560f, 230f to 420f, 230f to 350f).map { at(id, it.first, it.second) }.firstOrNull { it.x in w * .2f..w * .95f && it.y in h * .12f..h * .74f } ?: Offset(w * .5f, h * .7f)
+    private fun beside(id: String): Offset = listOf(230f to 620f, 230f to 560f, 230f to 420f, 230f to 350f, 330f to 415f).map { at(id, it.first, it.second) }.firstOrNull { it.x in w * .2f..w * .95f && it.y in h * .12f..h * .74f } ?: Offset(w * .5f, h * .7f)
     private fun said(what: String, id: String, p: Offset, done: () -> Boolean) { val was = on { state(id).pagePlacement[0] }; finger(p)
         try { rule.waitUntil(10_000) { on(done) } } catch (e: Throwable) { raw("FAIL_" + what.replace(" ", "_")); throw AssertionError("$what: touched $p, page $was, now ${on { state(id).pagePlacement[0] }}, selected ${on { state(id).selected }}, draft ${on { state(id).newTextDraft?.text }}, dock ${on { state(id).dock144 }}, bar ${on { state(id).bar179 }}, quick ${on { state(id).quick179 }}, busy ${on { App.busy }}, text ${on { state(id).textSel }}", e) } }
     private fun waitDots() = rule.waitUntil(20_000) { has("viewer_restore_controls") || has("sr_menu_handle") }
@@ -157,12 +158,15 @@ class Update179Test {
             roll(id, 470f); finger(at(id, 342f, 480f)); rule.waitUntil(10_000) { on { state(id).selected } == "sig" }; wait("move_pad"); Thread.sleep(700); shot("916_joystick_$x"); assertTrue("no bar by itself", !has("edit_tools153")); apart("move_pad", dots); inside("move_pad"); inside("pad146_holder")
             val before = on { state(id).selectedOverlay()!! }; tap("pad_right"); Thread.sleep(500); assertTrue(on { state(id).selectedOverlay()!!.cx } > before.cx); val p = box("move_pad"); finger(Offset(p.left + 30, p.top + 30), Offset(5f, 5f)); Thread.sleep(500); shot("917_moved_$x"); apart("move_pad"); finger(Offset(box("move_pad").left + 30, box("move_pad").top + 30), Offset(p.left + 30, p.top + 30))
             // put away it stays away, the icon brings it back
-            tap("move_pad_hide"); gone("move_pad"); shot("918_away_$x"); roll(id, 470f); finger(beside(id)); rule.waitUntil(10_000) { on { !state(id).editing153 } }; waitDots(); finger(at(id, 342f, 480f)); rule.waitUntil(10_000) { on { state(id).selected } == "sig" }; Thread.sleep(900); assertTrue("stays away", !has("move_pad")); tap("dock144_move"); wait("move_pad")
+            tap("move_pad_hide"); gone("move_pad"); shot("918_away_$x"); finger(Offset(w * .3f, h * .7f), Offset(w * .3f, h * .5f)); Thread.sleep(900); roll(id, 470f); said("let go of the signature", id, beside(id)) { !state(id).editing153 }; waitDots(); said("signature again", id, at(id, 342f, 480f)) { state(id).selected == "sig" }; Thread.sleep(900); assertTrue("stays away", !has("move_pad")); tap("dock144_move"); wait("move_pad")
             // the dots open what can be done with it; Hide puts it back into the dots
-            tap(dots); wait("edit_tools153"); Thread.sleep(800); shot("919_called_$x"); apart("edit_tools153"); assertTrue("one is open at a time", !has("move_pad")); tap("tool153_move"); wait("move_pad"); rule.waitUntil(10_000) { !has("edit_tools153") }; Thread.sleep(500); shot("919b_move_$x"); apart("move_pad", dots); finger(beside(id)); rule.waitUntil(10_000) { on { !state(id).editing153 } }; waitDots()
+            tap(dots); wait("edit_tools153"); Thread.sleep(800); shot("919_called_$x"); apart("edit_tools153"); assertTrue("one is open at a time", !has("move_pad")); tap("tool153_move"); wait("move_pad"); rule.waitUntil(10_000) { !has("edit_tools153") }; Thread.sleep(500); shot("919b_move_$x"); apart("move_pad", dots); said("let go with the joystick", id, beside(id)) { !state(id).editing153 }; waitDots()
             // a text: the second touch opens it with its options
             roll(id, 380f); finger(at(id, 330f, 380f)); rule.waitUntil(10_000) { on { state(id).selected } == "t" }; Thread.sleep(700); shot("920_text_$x"); assertTrue(!has("edit_tools153")); finger(at(id, 330f, 380f)); rule.waitUntil(10_000) { on { state(id).newTextDraft != null } }; wait("edit_tools153"); Thread.sleep(1200); shot("921_writing_$x"); apart("edit_tools153")
-            keys(); Thread.sleep(900); shot("922_writing_no_keys_$x"); said("typing ends", id, beside(id)) { state(id).newTextDraft == null }; Thread.sleep(1800); rule.waitForIdle(); shot("923_written_$x")
+            keys(); Thread.sleep(900); shot("922_writing_no_keys_$x"); Thread.sleep(1200); rule.waitForIdle()
+            // another object is touched while writing: the text is kept, the object is chosen, one thing is open
+            val s1 = at(id, 342f, 480f); if (s1.x in w * .15f..w * .95f && s1.y in h * .12f..h * .72f) { said("the signature while writing", id, s1) { state(id).newTextDraft == null && state(id).selected == "sig" }; Thread.sleep(1500); shot("922b_other_$x") }
+            else said("typing ends", id, beside(id)) { state(id).newTextDraft == null }; Thread.sleep(1800); rule.waitForIdle(); shot("923_written_$x")
             if (on { state(id).editing153 }) said("clean again", id, beside(id)) { !state(id).editing153 }; Thread.sleep(700); shot("924_clean_$x"); assertTrue("still there", on { ses(id).current.overlays.any { it.id == "sig" } && ses(id).current.overlays.any { it.text == "Dom Breza" } }) }
         turn(false); ui { App.closeWorkspace(id) } }
 
