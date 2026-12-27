@@ -254,10 +254,10 @@ fun BoxScope.Sheet180(id: String, bar: BarSpot157, title: String, icon: ImageVec
 
 /** the clear way to put a menu away, the same in every menu */
 @Composable
-fun Hide180(modifier: Modifier, onHide: () -> Unit) {
-    val name = stringResource(R.string.sr_hide); val d = LocalDensity.current; val again = stringResource(R.string.m180_again)
+fun Hide180(modifier: Modifier, onHide: () -> Unit, again: Boolean = true) {
+    val name = stringResource(R.string.sr_hide); val d = LocalDensity.current; val back = stringResource(R.string.m180_again)
     // the first time it is said how to get the menu back
-    val away = { if (Prefs.showHint("again180", 1)) { Prefs.bumpHint("again180"); io.github.karlagathon.signumpdf.ui.App.toast(again) }; onHide() }
+    val away = { if (again && Prefs.showHint("again180", 1)) { Prefs.bumpHint("again180"); io.github.karlagathon.signumpdf.ui.App.toast(back) }; onHide() }
     Box(modifier.heightIn(min = 34.dp).clip(RoundedCornerShape(17.dp)).clickable(role = Role.Button, onClickLabel = name, onClick = away), contentAlignment = Alignment.Center) {
         Row(Modifier.clip(RoundedCornerShape(14.dp)).background(Color(0xFF26241D)).border(1.dp, Color(0xFFA88F5B), RoundedCornerShape(14.dp)).padding(start = 11.dp, end = 6.dp, top = 3.dp, bottom = 3.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(name, color = Color(0xFFF0DDAE), fontSize = with(d) { 13.dp.toSp() }, lineHeight = with(d) { 17.dp.toSp() }, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)

@@ -524,7 +524,7 @@ fun ReaderScreen(sessionId: String) {
                 App.scope.launch { runCatching { s.commitNative(access = io.github.karlagathon.signumpdf.data.DocumentAccess.ANNOTATE) { a, b ->
                     io.github.karlagathon.signumpdf.pdf.PdfTools.addMarkup(a, b, n.page, lines, t.type, look.argb, comment, width = look.width, opacity = look.opacity) } }.onFailure { App.fail(it) } }
             }
-            if (!note180) QuickMarks180(place180, onCopy = {
+            if (!note180) QuickMarks180(place180, t168, onCopy = {
                 if (s.info?.canCopy == false) App.toast(App.str(R.string.restricted_text)) else {
                     ctxR.getSystemService(android.content.ClipboardManager::class.java)?.setPrimaryClip(android.content.ClipData.newPlainText("text", io.github.karlagathon.signumpdf.ui.workspace.selectionText(sc168, n)))
                     App.toast(App.str(R.string.copied)); picked = null } }) { t ->

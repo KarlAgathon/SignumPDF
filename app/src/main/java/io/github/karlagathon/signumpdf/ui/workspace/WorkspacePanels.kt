@@ -140,9 +140,17 @@ internal fun BoxScope.WorkspaceFloatingPanels(st: WsState, maxH: Dp, h: PanelHoo
         androidx.compose.runtime.LaunchedEffect(padSize, padRoomX, padRoomY) {
             st.padOffset = androidx.compose.ui.geometry.Offset(st.padOffset.x.coerceIn(-padRoomX, 0f), st.padOffset.y.coerceIn(-padRoomY, 0f))
         }
+        androidx.compose.runtime.LaunchedEffect(selO?.id, padFor, padSize, padRoomY, padRoomX) {
+            if (padFor != "object" || selO == null || padSize.height == 0 || floor159 == 0f || st.live != null) return@LaunchedEffect
+            val (o, k) = st.pagePlacement[selO.page] ?: return@LaunchedEffect; val grip = with(density) { 48.dp.toPx() }; val gap = with(density) { 12.dp.toPx() }
+            val t = o.y + (selO.cy - selO.h / 2) * k - grip; val b = o.y + (selO.cy + selO.h / 2) * k + grip; val l = o.x + (selO.cx - selO.w / 2) * k; val r = o.x + (selO.cx + selO.w / 2) * k + grip
+            val home = (st.padHome180 ?: androidx.compose.ui.geometry.Offset.Zero).let { androidx.compose.ui.geometry.Offset(it.x.coerceIn(-padRoomX, 0f), it.y.coerceIn(-padRoomY, 0f)) }
+            st.padOffset = home.copy(y = Pad180.y(floor159 - lift159 - gap, padSize.height.toFloat(), home.y, padRoomY, t, b, with(density) { screenW.toPx() }.let { sw -> val right = sw - gap + home.x; if (rtl179) sw - right < r && sw - right + padSize.width > l else right - padSize.width < r && right > l }))
+        }
         val dragPad: (androidx.compose.ui.geometry.Offset) -> Unit = { d ->
             val n = st.padOffset + if (rtl179) androidx.compose.ui.geometry.Offset(-d.x, d.y) else d
             st.padOffset = androidx.compose.ui.geometry.Offset(n.x.coerceIn(-padRoomX, 0f), n.y.coerceIn(-padRoomY, 0f))
+            st.padHome180 = st.padOffset
         }
         Box(Modifier.align(Alignment.BottomEnd).padding(12.dp)
         .offset { androidx.compose.ui.unit.IntOffset(st.padOffset.x.roundToInt(), (st.padOffset.y - lift159).roundToInt()) }
@@ -184,3 +192,15 @@ internal fun BoxScope.WorkspaceFloatingPanels(st: WsState, maxH: Dp, h: PanelHoo
     }
 }
 
+
+/** Pure (tested): the joystick stands where the user has it; when it would cover the chosen thing ([top]..[bottom]) it goes above or below it */
+internal object Pad180 {
+    fun y(floor: Float, h: Float, home: Float, room: Float, top: Float, bottom: Float, beside: Boolean): Float {
+        fun free(y: Float) = floor + y <= top || floor + y - h >= bottom
+        if (!beside || free(home)) return home
+        val above = top - floor; if (above in -room..0f) return above
+        val below = bottom + h - floor; if (below in -room..0f) return below
+        // no room on either side: as far away as possible
+        return if ((top + bottom) / 2 > floor - (room + h) / 2) -room else 0f
+    }
+}

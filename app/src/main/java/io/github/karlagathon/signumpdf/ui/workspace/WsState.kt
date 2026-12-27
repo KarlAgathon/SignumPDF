@@ -311,6 +311,8 @@ class WsState(val s: DocumentSession, initialMode: WsMode) {
     /** 1.4.3: where the text being typed started (id, x, y) — the pad's Undo and offset */
     var padDraftStart by mutableStateOf<Triple<String, Float, Float>?>(null)
     /** where the user dragged the pad (pixels from its home at the bottom right) */
+    /** 1.8.0: where the user put the joystick himself; when it would lie on the chosen thing it steps aside only for that one */
+    var padHome180: androidx.compose.ui.geometry.Offset? = null
     var padOffset by mutableStateOf(androidx.compose.ui.geometry.Offset.Zero)
     /** explicit "Select object": a tap on an added text selects it instead of editing (item 20) */
     var selectObjects by mutableStateOf(false)

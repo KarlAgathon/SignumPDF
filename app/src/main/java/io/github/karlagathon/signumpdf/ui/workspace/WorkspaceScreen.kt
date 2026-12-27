@@ -1768,7 +1768,7 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
                 if (beside180) { KeepClear159(st, st.markBar154)
                     val box = chosen?.let { ts -> st.scans[st.scanKey(ts.page)]?.let { sc -> selectionLines(sc, ts.norm()) }?.takeIf { it.isNotEmpty() }?.let { l -> st.pagePlacement[ts.page]?.let { (o, k) ->
                         androidx.compose.ui.geometry.Rect(o.x + l.minOf { it.left } * k, o.y + l.minOf { it.top } * k, o.x + l.maxOf { it.right } * k, o.y + l.maxOf { it.bottom } * k) } } }
-                    if (st.note153 == null) QuickMarks180(box, onCopy = { chosen?.let { actions.copySelection(it) }; st.textSel = null }) { t -> val ts = chosen ?: return@QuickMarks180
+                    if (st.note153 == null) QuickMarks180(box, chosen, onCopy = { chosen?.let { actions.copySelection(it) }; st.textSel = null }) { t -> val ts = chosen ?: return@QuickMarks180
                         if (s.info?.canAnnotate != true) st.dialog = Dlg.Restricted else if (t == io.github.karlagathon.signumpdf.ui.components.MarkTool154.NOTE) st.dialog = Dlg.Comment(ts)
                         else actions.markSelection(ts, t.type, null, io.github.karlagathon.signumpdf.ui.components.MarkStyles156.of(t.type)) } }
                 if (chosen != null && st.one159 != null) LaunchedEffect(Unit) { st.one159 = null }

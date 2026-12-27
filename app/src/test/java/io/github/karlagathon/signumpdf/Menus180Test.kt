@@ -64,6 +64,18 @@ class Menus180Test {
         for (t in 0..950 step 25) assertTrue(Near180.y(t.toFloat(), t + 50f, 60, 1000, 20f) in 0..940)
     }
 
+    @Test fun theMarksKeepOffTheIconsAndTheEdges() {
+        assertEquals("beside the icons", 150, Near180.x(100f, 700, 150, 1060)); assertEquals("at the right edge", 360, Near180.x(1040f, 700, 150, 1060)); assertEquals(200, Near180.x(550f, 700, 150, 1060))
+        for (t in -400..1400 step 20) assertTrue("never cut", Near180.y(t.toFloat(), t + 50f, 100, 1000, 20f) in 0..900)
+        assertTrue(Near180.seen(10f, 60f, 1000)); assertTrue(!Near180.seen(-90f, -10f, 1000)); assertTrue(!Near180.seen(1001f, 1060f, 1000))
+    }
+
+    @Test fun theJoystickKeepsOffTheChosenThing() {
+        fun y(home: Float, t: Float, b: Float, beside: Boolean = true) = io.github.karlagathon.signumpdf.ui.workspace.Pad180.y(2000f, 600f, home, 1300f, t, b, beside)
+        assertEquals("far away it stays", 0f, y(0f, 300f, 500f)); assertEquals("beside it stays", 0f, y(0f, 1700f, 1900f, false)); assertEquals("above it", -300f, y(0f, 1700f, 1900f)); assertEquals("below it", -500f, y(-1000f, 500f, 900f))
+        for (t in 0..1900 step 50) for (h in listOf(0f, -400f, -1300f)) assertTrue(y(h, t.toFloat(), t + 150f) in -1300f..0f)
+    }
+
     @Test fun theColourOfThePaper() {
         val w = 40; val h = 20; val paper = 0xFFF4F1E6.toInt()
         val px = IntArray(w * h) { i -> val x = i % w; val y = i / w; if (x in 6..33 && y in 6..13) 0xFF000000.toInt() else if (x == 0 && y < 6) 0xFF222222.toInt() else paper }

@@ -1,5 +1,12 @@
 package io.github.karlagathon.signumpdf.ui.read
 
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.material.icons.outlined.MoreHoriz
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -106,26 +113,52 @@ internal fun BoxScope.PageTag180(page: Int, pages: Int, key: String?, clean: Boo
     }
 }
 
-/** Pure (tested): below the chosen words, above them when there is no room, else in the middle */
-internal object Near180 { fun y(top: Float, bottom: Float, h: Int, room: Int, air: Float): Int = when { bottom + air + h <= room - air / 2 -> (bottom + air).roundToInt(); top - air / 2 - h >= 0 -> (top - air / 2 - h).roundToInt(); else -> ((room - h) / 2).coerceAtLeast(0) } }
+/** Pure (tested): below the chosen words, above them when there is no room, else in the middle; never out of the screen */
+internal object Near180 {
+    fun y(top: Float, bottom: Float, h: Int, room: Int, air: Float): Int = when { bottom + air + h <= room - air / 2 -> (bottom + air).roundToInt(); top - air / 2 - h >= 0 -> (top - air / 2 - h).roundToInt(); else -> ((room - h) / 2).coerceAtLeast(0) }.coerceIn(0, (room - h).coerceAtLeast(0))
+    /** the words were rolled out of the screen: the menu goes with them and comes back with them */
+    fun seen(top: Float, bottom: Float, room: Int): Boolean = bottom > 0f && top < room
+    /** left edge: under the middle of the words, but beside the icons of the document ([from]..[to] is free) */
+    fun x(middle: Float, w: Int, from: Int, to: Int): Int = (middle - w / 2).roundToInt().coerceIn(from, (to - w).coerceAtLeast(from))
+}
 
-/** the marks right beside the chosen words: one touch and it is done. [at] = the words in the window */
+/**
+ * The marks right beside the chosen words: one touch and it is done. [at] = the words in the window, [who] = which words.
+ * Owner 27.12.2026 (video): it never lies under the icons, the finger can put it anywhere, Hide puts it away; with the next chosen words it is there again.
+ */
 @Composable
-internal fun BoxScope.QuickMarks180(at: Rect?, onCopy: () -> Unit, more: (() -> Unit)? = null, onTool: (MarkTool154) -> Unit) {
+internal fun BoxScope.QuickMarks180(at: Rect?, who: Any?, onCopy: () -> Unit, dial: Boolean = Prefs.dial179, more: (() -> Unit)? = null, onTool: (MarkTool154) -> Unit) {
     if (at == null) return
     var room by remember { mutableIntStateOf(0) }; var wide by remember { mutableIntStateOf(0) }; var top by remember { mutableFloatStateOf(0f) }; var left by remember { mutableFloatStateOf(0f) }
     var h by remember { mutableIntStateOf(0) }; var w by remember { mutableIntStateOf(0) }; val d = LocalDensity.current
-    Box(Modifier.matchParentSize().onSizeChanged { room = it.height; wide = it.width }.onGloballyPositioned { val p = it.positionInWindow(); top = p.y; left = p.x }) {
-        if (room == 0) return@Box
-        val shape = RoundedCornerShape(16.dp); val cell = with(d) { ((wide.toDp() - 24.dp) / (if (more == null) 5 else 6)).coerceAtMost(72.dp) }
-        Row(Modifier.align(androidx.compose.ui.BiasAbsoluteAlignment(-1f, -1f)).absoluteOffset { if (h == 0) IntOffset(-9999, 0) else IntOffset((at.center.x - left - w / 2).roundToInt().coerceIn(8.dp.roundToPx(), (wide - w - 8.dp.roundToPx()).coerceAtLeast(8.dp.roundToPx())), Near180.y(at.top - top, at.bottom - top, h, room, 26.dp.toPx())) }
-            .onSizeChanged { h = it.height; w = it.width }.shadow(10.dp, shape).clip(shape).background(Color(0xFF101012)).border(1.dp, Color(0xFFA88F5B), shape).padding(horizontal = 4.dp).testTag("marks180")) {
-            @Composable fun one(icon: ImageVector, label: Int, tag: String, run: () -> Unit) { val name = stringResource(label)
-                Column(Modifier.width(cell).heightIn(min = 60.dp).clip(RoundedCornerShape(12.dp)).clickable(role = Role.Button, onClickLabel = name, onClick = run).testTag(tag).padding(vertical = 7.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-                    Icon(icon, null, tint = Champagne.Soft, modifier = Modifier.size(24.dp)); AdaptiveLabel(name, Color.White, Modifier.padding(horizontal = 2.dp, vertical = 2.dp), maxSp = 12f, minSp = 8f, lines = 1) } }
-            MarkTool154.entries.forEach { t -> one(t.icon, t.label, "marks180_${t.name}") { onTool(t) } }
-            one(Icons.Outlined.ContentCopy, R.string.sel_copy_short, "marks180_copy", onCopy)
-            if (more != null) one(Icons.Outlined.MoreHoriz, R.string.more, "marks180_more", more)
+    var away by remember(who) { mutableStateOf(false) }; var hand by remember(who) { mutableStateOf<IntOffset?>(null) }
+    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    if (away) return
+    Box(Modifier.matchParentSize().windowInsetsPadding(WindowInsets.displayCutout.only(WindowInsetsSides.Horizontal)).onSizeChanged { room = it.height; wide = it.width }.onGloballyPositioned { val p = it.positionInWindow(); top = p.y; left = p.x }) {
+        if (room == 0 || (hand == null && !Near180.seen(at.top - top, at.bottom - top, room))) return@Box
+        val edge = with(d) { 8.dp.roundToPx() }; val icons = if (dial) with(d) { 58.dp.roundToPx() } else edge
+        val from = if (rtl) edge else icons; val to = wide - (if (rtl) icons else edge)
+        val shape = RoundedCornerShape(16.dp); val cell = with(d) { (((to - from).toDp() - 10.dp) / (if (more == null) 5 else 6)).coerceAtMost(72.dp) }
+        val place = hand ?: IntOffset(Near180.x(at.center.x - left, w, from, to), Near180.y(at.top - top, at.bottom - top, h, room, with(d) { 26.dp.toPx() }))
+        val now by rememberUpdatedState(place)
+        Column(Modifier.align(androidx.compose.ui.BiasAbsoluteAlignment(-1f, -1f)).absoluteOffset { if (h == 0) IntOffset(-9999, 0) else place }
+            .onSizeChanged { h = it.height; w = it.width }.shadow(10.dp, shape).clip(shape).background(Color(0xFF101012)).border(1.dp, Color(0xFFA88F5B), shape)
+            // the whole menu can be taken with the finger; a tap still belongs to the icon under it
+            .pointerInput(who, from, to, room) { detectDragGestures { ch, by -> ch.consume(); val p = now; hand = IntOffset((p.x + by.x.roundToInt()).coerceIn(from, (to - w).coerceAtLeast(from)), (p.y + by.y.roundToInt()).coerceIn(0, (room - h).coerceAtLeast(0))) } }
+            .clickable(MutableInteractionSource(), null) {}.padding(horizontal = 4.dp).testTag("marks180")) {
+            val moveName = stringResource(R.string.dp_move)
+            Box(Modifier.width(cell * (if (more == null) 5 else 6)).heightIn(min = 34.dp).semantics { contentDescription = moveName }.testTag("marks180_grip")) {
+                Box(Modifier.align(Alignment.Center).size(46.dp, 5.dp).clip(CircleShape).background(Color(0xFFA39A86)))
+                io.github.karlagathon.signumpdf.ui.components.Hide180(Modifier.align(Alignment.CenterEnd).testTag("marks180_hide"), onHide = { away = true }, again = false)
+            }
+            Row {
+                @Composable fun one(icon: ImageVector, label: Int, tag: String, run: () -> Unit) { val name = stringResource(label)
+                    Column(Modifier.width(cell).heightIn(min = 56.dp).clip(RoundedCornerShape(12.dp)).clickable(role = Role.Button, onClickLabel = name, onClick = run).testTag(tag).padding(top = 3.dp, bottom = 7.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+                        Icon(icon, null, tint = Champagne.Soft, modifier = Modifier.size(24.dp)); AdaptiveLabel(name, Color.White, Modifier.padding(horizontal = 2.dp, vertical = 2.dp), maxSp = 12f, minSp = 8f, lines = 1) } }
+                MarkTool154.entries.forEach { t -> one(t.icon, t.label, "marks180_${t.name}") { onTool(t) } }
+                one(Icons.Outlined.ContentCopy, R.string.sel_copy_short, "marks180_copy", onCopy)
+                if (more != null) one(Icons.Outlined.MoreHoriz, R.string.more, "marks180_more", more)
+            }
         }
     }
 }

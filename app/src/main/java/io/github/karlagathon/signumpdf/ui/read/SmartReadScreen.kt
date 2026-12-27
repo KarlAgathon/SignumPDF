@@ -873,7 +873,7 @@ fun SmartReadScreen(sessionId: String, autoPlay: Boolean = false) {
                 return co.localToWindow(Offset(if (first) box.left else box.right, if (first) box.top else box.bottom)) }
             val p = corner(c.from, true); val q = corner(c.to, false); val at = p ?: q
             val rect = if (at == null) null else (q ?: at).let { z -> androidx.compose.ui.geometry.Rect(minOf(at.x, z.x), minOf(at.y, z.y), maxOf(at.x, z.x), maxOf(at.y, z.y)) }
-            QuickMarks180(rect, onCopy = copy180, more = { all180 = true; bar.side = 0 }) { use(it) } }
+            QuickMarks180(rect, c, dial = false, onCopy = copy180, more = { all180 = true; bar.side = 0 }) { use(it) } }
         if (((all180 && chosen != null) || bar.styling != 0) && !waying && !panel && !choosing && !sheetOpen && noteFor == null && openMark == null) MarkBar154(bar, tool, extras =
             chosen?.let { c -> listOf(MarkExtra154("copy", Icons.Outlined.ContentCopy, stringResource(R.string.sel_copy_short)) {
                 if (s.info?.canCopy == false) App.toast(App.str(R.string.restricted_text)) else {
@@ -924,7 +924,7 @@ fun SmartReadScreen(sessionId: String, autoPlay: Boolean = false) {
         // first few times: how to call the options
         var tapHint by remember { mutableStateOf(Prefs.showHint("sr_dots154")) }
         LaunchedEffect(Unit) { if (tapHint) { Prefs.bumpHint("sr_dots154"); kotlinx.coroutines.delay(4000); tapHint = false } }
-        LaunchedEffect(dots, options) { if (!dots || options) tapHint = false }
+        LaunchedEffect(dots, options, chosen != null) { if (!dots || options || chosen != null) tapHint = false }
         if (tapHint && !sheetOpen && !marking) Row(Modifier.align(Alignment.BottomCenter).padding(bottom = 76.dp, start = 16.dp, end = 16.dp).clip(RoundedCornerShape(16.dp)).background(Color(0xFF101012))
             .border(1.dp, Color(0xFF786848), RoundedCornerShape(16.dp)).padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
             Icon(Icons.Outlined.TouchApp, null, tint = Champagne.Soft, modifier = Modifier.size(24.dp))

@@ -249,6 +249,22 @@ class Update180Test {
         tap("sr_menu_handle"); sheet("doc180"); shot("199_smart_menu_${e(false)}"); back(); gone("doc180") }
     private fun dialSmart() { val b = listOf("HIGHLIGHT", "UNDERLINE", "STRIKE", "NOTE").map { box("dock180_mark_$it") }; assertTrue("equal $b", b.map { it.width.toInt() to it.height.toInt() }.toSet().size == 1) }
 
+    /** owner's video 27.12.2026: the marks never lie under the icons, are moved with the finger, hidden with Hide or a tap on the page, and come again with the next words */
+    @Test fun q_marksMove() = marksMove(false)
+    @Test fun q_marksMoveLand() = marksMove(true)
+    private fun marksMove(land: Boolean) { val id = open("Move", letter + "\n\n" + letter); turn(land); wait("dock180_plus"); Thread.sleep(1200); val x = e(land); val near = if (land) 60f else 90f
+        fun choose() { val p = at(id, 75f, near); finger(if (p.y in 40f..h * .8f) p else at(id, 75f, near + 60f), hold = 900); wait("marks180"); Thread.sleep(700); rule.waitForIdle() }
+        choose(); inside("marks180"); apart("marks180", "dock180_trash"); shot("240_beside_$x")
+        val a = box("marks180"); val g = box("marks180_grip").let { Offset(it.left + it.width * .3f, it.center.y) }; finger(g, Offset(w * .75f, h * .75f), steps = 20); Thread.sleep(400); val b = box("marks180"); shot("241_moved_$x"); assertTrue("it followed: $a $b", b.top > a.top + 20 || b.left > a.left + 20); inside("marks180"); apart("marks180", "dock180_trash")
+        finger(box("marks180_grip").let { Offset(it.left + it.width * .3f, it.center.y) }, Offset(2f, 2f), steps = 20); Thread.sleep(400); inside("marks180"); apart("marks180", "dock180_trash"); shot("242_corner_$x")
+        tap("marks180_hide"); gone("marks180"); assertTrue("the words stay chosen", on { state(id).textSel } != null && has("dock144_text")); shot("243_hidden_$x")
+        back(); rule.waitUntil(10_000) { on { state(id).textSel } == null }; choose(); shot("244_again_$x")
+        val v = view(); finger(Offset(v.width * .7f, v.height * .9f)); rule.waitUntil(10_000) { on { state(id).textSel } == null }; gone("marks180") }
+
+    /** the joystick opens beside the chosen signature, never on it */
+    @Test fun r_padAside() { ui { for (st in listOf(1)) Prefs.padAway179 = false }; val id = open("Aside", letter); ui { state(id).padHome180 = null; ses(id).setOverlays(listOf(o1.copy(cx = 480f, cy = 700f), text())) }; Thread.sleep(800); rule.waitForIdle(); wait("dock180_plus"); val s = at(id, 410f, 700f); finger(at(id, 412f, 720f)); rule.waitUntil(10_000) { on { state(id).selected } == "sig" }; wait("move_pad"); Thread.sleep(900); shot("245_pad_${e(false)}")
+        val (o, k) = on { state(id).pagePlacement[0]!! }; val p = box("move_pad"); val t = o.y + 670f * k; val b = o.y + 730f * k; assertTrue("the signature is free: pad $p, signature $t..$b $s", p.bottom <= t + 1 || p.top >= b - 1); inside("move_pad"); apart("move_pad", dots) }
+
     /** diagnostics say why an update did not work */
     @Test fun m_updates() { val info = io.github.karlagathon.signumpdf.update.UpdateInfo(999, "9.9.9", "", "", 180_000_000, "", emptyMap(), 28, "")
         try { io.github.karlagathon.signumpdf.update.UpdateLog180.apply { begin(ctx, info); failed(ctx, io.github.karlagathon.signumpdf.update.Why180.INTERNET, "SocketTimeoutException: timeout"); begin(ctx, info); change(ctx) { it.copy(step = io.github.karlagathon.signumpdf.update.Step180.ASKED, bytes = 180_000_000, loadMs = 74_000, fileOk = true) }; failed(ctx, io.github.karlagathon.signumpdf.update.Why180.CANCELLED, "STATUS_FAILURE_ABORTED") }
