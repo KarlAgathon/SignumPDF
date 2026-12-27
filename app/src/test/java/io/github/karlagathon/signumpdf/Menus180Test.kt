@@ -1,0 +1,80 @@
+package io.github.karlagathon.signumpdf
+
+import io.github.karlagathon.signumpdf.ui.components.Place180
+import io.github.karlagathon.signumpdf.ui.read.Marks180
+import io.github.karlagathon.signumpdf.ui.read.Near180
+import io.github.karlagathon.signumpdf.ui.workspace.Paper180
+import io.github.karlagathon.signumpdf.ui.workspace.Size180
+import io.github.karlagathon.signumpdf.ui.workspace.Where180
+import io.github.karlagathon.signumpdf.update.Attempt180
+import io.github.karlagathon.signumpdf.update.Step180
+import io.github.karlagathon.signumpdf.update.UpdateLog180
+import io.github.karlagathon.signumpdf.update.Why180
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+
+/** 1.8.0: the rules behind the one menu, the icons, the bookmarks and the update log */
+@RunWith(RobolectricTestRunner::class)
+class Menus180Test {
+    private val none = Float.NaN
+
+    @Test fun aMenuOpensOnTheOtherSideOfTheWork() {
+        assertEquals("nothing touched: at the bottom", 700, Place180.y(1000, 300, none, null, null))
+        assertEquals("work above: at the bottom", 700, Place180.y(1000, 300, none, 100, 160))
+        assertEquals("work below: at the top", 0, Place180.y(1000, 300, none, 800, 860))
+        assertEquals("the own place is kept", 350, Place180.y(1000, 300, .5f, null, null))
+        assertEquals("but not on the work", 0, Place180.y(1000, 300, 1f, 800, 860))
+        for (h in 100..1400 step 100) for (s in listOf(none, 0f, .3f, 1f)) assertTrue(Place180.y(1000, h, s, 400, 500) in 0..1000)
+    }
+
+    @Test fun smallGroupsShareARow() {
+        assertEquals(listOf(listOf(0), listOf(1)), Place180.rows(listOf(6, 6), 4))
+        assertEquals(listOf(listOf(0, 1)), Place180.rows(listOf(1, 1), 4))
+        assertEquals("an empty group disappears", listOf(listOf(1)), Place180.rows(listOf(0, 3), 4))
+        assertTrue(Place180.rows(listOf(0, 0), 4).isEmpty())
+    }
+
+    @Test fun theOwnOrderSurvivesNewIcons() {
+        val all = listOf("a", "b", "c", "d")
+        assertEquals(all, Place180.arrange(all, null) { it })
+        assertEquals(listOf("c", "a", "d"), Place180.arrange(all, listOf("c" to true, "b" to false, "a" to true, "old" to true)) { it })
+    }
+
+    @Test fun theIconsFitIntoEveryScreen() {
+        for (n in 4..5) for (room in 230..900 step 10) { val (icon, gap) = Size180.fit(n, room.toFloat()); if (room >= 215) assertTrue("$n in $room", Size180.high(n, icon to gap) <= room); assertTrue(icon >= 34) }
+    }
+
+    @Test fun nothingStandsTwice() {
+        val all = Where180.ADD + Where180.SIGN + Where180.SAVE + Where180.FIND + Where180.READ
+        assertEquals(all.size, all.toSet().size); assertTrue("highlight" !in all)
+        assertEquals("insert", Where180.back("date")); assertEquals("doc", Where180.back("save")); assertEquals("save", Where180.back("format")); assertEquals("format", Where180.back("fmt_jpg")); assertNull(Where180.back("doc"))
+    }
+
+    @Test fun bookmarks() {
+        assertEquals(listOf(1, 4), Marks180.toggle(listOf(4), 1)); assertEquals(listOf(4), Marks180.toggle(listOf(1, 4), 1))
+        assertEquals(listOf(2, 7), Marks180.read("7,2,x,-1,7")); assertTrue(Marks180.read(null).isEmpty())
+    }
+
+    @Test fun theMarkersStandBesideTheWords() {
+        assertEquals("below", 220, Near180.y(150f, 200f, 60, 1000, 20f)); assertEquals("above when there is no room below", 830, Near180.y(900f, 960f, 60, 1000, 20f))
+        for (t in 0..950 step 25) assertTrue(Near180.y(t.toFloat(), t + 50f, 60, 1000, 20f) in 0..940)
+    }
+
+    @Test fun theColourOfThePaper() {
+        val w = 40; val h = 20; val paper = 0xFFF4F1E6.toInt()
+        val px = IntArray(w * h) { i -> val x = i % w; val y = i / w; if (x in 6..33 && y in 6..13) 0xFF000000.toInt() else if (x == 0 && y < 6) 0xFF222222.toInt() else paper }
+        val c = Paper180.of(px, w, h, 4)!!; for (s in listOf(16, 8, 0)) assertTrue(kotlin.math.abs((c shr s and 255) - (paper shr s and 255)) <= 2)
+    }
+
+    @Test fun theUpdateLogKeepsTheLastTenAndTheReason() {
+        val l = (1..14).map { Attempt180(it.toLong(), "1.7.8", "1.8.0", 175, Step180.DOWNLOAD, Why180.INTERNET, "x$it", wifi = it % 2 == 0, fileOk = null) }
+        val back = UpdateLog180.read(UpdateLog180.write(l)); assertEquals(l.takeLast(10), back); assertTrue(UpdateLog180.read("broken").isEmpty())
+        assertEquals(Why180.SPACE, UpdateLog180.whyLoad("IOException", "write failed: ENOSPC", false, true)); assertEquals(Why180.SERVER, UpdateLog180.whyLoad("IOException", "HTTP 503", false, true))
+        assertEquals(Why180.INTERNET, UpdateLog180.whyLoad("SocketTimeoutException", null, false, true)); assertEquals(Why180.INTERNET, UpdateLog180.whyLoad("IOException", null, false, false)); assertEquals(Why180.FILE, UpdateLog180.whyLoad("SecurityException", "x", true, true))
+        assertEquals(Why180.CANCELLED, UpdateLog180.whyInstall(3)); assertEquals(Why180.CONFLICT, UpdateLog180.whyInstall(5)); assertEquals(Why180.OTHER, UpdateLog180.whyInstall(1))
+    }
+}

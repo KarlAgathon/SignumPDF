@@ -229,7 +229,7 @@ class WsState(val s: DocumentSession, initialMode: WsMode) {
     /** zoom before / after the automatic edit zoom, to restore it when the user did not zoom by hand */
     var autoZoom: Pair<Float, Float>? = null
     /** 1.8.0: the view before a menu brought the chosen thing nearer */
-    var menuZoom180: NearZoom180? = null
+    internal var menuZoom180: NearZoom180? = null
     /** 1.8.0: page and middle of what is chosen, in points */
     fun near180(): Triple<Int, Float, Float>? = selectedOverlay()?.let { Triple(it.page, it.cx, it.cy) }
         ?: textSel?.let { t -> scans[scanKey(t.page)]?.let { sc -> selectionLines(sc, t.norm()) }?.takeIf { it.isNotEmpty() }?.let { l -> Triple(t.page, (l.minOf { it.left } + l.maxOf { it.right }) / 2, (l.minOf { it.top } + l.maxOf { it.bottom }) / 2) } }
