@@ -10,7 +10,7 @@ sleep 15; $A logcat -c || true
 timeout 300 adb install -r app/build/outputs/apk/debug/app-debug.apk
 timeout 120 adb install -r app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
 adb logcat -v time > "$OUT/logcat.txt" 2>/dev/null &
-for T in Update180Test#w_coffee L_bs:Update180Test#w_coffee L_ar:Update180Test#w_coffee Update180Test#v_saving L_bs:Update180Test#v_saving Update180Test#u_low Update180Test#u_lowLand Update180Test#t_native Update180Test#t_nativeLand L_ar:Update180Test#t_native L_ar:Update180Test#u_low L_de:Update180Test#u_lowLand TAB:Update180Test#u_lowLand Update180Test#d_document BIG:Update180Test#u_low Update180Test#s_search L_bs:Update180Test#s_search Update180Test#q_marksMove Update180Test#q_marksMoveLand Update180Test#r_padAside Update180Test#l_marks Update180Test#n_smart Update180Test#b_bin L_ar:Update180Test#q_marksMove TAB:Update180Test#q_marksMoveLand BIG:Update180Test#q_marksMove Update180Test#b_binLand L_bs:Update180Test#l_marks; do
+for T in L_en:SiteTest#a_document L_en:SiteTest#b_places L_en:SiteTest#c_scans L_en:SiteTest#d_alone L_bs:SiteTest#a_document L_bs:SiteTest#b_places L_bs:SiteTest#c_scans L_bs:SiteTest#d_alone L_de:SiteTest#a_document L_de:SiteTest#b_places L_de:SiteTest#c_scans L_de:SiteTest#d_alone; do
   # the size of a 10 inch tablet: 800 x 1280 dp
   case "$T" in TAB:*) $A shell wm size 1200x1920; $A shell wm density 240; T=${T#TAB:};; *) $A shell wm size reset; $A shell wm density reset;; esac
   case "$T" in L_*) $A shell cmd locale set-app-locales "$DBG" --locales "$(echo "${T%%:*}" | cut -c3-)"; T=${T#*:};; *) $A shell cmd locale set-app-locales "$DBG" --locales "";; esac

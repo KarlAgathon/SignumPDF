@@ -43,4 +43,4 @@ jobs:
           cd emu-out && echo "run ${{ github.run_number }} commit ${{ github.sha }}" > RUN.txt
           git init -q -b log && git add -A
           git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "screens run ${{ github.run_number }}"
-          git push -qf "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" "log:refs/heads/ci-evidence/screens-154"
+          git push -qf "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" "log:refs/heads/ci-evidence/screens-site"
