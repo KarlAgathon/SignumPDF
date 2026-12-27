@@ -41,7 +41,7 @@ class Update170Test {
     }
 
     @Test fun a_settings() {
-        val opened = listOf(R.string.appearance, R.string.nav_scan, R.string.t_edit, R.string.ai_summary, R.string.t_print,
+        val opened = listOf(R.string.appearance, R.string.nav_scan, R.string.t_edit, R.string.s170_saving, R.string.ai_summary, R.string.t_print,
             R.string.default_pdf_title, R.string.my_signatures, R.string.security, R.string.updates_title, R.string.diag_title, R.string.about)
         val elsewhere = listOf(R.string.profile, R.string.t_my_data, R.string.backup)
         try {
@@ -80,7 +80,7 @@ class Update170Test {
 
     /** 1.7.2: all tiles one size, and wherever the list comes to rest none is cut */
     @Test fun c_tiles() {
-        val tags = listOf(R.string.profile, R.string.t_my_data, R.string.my_signatures, R.string.appearance, R.string.nav_scan, R.string.t_edit, R.string.ai_summary,
+        val tags = listOf(R.string.profile, R.string.t_my_data, R.string.my_signatures, R.string.appearance, R.string.nav_scan, R.string.t_edit, R.string.s170_saving, R.string.ai_summary,
             R.string.t_print, R.string.default_pdf_title, R.string.security, R.string.backup, R.string.updates_title, R.string.diag_title, R.string.about).map { "settings_section_$it" }
         fun nodes() = tags.map { rule.onNodeWithTag(it, useUnmergedTree = true).fetchSemanticsNode() }
         fun check(where: String) {

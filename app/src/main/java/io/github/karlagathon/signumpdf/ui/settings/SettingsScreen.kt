@@ -221,14 +221,8 @@ fun SettingsScreen() {
             }
             if (section == R.string.t_edit) {
             EditingSettings()   // beta.26: redesign 1.4.4
-
-            SectionTitle(stringResource(R.string.printing))
-            Hint(stringResource(R.string.printing_help))
-            SButton(stringResource(R.string.open_print_settings), {
-                runCatching { ctx.startActivity(Intent(Settings.ACTION_PRINT_SETTINGS)) }.onFailure { App.toast(App.str(R.string.print_settings_unavailable)) }
-            }, Modifier.fillMaxWidth())
-
             }
+            if (section == R.string.s170_saving) SavingSettings()
             if (section == R.string.my_signatures) {
                 CategoryRow(Icons.Outlined.Draw, stringResource(R.string.manage_signatures)) { App.go(Screen.Signatures) }
                 SwitchRow(stringResource(R.string.protect_signatures), stringResource(R.string.protect_signatures_sub),

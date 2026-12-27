@@ -274,6 +274,10 @@ class Update180Test {
             val wide = keys.map { nodes("one159_$it").first().size.width }; assertTrue("equal width $wide", wide.max() - wide.min() <= 2)
             tap(if (menu == "doc180") "one159_aloud".also { rule.bring(it); shot("271_moved_${menu}_$x") }.let { "${menu}_order" } else "${menu}_order"); wait("order180_${keys[0]}"); Thread.sleep(600); shot("272_order_${menu}_$x"); back(); gone("order180_${keys[0]}"); tap("${menu}_hide"); gone(menu) } }
 
+    /** owner 27.12.2026: Saving shows only what belongs to saving, the text and the help while writing have their own tile */
+    @Test fun v_saving() { closeAll(); ui { App.home(); App.go(Screen.Settings) }; Thread.sleep(900); tap("settings_section_${R.string.s170_saving}"); wait("save178_documents"); Thread.sleep(500); assertTrue(has("ed_sig_editable") && has("ed_recovery144") && !has("ed_preview") && !has("ed_snap144")); shot("280_saving_${e(false)}")
+        back(); Thread.sleep(500); shot("281_settings_${e(false)}"); tap("settings_section_${R.string.t_edit}"); wait("ed_preview"); assertTrue(has("ed_smart_fill") && has("ed_snap144") && !has("ed_recovery144") && !has("save178_documents")); shot("282_edit_${e(false)}"); back(); back() }
+
     /** text that already stands in the PDF is changed with the same menu as added text; put away, the keyboard and Done stay */
     @Test fun t_native() = native(false)
     @Test fun t_nativeLand() = native(true)

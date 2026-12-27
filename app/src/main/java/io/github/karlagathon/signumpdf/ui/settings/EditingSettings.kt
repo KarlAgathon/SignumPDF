@@ -183,9 +183,9 @@ internal fun EditingSettings() {
             SquareButton(Icons.Outlined.Remove, "ed_size_minus") { set(style.copy(size = (style.size - 1f).coerceAtLeast(6f))) }
             Text("${style.size.roundToInt()} pt", color = c.text, fontSize = 20.sp, fontWeight = FontWeight.Bold,
                 modifier = Modifier.width(76.dp).padding(start = 12.dp))
-            Slider(style.size, { set(style.copy(size = it.roundToInt().toFloat())) }, valueRange = 6f..48f,
+            Slider(style.size.coerceAtMost(48f), { set(style.copy(size = it.roundToInt().toFloat())) }, valueRange = 6f..48f,
                 colors = SliderDefaults.colors(thumbColor = Color.White, activeTrackColor = Gold), modifier = Modifier.weight(1f).testTag("ed_size"))
-            SquareButton(Icons.Outlined.Add, "ed_size_plus") { set(style.copy(size = (style.size + 1f).coerceAtMost(48f))) }
+            SquareButton(Icons.Outlined.Add, "ed_size_plus") { set(style.copy(size = (style.size + 1f).coerceAtMost(150f))) }
         }
         Label(stringResource(R.string.ed_colour))
         Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), verticalAlignment = Alignment.CenterVertically) {
@@ -228,21 +228,18 @@ internal fun EditingSettings() {
         ToggleLine(Icons.Outlined.CheckCircle, stringResource(R.string.b144_feedback), stringResource(R.string.b144_feedback_sub), Prefs.feedback144, "ed_feedback144") { Prefs.putFeedback144(it) }
     }
 
-    // 1.4.4 Document Protection: the unsaved-changes question, automatic recovery copies, how often and how long
-    ECard {
-        CardTitle144(Icons.Outlined.Shield, stringResource(R.string.b144_doc_protection))
-        ToggleLine(Icons.Outlined.ErrorOutline, stringResource(R.string.b144_unsaved_warn), stringResource(R.string.b144_unsaved_warn_sub),
-            Prefs.unsavedWarn144, "ed_unsaved144") { Prefs.putUnsavedWarn144(it) }
-        ToggleLine(Icons.Outlined.Restore, stringResource(R.string.b144_auto_recovery), stringResource(R.string.b144_auto_recovery_sub),
-            Prefs.autoRecovery144, "ed_recovery144") { Prefs.putAutoRecovery144(it) }
-        Label(stringResource(R.string.b144_recovery_interval))
-        Segments144(listOf(5, 10, 30, 60), Prefs.recoverySeconds144, { it.toString() }, "ed_rec_s",
-            enabled = Prefs.autoRecovery144) { Prefs.putRecoverySeconds144(it) }
-        Label(stringResource(R.string.b144_recovery_keep))
-        Segments144(listOf(1, 3, 7, 14, 30), Prefs.recoveryDays144, { it.toString() }, "ed_rec_d",
-            enabled = Prefs.autoRecovery144) { Prefs.putRecoveryDays144(it) }
+    if (allFonts) FontsScreen(style.familyId, { allFonts = false }) { id ->
+        set(style.copy(familyId = id))
+        Prefs.recentFonts = listOf(id) + Prefs.recentFonts
+        allFonts = false
     }
+}
 
+/** 1.8.0: only what has to do with saving: the place, how it is saved, and the copies for an emergency */
+@Composable
+internal fun SavingSettings() {
+    val c = LocalSignum.current
+    SaveFolder178()
     ECard {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(46.dp).clip(RoundedCornerShape(13.dp)).background(c.surface2), contentAlignment = Alignment.Center) {
@@ -258,10 +255,19 @@ internal fun EditingSettings() {
             editable, "ed_sig_editable") { editable = it; Prefs.setFlatten(!it) }
     }
 
-    if (allFonts) FontsScreen(style.familyId, { allFonts = false }) { id ->
-        set(style.copy(familyId = id))
-        Prefs.recentFonts = listOf(id) + Prefs.recentFonts
-        allFonts = false
+    // 1.4.4 Document Protection: the unsaved-changes question, automatic recovery copies, how often and how long
+    ECard {
+        CardTitle144(Icons.Outlined.Shield, stringResource(R.string.b144_doc_protection))
+        ToggleLine(Icons.Outlined.ErrorOutline, stringResource(R.string.b144_unsaved_warn), stringResource(R.string.b144_unsaved_warn_sub),
+            Prefs.unsavedWarn144, "ed_unsaved144") { Prefs.putUnsavedWarn144(it) }
+        ToggleLine(Icons.Outlined.Restore, stringResource(R.string.b144_auto_recovery), stringResource(R.string.b144_auto_recovery_sub),
+            Prefs.autoRecovery144, "ed_recovery144") { Prefs.putAutoRecovery144(it) }
+        Label(stringResource(R.string.b144_recovery_interval))
+        Segments144(listOf(5, 10, 30, 60), Prefs.recoverySeconds144, { it.toString() }, "ed_rec_s",
+            enabled = Prefs.autoRecovery144) { Prefs.putRecoverySeconds144(it) }
+        Label(stringResource(R.string.b144_recovery_keep))
+        Segments144(listOf(1, 3, 7, 14, 30), Prefs.recoveryDays144, { it.toString() }, "ed_rec_d",
+            enabled = Prefs.autoRecovery144) { Prefs.putRecoveryDays144(it) }
     }
 }
 

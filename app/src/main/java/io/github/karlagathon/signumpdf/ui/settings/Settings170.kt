@@ -37,7 +37,9 @@ private val ME = listOf(
 private val APP = listOf(
     Entry170(R.string.appearance, R.string.appearance, R.string.s170_h_appearance, Icons.Outlined.Palette),
     Entry170(R.string.nav_scan, R.string.d158_scanning, R.string.s170_h_scanning, Icons.Outlined.DocumentScanner),
-    Entry170(R.string.t_edit, R.string.s170_saving, R.string.s170_h_saving, Icons.Outlined.SaveAlt),
+    // 1.8.0 (owner 27.12.2026: "I open Saving and it shows things that have nothing to do with saving"): two tiles, each with its own page
+    Entry170(R.string.t_edit, R.string.t_edit, R.string.ed_format, Icons.Outlined.Edit),
+    Entry170(R.string.s170_saving, R.string.s170_saving, R.string.s170_h_saving, Icons.Outlined.SaveAlt),
     Entry170(R.string.ai_summary, R.string.s170_summary, R.string.translate, Icons.Outlined.Translate),
     Entry170(R.string.t_print, R.string.s170_printing, R.string.s170_h_printing, Icons.Outlined.Print),
     Entry170(R.string.default_pdf_title, R.string.s170_default, R.string.s170_h_default, Icons.Outlined.PictureAsPdf))
