@@ -10,7 +10,7 @@ sleep 15; $A logcat -c || true
 timeout 300 adb install -r app/build/outputs/apk/debug/app-debug.apk
 timeout 120 adb install -r app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
 adb logcat -v time > "$OUT/logcat.txt" 2>/dev/null &
-for T in Update180Test#f_hints Update180Test#l_marks Update180Test#m_updates Update180Test#n_smart Update180Test#i_rough L_ar:Update180Test#c_text L_ar:Update180Test#l_marks L_ar:Update180Test#n_smart L_ar:Update180Test#b_bin TAB:Update180Test#b_binLand TAB:Update180Test#h_readingLand TAB:Update180Test#j_home BIG:Update180Test#a_iconsLand BIG:Update180Test#m_updates BIG:Update180Test#b_bin L_bs:Update180Test#c_text L_bs:Update180Test#d_document L_bs:Update180Test#e_order L_bs:Update180Test#m_updates L_bs:Update180Test#j_home; do
+for T in L_ar:Update180Test#c_text Update180Test#c_text Update180Test#f_hints L_bs:Update180Test#m_updates L_bs:Update180Test#n_smart Update161Test#c_copiesInLine L_ar:Update180Test#c_textLand L_ar:Update180Test#k_cover L_bs:Update180Test#k_cover; do
   # the size of a 10 inch tablet: 800 x 1280 dp
   case "$T" in TAB:*) $A shell wm size 1200x1920; $A shell wm density 240; T=${T#TAB:};; *) $A shell wm size reset; $A shell wm density reset;; esac
   case "$T" in L_*) $A shell cmd locale set-app-locales "$DBG" --locales "$(echo "${T%%:*}" | cut -c3-)"; T=${T#*:};; *) $A shell cmd locale set-app-locales "$DBG" --locales "";; esac
@@ -31,5 +31,5 @@ for T in Update180Test#f_hints Update180Test#l_marks Update180Test#m_updates Upd
   rm -f "$OUT/s.tar"
 done
 tail -40 "$OUT/logcat.txt" > "$OUT/last.txt"; grep -E "S154|OutOfMemory|Fatal signal|signumpdf.*died" "$OUT/logcat.txt" | tail -60 > "$OUT/notes.txt"
-grep -A25 "FATAL EXCEPTION" "$OUT/logcat.txt" | head -60 | tee "$OUT/crashes.txt"; rm -f "$OUT/logcat.txt" "$OUT/one.txt"; kill %1 2>/dev/null
+grep -A110 "FATAL EXCEPTION" "$OUT/logcat.txt" | head -240 | tee "$OUT/crashes.txt"; rm -f "$OUT/logcat.txt" "$OUT/one.txt"; kill %1 2>/dev/null
 exit $FAIL

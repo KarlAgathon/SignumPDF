@@ -1314,7 +1314,7 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
                 // "ne vidim njegovu funkciju ni smisao") — Paste stands in Insert, the page image in the bar of Edit
                 if (i == null) { st.textSel = null; st.selDragging = false
                     // 1.6.1: held on an empty place while something was copied: Paste, right there
-                    actions.pickGraphic(page, x, y) { if (Clip161.any(ctx) && st.editing153 && st.tool == Tool.SELECT) st.pasteAt161 = Triple(page, x, y) }; return@loadScan }
+                    actions.pickGraphic(page, x, y) { if (Clip161.any(ctx) && st.tool == Tool.SELECT && s.info?.canModify == true && begin179(st)) st.pasteAt161 = Triple(page, x, y) }; return@loadScan }
                 val (a, b) = wordAt(sc, i); st.textSel = TextSel(page, a, b); st.selAnchor = a; st.selAnchorEnd = b
             }
         },

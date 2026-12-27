@@ -202,6 +202,6 @@ internal fun Quick179(st: WsState) {
     // owner 26.12.2026: "if I tapped Move, what do I need the other one for?" - the bar goes into the dots while the joystick is there
     LaunchedEffect(st.dock144 == "move") { if (st.dock144 == "move" && !typing) { st.group161 = null; st.bar179 = false } }
     val busy = typing || st.dock144 != null || st.dialog != null || App.busy != null || st.pendingPlace != null || st.pendingField != null || st.newTextStyle != null || st.selected != null || st.textSel != null || st.nativeSel != null ||
-        st.annotSel != null || st.tool != Tool.SELECT || st.smartTap || st.smartPick != null || st.sfRun != null || st.fieldEdit != null || st.fillSession || st.formEditMode || st.region146 != null || st.live != null || st.sheet || st.lifted159 != null
+        st.annotSel != null || st.tool != Tool.SELECT || st.smartTap || st.smartPick != null || st.sfRun != null || st.fieldEdit != null || st.fillSession || st.formEditMode || st.region146 != null || st.live != null || st.sheet || st.lifted159 != null || st.pasteAt161 != null
     LaunchedEffect(busy, st.quick179) { if (st.quick179 && !busy) { kotlinx.coroutines.delay(500); if (st.editing153 && st.quick179) st.does159?.leave?.invoke() } }
 }
