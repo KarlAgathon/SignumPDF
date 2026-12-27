@@ -1,3 +1,14 @@
+SIGNUM PDF 1.7.9 • build 174
+
+- [NEW] Three icons on the left (Text, Shapes, Joystick) are there as soon as a document opens, also in the Reader and in Smart Read. One touch on the page hides them, another brings them back. Settings can switch them off.
+- [CHANGED] The classic joystick is back everywhere: move it, change its size and speed, or put it away. It stays away until its icon is touched.
+- [CHANGED] The menu at the bottom waits in the three dots. It does not open when a signature or a shape is touched, and the joystick and the menu are never open together.
+- [CHANGED] A touched text is moved first; a second touch opens it for writing, with its options at the bottom.
+- [NEW] Coffee cup on the Home screen: support Signum if you like, with 3, 5 or 10 euros over PayPal in the browser. Everything stays free.
+- [FIXED] An enlarged Text or Shapes panel is no longer cut at the edge of the screen.
+- [FIXED] Touching another object while writing finishes the text first.
+- [FIXED] A drag on the joystick at the edge of the screen is not taken for the Back gesture.
+
 SIGNUM PDF 1.7.8 • build 173
 
 - [NEW] Filter SD2 for paper documents, now the starting filter: white paper, yellow forms too; stamps, signatures and coloured print keep their colour, faint watermarks are cleaned. The former Signum D is called SD1.
