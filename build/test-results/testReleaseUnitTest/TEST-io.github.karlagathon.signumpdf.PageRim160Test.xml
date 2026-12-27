@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.github.karlagathon.signumpdf.PageRim160Test" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-27T10:30:58" hostname="runnervmee2he" time="0.236">
+  <properties/>
+  <testcase name="aColouredBandAtTheEdgeIsPrint" classname="io.github.karlagathon.signumpdf.PageRim160Test" time="0.074"/>
+  <testcase name="aDarkPageIsLeftAlone" classname="io.github.karlagathon.signumpdf.PageRim160Test" time="0.004"/>
+  <testcase name="anEvenStripIsCutAlsoInDimLight" classname="io.github.karlagathon.signumpdf.PageRim160Test" time="0.024"/>
+  <testcase name="theBandUnderItsOwnAddressIsNotPaintedOver" classname="io.github.karlagathon.signumpdf.PageRim160Test" time="0.012"/>
+  <testcase name="printInADeepSoftShadowStays" classname="io.github.karlagathon.signumpdf.PageRim160Test" time="0.018"/>
+  <testcase name="paperInTheShadowIsPaper" classname="io.github.karlagathon.signumpdf.PageRim160Test" time="0.049"/>
+  <testcase name="theChairAboveALetterheadGoes" classname="io.github.karlagathon.signumpdf.PageRim160Test" time="0.019"/>
+  <testcase name="ofAWedgeOnlyTheCommonPartIsCut" classname="io.github.karlagathon.signumpdf.PageRim160Test" time="0.013"/>
+  <testcase name="theTableBesideThePageGoesAndThePrintStays" classname="io.github.karlagathon.signumpdf.PageRim160Test" time="0.02"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

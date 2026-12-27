@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.github.karlagathon.signumpdf.Menus180Test" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-27T10:30:53" hostname="runnervmee2he" time="3.128">
+  <properties/>
+  <testcase name="theOwnOrderSurvivesNewIcons" classname="io.github.karlagathon.signumpdf.Menus180Test" time="2.712"/>
+  <testcase name="nothingStandsTwice" classname="io.github.karlagathon.signumpdf.Menus180Test" time="0.071"/>
+  <testcase name="smallGroupsShareARow" classname="io.github.karlagathon.signumpdf.Menus180Test" time="0.044"/>
+  <testcase name="theIconsFitIntoEveryScreen" classname="io.github.karlagathon.signumpdf.Menus180Test" time="0.129"/>
+  <testcase name="theUpdateLogKeepsTheLastTenAndTheReason" classname="io.github.karlagathon.signumpdf.Menus180Test" time="0.044"/>
+  <testcase name="theColourOfThePaper" classname="io.github.karlagathon.signumpdf.Menus180Test" time="0.032"/>
+  <testcase name="theMarkersStandBesideTheWords" classname="io.github.karlagathon.signumpdf.Menus180Test" time="0.033"/>
+  <testcase name="aMenuOpensOnTheOtherSideOfTheWork" classname="io.github.karlagathon.signumpdf.Menus180Test" time="0.028"/>
+  <testcase name="bookmarks" classname="io.github.karlagathon.signumpdf.Menus180Test" time="0.033"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

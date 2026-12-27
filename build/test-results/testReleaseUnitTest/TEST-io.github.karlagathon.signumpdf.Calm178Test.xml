@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.github.karlagathon.signumpdf.Calm178Test" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-27T10:30:51" hostname="runnervmee2he" time="0.008">
+  <properties/>
+  <testcase name="aHandThatStillMovesStartsTheWaitAgain" classname="io.github.karlagathon.signumpdf.Calm178Test" time="0.003"/>
+  <testcase name="aQuietCardIsTakenAfterAGoodSecond" classname="io.github.karlagathon.signumpdf.Calm178Test" time="0.0"/>
+  <testcase name="paperIsQuickerButAlsoCalm" classname="io.github.karlagathon.signumpdf.Calm178Test" time="0.0"/>
+  <testcase name="aReflectionThatGoesAwayIsNotInThePicture" classname="io.github.karlagathon.signumpdf.Calm178Test" time="0.001"/>
+  <testcase name="itWaitsForTheFocus" classname="io.github.karlagathon.signumpdf.Calm178Test" time="0.0"/>
+  <testcase name="nobodyWaitsForEver" classname="io.github.karlagathon.signumpdf.Calm178Test" time="0.001"/>
+  <testcase name="fourSpeeds" classname="io.github.karlagathon.signumpdf.Calm178Test" time="0.003"/>
+  <testcase name="aCardTakenAwayBeginsAnew" classname="io.github.karlagathon.signumpdf.Calm178Test" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

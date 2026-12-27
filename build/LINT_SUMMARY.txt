@@ -1,0 +1,8 @@
+   https://developer.android.com/develop/ui/views/launch/shortcuts/managing-shortcuts
+
+5 errors, 791 warnings
+      1 /home/runner/work/SignumPDF/SignumPDF/app/src/main/java/io/github/karlagathon/signumpdf/ui/components/Sheet180.kt:215: Error: Creating a MutableInteractionSource during composition without using remember [UnrememberedMutableInteractionSource from androidx.compose.foundation]
+      1 /home/runner/work/SignumPDF/SignumPDF/app/src/main/java/io/github/karlagathon/signumpdf/ui/home/Clear180.kt:45: Error: Creating a MutableInteractionSource during composition without using remember [UnrememberedMutableInteractionSource from androidx.compose.foundation]
+      1 /home/runner/work/SignumPDF/SignumPDF/app/src/main/java/io/github/karlagathon/signumpdf/ui/read/Reading180.kt:100: Error: Creating a MutableInteractionSource during composition without using remember [UnrememberedMutableInteractionSource from androidx.compose.foundation]
+      1 /home/runner/work/SignumPDF/SignumPDF/app/src/main/java/io/github/karlagathon/signumpdf/ui/read/Reading180.kt:103: Error: Creating a MutableInteractionSource during composition without using remember [UnrememberedMutableInteractionSource from androidx.compose.foundation]
+      1 /home/runner/work/SignumPDF/SignumPDF/app/src/main/java/io/github/karlagathon/signumpdf/ui/workspace/WorkspaceScreen.kt:450: Error: Reading Configuration using LocalContext.current.resources.configuration [LocalContextConfigurationRead from androidx.compose.ui]
