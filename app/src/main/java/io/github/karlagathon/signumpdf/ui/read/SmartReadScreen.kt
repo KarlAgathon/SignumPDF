@@ -899,7 +899,7 @@ fun SmartReadScreen(sessionId: String, autoPlay: Boolean = false) {
                 opt("look", Icons.Outlined.FormatSize, stringResource(R.string.sr_look)) { closeMarking(); waying = false; lookBar.side = 0; lookBar.open = null; panel = true },
                 opt("aloud", if (speaking) Icons.Outlined.Pause else Icons.AutoMirrored.Outlined.VolumeUp, stringResource(R.string.d154_aloud)) { toggleSpeech() },
                 opt("translate", Icons.Outlined.Translate, stringResource(R.string.translate)) { toPage(pageNow(), StartAction.TRANSLATE) },
-                opt("original", Icons.Outlined.PictureAsPdf, stringResource(R.string.sr_original)) { toPage(pageNow()) }), leave = { if (it != StartAction.TOOLS) Back180.next = s.id to io.github.karlagathon.signumpdf.ui.Screen.SmartRead(s.id); toPage(pageNow(), it) }) { options = false }
+                opt("original", Icons.Outlined.PictureAsPdf, stringResource(R.string.sr_original)) { toPage(pageNow()) }), leave = { if (it != StartAction.DIAL_TOOLS) Back180.next = s.id to io.github.karlagathon.signumpdf.ui.Screen.SmartRead(s.id); toPage(pageNow(), it) }) { options = false }
         }
         if (panel && !sheetOpen) LookBar157(lookBar, Looks157(PAPERS157, Prefs.readTheme.name, { k -> Prefs.readTheme = ReadTheme.valueOf(k); Prefs.saveReader() },
             Prefs.readFontSize, 12f..36f, 1f, "${Prefs.readFontSize.toInt()}", { Prefs.readFontSize = it; Prefs.saveReader() },

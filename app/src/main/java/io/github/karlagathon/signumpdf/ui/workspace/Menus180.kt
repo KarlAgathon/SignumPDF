@@ -227,7 +227,7 @@ internal fun BoxScope.EditMenu180(st: WsState, actions: DocActions, h: BarHooks,
         val more = items("more").filter { it.key != "hide" && it.key != "cover" }; val by = more.associateBy { it.key }
         val edit = listOfNotNull(all.undo, by["change"] ?: items("annot").firstOrNull()) + items("copy").filter { it.key != "delete" && !(it.key == "all" && all.isText) } + listOfNotNull(by["note"])
         val arrange = listOfNotNull(by["arrange"], by["pages"])
-        val tools = listOfNotNull(by["date"], by["time"], by["translate"], by["aloud"], by["png"], by["front"], by["behind"], by["print"], by["ways"])
+        val tools = listOfNotNull(by["date"], by["time"], by["translate"], by["aloud"], by["lens"], by["png"], by["front"], by["behind"], by["print"], by["ways"])
         val sort = androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
         val rest = listOf(Group180("edit", stringResource(R.string.m180_edit), edit), Group180("arrange", stringResource(R.string.b144_arrange), arrange), Group180("tools", stringResource(R.string.m180_tools), if (all.isText) tools + BarItem157("tune", Icons.Outlined.Tune, stringResource(R.string.d159_bar_tune)) { sort.value = true } else tools))
         val colours = items("colour").filter { it.key !in setOf("marker", "strength") }

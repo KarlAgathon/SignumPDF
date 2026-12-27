@@ -56,9 +56,9 @@ class Update158Test {
         instr.uiAutomation.takeScreenshot()?.let { b -> File(dir, "$name.png").outputStream().use { b.compress(Bitmap.CompressFormat.PNG, 100, it) } }
     }
 
-    private fun has(tag: String) = rule.onAllNodesWithTag(tag, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
-    private fun wait(tag: String, ms: Long = 40_000) = try { rule.waitUntil(ms) { rule.openMoreFor(tag); has(tag) } } catch (e: Throwable) { raw("FAIL_wait_$tag"); throw AssertionError("$tag not shown, top=${App.top}", e) }
-    private fun tap(tag: String) { Thread.sleep(300); if (tag.startsWith("tool153_") && tag != "tool153_more" && !has(tag) && has("tool153_more")) rule.onNodeWithTag("tool153_more", useUnmergedTree = true).performClick(); wait(tag); if (tag.startsWith("sb_") || tag.startsWith("scan_page_") || tag.startsWith("settings_section_") || tag.startsWith("way_")) runCatching { rule.onNodeWithTag(tag, useUnmergedTree = true).performScrollTo() }; rule.onNodeWithTag(tag, useUnmergedTree = true).performClick(); rule.waitForIdle() }
+    private fun has(tag: String) = rule.has180(tag)
+    private fun wait(tag: String, ms: Long = 40_000) = try { rule.waitUntil(ms) { rule.bring180(tag) } } catch (e: Throwable) { raw("FAIL_wait_$tag"); throw AssertionError("$tag not shown, top=${App.top}", e) }
+    private fun tap(tag: String) { if (rule.did180(tag)) return; Thread.sleep(300); if (tag.startsWith("tool153_") && tag != "tool153_more" && !has(tag) && has("tool153_more")) rule.onNodeWithTag("tool153_more", useUnmergedTree = true).performClick(); wait(tag); if (tag.startsWith("sb_") || tag.startsWith("scan_page_") || tag.startsWith("settings_section_") || tag.startsWith("way_")) runCatching { rule.onNodeWithTag(rule.real180(tag), useUnmergedTree = true).performScrollTo() }; rule.onNodeWithTag(rule.real180(tag), useUnmergedTree = true).performClick(); rule.waitForIdle() }
     /** a real finger through the whole system, not a simulated Compose event */
     private fun finger(a: Offset, b: Offset? = null, hold: Long = 0, steps: Int = 12) {
         val pts = listOfNotNull(a, b)
@@ -76,7 +76,7 @@ class Update158Test {
     private val w get() = ctx.resources.displayMetrics.widthPixels.toFloat()
     private val h get() = ctx.resources.displayMetrics.heightPixels.toFloat()
     private fun turn(land: Boolean) { ui { App.activity?.requestedOrientation = if (land) ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE else ActivityInfo.SCREEN_ORIENTATION_PORTRAIT }; Thread.sleep(3000); rule.waitForIdle() }
-    private fun box(tag: String, n: Int = 0) = rule.onAllNodesWithTag(tag, useUnmergedTree = true).fetchSemanticsNodes()[n].boundsInWindow
+    private fun box(tag: String, n: Int = 0) = rule.onAllNodesWithTag(rule.real180(tag), useUnmergedTree = true).fetchSemanticsNodes()[n].boundsInWindow
     private val name get() = if (ctx.resources.configuration.smallestScreenWidthDp >= 600) "tab" else if (ctx.resources.configuration.fontScale > 1.2f) "big" else "phone"
     private fun view() = App.activity!!.window.decorView
 
@@ -88,7 +88,7 @@ class Update158Test {
     }
     @org.junit.After fun thread() { android.util.Log.i("SIGNUMTEST", "test thread id=" + Thread.currentThread().id) }
     @org.junit.After fun clean() { runCatching { ui { folder.listFiles().orEmpty().forEach { if (it.absolutePath in Prefs.favorites) Prefs.toggleFavorite(it.absolutePath) }}; folder.deleteRecursively() } }
-    private fun all(tag: String) = rule.onAllNodesWithTag(tag, useUnmergedTree = true).fetchSemanticsNodes()
+    private fun all(tag: String) = rule.onAllNodesWithTag(rule.real180(tag), useUnmergedTree = true).fetchSemanticsNodes()
     /** nothing is cut: what is drawn is as big as what was measured */
     private fun whole(tag: String) = all(tag).forEach { n -> val b = n.boundsInWindow; assertTrue("$tag is cut: $b of ${n.size}", b.width >= n.size.width - 2 && b.height >= n.size.height - 2) }
     private fun rows(): List<androidx.compose.ui.semantics.SemanticsNode> { val end = box("nav_home").top; return all("files_row158").filter { val b = it.boundsInWindow; b.height >= it.size.height - 2 && b.bottom <= end + 1 } }

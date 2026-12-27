@@ -67,9 +67,9 @@ class Update160Test {
         instr.uiAutomation.takeScreenshot()?.let { b -> File(dir, "$name.png").outputStream().use { b.compress(Bitmap.CompressFormat.PNG, 100, it) } }
     }
 
-    private fun has(tag: String) = rule.onAllNodesWithTag(tag, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
-    private fun wait(tag: String, ms: Long = 40_000) = try { rule.waitUntil(ms) { rule.openMoreFor(tag); has(tag) } } catch (e: Throwable) { raw("FAIL_wait_$tag"); throw AssertionError("$tag not shown, top=${App.top}", e) }
-    private fun tap(tag: String) { wait(tag); if (tag.startsWith("sb_") || tag.startsWith("scan_page_") || tag.startsWith("settings_section_") || tag.startsWith("way_")) runCatching { rule.onNodeWithTag(tag, useUnmergedTree = true).performScrollTo() }; rule.onNodeWithTag(tag, useUnmergedTree = true).performClick(); rule.waitForIdle() }
+    private fun has(tag: String) = rule.has180(tag)
+    private fun wait(tag: String, ms: Long = 40_000) = try { rule.waitUntil(ms) { rule.bring180(tag) } } catch (e: Throwable) { raw("FAIL_wait_$tag"); throw AssertionError("$tag not shown, top=${App.top}", e) }
+    private fun tap(tag: String) { if (rule.did180(tag)) return; wait(tag); if (tag.startsWith("sb_") || tag.startsWith("scan_page_") || tag.startsWith("settings_section_") || tag.startsWith("way_")) runCatching { rule.onNodeWithTag(rule.real180(tag), useUnmergedTree = true).performScrollTo() }; rule.onNodeWithTag(rule.real180(tag), useUnmergedTree = true).performClick(); rule.waitForIdle() }
     /** a real finger through the whole system, not a simulated Compose event */
     private fun finger(a: Offset, b: Offset? = null, hold: Long = 0, steps: Int = 12) {
         val pts = listOfNotNull(a, b)
@@ -87,13 +87,13 @@ class Update160Test {
     private val w get() = ctx.resources.displayMetrics.widthPixels.toFloat()
     private val h get() = ctx.resources.displayMetrics.heightPixels.toFloat()
     private fun turn(land: Boolean) { ui { App.activity?.requestedOrientation = if (land) ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE else ActivityInfo.SCREEN_ORIENTATION_PORTRAIT }; Thread.sleep(3000); rule.waitForIdle() }
-    private fun box(tag: String, n: Int = 0) = rule.onAllNodesWithTag(tag, useUnmergedTree = true).fetchSemanticsNodes()[n].boundsInWindow
+    private fun box(tag: String, n: Int = 0) = rule.onAllNodesWithTag(rule.real180(tag), useUnmergedTree = true).fetchSemanticsNodes()[n].boundsInWindow
     private val name get() = if (ctx.resources.configuration.smallestScreenWidthDp >= 600) "tab" else if (ctx.resources.configuration.fontScale > 1.2f) "big" else "phone"
     private fun view() = App.activity!!.window.decorView
 
     private val folder get() = File(ctx.filesDir, "documents/Papers").apply { mkdirs() }
     @org.junit.After fun clean() { runCatching { ui { ScanSession.clear(ctx); Prefs.recents.filter { it.uri.startsWith("file") }.forEach { Prefs.removeRecent(it.uri) }; Prefs.saveMore160 = false; Prefs.saveAsk160 = false; listOf("K163_CARD", "CARD_FAST", "DOCUMENT", "BOOK").forEach { k -> Prefs.setAfter160(k, afterDefault160(k)) } }; folder.deleteRecursively() } }
-    private fun all(tag: String) = rule.onAllNodesWithTag(tag, useUnmergedTree = true).fetchSemanticsNodes()
+    private fun all(tag: String) = rule.onAllNodesWithTag(rule.real180(tag), useUnmergedTree = true).fetchSemanticsNodes()
     /** nothing is cut, and nothing hangs out of the screen */
     private fun whole(tag: String) { wait(tag); val v = App.activity!!.window.decorView; all(tag).forEach { n -> val b = n.boundsInWindow; assertTrue("$tag is cut: $b of ${n.size}", b.width >= n.size.width - 2 && b.height >= n.size.height - 2 && b.right <= v.width + 1 && b.bottom <= v.height + 1) } }
     private fun gone(tag: String) = rule.waitUntil(15_000) { !has(tag) }

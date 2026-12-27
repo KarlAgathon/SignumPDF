@@ -341,14 +341,14 @@ internal fun row161(st: WsState, actions: DocActions, h: BarHooks, keyboard: Pai
     val hideIt = i("hide", Icons.Outlined.KeyboardDoubleArrowRight, nHide) { st.oneBar159.hide() }
     fun printBounds(p: Int, b: RectF2) = actions.printSelection(p, b)
     val dates = draft?.dateHint?.suggestions(remember { java.util.Date() }, LocalConfiguration.current.locales[0].language)
-    val extras: Map<String, io.github.karlagathon.signumpdf.ui.components.MarkExtra154> = if (ts == null) emptyMap() else textExtras159(st, actions, ts).filter { it.key in setOf("all", "translate", "aloud", "dashed", "print") }.associateBy { it.key }
+    val extras: Map<String, io.github.karlagathon.signumpdf.ui.components.MarkExtra154> = if (ts == null) emptyMap() else textExtras159(st, actions, ts).filter { it.key in setOf("all", "translate", "aloud", "dashed", "print", "lens") }.associateBy { it.key }
     rows["more"] = { when {
         draft != null -> listOfNotNull(
             dates?.getOrNull(0)?.let { v -> i("date", Icons.Outlined.Event, v) { st.newTextDraft = st.newTextDraft?.copy(text = v) } }, dates?.getOrNull(1)?.let { v -> i("time", Icons.Outlined.Schedule, v) { st.newTextDraft = st.newTextDraft?.copy(text = v) } },
             sub("align", Icons.AutoMirrored.Outlined.FormatAlignLeft, nAlign, "align"), sub("list", Icons.AutoMirrored.Outlined.FormatListBulleted, nList, "list"), hideIt)
         ts != null -> listOfNotNull(
             i("change", Icons153.Pen, nWrite, enabled = may) { actions.editSelection(ts) }, i("note", Icons153.Note, nNote, enabled = annotate) { st.dialog = Dlg.Comment(ts) },
-            extras["translate"]?.let { e -> i("translate", Icons.Outlined.Translate, nTranslate) { e.run() } }, extras["aloud"]?.let { e -> i("aloud", e.icon, e.label) { e.run() } }, extras["all"]?.let { e -> i("all", e.icon, e.label) { e.run() } },
+            extras["translate"]?.let { e -> i("translate", Icons.Outlined.Translate, nTranslate) { e.run() } }, extras["aloud"]?.let { e -> i("aloud", e.icon, e.label) { e.run() } }, extras["lens"]?.let { e -> i("lens", e.icon, e.label) { e.run() } }, extras["all"]?.let { e -> i("all", e.icon, e.label) { e.run() } },
             i("cover", Icons.Outlined.CropSquare, nCover, enabled = may) { cover161(st, paletteTarget(st, PaletteKind.TEXT_SELECTION)) }, extras["dashed"]?.let { e -> i("dashed", e.icon, nDash) { e.run() } },
             extras["print"]?.let { e -> i("print", e.icon, e.label) { e.run() } }, hideIt)
         native != null -> listOfNotNull(

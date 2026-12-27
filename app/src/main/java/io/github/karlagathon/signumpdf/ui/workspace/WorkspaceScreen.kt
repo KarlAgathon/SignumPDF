@@ -774,7 +774,8 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
             StartAction.EDIT -> if (st.startEditing153(quick = back180 != null)) { fullScreen = false; st.one159 = null; val move = io.github.karlagathon.signumpdf.ui.read.Hand180.take()
                 if (jump != null && jump.chosen) loadScan(jump.page) { choose(it, jump.page, jump); if (back180 != null) { val ts = st.textSel; if (move && ts != null) { st.wantMove179 = true; actions.liftSelection(ts) } else st.bar179 = true } } }
             StartAction.MARK -> { cleanPage153(); if (s.info?.canAnnotate == true) { st.markBar154.side = 0; st.marking154 = true; st.markTool154 = io.github.karlagathon.signumpdf.ui.components.MarkTool154.HIGHLIGHT } else st.dialog = Dlg.Restricted }
-            StartAction.TOOLS -> { cleanPage153(); st.sheet = true }
+            StartAction.TOOLS -> { fullScreen = false; bars153 = true }
+            StartAction.DIAL_TOOLS -> { cleanPage153(); st.sheet = true }
             // 1.7.9: the icons of Reading and Smart Read
             StartAction.DIAL_SAVE -> { cleanPage153(); st.one159 = "save" }
             StartAction.DIAL_SHARE -> { cleanPage153(); actions.shareChecked() }

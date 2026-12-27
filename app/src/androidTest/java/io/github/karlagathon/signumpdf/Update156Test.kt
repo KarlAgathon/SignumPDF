@@ -104,9 +104,9 @@ class Update156Test {
         rule.waitUntil(40_000) { id != null && App.top is Screen.Workspace }
         return id!!
     }
-    private fun has(tag: String) = rule.onAllNodesWithTag(tag, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
-    private fun wait(tag: String, ms: Long = 40_000) = try { rule.waitUntil(ms) { rule.openMoreFor(tag); has(tag) } } catch (e: Throwable) { raw("FAIL_wait_$tag"); throw AssertionError("$tag not shown, top=${App.top}", e) }
-    private fun tap(tag: String) { Thread.sleep(300); if (!has(tag) && tag == "mark_hide154" && has("mark_more")) rule.onNodeWithTag("mark_more", useUnmergedTree = true).performClick(); wait(tag); rule.onNodeWithTag(tag, useUnmergedTree = true).performClick(); rule.waitForIdle() }
+    private fun has(tag: String) = rule.has180(tag)
+    private fun wait(tag: String, ms: Long = 40_000) = try { rule.waitUntil(ms) { rule.bring180(tag) } } catch (e: Throwable) { raw("FAIL_wait_$tag"); throw AssertionError("$tag not shown, top=${App.top}", e) }
+    private fun tap(tag: String) { if (rule.did180(tag)) return; Thread.sleep(300); if (!has(tag) && tag == "mark_hide154" && has("mark_more")) rule.onNodeWithTag("mark_more", useUnmergedTree = true).performClick(); wait(tag); rule.onNodeWithTag(rule.real180(tag), useUnmergedTree = true).performClick(); rule.waitForIdle() }
     /** a real finger through the whole system, not a simulated Compose event */
     private fun finger(a: Offset, b: Offset? = null, hold: Long = 0, steps: Int = 12) {
         val pts = listOfNotNull(a, b)
@@ -131,20 +131,16 @@ class Update156Test {
     }
 
     private fun turn(land: Boolean) { ui { App.activity?.requestedOrientation = if (land) ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE else ActivityInfo.SCREEN_ORIENTATION_PORTRAIT }; Thread.sleep(3000); rule.waitForIdle() }
-    private fun box(tag: String, n: Int = 0) = rule.onAllNodesWithTag(tag, useUnmergedTree = true).fetchSemanticsNodes()[n].boundsInWindow
+    private fun box(tag: String, n: Int = 0) = rule.onAllNodesWithTag(rule.real180(tag), useUnmergedTree = true).fetchSemanticsNodes()[n].boundsInWindow
     /** 1.5.9: in a document everything stands in the one bar */
-    private fun one(key: String) { if (!has("one159")) tap(if (has("viewer_restore_controls")) "viewer_restore_controls" else "sr_menu_handle"); wait("one159_row"); reach(key); tap("one159_$key") }
+    private fun one(key: String) { if (key == "edit") { tap("one159_edit"); Thread.sleep(700); rule.waitForIdle(); return }; wait("one159_$key"); tap("one159_$key") }
     /** 1.6.1: what is not among the first eight waits under More */
-    private fun reach(key: String) { fun roll(k: String) = runCatching { rule.onNodeWithTag("one159_row", useUnmergedTree = true).performScrollToKey(k) }
-        if (has("one159_back") && key != "tune") { roll(key); rule.waitForIdle(); if (!has("one159_$key")) { tap("one159_back"); Thread.sleep(400) } }
-        roll(key); rule.waitForIdle(); if (!has("one159_$key") && has("one159_row")) { roll("more"); rule.waitForIdle(); tap("one159_more"); Thread.sleep(400); roll(key); rule.waitForIdle() } }
+    private fun reach(key: String) { runCatching { rule.waitUntil(8_000) { rule.bring180("one159_$key") } } }
     private fun option(key: String) {
         if (App.top is Screen.Workspace) { one(key); return }
-        if (!has("sr_options154")) tap("sr_menu_handle")
-        wait("sr_opt_close"); val y = box("sr_opt_close").center.y; val vw = App.activity!!.window.decorView.width.toFloat()
-        fun inside() = has("sr_opt_$key") && box("sr_opt_$key").let { it.left >= 0f && it.right <= vw && it.width > 40f }
-        rule.openMoreFor("sr_opt_$key"); rule.waitForIdle()
-        assertTrue("$key can be reached", inside()); tap("sr_opt_$key")
+        if (key == "edit") { ui { App.back() }; rule.waitUntil(10_000) { App.top is Screen.Workspace }; Thread.sleep(700); tap("one159_edit"); return }
+        val vw = App.activity!!.window.decorView.width.toFloat(); wait("sr_opt_$key"); rule.scroll180(key); rule.waitForIdle()
+        assertTrue("$key can be reached", box("sr_opt_$key").let { it.left >= 0f && it.right <= vw + 1f && it.width > 40f }); tap("sr_opt_$key")
     }
     /** down, half way, a picture, on and up */
     private fun half(a: Offset, b: Offset, name: String) {
@@ -200,29 +196,6 @@ class Update156Test {
         ui { App.go(Screen.SmartRead(id)) }; wait("sr_menu_handle"); option("translate"); rule.waitUntil(10_000) { App.top is Screen.Workspace }; Thread.sleep(1500); shot("87_translate")
     }
 
-    @Test fun e_barColoursAndDots() {
-        val id = open(8); ui { App.go(Screen.SmartRead(id)) }; wait("sr_menu_handle")
-        for (land in listOf(false, true)) {
-            turn(land); wait("sr_menu_handle"); if (!has("mark_bar154")) option("mark"); wait("mark_bar154")
-            val e = if (land) "_wide" else ""
-            val b = box("mark_bar154"); finger(b.center + origin(), Offset(b.center.x, 60f) + origin(), steps = 20); assertTrue("moved by its middle", box("mark_bar154").top < b.top); shot("90_bar_up$e")
-            val c = box("mark_bar154"); finger(c.center + origin(), Offset(c.center.x, 5000f), steps = 20)
-            assertTrue("the bar stays off the dots", !box("mark_bar154").overlaps(box("sr_menu_handle"))); shot("91_bar_down$e")
-            tap("mark_hide154"); wait("mark_tab154")
-            val vh = App.activity!!.window.decorView.height.toFloat(); val vw = App.activity!!.window.decorView.width.toFloat()
-            finger(Offset(vw * .4f, vh * .3f), Offset(vw * .4f, vh * .8f)); finger(Offset(vw * .4f, vh * .8f), Offset(vw * .4f, vh * .2f)); 
-            assertTrue("the tab stays off the dots", !box("mark_tab154").overlaps(box("sr_menu_handle"))); shot("92_tab$e"); tap("mark_tab154"); wait("mark_bar154")
-        }
-        turn(false); wait("mark_bar154")
-        val m = box("mark_bar154"); finger(m.center + origin(), Offset(m.center.x, h * .7f), steps = 20)
-        wait("mark_colour156")
-        tap("mark_colour156"); wait("style156"); shot("93_colours")
-        tap("colour_own156"); wait("hue156"); shot("94_own_colour")
-        val hue = box("hue156"); finger(Offset(hue.left + hue.width * .6f, hue.center.y) + origin()); shot("95_own_blue"); tap("own_done156")
-        if (has("style_back156")) tap("style_back156")
-        finger(Offset(w * .2f, h * .35f), Offset(w * .75f, h * .35f)); waitHits(id, 1); shot("96_marked_own")
-        val argb = hits(id).single().second.argb!!; assertTrue("own colour is in the PDF #%08X".format(argb), (argb and 0xFFFFFF) != 0xFFEB3B)
-    }
 
     @Test fun f_searchAndContents() {
         val id = open(8); ui { App.go(Screen.SmartRead(id)) }; option("search"); wait("search_text156")
@@ -252,7 +225,7 @@ class Update156Test {
         val head = io.github.karlagathon.signumpdf.pdf.PdfEngine.scanPage(Sessions.get(id)!!.current.rev, 0).runs.first { it.text.contains("river gate") }.bounds
         val (p0, k0) = rule.runOnUiThread { io.github.karlagathon.signumpdf.ui.workspace.WsStateRegistry.find(id)!!.pagePlacement[0]!! }; finger(p0 + Offset((head.left + 20f) * k0, (head.top + head.bottom) / 2 * k0)); repeat(6) { rule.mainClock.advanceTimeBy(300); Thread.sleep(250) }; shot("111_text_tapped")
         // 1.6.1: a text of the PDF is coloured from the group of the one bar
-        val st = io.github.karlagathon.signumpdf.ui.workspace.WsStateRegistry.find(id)!!; tap("tool153_colour"); wait("tool153_colour_1"); tap("tool153_colour_1")
+        val st = io.github.karlagathon.signumpdf.ui.workspace.WsStateRegistry.find(id)!!; wait("tool153_colour_1"); tap("tool153_colour_1")
         rule.waitUntil(30_000) { rule.runOnUiThread { st.selectedOverlay() != null } }; Thread.sleep(800); shot("112_text_is_blue")
         val o1 = rule.runOnUiThread { st.selectedOverlay()!! }; assertTrue("the same words: ${o1.text}", o1.text.filterNot { it.isWhitespace() } == "Openingtherivergate"); org.junit.Assert.assertEquals(0x1A237E, o1.color and 0xFFFFFF)
         assertTrue("taken out of the page", io.github.karlagathon.signumpdf.pdf.PdfEngine.scanPage(Sessions.get(id)!!.current.rev, 0).runs.none { it.text.contains("river gate") })

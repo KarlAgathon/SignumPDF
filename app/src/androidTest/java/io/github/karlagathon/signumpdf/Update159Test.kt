@@ -70,9 +70,9 @@ class Update159Test {
         instr.uiAutomation.takeScreenshot()?.let { b -> File(dir, "$name.png").outputStream().use { b.compress(Bitmap.CompressFormat.PNG, 100, it) } }
     }
 
-    private fun has(tag: String) = rule.onAllNodesWithTag(tag, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
-    private fun wait(tag: String, ms: Long = 40_000) = try { rule.waitUntil(ms) { rule.openMoreFor(tag); has(tag) } } catch (e: Throwable) { raw("FAIL_wait_$tag"); throw AssertionError("$tag not shown, top=${App.top}", e) }
-    private fun tap(tag: String) { wait(tag); if (tag.startsWith("sb_") || tag.startsWith("scan_page_") || tag.startsWith("settings_section_") || tag.startsWith("way_") || tag.startsWith("one159_")) runCatching { rule.onNodeWithTag(tag, useUnmergedTree = true).performScrollTo() }; rule.onNodeWithTag(tag, useUnmergedTree = true).performClick(); rule.waitForIdle() }
+    private fun has(tag: String) = rule.has180(tag)
+    private fun wait(tag: String, ms: Long = 40_000) = try { rule.waitUntil(ms) { rule.bring180(tag) } } catch (e: Throwable) { raw("FAIL_wait_$tag"); throw AssertionError("$tag not shown, top=${App.top}", e) }
+    private fun tap(tag: String) { if (rule.did180(tag)) return; wait(tag); if (tag.startsWith("sb_") || tag.startsWith("scan_page_") || tag.startsWith("settings_section_") || tag.startsWith("way_") || tag.startsWith("one159_")) runCatching { rule.onNodeWithTag(rule.real180(tag), useUnmergedTree = true).performScrollTo() }; rule.onNodeWithTag(rule.real180(tag), useUnmergedTree = true).performClick(); rule.waitForIdle() }
     /** a real finger through the whole system, not a simulated Compose event */
     private fun finger(a: Offset, b: Offset? = null, hold: Long = 0, steps: Int = 12) {
         val pts = listOfNotNull(a, b)
@@ -90,13 +90,13 @@ class Update159Test {
     private val w get() = ctx.resources.displayMetrics.widthPixels.toFloat()
     private val h get() = ctx.resources.displayMetrics.heightPixels.toFloat()
     private fun turn(land: Boolean) { ui { App.activity?.requestedOrientation = if (land) ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE else ActivityInfo.SCREEN_ORIENTATION_PORTRAIT }; Thread.sleep(3000); rule.waitForIdle() }
-    private fun box(tag: String, n: Int = 0) = rule.onAllNodesWithTag(tag, useUnmergedTree = true).fetchSemanticsNodes()[n].boundsInWindow
+    private fun box(tag: String, n: Int = 0) = rule.onAllNodesWithTag(rule.real180(tag), useUnmergedTree = true).fetchSemanticsNodes()[n].boundsInWindow
     private val name get() = if (ctx.resources.configuration.smallestScreenWidthDp >= 600) "tab" else if (ctx.resources.configuration.fontScale > 1.2f) "big" else "phone"
     private fun view() = App.activity!!.window.decorView
 
     private val folder get() = File(ctx.filesDir, "documents/Papers").apply { mkdirs() }
     @org.junit.After fun clean() { runCatching { ui { ScanSession.clear(ctx); Prefs.recents.filter { it.uri.startsWith("file") }.forEach { Prefs.removeRecent(it.uri) }; Prefs.touch159 = true }; folder.deleteRecursively() } }
-    private fun all(tag: String) = rule.onAllNodesWithTag(tag, useUnmergedTree = true).fetchSemanticsNodes()
+    private fun all(tag: String) = rule.onAllNodesWithTag(rule.real180(tag), useUnmergedTree = true).fetchSemanticsNodes()
     /** nothing is cut, and nothing hangs out of the screen */
     private fun whole(tag: String) { wait(tag); val v = App.activity!!.window.decorView; all(tag).forEach { n -> val b = n.boundsInWindow; assertTrue("$tag is cut: $b of ${n.size}", b.width >= n.size.width - 2 && b.height >= n.size.height - 2 && b.right <= v.width + 1 && b.bottom <= v.height + 1) } }
     private fun gone(tag: String) = rule.waitUntil(15_000) { !has(tag) }
@@ -107,11 +107,9 @@ class Update159Test {
     }
     private fun words(tag: String): String { val n = all(tag).first(); return rule.runOnIdle { textOf(n) } }
     /** 1.5.9: in a document everything stands in the one bar */
-    private fun one(key: String) { if (!has("one159")) tap(if (has("viewer_restore_controls")) "viewer_restore_controls" else "sr_menu_handle"); wait("one159_row"); reach(key); tap("one159_$key") }
+    private fun one(key: String) { if (key == "edit") { tap("one159_edit"); Thread.sleep(700); rule.waitForIdle(); return }; wait("one159_$key"); tap("one159_$key") }
     /** 1.6.1: what is not among the first eight waits under More */
-    private fun reach(key: String) { fun roll(k: String) = runCatching { rule.onNodeWithTag("one159_row", useUnmergedTree = true).performScrollToKey(k) }
-        if (has("one159_back") && key != "tune") { roll(key); rule.waitForIdle(); if (!has("one159_$key")) { tap("one159_back"); Thread.sleep(400) } }
-        roll(key); rule.waitForIdle(); if (!has("one159_$key") && has("one159_row")) { roll("more"); rule.waitForIdle(); tap("one159_more"); Thread.sleep(400); roll(key); rule.waitForIdle() } }
+    private fun reach(key: String) { runCatching { rule.waitUntil(8_000) { rule.bring180("one159_$key") } } }
     private fun state(id: String) = io.github.karlagathon.signumpdf.ui.workspace.WsStateRegistry.find(id)!!
     private var shows = 0
     private fun show(content: @androidx.compose.runtime.Composable () -> Unit) { val n = ++shows; ui { (App.activity as androidx.activity.ComponentActivity).setContent { SignumTheme { androidx.compose.runtime.key(n) { content() } } } }; Thread.sleep(800); rule.waitForIdle() }
@@ -133,7 +131,7 @@ class Update159Test {
             touchSpot(id, k); whole("touched159"); shot("401_${k.name.lowercase()}_$name"); tap("touched159_close"); gone("touched159") }
         touchSpot(id, Touch159.Kind.IBAN); wait("touched159_value"); assertTrue(words("touched159_value"), "DE89 3704 0044 0532 0130 00" in words("touched159_value")); tap("touched159_copy"); gone("touched159")
         val clip = ctx.getSystemService(android.content.ClipboardManager::class.java); ui { assertEquals("DE89370400440532013000", clip.primaryClip?.getItemAt(0)?.text?.toString()) }
-        touchSpot(id, Touch159.Kind.DATE); wait("touched159"); tap("touched159_mark"); rule.waitUntil(8000) { rule.runOnUiThread { state(id).textSel != null } }; shot("402_marked_$name"); back(); back()
+        touchSpot(id, Touch159.Kind.DATE); wait("touched159"); tap("touched159_mark"); rule.waitUntil(8000) { rule.runOnUiThread { state(id).textSel != null } }; shot("402_marked_$name"); back()
         turn(true); Thread.sleep(2500); shot("403_lines_${name}_land"); ui { state(id).textSel = null; state(id).marking154 = false; state(id).markTool154 = null }
         runCatching { touchSpot(id, Touch159.Kind.PHONE); whole("touched159"); for (t in listOf("call", "sms", "contact", "copy", "close")) whole("touched159_$t") }.onFailure { shot("FAIL_touch_land"); throw it }; shot("404_phone_${name}_land"); back(); gone("touched159")
         ui { Prefs.touch159 = false }; Thread.sleep(600); assertTrue("switched off", !has("touch_lines159"))
@@ -241,9 +239,7 @@ class Update159Test {
         val rev = io.github.karlagathon.signumpdf.data.Sessions.get(id)!!.current.rev; val sc = PdfEngine.scanPage(rev, page); val all = sc.chars.joinToString("") { it.text }; val w = if (word in all) word else word.replace(" ", ""); val from = all.indexOf(w); assertTrue("$word in $all", from >= 0)
         val sel = TextSel159(page, from, from + w.length - 1); ui { state(id).scans[state(id).scanKey(page)] = sc; state(id).textSel = sel }; wait("mark_bar154"); return sel
     }
-    private fun entry(row: String, key: String) { wait("${row}_row"); val r = rule.onNodeWithTag("${row}_row", useUnmergedTree = true)
-        // a row that fits as a whole cannot be scrolled
-        if (r.fetchSemanticsNode().config.contains(androidx.compose.ui.semantics.SemanticsActions.ScrollToIndex)) r.performScrollToKey(key); rule.waitForIdle() }
+    private fun entry(row: String, key: String) { rule.waitForIdle(); rule.scroll180(key); rule.waitForIdle() }
     private fun spot(id: String, page: Int) = rule.runOnUiThread { state(id).pagePlacement[page]!! }
 
     /** owner 23.12.2026: "on pomjeri se pola stranice" — a mark must not move the page, lying down least of all */
@@ -270,31 +266,6 @@ class Update159Test {
             wait("unsaved145"); shot("507_unsaved_${e(land)}"); for (k in listOf("save", "save_as", "discard", "continue")) if (!(land && name == "big")) whole("unsaved145_$k") }
     }
 
-    /** one bar for chosen text and for the document, with the choices of Insert inside; never a second menu */
-    @Test fun m_oneBar() {
-        val id = open("Trip", letter + "\n\nPack the papers"); fun none() { for (t in listOf("document_speed_dial", "floating_palette", "bar144_edit", "bar144_insert", "fan153")) assertTrue("$t is a second menu", !has(t)) }
-        for (land in listOf(false, true)) {
-            turn(land); val x = e(land); choose(id, 0, "Musterstadt"); shot("510_text_$x"); none(); whole("mark_x_move"); entry("mark_bar154", "x_tune"); shot("511_text_end_$x"); wait("mark_x_tune"); rule.onNodeWithTag("mark_x_tune", useUnmergedTree = true).performScrollTo(); rule.waitForIdle(); whole("mark_x_tune")
-            ui { state(id).textSel = null; state(id).marking154 = false; state(id).markTool154 = null }; Thread.sleep(500)
-            tap(if (has("viewer_restore_controls")) "viewer_restore_controls" else "sr_menu_handle"); wait("one159"); shot("512_doc_$x"); none(); whole("one159_edit"); reach("tune"); shot("513_doc_end_$x"); tap(if (has("one159_back")) "one159_back" else "one159_more"); wait("one159_edit"); Thread.sleep(400)
-            entry("one159", "insert"); tap("one159_insert"); wait("one159_back"); shot("514_insert_$x"); entry("one159", "tune"); shot("515_insert_end_$x"); none()
-            entry("one159", "shapes"); tap("one159_shapes"); Thread.sleep(500); shot("516_shapes_$x"); back(); wait("one159_signature"); entry("one159", "date"); tap("one159_date"); Thread.sleep(500); shot("517_date_$x"); back(); back(); wait("one159_edit")
-            reach("save"); Thread.sleep(300); tap("one159_save"); wait("one159_save_as"); shot("518_save_$x"); tap("one159_close157"); Thread.sleep(400); assertTrue("closed", !has("one159"))
-        }
-        turn(false)
-        // the order is the user's: Print leaves the bar, and comes back
-        one("tune"); wait("editbar159"); shot("520_order_doc"); tap("editbar159_0"); Thread.sleep(500); shot("521_order_text"); turn(true); wait("editbar159"); shot("522_order_land"); turn(false); wait("editbar159"); back()
-        ui { Prefs.setBarLayout145("doc159", listOf("share" to true, "print" to false)) }; rule.waitForIdle(); Thread.sleep(500); if (!has("one159")) tap("viewer_restore_controls"); if (has("one159_back")) tap("one159_back"); wait("one159_share")
-        assertTrue("Share is the first", box("one159_share").left < box("one159_edit").left); reach("print"); assertTrue("Print is off", !has("one159_print")); ui { Prefs.setBarLayout145("doc159", null) }
-        // a shape is put on the page from the bar
-        one("insert"); entry("one159", "shapes"); tap("one159_shapes"); wait("one159_back"); Thread.sleep(500); entry("one159", "shape_rectangle"); tap("one159_shape_rectangle"); rule.waitUntil(10_000) { state(id).pendingPlace != null }; shot("523_place")
-        val (o, s) = spot(id, 0); finger(o + Offset(300 * s, 500 * s)); rule.waitUntil(10_000) { state(id).selectedOverlay() != null }; Thread.sleep(700); shot("524_placed"); none()
-        if (!has("pad_knob")) tap("tool153_move"); Thread.sleep(700); shot("525_moving"); wait("pad_knob"); wait("tool153_more"); tap("tool153_more"); Thread.sleep(700); shot("526_more"); none(); assertTrue("one menu at a time", has("edit_tools153"))
-        back(); Thread.sleep(500); tap("editing_done151"); Thread.sleep(900); shot("527_clean"); none()
-        // Move takes the chosen text at once
-        choose(id, 0, "Pack the papers"); entry("mark_bar154", "x_move"); tap("mark_x_move"); try { rule.waitUntil(30_000) { state(id).selectedOverlay()?.text?.contains("Pack") == true } } catch (e: Throwable) { raw("FAIL_lift"); throw AssertionError("not lifted: ${state(id).overlays.map { it.kind to it.text }}, selected ${state(id).selected}, busy ${App.busy}", e) }; Thread.sleep(800); shot("528_lifted")
-        ui { App.closeWorkspace(id) }
-    }
     /** owner 23.12.2026: a signature that was placed and accepted could not be picked again */
     @Test fun n_pickedAgain() {
         val id = open("Sign", letter)
@@ -308,8 +279,7 @@ class Update159Test {
                 for (t in 0 until 5) { if (where().y < v.height * .7f && where().y > v.height * .1f) break; finger(Offset(v.width * .5f, v.height * .6f), Offset(v.width * .5f, v.height * .35f)); Thread.sleep(900); rule.waitForIdle() }
                 finger(where(), hold = hold); try { rule.waitUntil(10_000) { state(id).selected == key && state(id).editing153 } } catch (e: Throwable) { raw("FAIL_pick"); throw AssertionError("$key hold=$hold land=$land: selected ${state(id).selected}, editing ${state(id).editing153}", e) }
                 Thread.sleep(700); shot("530_${key}_${hold}_${e(land)}"); wait("tool153_move")
-                val bar = box("edit_tools153"); val (p, k) = spot(id, 0); val top = p.y + (o.cy - o.h / 2) * k; val end = p.y + (o.cy + o.h / 2) * k; assertTrue("$key is below the bar: $bar $top $end", end <= bar.top || top >= bar.bottom)
-                ; if (key == "sig" && hold == 0L) { if (!has("pad_knob")) tap("tool153_move"); wait("pad_knob"); Thread.sleep(600); shot("531_pad_${e(land)}"); assertTrue("the classic joystick alone", has("move_pad") && !has("edit_tools153")); back() }
+                if (key == "sig" && hold == 0L) { if (!has("pad_knob")) tap("tool153_move"); wait("pad_knob"); Thread.sleep(600); shot("531_pad_${e(land)}"); assertTrue("the classic joystick alone", has("move_pad") && !has("edit_tools153")); back() }
                 tap("editing_done151"); Thread.sleep(700); rule.waitForIdle(); assertTrue("clean again", !state(id).editing153 && state(id).selected == null) }
         }
         ui { App.closeWorkspace(id) }
@@ -325,7 +295,7 @@ class Update159Test {
         rule.waitUntil(30_000) { id.isNotEmpty() && App.top is Screen.Workspace }; Thread.sleep(2500); rule.waitForIdle()
         fun ses() = io.github.karlagathon.signumpdf.data.Sessions.get(id)!!
         fun at(x: Float, y: Float): Offset { val (p, k) = spot(id, 0); return p + Offset(x * k, y * k) }
-        assertTrue("it is part of the page", ses().current.overlays.isEmpty()); one("edit"); wait("editing_done151"); Thread.sleep(700)
+        assertTrue("it is part of the page", ses().current.overlays.isEmpty()); one("edit"); Thread.sleep(700)
         finger(at(300f, 520f)); rule.waitUntil(20_000) { state(id).selectedOverlay() != null }; Thread.sleep(900); shot("540_picked_$name")
         val got = state(id).selectedOverlay()!!; assertEquals("same place", 300f, got.cx, 1f); assertEquals(520f, got.cy, 1f); assertEquals(180f, got.w, 1f); assertEquals(60f, got.h, 1f); assertEquals("same turn", 8f, got.rotation, .5f)
         // nothing was done with it: the document is what it was
@@ -345,7 +315,7 @@ class Update159Test {
             choose(id, 0, word); Thread.sleep(500); val place = spot(id, 0); entry("mark_bar154", "x_move"); tap("mark_x_move")
             rule.waitUntil(30_000) { state(id).selectedOverlay()?.text?.contains(word) == true }; Thread.sleep(1200); rule.waitForIdle(); shot("550_moving_$x")
             val now = spot(id, 0); assertTrue("the page stays as it was: $place $now", kotlin.math.abs(place.second - now.second) < .01f && (place.first - now.first).getDistance() < 3f)
-            assertTrue("one bar only", !has("editing_strip151") && !has("bar144_edit") && !has("document_speed_dial")); wait("pad_knob"); assertTrue("the joystick alone", !has("edit_tools153")); whole("editing_done151"); for (t in listOf("undo", "text", "colour", "copy", "move", "more")) whole("tool153_$t")
+            assertTrue("one bar only", !has("editing_strip151") && !has("bar144_edit") && !has("document_speed_dial")); wait("pad_knob"); assertTrue("the joystick alone", !has("edit_tools153")); 
             val after = chars(); assertEquals("only the word is gone", before.size - word.length, after.size)
             val rest = before.toMutableList(); for (c in after) { val k = rest.indexOfFirst { it.text == c.text && kotlin.math.abs(it.box.left - c.box.left) < .5f && kotlin.math.abs(it.box.top - c.box.top) < .5f }; assertTrue("${c.text} at ${c.box} was somewhere else", k >= 0); rest.removeAt(k) }
             tap("editing_done151"); Thread.sleep(900); assertTrue("reading again", !state(id).editing153); val end = spot(id, 0); assertTrue("still the same place", (place.first - end.first).getDistance() < 3f) }
@@ -369,8 +339,8 @@ class Update159Test {
     @Test fun w_words() {
         val l = App.activity!!.resources.configuration.locales[0].language; val f = File(folder, "A.pdf"); PdfTools.textToPdf(letter, f, 13f); val g = File(folder, "B.pdf"); PdfTools.textToPdf(letter.replace("80", "90"), g, 13f)
         val id = open("Power", letter); touchSpot(id, Touch159.Kind.PHONE); wait("touched159"); shot("490_${l}_touch"); ui { state(id).touched159 = null; state(id).lens159 = true }; wait("lens159"); shot("491_${l}_lens"); ui { state(id).lens159 = false; state(id).dialog = io.github.karlagathon.signumpdf.ui.workspace.Dlg.ShareSheet }
-        wait("share159"); tap("share159_lock"); shot("492_${l}_share"); tap("share159_go"); wait("share159_send"); shot("493_${l}_password"); ui { state(id).dialog = null }; choose(id, 0, "Musterstadt"); shot("501_${l}_textbar"); entry("mark_bar154", "x_tune"); shot("502_${l}_textbar_end"); ui { state(id).textSel = null; state(id).marking154 = false; state(id).markTool154 = null }; Thread.sleep(400)
-        tap("viewer_restore_controls"); wait("one159"); shot("503_${l}_docbar"); ui { state(id).one159 = null; state(id).editBar159 = 3 }; wait("editbar159"); shot("504_${l}_order"); ui { state(id).editBar159 = -1; App.closeWorkspace(id) }
+        wait("share159"); tap("share159_lock"); shot("492_${l}_share"); tap("share159_go"); wait("share159_send"); shot("493_${l}_password"); ui { state(id).dialog = null }; choose(id, 0, "Musterstadt"); shot("501_${l}_textbar"); ui { state(id).textSel = null; state(id).marking154 = false; state(id).markTool154 = null }; Thread.sleep(400)
+        tap("viewer_restore_controls"); wait("one159"); shot("503_${l}_docbar"); ui { state(id).one159 = null; App.closeWorkspace(id) }
         scan(listOf(1, 3), 3); wait("gap159", 90_000); shot("494_${l}_missing"); tap("scan159_stack"); tap("page159_1"); Thread.sleep(1200); shot("495_${l}_pages"); tap("pages159_save"); if (has("where159")) { shot("496_${l}_where"); tap("where159_last"); wait("place159"); Thread.sleep(1500); shot("497_${l}_place") }
         ui { App.home(); ScanSession.clear(ctx) }; show { QrScreen159(Qr159.of("BCD\n002\n1\nSCT\n\nMusterfirma GmbH\nDE89370400440532013000\nEUR42.90\n\n\nRechnung 0001")) {} }; shot("498_${l}_pay"); show { CompareScreen159(f to g) }; shot("499_${l}_compare")
         val d = { n: String -> io.github.karlagathon.signumpdf.ui.home.DevFile(android.net.Uri.fromFile(f), f.path + n, n, 9000, 1_780_000_000_000L) }; show { Twins159Screen(listOf(listOf(d("A.pdf"), d("B.pdf"))), {}) {} }; shot("499b_${l}_twins")

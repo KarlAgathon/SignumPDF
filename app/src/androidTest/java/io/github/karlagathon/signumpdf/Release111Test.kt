@@ -989,14 +989,14 @@ class Release111Test {
         try {
             rule.waitUntil(10_000) { rule.onAllNodesWithText("SAMPLE-HISTORY", substring = true).fetchSemanticsNodes().isNotEmpty() }
             shot("52_recent_documents")
-            rule.onNodeWithText(ctx.getString(R.string.recents_clear)).performScrollTo().performClick()
-            rule.onNodeWithText("Clear recent documents?").assertExists()
-            shot("53_clear_recent_confirmation")
-            rule.onNodeWithText("Cancel").performClick()
-            assertTrue(rule.onAllNodesWithText("SAMPLE-HISTORY", substring = true).fetchSemanticsNodes().isNotEmpty())
-            rule.onNodeWithText(ctx.getString(R.string.recents_clear)).performScrollTo().performClick()
-            rule.onNode(hasText("Clear all") and hasAnyAncestor(isDialog())).performClick()
-            assertTrue(rule.onAllNodesWithText("SAMPLE-HISTORY", substring = true).fetchSemanticsNodes().isEmpty())
+            // 1.8.0: the broom clears the list at once, Undo brings it back; the file is never touched
+            rule.onNodeWithTag("home_clear180").performScrollTo().performClick()
+            rule.waitUntil(10_000) { rule.onAllNodesWithText("SAMPLE-HISTORY", substring = true).fetchSemanticsNodes().isEmpty() }
+            shot("53_clear_recent_undo")
+            rule.onNodeWithText(ctx.getString(R.string.undo)).performClick()
+            rule.waitUntil(10_000) { rule.onAllNodesWithText("SAMPLE-HISTORY", substring = true).fetchSemanticsNodes().isNotEmpty() }
+            rule.onNodeWithTag("home_clear180").performScrollTo().performClick()
+            rule.waitUntil(10_000) { rule.onAllNodesWithText("SAMPLE-HISTORY", substring = true).fetchSemanticsNodes().isEmpty() }
             assertTrue(historyFile.isFile)
             ui { App.home(); App.go(Screen.Settings) }
             rule.onNodeWithTag("settings_section_${R.string.about}").performScrollTo()

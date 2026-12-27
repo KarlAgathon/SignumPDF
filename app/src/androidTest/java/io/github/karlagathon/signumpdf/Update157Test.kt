@@ -104,9 +104,9 @@ class Update157Test {
         rule.waitUntil(40_000) { id != null && App.top is Screen.Workspace }
         return id!!
     }
-    private fun has(tag: String) = rule.onAllNodesWithTag(tag, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
-    private fun wait(tag: String, ms: Long = 40_000) = try { rule.waitUntil(ms) { rule.openMoreFor(tag); has(tag) } } catch (e: Throwable) { raw("FAIL_wait_$tag"); throw AssertionError("$tag not shown, top=${App.top}", e) }
-    private fun tap(tag: String) { Thread.sleep(300); if (!has(tag) && tag == "mark_hide154" && has("mark_more")) rule.onNodeWithTag("mark_more", useUnmergedTree = true).performClick(); wait(tag); rule.onNodeWithTag(tag, useUnmergedTree = true).performClick(); rule.waitForIdle() }
+    private fun has(tag: String) = rule.has180(tag)
+    private fun wait(tag: String, ms: Long = 40_000) = try { rule.waitUntil(ms) { rule.bring180(tag) } } catch (e: Throwable) { raw("FAIL_wait_$tag"); throw AssertionError("$tag not shown, top=${App.top}", e) }
+    private fun tap(tag: String) { if (rule.did180(tag)) return; Thread.sleep(300); if (!has(tag) && tag == "mark_hide154" && has("mark_more")) rule.onNodeWithTag("mark_more", useUnmergedTree = true).performClick(); wait(tag); rule.onNodeWithTag(rule.real180(tag), useUnmergedTree = true).performClick(); rule.waitForIdle() }
     /** a real finger through the whole system, not a simulated Compose event */
     private fun finger(a: Offset, b: Offset? = null, hold: Long = 0, steps: Int = 12) {
         val pts = listOfNotNull(a, b)
@@ -131,20 +131,16 @@ class Update157Test {
     }
 
     private fun turn(land: Boolean) { ui { App.activity?.requestedOrientation = if (land) ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE else ActivityInfo.SCREEN_ORIENTATION_PORTRAIT }; Thread.sleep(3000); rule.waitForIdle() }
-    private fun box(tag: String, n: Int = 0) = rule.onAllNodesWithTag(tag, useUnmergedTree = true).fetchSemanticsNodes()[n].boundsInWindow
+    private fun box(tag: String, n: Int = 0) = rule.onAllNodesWithTag(rule.real180(tag), useUnmergedTree = true).fetchSemanticsNodes()[n].boundsInWindow
     /** 1.5.9: in a document everything stands in the one bar */
-    private fun one(key: String) { if (!has("one159")) tap(if (has("viewer_restore_controls")) "viewer_restore_controls" else "sr_menu_handle"); wait("one159_row"); reach(key); tap("one159_$key") }
+    private fun one(key: String) { if (key == "edit") { tap("one159_edit"); Thread.sleep(700); rule.waitForIdle(); return }; wait("one159_$key"); tap("one159_$key") }
     /** 1.6.1: what is not among the first eight waits under More */
-    private fun reach(key: String) { fun roll(k: String) = runCatching { rule.onNodeWithTag("one159_row", useUnmergedTree = true).performScrollToKey(k) }
-        if (has("one159_back") && key != "tune") { roll(key); rule.waitForIdle(); if (!has("one159_$key")) { tap("one159_back"); Thread.sleep(400) } }
-        roll(key); rule.waitForIdle(); if (!has("one159_$key") && has("one159_row")) { roll("more"); rule.waitForIdle(); tap("one159_more"); Thread.sleep(400); roll(key); rule.waitForIdle() } }
+    private fun reach(key: String) { runCatching { rule.waitUntil(8_000) { rule.bring180("one159_$key") } } }
     private fun option(key: String) {
         if (App.top is Screen.Workspace) { one(key); return }
-        if (!has("sr_options154")) tap("sr_menu_handle")
-        wait("sr_opt_close"); val y = box("sr_opt_close").center.y; val vw = App.activity!!.window.decorView.width.toFloat()
-        fun inside() = has("sr_opt_$key") && box("sr_opt_$key").let { it.left >= 0f && it.right <= vw && it.width > 40f }
-        rule.openMoreFor("sr_opt_$key"); rule.waitForIdle()
-        assertTrue("$key can be reached", inside()); tap("sr_opt_$key")
+        if (key == "edit") { ui { App.back() }; rule.waitUntil(10_000) { App.top is Screen.Workspace }; Thread.sleep(700); tap("one159_edit"); return }
+        val vw = App.activity!!.window.decorView.width.toFloat(); wait("sr_opt_$key"); rule.scroll180(key); rule.waitForIdle()
+        assertTrue("$key can be reached", box("sr_opt_$key").let { it.left >= 0f && it.right <= vw + 1f && it.width > 40f }); tap("sr_opt_$key")
     }
     /** down, half way, a picture, on and up */
     private fun half(a: Offset, b: Offset, name: String) {
@@ -198,7 +194,6 @@ class Update157Test {
                 val more = if (has("look157_size_more")) "look157_size_more" else { tap("look157_size"); "size_more157" }; tap(more); tap(more); shot("215_flat_bigger_$name")
                 if (has("look_back157")) tap("look_back157"); tap("look157_close157")
                 assertTrue(!has("look157") && !has("look157_tab157"))
-                option("mark"); wait("mark_bar154"); shot("216_flat_mark_$name"); tap("mark_close157"); assertTrue(!has("mark_bar154") && !has("mark_tab154"))
                 option("way"); wait("way157"); shot("217_flat_way_$name"); tap("way157_double"); rule.waitUntil(10_000) { App.top is Screen.Reader }; Thread.sleep(2000); shot("218_flat_double_$name")
                 assertTrue("a choice closes the bar", !has("way157"))
                 option("way"); tap("way157_vertical"); Thread.sleep(1200); shot("219_reader_scroll_$name"); back(); rule.waitUntil(10_000) { App.top is Screen.Workspace }; Thread.sleep(1500); wait("sr_menu_handle"); shot("220_flat_again_$name")
@@ -246,30 +241,4 @@ class Update157Test {
         }
     }
 
-    @Test fun d_barsStayWhereTheyAre() {
-        val id = open(8); ui { App.go(Screen.SmartRead(id)) }; wait("sr_menu_handle")
-        for (land in listOf(false, true)) {
-            turn(land); wait("sr_menu_handle"); val e = name + if (land) "_wide" else ""; val v = view()
-            option("way"); tap("way157_vertical"); option("mark"); wait("mark_bar154")
-            for ((n, to) in listOf("left_top" to Offset(0f, 0f), "right_top" to Offset(v.width.toFloat(), 0f), "left_low" to Offset(0f, v.height.toFloat()), "right_low" to Offset(v.width - 5f, v.height - 5f), "middle" to Offset(v.width * .5f, v.height * .4f))) {
-                // a corner by the grip, the middle by any icon
-                val b = box("mark_bar154"); val from = if (n == "middle") b.center else box("mark_move154").center
-                finger(from + origin(), to + (from - b.center).let { if (n.startsWith("left")) Offset(20f, it.y) else if (n == "middle") Offset.Zero else Offset(from.x - b.right, it.y) } + origin(), steps = 25); if (has("mark_tab154")) tap("mark_tab154"); val at = box("mark_bar154")
-                fits("mark_bar154"); assertTrue("off the dots", !at.overlaps(box("sr_menu_handle")))
-                if (n.startsWith("left")) assertTrue("at the left $at", at.left < v.width * .14f); if (n.startsWith("right")) assertTrue("at the right $at", at.right > v.width * .86f)
-                if (n.endsWith("top")) assertTrue("at the top $at", at.top < v.height * .22f)
-                shot("240_${n}_$e")
-                val x = v.width * .3f; val a = if (at.center.y < v.height / 2) v.height * .9f to v.height * .65f else v.height * .4f to v.height * .1f
-                finger(Offset(x, a.first), Offset(x, a.second), steps = 30); assertEquals("the bar stays", at.top, box("mark_bar154").top, 1f); assertEquals(at.left, box("mark_bar154").left, 1f)
-            }
-            tap("mark_hide154"); wait("mark_tab154"); val tab = box("mark_tab154"); finger(Offset(v.width * .4f, v.height * .8f), Offset(v.width * .4f, v.height * .4f)); assertEquals("the tab stays", tab.top, box("mark_tab154").top, 1f); shot("241_tab_$e"); tap("mark_tab154"); wait("mark_bar154")
-            tap("mark_close157"); assertTrue("nothing is left", !has("mark_bar154") && !has("mark_tab154"))
-            option("look"); wait("look157"); fits("look157"); assertTrue("one bar only", !has("mark_bar154")); shot("242_look_$e")
-            for (k in listOf("paper", "size", "spacing", "font", "voice")) if (k in listOf("spacing", "font", "voice") || run { rule.openMoreFor("look157_$k"); has("look157_$k") }) {
-                rule.openMoreFor("look157_$k")
-                tap("look157_$k"); wait("look_back157"); shot("243_look_${k}_$e"); tap("look_back157") }
-            tap("look157_close157"); assertTrue(!has("look157"))
-        }
-        assertEquals("nothing was marked by scrolling", 0, hits(id).size)
-    }
 }

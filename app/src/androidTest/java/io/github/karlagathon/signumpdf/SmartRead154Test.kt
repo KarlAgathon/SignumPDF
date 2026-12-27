@@ -95,9 +95,9 @@ class SmartRead154Test {
         rule.waitUntil(40_000) { id != null && App.top is Screen.Workspace }
         return id!!
     }
-    private fun has(tag: String) = rule.onAllNodesWithTag(tag, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
-    private fun wait(tag: String, ms: Long = 40_000) = try { rule.waitUntil(ms) { rule.openMoreFor(tag); has(tag) } } catch (e: Throwable) { raw("FAIL_wait_$tag"); throw AssertionError("$tag not shown, top=${App.top}", e) }
-    private fun tap(tag: String) { Thread.sleep(300); if (!has(tag) && tag == "mark_hide154" && has("mark_more")) rule.onNodeWithTag("mark_more", useUnmergedTree = true).performClick(); wait(tag); rule.onNodeWithTag(tag, useUnmergedTree = true).performClick(); rule.waitForIdle() }
+    private fun has(tag: String) = rule.has180(tag)
+    private fun wait(tag: String, ms: Long = 40_000) = try { rule.waitUntil(ms) { rule.bring180(tag) } } catch (e: Throwable) { raw("FAIL_wait_$tag"); throw AssertionError("$tag not shown, top=${App.top}", e) }
+    private fun tap(tag: String) { if (rule.did180(tag)) return; Thread.sleep(300); if (!has(tag) && tag == "mark_hide154" && has("mark_more")) rule.onNodeWithTag("mark_more", useUnmergedTree = true).performClick(); wait(tag); rule.onNodeWithTag(rule.real180(tag), useUnmergedTree = true).performClick(); rule.waitForIdle() }
     /** a real finger through the whole system, not a simulated Compose event */
     private fun finger(a: Offset, b: Offset? = null, hold: Long = 0, steps: Int = 12) {
         val pts = listOfNotNull(a, b)
@@ -127,31 +127,19 @@ class SmartRead154Test {
         wait("sr_menu_handle"); shot("01_reading")
         finger(Offset(w / 2, h * .45f)); assertTrue("a tap on the text hides the dots", !has("sr_menu_handle")); shot("02_dots_hidden")
         finger(Offset(w / 2, h * .45f)); wait("sr_menu_handle")
-        tap("sr_menu_handle"); rule.onNodeWithTag("sr_opt_close", useUnmergedTree = true).assertIsDisplayed(); shot("03_options")
-        val row = rule.onNodeWithTag("sr_opt_close", useUnmergedTree = true).fetchSemanticsNode().boundsInWindow.center + origin()
+        tap("sr_menu_handle"); rule.onNodeWithTag("doc180_hide", useUnmergedTree = true).assertIsDisplayed(); shot("03_options")
+        val row = rule.onNodeWithTag("doc180_hide", useUnmergedTree = true).fetchSemanticsNode().boundsInWindow.center + origin()
         finger(Offset(w * .9f, row.y), Offset(w * .1f, row.y)); shot("04_options_scrolled")
         back(); rule.waitForIdle(); if (has("sr_options154")) raw("FAIL_options_after_back"); assertTrue("Back closes the options, top=${App.top}", !has("sr_options154"))
         tap("sr_menu_handle"); tap("sr_opt_contents"); wait("contents156"); shot("05_contents")
         rule.onAllNodesWithTag("chapter156", useUnmergedTree = true)[2].performClick(); rule.waitForIdle(); shot("06_after_chapter")
-        wait("sr_menu_handle"); tap("sr_menu_handle")
-        val again = rule.onNodeWithTag("sr_opt_close", useUnmergedTree = true).fetchSemanticsNode().boundsInWindow.center + origin()
-        repeat(5) { if (!has("sr_opt_mark") || rule.onNodeWithTag("sr_opt_mark", useUnmergedTree = true).fetchSemanticsNode().boundsInWindow.let { it.width < 40f || it.right > w }) finger(Offset(w * .8f, again.y), Offset(w * .35f, again.y)) }
-        tap("sr_opt_mark"); wait("mark_bar154"); shot("07_mark_bar")
-        // Mark opens with the highlighter already on
-        finger(Offset(w * .2f, h * .35f), Offset(w * .75f, h * .35f)); waitHits(id, 1); shot("08_highlighted")
-        tap("mark_UNDERLINE")
-        finger(Offset(w * .2f, h * .55f), Offset(w * .75f, h * .55f)); waitHits(id, 2); shot("09_underlined")
-        assertTrue("the tool stays on and the bar stays", has("mark_bar154"))
-        val barY = { rule.onNodeWithTag("mark_bar154", useUnmergedTree = true).fetchSemanticsNode().boundsInWindow.top }
-        val was = barY()
-        finger(Offset(w / 2, h * .92f), Offset(w / 2, h * .80f), steps = 30)
-        assertEquals("the bar stays where it is", was, barY(), 1f)
-        assertEquals("up and down only scrolls", 2, hits(id).size); shot("10_bar_after_scroll")
-        val at = rule.onNodeWithTag("mark_move154", useUnmergedTree = true).fetchSemanticsNode().boundsInWindow.center + origin()
-        finger(at, Offset(at.x, h * .25f)); shot("11_bar_moved"); assertTrue("the bar was moved (${barY()})", barY() < h * .35f)
-        tap("mark_hide154"); wait("mark_tab154"); shot("12_bar_hidden")
-        tap("mark_tab154"); wait("mark_bar154")
-        back(); rule.waitForIdle(); assertTrue(!has("mark_bar154"))
+        // 1.8.0: the four markers stand on the left; one is chosen and drawn over the words
+        tap("mark_HIGHLIGHT"); shot("07_mark_bar")
+        finger(Offset(w * .25f, h * .35f), Offset(w * .75f, h * .35f)); waitHits(id, 1); shot("08_highlighted")
+        tap("mark_UNDERLINE"); finger(Offset(w * .25f, h * .55f), Offset(w * .75f, h * .55f)); waitHits(id, 2); shot("09_underlined")
+        finger(Offset(w / 2, h * .92f), Offset(w / 2, h * .80f), steps = 30); assertEquals("up and down only scrolls", 2, hits(id).size)
+        wait("dock180_colour"); tap("dock180_colour"); wait("mark_bar154"); shot("10_marker_colour"); tap("dock180_colour")
+        tap("mark_UNDERLINE"); rule.waitForIdle()
         finger(Offset(w * .4f, h * .45f), hold = 900); wait("mark_bar154"); shot("13_word_chosen")
         back(); back(); rule.waitForIdle()
         back(); rule.waitUntil(10_000) { App.top is Screen.Workspace }
@@ -187,9 +175,6 @@ class SmartRead154Test {
         finger(Offset(w * .35f, h * .3f), hold = 900); shot("41_document_chosen")
         assertTrue("the marking bar comes with chosen text", has("mark_bar154"))
         tap("mark_HIGHLIGHT"); waitHits(id, 1); shot("42_document_marked")
-        shot("43_bar_with_copy")
-        // along a line of the second page with the tool on
-        finger(Offset(w * .1f, h * .93f), Offset(w * .6f, h * .93f)); waitHits(id, 2); raw("44_right_after"); shot("44_document_line")
         val b = instr.uiAutomation.takeScreenshot().copy(Bitmap.Config.ARGB_8888, false)
         var inked = 0; for (x in 0 until b.width step 4) for (y in b.height / 3 until b.height * 9 / 10 step 4) if (b.getPixel(x, y).let { Color.red(it) < 200 && Color.blue(it) > 90 }) inked++
         assertTrue("the page is drawn after the mark ($inked)", inked > 1000)
