@@ -155,7 +155,7 @@ internal fun BoxScope.QuickMarks180(at: Rect?, who: Any?, onCopy: () -> Unit, di
                 @Composable fun one(icon: ImageVector, label: Int, tag: String, run: () -> Unit) { val name = stringResource(label)
                     Column(Modifier.width(cell).heightIn(min = 56.dp).clip(RoundedCornerShape(12.dp)).clickable(role = Role.Button, onClickLabel = name, onClick = run).testTag(tag).padding(top = 3.dp, bottom = 7.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
                         Icon(icon, null, tint = Champagne.Soft, modifier = Modifier.size(24.dp)); AdaptiveLabel(name, Color.White, Modifier.padding(horizontal = 2.dp, vertical = 2.dp), maxSp = 12f, minSp = 8f, lines = 1) } }
-                MarkTool154.entries.forEach { t -> one(t.icon, t.label, "marks180_${t.name}") { onTool(t) } }
+                MarkTool154.entries.forEach { t -> one(t.icon, t.label, "marks180_${t.name}") { io.github.karlagathon.signumpdf.diagnostics.Diagnostics.mark("MARK_${t.name}"); onTool(t) } }
                 one(Icons.Outlined.ContentCopy, R.string.sel_copy_short, "marks180_copy", onCopy)
                 if (more != null) one(Icons.Outlined.MoreHoriz, R.string.more, "marks180_more", more)
             }

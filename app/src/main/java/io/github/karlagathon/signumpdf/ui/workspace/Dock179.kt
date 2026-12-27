@@ -105,6 +105,7 @@ internal fun BoxScope.LeftDock179(st: WsState, actions: DocActions, show: Boolea
     val gone = stringResource(R.string.m180_deleted); val undo = stringResource(R.string.undo)
     fun deleted() = App.toastAction(gone, undo) { App.scope.launch { st.selected = null; st.s.undo() } }
     fun pick(key: String) {
+        io.github.karlagathon.signumpdf.diagnostics.Diagnostics.mark("ICON_" + key.uppercase())   // 1.8.0: which icon was touched, never what is on the page
         st.choice144 = null; st.ctxMenu144 = false
         when (key) {
             "plus" -> if (st.one159 != null && Where180.sheet(st.one159!!) == "insert180") st.one159 = null else {

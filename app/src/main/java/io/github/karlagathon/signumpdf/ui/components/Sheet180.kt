@@ -180,6 +180,8 @@ fun BoxScope.Sheet180(id: String, bar: BarSpot157, title: String, icon: ImageVec
         val w = if (phone) wide - 16.dp else minOf(wide - beside - 8.dp, if (lying) 640.dp else 560.dp)
         val wPx = with(density) { w.roundToPx() }; val x0 = with(density) { beside.roundToPx() }; val roomX = (areaW - x0 - wPx - with(density) { 8.dp.roundToPx() }).coerceAtLeast(0)
         val room = areaH - keys
+        // 1.8.0: which menu came and went (its name only)
+        DisposableEffect(id) { io.github.karlagathon.signumpdf.diagnostics.Diagnostics.mark("MENU_OPEN_$id"); onDispose { io.github.karlagathon.signumpdf.diagnostics.Diagnostics.mark("MENU_CLOSE_$id") } }
         var hand by remember(id, lying) { mutableStateOf(Prefs.sheet180(id, lying)) }
         var drag by remember { mutableStateOf<IntOffset?>(null) }; var began by remember { mutableStateOf<IntOffset?>(null) }
         // the side is chosen again only when the finger is up
@@ -329,8 +331,9 @@ fun Cell180(e: BarItem157, tag: String, modifier: Modifier) {
     val tint = if (e.key in Menu165.RED) Menu165.Red else Champagne.Soft
     val says = Menu165.explain(e.key)?.let { stringResource(it) } ?: e.label
     val lit = e.on && !e.calm
+    val run = { io.github.karlagathon.signumpdf.diagnostics.Diagnostics.mark("DO_$tag"); e.run() }
     Box(modifier.height(60.dp).clip(shape).background(if (lit) Champagne.Chosen else Tile180).then(if (lit) Modifier.border(1.5.dp, Color(0xFFA88F5B), shape) else Modifier)
-        .combinedClickable(enabled = !e.dim, role = Role.Button, onLongClick = e.long ?: { io.github.karlagathon.signumpdf.ui.App.toast(says) }, onClick = e.run)
+        .combinedClickable(enabled = !e.dim, role = Role.Button, onLongClick = e.long ?: { io.github.karlagathon.signumpdf.ui.App.toast(says) }, onClick = run)
         .semantics(mergeDescendants = true) { selected = e.on }.testTag(tag).then(if (e.dim) Modifier.alpha(.38f) else Modifier)) {
         Column(Modifier.fillMaxSize().padding(horizontal = 2.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
             Box(Modifier.height(27.dp), contentAlignment = Alignment.Center) {

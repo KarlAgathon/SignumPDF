@@ -1049,7 +1049,7 @@ class DocActions(val st: WsState, val ctx: Context) {
         App.launchBusy(App.str(R.string.applying), if (d.caseOnly) Diagnostics.Operation.TEXT_CASE else Diagnostics.Operation.PDF_EDIT) {
             var res: io.github.karlagathon.signumpdf.pdf.EditResult? = null
             // 1.8.0: what can not be deleted is said in one sentence, with the way that always works
-            suspend fun careful(work: suspend () -> Unit): Boolean = if (!erase) { work(); true } else try { work(); true } catch (e: io.github.karlagathon.signumpdf.pdf.UnsupportedEditException) { App.toast(App.str(R.string.m180_no_delete)); false }
+            suspend fun careful(work: suspend () -> Unit): Boolean = if (!erase) { work(); true } else try { work(); true } catch (e: io.github.karlagathon.signumpdf.pdf.UnsupportedEditException) { io.github.karlagathon.signumpdf.diagnostics.Diagnostics.mark("DELETE_NOT_POSSIBLE"); App.toast(App.str(R.string.m180_no_delete)); false }
             val went = careful { s.commitNative { src, out ->
                 if (d.revision != null && src != d.revision) {
                     throw io.github.karlagathon.signumpdf.pdf.UnsupportedEditException("text changed")
