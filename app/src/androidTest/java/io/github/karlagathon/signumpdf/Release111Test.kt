@@ -431,7 +431,7 @@ class Release111Test {
         rule.onNodeWithTag("document_speed_dial").assertDoesNotExist()
         shot("41c_viewer_fullscreen")
         rule.onNodeWithTag("viewer_restore_controls").performClick()
-        rule.waitForIdle(); rule.onNodeWithTag("one159").assertExists()   // 1.5.9: the dots open the one bar over the page, no other bar comes with it
+        rule.waitForIdle(); rule.onNodeWithTag("doc180").assertExists()   // 1.8.0: the dots open the menu of the whole document, no other bar comes with it
         rule.onNodeWithTag("document_speed_dial").assertDoesNotExist()
         ui { Sessions.close(id); App.home() }
     }
@@ -992,7 +992,6 @@ class Release111Test {
             // 1.8.0: the broom clears the list at once, Undo brings it back; the file is never touched
             rule.onNodeWithTag("home_clear180").performScrollTo().performClick()
             rule.waitUntil(10_000) { rule.onAllNodesWithText("SAMPLE-HISTORY", substring = true).fetchSemanticsNodes().isEmpty() }
-            shot("53_clear_recent_undo")
             rule.onNodeWithText(ctx.getString(R.string.undo)).performClick()
             rule.waitUntil(10_000) { rule.onAllNodesWithText("SAMPLE-HISTORY", substring = true).fetchSemanticsNodes().isNotEmpty() }
             rule.onNodeWithTag("home_clear180").performScrollTo().performClick()
