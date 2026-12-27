@@ -249,7 +249,9 @@ class Update159Test {
             turn(land); Thread.sleep(2000); val v = App.activity!!.window.decorView
             repeat(4) { finger(Offset(v.width * .5f, v.height * .8f), Offset(v.width * .5f, v.height * .25f)) }; Thread.sleep(1500); rule.waitForIdle()
             val page = rule.runOnUiThread { state(id).pagePlacement.entries.filter { (_, o) -> o.first.y < v.height * .4f }.maxOf { it.key } }
-            val word = PdfEngine.scanPage(io.github.karlagathon.signumpdf.data.Sessions.get(id)!!.current.rev, page).chars.joinToString("") { it.text }.let { a -> Regex("line ?[0-9]+").find(a)!!.value }
+            // words that are on the screen: the marks go away with words that were rolled out of it
+            val chars = PdfEngine.scanPage(io.github.karlagathon.signumpdf.data.Sessions.get(id)!!.current.rev, page).chars; val (o0, k0) = spot(id, page)
+            val word = chars.joinToString("") { it.text }.let { a -> Regex("line ?[0-9]+").findAll(a).first { m -> chars.getOrNull(m.range.first)?.box?.let { b -> o0.y + b.top * k0 > v.height * .25f && o0.y + b.bottom * k0 < v.height * .7f } == true }.value }
             choose(id, page, word); val before = spot(id, page); shot("505_before_${e(land)}")
             val rev = io.github.karlagathon.signumpdf.data.Sessions.get(id)!!.current.rev
             entry("mark_bar154", "STRIKE"); tap("mark_STRIKE"); val worst = floatArrayOf(0f); val end = android.os.SystemClock.uptimeMillis() + 6000

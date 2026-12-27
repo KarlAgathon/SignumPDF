@@ -361,6 +361,10 @@ object Prefs {
         get() = io.github.karlagathon.signumpdf.scan.Speed178.of(sp.getString("scan_speed178", null))
         set(v) { sp.edit().putString("scan_speed178", v.name).apply() }
     /** 1.7.8: the window about SD2 was shown once */
+    /** 1.8.0: the payment pages for a coffee, as the update list of Signum names them */
+    var support180: String
+        get() = sp.getString("support180", "") ?: ""
+        set(v) { sp.edit().putString("support180", v).apply() }
     /** 1.7.9: when he last went on to PayPal; the cup is quiet for 30 days then */
     var cupWent179: Long
         get() = sp.getLong("cup_went179", 0L)

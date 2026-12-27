@@ -8,4 +8,12 @@
     <string name="cup179_nothing">A donation unlocks nothing extra</string>
     <string name="cup179_go">Continue to PayPal</string>
     <string name="cup179_free">Entirely voluntary</string>
+    <string name="cup180_card">or any card</string>
+    <string name="cup180_iphone">paid on the iPhone</string>
+    <string name="cup180_paypal">with a PayPal account</string>
+    <string name="cup180_apple">Apple Pay works only on Apple devices. Scan this code with the iPhone camera and pay there.</string>
+    <string name="cup180_send">Send the link to the iPhone</string>
+    <string name="cup180_soon">Coming soon</string>
+    <string name="cup180_thanks">Thank you!</string>
+    <string name="cup180_thanks_text">Your support means a lot to me.</string>
 </resources>

@@ -8,4 +8,12 @@
     <string name="cup179_nothing">Un don ne débloque rien de plus</string>
     <string name="cup179_go">Continuer vers PayPal</string>
     <string name="cup179_free">Entièrement volontaire</string>
+    <string name="cup180_card">ou toute autre carte</string>
+    <string name="cup180_iphone">paiement sur l’iPhone</string>
+    <string name="cup180_paypal">avec un compte PayPal</string>
+    <string name="cup180_apple">Apple Pay ne fonctionne que sur les appareils Apple. Scannez ce code avec l’appareil photo de l’iPhone et payez là-bas.</string>
+    <string name="cup180_send">Envoyer le lien à l’iPhone</string>
+    <string name="cup180_soon">Bientôt</string>
+    <string name="cup180_thanks">Merci !</string>
+    <string name="cup180_thanks_text">Votre soutien compte beaucoup pour moi.</string>
 </resources>

@@ -8,4 +8,12 @@
     <string name="cup179_nothing">Пожертвование не открывает ничего дополнительно</string>
     <string name="cup179_go">Перейти в PayPal</string>
     <string name="cup179_free">Полностью добровольно</string>
+    <string name="cup180_card">или любая карта</string>
+    <string name="cup180_iphone">оплата на iPhone</string>
+    <string name="cup180_paypal">со счёта PayPal</string>
+    <string name="cup180_apple">Apple Pay работает только на устройствах Apple. Отсканируйте этот код камерой iPhone и оплатите там.</string>
+    <string name="cup180_send">Отправить ссылку на iPhone</string>
+    <string name="cup180_soon">Скоро</string>
+    <string name="cup180_thanks">Спасибо!</string>
+    <string name="cup180_thanks_text">Ваша поддержка много для меня значит.</string>
 </resources>

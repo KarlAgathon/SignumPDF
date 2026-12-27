@@ -54,6 +54,7 @@ fun Nodes180.has180(tag: String) = there(real180(tag))
 fun Nodes180.scroll180(key: String) {
     val rows = onAllNodes(SemanticsMatcher("rows of a menu") { n -> (n.config.getOrNull(SemanticsProperties.TestTag) ?: "").contains("180_row_") && n.config.contains(SemanticsActions.ScrollToIndex) }, useUnmergedTree = true)
     for (i in rows.fetchSemanticsNodes().indices) runCatching { rows[i].performScrollToKey(key) }
+    for (t in listOf("one159_$key", "sr_opt_$key", "tool153_$key")) if (there(t)) runCatching { bring(t) }
 }
 
 /** one step towards [tag]; true when it is there */
@@ -87,6 +88,6 @@ fun Nodes180.did180(tag: String): Boolean {
         "editing_done151" -> { if (there(tag)) return false; val st = state180() ?: return false; main180 { st.does159?.leave?.invoke() }; return true }
         "one159_tune" -> return false
     }
-    bring180(tag); runCatching { onNodeWithTag(real180(tag), useUnmergedTree = true).performScrollTo() }
+    bring180(tag); runCatching { onNodeWithTag(real180(tag), useUnmergedTree = true).performScrollTo() }; runCatching { bring(real180(tag)) }
     return false
 }

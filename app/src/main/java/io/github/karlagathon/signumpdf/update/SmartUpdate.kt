@@ -258,6 +258,7 @@ object SmartUpdate {
             throw cancel
         }
         return result.fold({ json ->
+            io.github.karlagathon.signumpdf.ui.home.Support180.keep(json)
             when (val v = UpdateRules.evaluate(json, UpdateRules.installedCode(ctx), Build.VERSION.SDK_INT)) {
                 is UpdateVerdict.Available -> {
                     lastSuccess = System.currentTimeMillis()

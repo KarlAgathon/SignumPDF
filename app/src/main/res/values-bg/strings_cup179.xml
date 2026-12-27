@@ -8,4 +8,12 @@
     <string name="cup179_nothing">Дарението не отключва нищо допълнително</string>
     <string name="cup179_go">Продължи към PayPal</string>
     <string name="cup179_free">Напълно доброволно</string>
+    <string name="cup180_card">или всяка карта</string>
+    <string name="cup180_iphone">плащане на iPhone</string>
+    <string name="cup180_paypal">с PayPal профил</string>
+    <string name="cup180_apple">Apple Pay работи само на устройства на Apple. Сканирайте този код с камерата на iPhone и платете там.</string>
+    <string name="cup180_send">Изпрати връзката на iPhone</string>
+    <string name="cup180_soon">Очаквайте скоро</string>
+    <string name="cup180_thanks">Благодаря!</string>
+    <string name="cup180_thanks_text">Подкрепата ви означава много за мен.</string>
 </resources>

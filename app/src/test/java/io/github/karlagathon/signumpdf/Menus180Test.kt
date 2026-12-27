@@ -97,4 +97,13 @@ class Menus180Test {
         assertEquals(Why180.INTERNET, UpdateLog180.whyLoad("SocketTimeoutException", null, false, true)); assertEquals(Why180.INTERNET, UpdateLog180.whyLoad("IOException", null, false, false)); assertEquals(Why180.FILE, UpdateLog180.whyLoad("SecurityException", "x", true, true))
         assertEquals(Why180.CANCELLED, UpdateLog180.whyInstall(3)); assertEquals(Why180.CONFLICT, UpdateLog180.whyInstall(5)); assertEquals(Why180.OTHER, UpdateLog180.whyInstall(1))
     }
+
+    @Test fun onlyRealPaymentPagesAreTaken() {
+        val s = io.github.karlagathon.signumpdf.ui.home.Support180
+        fun j(a: String, b: String, c: String) = "{\"support\":{\"3\":\"$a\",\"5\":\"$b\",\"10\":\"$c\"}}"
+        val ok = "https://buy.stripe.com/abcDEF123"; assertEquals(mapOf(3 to ok, 5 to ok, 10 to ok), s.read(j(ok, ok, ok)))
+        for (bad in listOf("", "http://buy.stripe.com/abcDEF123", "https://buy.stripe.com.evil.org/abcDEF", "https://example.org/abcDEF123", "https://buy.stripe.com/abc?x=https://a.b")) assertTrue(bad, s.read(j(ok, bad, ok)).isEmpty())
+        assertTrue(s.read("").isEmpty()); assertTrue(s.read("{}").isEmpty())
+        val q = s.squares(ok); assertTrue(q.size >= 21 && q.all { it.size == q.size } && q[0][0] && q[0][6] && !q[1][1])
+    }
 }

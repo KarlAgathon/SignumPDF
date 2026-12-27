@@ -8,4 +8,12 @@
     <string name="cup179_nothing">Eine Spende schaltet nichts zusätzlich frei</string>
     <string name="cup179_go">Weiter zu PayPal</string>
     <string name="cup179_free">Völlig freiwillig</string>
+    <string name="cup180_card">oder jede Karte</string>
+    <string name="cup180_iphone">Bezahlung am iPhone</string>
+    <string name="cup180_paypal">mit PayPal-Konto</string>
+    <string name="cup180_apple">Apple Pay geht nur auf Apple-Geräten. Scanne diesen Code mit der iPhone-Kamera und bezahle dort.</string>
+    <string name="cup180_send">Link an das iPhone senden</string>
+    <string name="cup180_soon">Demnächst</string>
+    <string name="cup180_thanks">Danke!</string>
+    <string name="cup180_thanks_text">Deine Unterstützung bedeutet mir viel.</string>
 </resources>

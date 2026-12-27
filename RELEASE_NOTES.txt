@@ -14,6 +14,7 @@ SIGNUM PDF 1.8.0 • build 175
 - [CHANGED] The menu beside chosen words can be moved anywhere and put away.
 - [CHANGED] Settings: Saving and Edit are two pages, each with only what belongs to it.
 - [FIXED] Text that is moved keeps its real colour, also on a coloured picture.
+- [NEW] The coffee cup shows the ways to pay with their own pictures.
 - [FASTER] Fewer touches: keyboard with its own icon, menus close themselves after a choice.
 
 SIGNUM PDF 1.7.9 • build 174

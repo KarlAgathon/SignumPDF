@@ -8,4 +8,12 @@
     <string name="cup179_nothing">التبرع لا يفتح أي ميزة إضافية</string>
     <string name="cup179_go">المتابعة إلى PayPal</string>
     <string name="cup179_free">طوعي تمامًا</string>
+    <string name="cup180_card">أو أي بطاقة</string>
+    <string name="cup180_iphone">الدفع على iPhone</string>
+    <string name="cup180_paypal">بحساب PayPal</string>
+    <string name="cup180_apple">يعمل Apple Pay على أجهزة Apple فقط. امسح هذا الرمز بكاميرا iPhone وادفع هناك.</string>
+    <string name="cup180_send">إرسال الرابط إلى iPhone</string>
+    <string name="cup180_soon">قريبًا</string>
+    <string name="cup180_thanks">شكرًا لك!</string>
+    <string name="cup180_thanks_text">دعمك يعني لي الكثير.</string>
 </resources>

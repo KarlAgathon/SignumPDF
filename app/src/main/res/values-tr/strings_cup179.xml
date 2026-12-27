@@ -8,4 +8,12 @@
     <string name="cup179_nothing">Bağış ek bir özellik açmaz</string>
     <string name="cup179_go">PayPal’a devam et</string>
     <string name="cup179_free">Tamamen gönüllü</string>
+    <string name="cup180_card">veya herhangi bir kart</string>
+    <string name="cup180_iphone">iPhone’da ödeme</string>
+    <string name="cup180_paypal">PayPal hesabıyla</string>
+    <string name="cup180_apple">Apple Pay yalnızca Apple cihazlarında çalışır. Bu kodu iPhone kamerasıyla tarayıp orada ödeyin.</string>
+    <string name="cup180_send">Bağlantıyı iPhone’a gönder</string>
+    <string name="cup180_soon">Yakında</string>
+    <string name="cup180_thanks">Teşekkürler!</string>
+    <string name="cup180_thanks_text">Desteğiniz benim için çok değerli.</string>
 </resources>

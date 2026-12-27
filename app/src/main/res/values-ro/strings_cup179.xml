@@ -8,4 +8,12 @@
     <string name="cup179_nothing">Donația nu deblochează nimic în plus</string>
     <string name="cup179_go">Continuă la PayPal</string>
     <string name="cup179_free">Complet voluntar</string>
+    <string name="cup180_card">sau orice card</string>
+    <string name="cup180_iphone">plată pe iPhone</string>
+    <string name="cup180_paypal">cu un cont PayPal</string>
+    <string name="cup180_apple">Apple Pay funcționează doar pe dispozitive Apple. Scanează acest cod cu camera iPhone-ului și plătește acolo.</string>
+    <string name="cup180_send">Trimite linkul pe iPhone</string>
+    <string name="cup180_soon">În curând</string>
+    <string name="cup180_thanks">Mulțumesc!</string>
+    <string name="cup180_thanks_text">Sprijinul tău înseamnă mult pentru mine.</string>
 </resources>

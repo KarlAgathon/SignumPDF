@@ -278,6 +278,14 @@ class Update180Test {
     @Test fun v_saving() { closeAll(); ui { App.home(); App.go(Screen.Settings) }; Thread.sleep(900); tap("settings_section_${R.string.s170_saving}"); wait("save178_documents"); Thread.sleep(500); assertTrue(has("ed_sig_editable") && has("ed_recovery144") && !has("ed_preview") && !has("ed_snap144")); shot("280_saving_${e(false)}")
         back(); Thread.sleep(500); shot("281_settings_${e(false)}"); tap("settings_section_${R.string.t_edit}"); wait("ed_preview"); assertTrue(has("ed_smart_fill") && has("ed_snap144") && !has("ed_recovery144") && !has("save178_documents")); shot("282_edit_${e(false)}"); back(); back() }
 
+    /** a coffee also without PayPal: the three ways, the code for the iPhone, and thanks when he is back */
+    @Test fun w_coffee() { val was = Prefs.support180; val went = Prefs.cupWent179; closeAll(); try { ui { io.github.karlagathon.signumpdf.ui.home.Support180.keep("{\"support\":{\"3\":\"https://buy.stripe.com/test_aaaaaa3\",\"5\":\"https://buy.stripe.com/test_aaaaaa5\",\"10\":\"https://buy.stripe.com/test_aaaaaa10\"}}"); App.home() }
+        for (land in listOf(false, true)) { turn(land); ui { io.github.karlagathon.signumpdf.ui.home.Cup179.open = true }; wait("cup_window"); Thread.sleep(600); tap("cup_5"); shot("290_coffee_${e(land)}")
+            for (t in listOf("cup_card", "cup_apple", "cup_go")) { runCatching { rule.onNodeWithTag(t, useUnmergedTree = true).performScrollTo() }; inside(t) }
+            tap("cup_apple"); wait("cup_code"); Thread.sleep(400); shot("291_apple_${e(land)}"); runCatching { rule.onNodeWithTag("cup_back", useUnmergedTree = true).performScrollTo() }; tap("cup_back"); wait("cup_card"); back(); gone("cup_window") }
+        turn(false); ui { io.github.karlagathon.signumpdf.ui.home.Cup179.apply { thanks = true; open = true } }; wait("cup_thanks_close"); Thread.sleep(400); shot("292_thanks_${e(false)}"); tap("cup_thanks_close"); gone("cup_window"); assertEquals(went, Prefs.cupWent179)
+    } finally { ui { Prefs.support180 = was }; turn(false) } }
+
     /** text that already stands in the PDF is changed with the same menu as added text; put away, the keyboard and Done stay */
     @Test fun t_native() = native(false)
     @Test fun t_nativeLand() = native(true)

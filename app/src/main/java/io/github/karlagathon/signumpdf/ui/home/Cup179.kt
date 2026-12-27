@@ -88,6 +88,10 @@ object Cup179 {
 
     fun link(euro: Int): String { require(euro in EUROS); return "https://paypal.me/svire/${euro}EUR" }
     internal var open by mutableStateOf(false)
+    /** 1.8.0: the amount whose code for the iPhone is shown; 0 = none */
+    internal var apple by mutableIntStateOf(0)
+    /** when he went on to a payment page, and that he is back */
+    internal var wentAt = 0L; internal var thanks by mutableStateOf(false)
     /** a test looks at the beat itself */
     internal var beatInTest = false
 }
@@ -139,8 +143,11 @@ internal fun CupKey179(low: Boolean) {
 /** the window itself: from below when the phone is upright, in the middle with two columns when it lies */
 @Composable
 internal fun CupWindow179() {
+    val owner = LocalLifecycleOwner.current
+    LaunchedEffect(owner) { owner.lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) { val at = Cup179.wentAt
+        if (at > 0L && android.os.SystemClock.elapsedRealtime() - at > 6_000L) { Cup179.wentAt = 0L; Cup179.apple = 0; Cup179.thanks = true; Cup179.open = true } } }
     if (!Cup179.open) return
-    val close = { Cup179.open = false }
+    val close = { if (Cup179.apple > 0) Cup179.apple = 0 else { Cup179.open = false; Cup179.thanks = false } }
     Dialog(close, DialogProperties(usePlatformDefaultWidth = false)) {
         BoxWithConstraints(Modifier.fillMaxSize().clickable(remember { MutableInteractionSource() }, null, onClick = close)) {
             val wide = maxWidth > maxHeight; val tablet = minOf(maxWidth, maxHeight) >= 600.dp
@@ -167,15 +174,13 @@ private fun CupPanel179(wide: Boolean, modifier: Modifier, below: Boolean, close
         BoxWithConstraints(Modifier.fillMaxWidth()) { val gap = 10.dp; val d = androidx.compose.ui.platform.LocalDensity.current
             val w = with(d) { ((constraints.maxWidth - 2 * gap.roundToPx()) / 3).toDp() }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) { Cup179.EUROS.forEachIndexed { i, e -> Note179(e, i, chosen == e, Modifier.size(w, 78.dp)) { chosen = e } } } }
-        val on = chosen > 0; val b = RoundedCornerShape(16.dp)
-        Box(Modifier.fillMaxWidth().padding(top = 18.dp).alpha(if (on) 1f else .4f).clip(b).background(Brush.verticalGradient(listOf(Color(0xFF1F7BE0), Color(0xFF0B52A8)))).heightIn(min = 54.dp)
-            .clickable(enabled = on, role = Role.Button) { Prefs.cupWent179 = System.currentTimeMillis(); close(); Go159.web(Cup179.link(chosen)) }.padding(horizontal = 12.dp, vertical = 8.dp).testTag("cup_go"), contentAlignment = Alignment.Center) {
-            Text(stringResource(R.string.cup179_go), color = Color.White, fontSize = 17.sp, lineHeight = 21.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center) }
+        Ways180(chosen) { Cup179.open = false }
         Text(stringResource(R.string.cup179_free), color = c.text2, fontSize = 13.sp, lineHeight = 17.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(top = 12.dp))
     }
     Box(modifier.clip(shape).background(c.surface).border(1.dp, c.cardOutline, shape).clickable(remember { MutableInteractionSource() }, null) {}.semantics { paneTitle = name }.testTag("cup_window")) {
         Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = if (wide) 16.dp else 22.dp)) {
-            if (wide) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(24.dp), verticalAlignment = Alignment.CenterVertically) { Column(Modifier.weight(1f), content = about); Column(Modifier.weight(1f), content = pay) }
+            if (Cup179.thanks) Thanks180(close) else if (Cup179.apple > 0) Apple180(Cup179.apple)
+            else if (wide) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(24.dp), verticalAlignment = Alignment.CenterVertically) { Column(Modifier.weight(1f), content = about); Column(Modifier.weight(1f), content = pay) }
             else { about(); Column(Modifier.fillMaxWidth().padding(top = 18.dp), content = pay) }
         }
     }

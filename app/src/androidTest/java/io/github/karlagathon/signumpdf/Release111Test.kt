@@ -611,7 +611,7 @@ class Release111Test {
     }
 
     private fun look156() {
-        rule.waitForIdle(); rule.openMoreFor("sr_opt_look"); rule.waitForIdle()
+        rule.waitForIdle(); rule.openMoreFor("sr_opt_look"); rule.waitForIdle(); rule.bring("sr_opt_look"); rule.waitForIdle()
         rule.onNodeWithTag("sr_opt_look", useUnmergedTree = true).performClick()
     }
 

@@ -8,4 +8,12 @@
     <string name="cup179_nothing">Lahjoitus ei avaa mitään lisää</string>
     <string name="cup179_go">Jatka PayPaliin</string>
     <string name="cup179_free">Täysin vapaaehtoista</string>
+    <string name="cup180_card">tai mikä tahansa kortti</string>
+    <string name="cup180_iphone">maksu iPhonella</string>
+    <string name="cup180_paypal">PayPal-tilillä</string>
+    <string name="cup180_apple">Apple Pay toimii vain Applen laitteilla. Skannaa tämä koodi iPhonen kameralla ja maksa siellä.</string>
+    <string name="cup180_send">Lähetä linkki iPhoneen</string>
+    <string name="cup180_soon">Tulossa pian</string>
+    <string name="cup180_thanks">Kiitos!</string>
+    <string name="cup180_thanks_text">Tukesi merkitsee minulle paljon.</string>
 </resources>

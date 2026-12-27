@@ -8,4 +8,12 @@
     <string name="cup179_nothing">Donacija ne odklene ničesar dodatnega</string>
     <string name="cup179_go">Nadaljuj na PayPal</string>
     <string name="cup179_free">Povsem prostovoljno</string>
+    <string name="cup180_card">ali katera koli kartica</string>
+    <string name="cup180_iphone">plačilo na iPhonu</string>
+    <string name="cup180_paypal">z računom PayPal</string>
+    <string name="cup180_apple">Apple Pay deluje samo na napravah Apple. Skenirajte to kodo s kamero iPhona in plačajte tam.</string>
+    <string name="cup180_send">Pošlji povezavo na iPhone</string>
+    <string name="cup180_soon">Kmalu</string>
+    <string name="cup180_thanks">Hvala!</string>
+    <string name="cup180_thanks_text">Vaša podpora mi veliko pomeni.</string>
 </resources>

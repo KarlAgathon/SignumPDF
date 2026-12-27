@@ -8,4 +8,12 @@
     <string name="cup179_nothing">Darowizna nie odblokowuje niczego więcej</string>
     <string name="cup179_go">Przejdź do PayPal</string>
     <string name="cup179_free">Całkowicie dobrowolne</string>
+    <string name="cup180_card">lub dowolna karta</string>
+    <string name="cup180_iphone">płatność na iPhonie</string>
+    <string name="cup180_paypal">z konta PayPal</string>
+    <string name="cup180_apple">Apple Pay działa tylko na urządzeniach Apple. Zeskanuj ten kod aparatem iPhone’a i zapłać tam.</string>
+    <string name="cup180_send">Wyślij link na iPhone’a</string>
+    <string name="cup180_soon">Wkrótce</string>
+    <string name="cup180_thanks">Dziękuję!</string>
+    <string name="cup180_thanks_text">Twoje wsparcie wiele dla mnie znaczy.</string>
 </resources>

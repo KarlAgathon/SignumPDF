@@ -8,4 +8,12 @@
     <string name="cup179_nothing">En donation låser ikke op for noget ekstra</string>
     <string name="cup179_go">Fortsæt til PayPal</string>
     <string name="cup179_free">Helt frivilligt</string>
+    <string name="cup180_card">eller ethvert kort</string>
+    <string name="cup180_iphone">betaling på iPhone</string>
+    <string name="cup180_paypal">med en PayPal-konto</string>
+    <string name="cup180_apple">Apple Pay virker kun på Apple-enheder. Scan denne kode med iPhone-kameraet, og betal der.</string>
+    <string name="cup180_send">Send linket til iPhone</string>
+    <string name="cup180_soon">Kommer snart</string>
+    <string name="cup180_thanks">Tak!</string>
+    <string name="cup180_thanks_text">Din støtte betyder meget for mig.</string>
 </resources>
