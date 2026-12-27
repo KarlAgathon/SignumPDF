@@ -307,6 +307,19 @@ private fun preferDetected(file: File, choice: io.github.karlagathon.signumpdf.s
     } finally { small.recycle() }
 }.getOrDefault(choice)
 
+/** a label or receipt ([LongPaper181]): the finders on the photo easily take the box it sticks on, so the outline that rested in the camera counts, moved to the edges of the photo */
+private fun longPaper181(file: File, kind: ScanKind, live: FloatArray?): FloatArray? = runCatching {
+    if (kind != ScanKind.DOCUMENT || live == null || !CropGeometry.valid(live)) return null
+    val small = PdfTools.loadBitmapOriented(file.path, 320) ?: return null
+    val w = small.width.toFloat(); val h = small.height.toFloat(); small.recycle()
+    val l = io.github.karlagathon.signumpdf.scan.LongPaper181
+    if (!l.long(l.ratio(live, w, h))) return null
+    val fit = io.github.karlagathon.signumpdf.scan.CaptureEdges.fit(file, live)
+    val good = fit.supportedSides >= 3 && CropGeometry.valid(fit.corners) && io.github.karlagathon.signumpdf.scan.CropDecision.cornerShift(fit.corners, live) < .05f
+    Diagnostics.mark(if (good) "LONG_PAPER_KEPT" else "LONG_PAPER_LIVE_KEPT")
+    withPaperMargin(file, if (good) fit.corners else live)
+}.getOrNull()
+
 /**
  * 1.4.3 (owner 16.12.2026, two sheets side by side: "if Auto-detect edges can find it, why doesn't the scan do it
  * itself?"): the automatic crop cut through the print of both sheets while the Auto-detect edges button found the
@@ -399,11 +412,12 @@ private fun finishInBackground(source: File, kind: ScanKind, live: FloatArray, l
     val doubtful = guardCut || choice.uncertain || (choice.source == "live" && (fit?.supportedSides ?: 0) < 3)
     // 1.4.3: when in doubt, the Auto-detect edges outline (if it cuts no print)
     val detected = sameAsAutoDetect(source, kind, photo.corners, guarded, doubtful)
+    val long181 = longPaper181(source, kind, liveOk)
     val crop0 = (detected ?: guarded).let { if (kind == ScanKind.DOCUMENT) mendCorner178(source, it) else it }
     // 15.12.2026 (owner: "pomjeri par milimetara na svim uglovima, previše odsiječe"): a few millimetres of margin
-    val crop = wholeStripe176(source, withPaperMargin(source, crop0).let { if (kind == ScanKind.DOCUMENT) levelText163(source, it) else it },
+    val crop = long181 ?: wholeStripe176(source, withPaperMargin(source, crop0).let { if (kind == ScanKind.DOCUMENT) levelText163(source, it) else it },
         kind, startFilter)
-    val uncertain = detected == null && doubtful
+    val uncertain = long181 == null && detected == null && doubtful
     val bwStart = startFilter == ScanFilter.DOCUMENT_BW || startFilter == ScanFilter.DOCUMENT_BW_EXPLICIT ||
         startFilter == ScanFilter.DOCUMENT_CLEAN || startFilter == ScanFilter.BW
     val small = PdfTools.loadBitmapOriented(source.path, 640) ?: return Triple(crop, startFilter, uncertain)
@@ -1517,7 +1531,7 @@ fun ScanScreen() {
                     val accepted = withContext(Dispatchers.IO) {
                         val refined = reviewedCrop ?: cropChoice.corners?.let { edges ->
                             if (kind.idDocument || kind == ScanKind.BUSINESS) cardCut159(jpeg, kind, edges) ?: CropGeometry.expand(edges, 1.025f)   // beta.22: card edges were cut by a hair
-                            else if (kind == ScanKind.DOCUMENT) {
+                            else if (kind == ScanKind.DOCUMENT) longPaper181(jpeg, kind, liveOutline?.let { io.github.karlagathon.signumpdf.scan.CaptureEdges.mapLive(jpeg, it.corners, it.aspect) })?.also { autoDetected = true } ?: run {
                                 val (guarded, cut) = guardInsidePage(jpeg, trimBackground(jpeg, edges),
                                     listOfNotNull(liveOutline?.let { io.github.karlagathon.signumpdf.scan.CaptureEdges.mapLive(jpeg, it.corners, it.aspect) },
                                         detection.corners))
