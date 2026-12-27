@@ -1,36 +1,23 @@
 # Signum PDF
 
-Offline-first PDF editor for Android phones and tablets. Kotlin · Jetpack Compose · PdfBox-Android ·
-Android Print Framework · ML Kit text recognition (bundled model, offline). No ads, no accounts, no tracking,
-no network permission.
+A free PDF app for Android phones and tablets: read, edit, sign, fill in and scan documents. Everything works on the phone itself.
+No ads, no account, no tracking. Your documents never leave the phone unless you share them.
 
-- Package: `io.github.karlagathon.signumpdf` · version 1.0.0 (versionCode 1)
-- Android 8.0+ (minSdk 26), target SDK 35
-- Universal APK: arm64-v8a, armeabi-v7a, x86, x86_64
+- Android 8.0 and newer, 64-bit phones (arm64) and a separate file for older 32-bit phones
+- 18 languages
+- The newest version: [Releases](https://github.com/KarlAgathon/SignumPDF/releases/latest)
 
-Feature matrix, test evidence and known limitations: `BUILD_AND_TEST_REPORT.txt` and `RELEASE_NOTES.txt`.
+The internet is used only for: checking for updates, downloading a language pack for translation when you ask for it, and pages you open yourself.
 
 ## Install on the phone
 
-1. Download `SIGNUM-PDF-v1.0.0-STABLE.apk` from the GitHub release on the phone.
-2. Open it from the Downloads notification or a file manager. If Android asks, allow installing from that
-   app (browser / file manager) – you can turn that permission off again afterwards.
-3. Install and open Signum PDF.
+1. Download the file `SIGNUM-PDF-v…-STABLE.apk` from the newest release on the phone.
+2. Open it. If Android asks, allow installing from this app (browser or file manager).
+3. Already have Signum? Install the new file over it. **Do not uninstall the old one first**, otherwise saved signatures and drafts are gone.
 
-Updates must be signed with the same SIGNUM key and keep the package name; otherwise Android refuses the update.
-Never uninstall to "fix" a signature conflict without checking first: uninstalling deletes the app's saved
-signatures and drafts.
+## Support
 
-## First test (about 10 minutes)
-
-1. Home → **Open** a PDF → check scrolling, zoom, search.
-2. **Edit** → tap a line of existing text → change it → Replace. Save As → open the copy in another PDF app and
-   check the old text is gone and the new text is searchable.
-3. **Sign** → Import your transparent PNG signature → place, move, resize → Save As. Check there is no white box.
-4. Home → **Print** → pick a PDF → the Android print dialog opens directly. Choose your printer (or Save as PDF).
-   Then print from inside an open, edited document (Print uses the current edited version).
-5. **Share** from the document actions (swipe the bottom handle up).
-6. Try **OCR** on a scanned PDF, **Smart Read** on a long text PDF, Convert a DOCX, and switch Dark/Light in Settings.
+Signum PDF is free and stays free. If you like, you can support the developer with a voluntary tip of 3, 5 or 10 euros (the coffee cup on the first screen). It unlocks nothing extra.
 
 ## Build
 
