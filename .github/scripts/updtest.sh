@@ -2,7 +2,7 @@
 # not -e: every step is written down
 O=$PWD/out; mkdir -p $O; P=io.github.karlagathon.signumpdf; S=$PWD/.github/scripts
 exec > >(tee $O/steps.txt) 2>&1
-~/.local/bin/mitmdump -p 8088 -s $S/upd_mitm.py --set stream_large_files=1m > $O/mitm.txt 2>&1 &
+$(command -v mitmdump || ls /opt/pipx_bin/mitmdump ~/.local/bin/mitmdump 2>/dev/null | head -1) -p 8088 -s $S/upd_mitm.py --set stream_large_files=1m > $O/mitm.txt 2>&1 &
 curl -sL -o /tmp/old.apk https://github.com/KarlAgathon/SignumPDF/releases/download/v1.7.8/SIGNUM-PDF-v1.7.8-STABLE.apk; ls -l /tmp/old.apk
 adb root; sleep 3; adb wait-for-device; adb shell getprop ro.product.cpu.abilist; adb shell getprop ro.build.version.release
 C=$HOME/.mitmproxy/mitmproxy-ca-cert.pem; for i in $(seq 20); do [ -f $C ] && break; sleep 1; done
@@ -32,12 +32,13 @@ for m in re.finditer(r'<node [^>]*>',t):
 Y
 ); echo "tap $1 -> $XY"; [ -n "$XY" ] && adb shell input tap $XY; }
 A=$(adb shell cmd package resolve-activity --brief $P | tail -1 | tr -d '\r'); adb shell am start -n $A --ez open_updates true; sleep 25; look start
-for i in 1 2 3 4 5 6; do grep -qE 'text="(Updates|Check now|Check for updates)"' /tmp/u.xml && break; tap "Skip|Continue|Next|Start|Got it|OK|Allow|Not now|Close|Later|Update"; sleep 4; look intro; done
-grep -qE 'text="Updates"' /tmp/u.xml || { adb shell am start -n $A --ez open_updates true; sleep 6; look again; }
+tap "Continue"; sleep 5; look settings
+for i in 1 2 3 4 5; do grep -q 'text="Updates"' /tmp/u.xml && break; adb shell input swipe 540 1700 540 700 600; sleep 2; look scroll; done
+tap "Updates"; sleep 6; look updates
 state() { adb shell "ls -l /data/data/$P/cache/updates; cat /data/data/$P/shared_prefs/stable_availability.xml | grep -vE 'manifest|notes' | tr -d '\n'"; echo; }
-tap "Check now|Check for updates|Check again"; sleep 8; look checked
-tap "Update now|Update|Download and install|Download"; T=$(date +%s)
-for i in $(seq 1 60); do sleep 5; look run; [ $((i%4)) = 1 ] && state
+tap "Check for updates|Retry"; sleep 10; look checked; state; grep -q "Update now" /tmp/u.xml || { echo "NO OFFER"; tail -5 $O/mitm.txt; pkill -f "logcat -v time"; exit 0; }
+tap "Update now"; T=$(date +%s)
+for i in $(seq 1 60); do sleep 4; look run; [ $((i%4)) = 1 ] && state
   grep -q 'com.google.android.packageinstaller\|com.android.packageinstaller' /tmp/u.xml && { state; tap "Update|Install"; sleep 5; look question; break; }
   grep -q "could not be completed" /tmp/u.xml && { echo "FAILED after $(( $(date +%s)-T )) s"; state; break; }
 done
