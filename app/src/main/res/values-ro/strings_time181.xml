@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="time181_before">Înainte de poză</string>
+    <string name="time181_after">După poză</string>
+    <string name="time181_after_sub">Cât timp se vede scanarea</string>
+    <string name="time181_s">s</string>
+</resources>

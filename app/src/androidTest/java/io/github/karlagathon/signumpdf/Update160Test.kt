@@ -160,6 +160,16 @@ class Update160Test {
         turn(false)
     }
 
+    /** 1.8.1 (Leo): see-through corners; the held one is enlarged above the finger, at the top beside it */
+    @Test fun c2_loupe181() {
+        scan(listOf(1), null)
+        for (land in ways()) { turn(land); tool("crop"); wait("scan_crop"); wait("corner_0"); Thread.sleep(1200); tool("whole", "crop_whole"); tool("free", "crop_free"); Thread.sleep(400)
+            for (k in 0..3) { val n = rule.onNodeWithTag("corner_$k", useUnmergedTree = true); val dx = if (k == 0 || k == 3) 70f else -70f; val dy = if (k < 2) 90f else -90f
+                n.performTouchInput { down(center); moveBy(androidx.compose.ui.geometry.Offset(dx / 2, dy / 2)); moveBy(androidx.compose.ui.geometry.Offset(dx, dy)) }; rule.waitForIdle(); wait("crop_loupe"); shot("623_loupe${k}_${e(land)}"); n.performTouchInput { up() }; gone("crop_loupe") }
+            shot("624_corners_${e(land)}"); tap("crop_cancel"); gone("scan_crop") }
+        turn(false)
+    }
+
     @Test fun d_saveInOneTouch() {
         val dir = io.github.karlagathon.signumpdf.io.SaveHere160.folder(io.github.karlagathon.signumpdf.io.SavePlace178.own("", true, "DOCUMENT")); val stem = "Test paper ${System.currentTimeMillis() % 100000}"
         scan(listOf(1, 2), null); tap("scan_finish"); if (has("where159")) tap("where159_new"); wait("scan_save_sheet"); Thread.sleep(1500); shot("630_save_$name"); whole("scan_ready_save"); assertTrue(!has("scan_fmt_pdf"))

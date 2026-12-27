@@ -509,7 +509,8 @@ internal fun CameraScan(
     val nextFlash = { flashMode = (flashMode + 1) % 3; Prefs.scanFlashMode = flashMode }
     val turnSpeed178 = { speedOpen178 = !speedOpen178 }
     val speedPanel178: @Composable androidx.compose.foundation.layout.BoxScope.() -> Unit = {
-        if (speedOpen178) SpeedPanel178(speed178, { speedOpen178 = false }) { speed178 = it; Prefs.scanSpeed178 = it; calm178.reset(); rest181.reset(); speedOpen178 = false }
+        if (speedOpen178) { val key = afterKey160(kind); var after by remember(key) { mutableStateOf(Prefs.after160(key)) }
+            SpeedPanel178(speed178, { speedOpen178 = false }, after, { after = it; Prefs.setAfter160(key, it) }) { speed178 = it; Prefs.scanSpeed178 = it; calm178.reset(); rest181.reset() } }
     }
     val hasFlash = boundCamera?.cameraInfo?.hasFlashUnit() == true
     val step164 = GuideMath164.step(seen164, cardBack && turnCard164, cardTooSmall, confirmed || capturing, capturedFlash != 0L)

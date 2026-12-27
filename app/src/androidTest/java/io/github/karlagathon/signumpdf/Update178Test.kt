@@ -203,19 +203,26 @@ class Update178Test {
         runCatching { rule.onNodeWithTag("speed178_row_calm", useUnmergedTree = true).performScrollTo() }; tap("speed178_row_calm"); assertEquals("CALM", Prefs.scanSpeed178.name); shot("842_calm_$n"); ui { App.home() }
     }
     private fun camera(n: String, lang: String?) {
-        val land = ctx.resources.displayMetrics.let { App.activity!!.window.decorView.width > App.activity!!.window.decorView.height }; var picked: io.github.karlagathon.signumpdf.scan.Speed178? = null; val now = io.github.karlagathon.signumpdf.scan.Speed178.CALM
+        val land = ctx.resources.displayMetrics.let { App.activity!!.window.decorView.width > App.activity!!.window.decorView.height }; var picked: io.github.karlagathon.signumpdf.scan.Speed178? = null; var after by androidx.compose.runtime.mutableStateOf(3); val now = io.github.karlagathon.signumpdf.scan.Speed178.CALM
         show { val base = androidx.compose.ui.platform.LocalContext.current; val conf = android.content.res.Configuration(base.resources.configuration).apply { if (lang != null) setLocale(java.util.Locale.forLanguageTag(lang)) }
             androidx.compose.runtime.CompositionLocalProvider(androidx.compose.ui.platform.LocalContext provides object : android.view.ContextThemeWrapper(base, 0) { private val r = base.createConfigurationContext(conf).resources; override fun getResources() = r }, androidx.compose.ui.platform.LocalConfiguration provides conf) {
                 androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.fillMaxSize()) {
                     if (land) CamSide158("Dokument", true, {}, {}, true, {}, 0, false, true, {}, now, true, {}, androidx.compose.ui.Modifier.width(108.dp).fillMaxHeight().padding(vertical = 30.dp))
                     else CamTop158("Dokument", true, {}, {}, true, {}, 0, false, true, {}, now, true, {})
-                    SpeedPanel178(now, {}) { picked = it } } } }
+                    SpeedPanel178(now, {}, after, { after = it }) { picked = it } } } }
         wait("speed178_panel"); val t = listOf("fast", "normal", "calm", "slow").map { "speed178_$it" }; t.forEach { whole(it) }; whole("cam_speed178"); whole("cam_auto"); whole("cam_flash158"); assertEquals("boxes of one size in $lang", 1, t.map { all(it)[0].size }.toSet().size)
-        if (lang == null || lang == "de" || lang == "ru" || lang == "fi") shot("843_camera_${lang ?: "en"}_$n"); tap("speed178_slow"); assertEquals("SLOW", picked?.name)
+        val a = listOf("0", "1", "3", "5", "-1").map { "after181_$it" }; a.forEach { whole(it) }; whole("speed178_panel"); assertEquals("boxes after the picture of one size in $lang", 1, a.map { all(it)[0].size }.toSet().size)
+        assertTrue("nothing covers its neighbour", box("speed178_slow").let { x -> val y = box("after181_0"); !x.overlaps(y) }); tap("after181_-1"); assertEquals(-1, after); tap("after181_5"); assertEquals(5, after); assertTrue("it stays open", has("speed178_panel"))
+        if (shots181 || lang == null || lang == "de" || lang == "ru" || lang == "fi") shot("843_camera_${lang ?: "en"}_$n"); tap("speed178_slow"); assertEquals("SLOW", picked?.name)
     }
     @Test fun f_speed() {
         val before = Prefs.scanSpeed178
         try { for (land in ways()) { ui { App.home() }; turn(land); speeds(e(land)) }; for (land in ways()) { turn(land); for (l in listOf(null, "de", "ru", "fi", "bg", "fr", "ar", "tr", "pl")) camera(e(land), l) } } finally { turn(false); ui { Prefs.scanSpeed178 = before } }
+    }
+    private var shots181 = false
+    /** 1.8.1: before and after the picture in one panel, in all 18 languages */
+    @Test fun j_time181() { shots181 = true
+        try { for (land in ways()) { turn(land); for (l in listOf(null, "de", "bs", "hr", "sr-Cyrl", "ar", "bg", "da", "es", "fi", "fr", "it", "pl", "ro", "ru", "sl", "sv", "tr")) camera(e(land), l) } } finally { shots181 = false; turn(false) }
     }
     @Test fun g_speedTablet() { shell("wm size 1600x2560"); shell("wm density 320"); Thread.sleep(4000)
         try { for (land in ways()) { ui { App.home() }; turn(land); speeds("tab" + if (land) "_land" else "") }; for (land in ways()) { turn(land); camera("tab" + if (land) "_land" else "", null) } } finally { shell("wm size reset"); shell("wm density reset"); Thread.sleep(3000); ui { Prefs.scanSpeed178 = io.github.karlagathon.signumpdf.scan.Speed178.NORMAL } } }

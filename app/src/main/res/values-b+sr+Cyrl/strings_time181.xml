@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="time181_before">Пре слике</string>
+    <string name="time181_after">После слике</string>
+    <string name="time181_after_sub">Колико дуго видиш скен</string>
+    <string name="time181_s">сек</string>
+</resources>

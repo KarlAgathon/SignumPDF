@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="time181_before">Before the picture</string>
+    <string name="time181_after">After the picture</string>
+    <string name="time181_after_sub">How long you see the scan</string>
+    <string name="time181_s">sec</string>
+</resources>

@@ -57,7 +57,7 @@ android {
             // beside the released one. Tags are always built without it.
             if (providers.gradleProperty("signumBeta").orNull == "true") {
                 applicationIdSuffix = ".proba"
-                versionNameSuffix = "-PROBA2"
+                versionNameSuffix = "-PROBA3"
                 manifestPlaceholders["appLabel"] = "Signum Proba"
                 manifestPlaceholders["appIcon"] = "@mipmap/ic_launcher_beta"
             }

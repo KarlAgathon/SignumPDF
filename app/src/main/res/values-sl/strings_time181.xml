@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="time181_before">Pred sliko</string>
+    <string name="time181_after">Po sliki</string>
+    <string name="time181_after_sub">Kako dolgo vidiš sken</string>
+    <string name="time181_s">s</string>
+</resources>

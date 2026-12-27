@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="time181_before">Före bilden</string>
+    <string name="time181_after">Efter bilden</string>
+    <string name="time181_after_sub">Hur länge du ser skanningen</string>
+    <string name="time181_s">sek</string>
+</resources>

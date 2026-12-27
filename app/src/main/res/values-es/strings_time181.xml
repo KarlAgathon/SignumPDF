@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="time181_before">Antes de la foto</string>
+    <string name="time181_after">Después de la foto</string>
+    <string name="time181_after_sub">Cuánto tiempo se ve el escaneo</string>
+    <string name="time181_s">s</string>
+</resources>

@@ -37,7 +37,6 @@ import com.google.mlkit.vision.documentscanner.GmsDocumentScanningResult
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.magnifier
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.gestures.detectDragGestures
@@ -2908,7 +2907,7 @@ internal fun CropScreen(p: ScanPage, onDone: (FloatArray) -> Unit, onCancel: () 
     var pan by remember { mutableStateOf(Offset.Zero) }
     var proportional by remember { mutableStateOf(CropGeometry.rectangular(p.crop)) }
     var box by remember { mutableStateOf(IntSize.Zero) }
-    var loupe by remember { mutableStateOf(Offset.Unspecified) }
+    var held by remember { mutableIntStateOf(-1) }
     // 1.3.7 beta.26: locked page shapes and straightening of a tilted page
     var straighten by remember(p.file) { mutableStateOf(false) }
     var tilt by remember(p.file) { mutableFloatStateOf(0f) }
@@ -2945,8 +2944,7 @@ internal fun CropScreen(p: ScanPage, onDone: (FloatArray) -> Unit, onCancel: () 
             val b = bmp
             if (b == null) Text(stringResource(R.string.loading), color = Color.White) else
                 Box(Modifier.aspectRatio(b.width.toFloat() / b.height).onSizeChanged { box = it }
-                    .graphicsLayer { scaleX = zoom; scaleY = zoom; translationX = pan.x; translationY = pan.y }
-                    .then(if (android.os.Build.VERSION.SDK_INT >= 28) Modifier.magnifierCompat(loupe) else Modifier)) {
+                    .graphicsLayer { scaleX = zoom; scaleY = zoom; translationX = pan.x; translationY = pan.y }) {
                     Image(b.asImageBitmap(), null, Modifier.fillMaxSize().pointerInput(proportional, box, zoomTool) {
                         if (zoomTool || !proportional || box.width == 0) return@pointerInput
                         var inside = false
@@ -2961,13 +2959,8 @@ internal fun CropScreen(p: ScanPage, onDone: (FloatArray) -> Unit, onCancel: () 
                         }
                     }, contentScale = ContentScale.FillBounds)
                     if (box.width > 0) {
-                        androidx.compose.foundation.Canvas(Modifier.fillMaxSize()) {
-                            val pts = (0 until 4).map { Offset(q[it * 2] * size.width, q[it * 2 + 1] * size.height) }
-                            for (i in 0 until 4) drawLine(Gold149, pts[i], pts[(i + 1) % 4], 2.dp.toPx())
-                            // 1.5.3: big corners, easy to see and to catch
-                            pts.forEach { drawCircle(Color(0xFF111111), 11.dp.toPx(), it)
-                                drawCircle(Gold149, 11.dp.toPx(), it, style = androidx.compose.ui.graphics.drawscope.Stroke(2.5.dp.toPx())) }
-                        }
+                        // Leo 27.12.2026: the corners are see-through, or nobody sees the corner of the paper under them
+                        androidx.compose.foundation.Canvas(Modifier.fillMaxSize()) { cropFrame181(q, held, zoom) }
                         for (k in 0 until 4) {
                             val x = q[k * 2] * box.width; val y = q[k * 2 + 1] * box.height
                             val r = with(density) { 24.dp.toPx() }
@@ -2979,17 +2972,17 @@ internal fun CropScreen(p: ScanPage, onDone: (FloatArray) -> Unit, onCancel: () 
                                         detectDragGestures(
                                             onDragStart = {
                                                 dragStart = q.toFloatArray()
-                                                loupe = Offset(q[k * 2] * box.width, q[k * 2 + 1] * box.height)
+                                                held = k
                                             },
                                             onDragEnd = {
                                                 dragStart?.let(::recordCrop)
                                                 dragStart = null
-                                                loupe = Offset.Unspecified
+                                                held = -1
                                             },
                                             onDragCancel = {
                                                 dragStart?.let(::displayCrop)
                                                 dragStart = null
-                                                loupe = Offset.Unspecified
+                                                held = -1
                                             },
                                         ) { ch, d ->
                                             ch.consume()
@@ -3003,13 +2996,13 @@ internal fun CropScreen(p: ScanPage, onDone: (FloatArray) -> Unit, onCancel: () 
                                                 this[k*2+1] = (this[k*2+1]+dy).coerceIn(0f,1f)
                                             }
                                             if (CropGeometry.valid(next)) next.forEachIndexed { i, value -> q[i] = value }
-                                            loupe = Offset(q[k * 2] * box.width, q[k * 2 + 1] * box.height)
                                         }
                                     }
                             )
                         }
                     }
                 }
+            if (b != null && held in 0..3 && box.width > 0) CropLoupe181(remember(b) { b.asImageBitmap() }, q, held, box, zoom, pan)
         }
     }
     val controls: @Composable (Boolean) -> Unit = { low ->
@@ -3072,11 +3065,6 @@ internal fun CropScreen(p: ScanPage, onDone: (FloatArray) -> Unit, onCancel: () 
     }
 }
 
-private fun Modifier.magnifierCompat(at: Offset): Modifier = this.magnifier(
-    sourceCenter = { at }, magnifierCenter = { if (at.isSpecifiedCompat()) at - Offset(0f, 220f) else Offset.Unspecified },
-    zoom = 2.2f, size = androidx.compose.ui.unit.DpSize(120.dp, 120.dp), cornerRadius = 60.dp,
-)
-private fun Offset.isSpecifiedCompat() = this != Offset.Unspecified && !x.isNaN()
 
 
 @Composable

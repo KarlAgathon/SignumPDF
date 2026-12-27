@@ -74,6 +74,8 @@ object Prefs {
 
     fun init(ctx: Context) {
         sp = ctx.getSharedPreferences("signum", Context.MODE_PRIVATE)
+        // 1.8.1: papers start with SD3 (owner 27.12.2026); who had SD2 as the start gets it once, any other choice stays
+        if (!sp.contains("sd3_start181")) sp.edit().apply { if (sp.getString("scan_start_filter_DOCUMENT", null) == "SIGNUM_D2") remove("scan_start_filter_DOCUMENT") }.putBoolean("sd3_start181", true).apply()
         // Existing installs already have preferences, including the previous toolbar migration marker.
         // Record the decision before initializing preferences so a fresh install still prompts after a restart.
         if (!sp.contains("language_setup_done")) {
@@ -569,7 +571,7 @@ object Prefs {
     /** redesign 1.4.3: the filter a new page of each kind starts with ("AUTO" = Signum picks) */
     fun scanStartFilter(kind: String): String = sp.getString("scan_start_filter_$kind", null) ?: if (kind == "PASSPORT") scanStartFilter("CARD") else startLook160(kind)
     /** 1.6.0 (owner 23.12.2026): what each kind begins with until the user chooses something else. 1.7.8 (owner 26.12.2026): paper documents begin with SD2 */
-    fun startLook160(kind: String): String = when (kind) { "DOCUMENT" -> "SIGNUM_D2"; "BUSINESS", "WHITEBOARD" -> "WHITEBOARD"; "BOOK" -> "DOCUMENT_BW"; else -> "AUTO" }
+    fun startLook160(kind: String): String = when (kind) { "DOCUMENT" -> "SIGNUM_D3"; "BUSINESS", "WHITEBOARD" -> "WHITEBOARD"; "BOOK" -> "DOCUMENT_BW"; else -> "AUTO" }
     fun setScanStartFilter(kind: String, filter: String) { sp.edit().putString("scan_start_filter_$kind", filter).apply() }
     /** 1.2.6 S04: remembered open-book choice ("left", "right", "both", "whole"); empty = ask each time (1.5.8: both pages unless chosen otherwise) */
     var scanBookChoice: String

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="time181_before">Преди снимката</string>
+    <string name="time181_after">След снимката</string>
+    <string name="time181_after_sub">Колко време се вижда сканът</string>
+    <string name="time181_s">сек</string>
+</resources>

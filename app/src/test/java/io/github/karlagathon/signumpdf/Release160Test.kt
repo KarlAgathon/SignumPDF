@@ -49,7 +49,7 @@ class Release160Test {
     @Test fun everyKindBeginsWithItsOwnLook() {
         val look = { k: ScanKind -> io.github.karlagathon.signumpdf.data.Prefs.startLook160(k.name) }
         for (k in listOf(ScanKind.CARD, ScanKind.PASSPORT)) assertEquals("AUTO", look(k)); assertEquals("DOCUMENT_BW", look(ScanKind.BOOK))
-        assertEquals("SIGNUM_D2", look(ScanKind.DOCUMENT)); for (k in listOf(ScanKind.BUSINESS, ScanKind.WHITEBOARD)) assertEquals("WHITEBOARD", look(k))
+        assertEquals("SIGNUM_D3", look(ScanKind.DOCUMENT)); for (k in listOf(ScanKind.BUSINESS, ScanKind.WHITEBOARD)) assertEquals("WHITEBOARD", look(k))
         for (k in ScanKind.entries) assertTrue(look(k), io.github.karlagathon.signumpdf.scan.ScanFilter.entries.any { it.name == look(k) })
     }
 

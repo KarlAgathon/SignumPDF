@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="time181_before">Fotoğraftan önce</string>
+    <string name="time181_after">Fotoğraftan sonra</string>
+    <string name="time181_after_sub">Taramanın ne kadar süre göründüğü</string>
+    <string name="time181_s">sn</string>
+</resources>
