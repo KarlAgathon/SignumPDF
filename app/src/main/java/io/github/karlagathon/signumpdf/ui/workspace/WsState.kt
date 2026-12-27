@@ -228,6 +228,11 @@ class WsState(val s: DocumentSession, initialMode: WsMode) {
     var smartPick by mutableStateOf<SmartPick?>(null)
     /** zoom before / after the automatic edit zoom, to restore it when the user did not zoom by hand */
     var autoZoom: Pair<Float, Float>? = null
+    /** 1.8.0: the view before a menu brought the chosen thing nearer */
+    var menuZoom180: NearZoom180? = null
+    /** 1.8.0: page and middle of what is chosen, in points */
+    fun near180(): Triple<Int, Float, Float>? = selectedOverlay()?.let { Triple(it.page, it.cx, it.cy) }
+        ?: textSel?.let { t -> scans[scanKey(t.page)]?.let { sc -> selectionLines(sc, t.norm()) }?.takeIf { it.isNotEmpty() }?.let { l -> Triple(t.page, (l.minOf { it.left } + l.maxOf { it.right }) / 2, (l.minOf { it.top } + l.maxOf { it.bottom }) / 2) } }
     var newTextStyle by mutableStateOf<NewTextStyle?>(null)
     var newTextDraft by mutableStateOf<NewTextDraft?>(null)
     val placingText get() = newTextStyle != null || newTextDraft != null
@@ -484,3 +489,8 @@ object OverlayClipboard {
 /** highlight: the chosen colour (yellow by default); underline / strike-through: red until the user picks a colour */
 fun markupColorFor(type: io.github.karlagathon.signumpdf.pdf.MarkupType, color: Int, chosen: Boolean): Int =
     if (type == io.github.karlagathon.signumpdf.pdf.MarkupType.HIGHLIGHT || chosen) color else 0xFFD32F2F.toInt()
+
+/** 1.8.0: how much nearer a menu brings the page, and in how many frames */
+internal const val NEAR180 = 1.25f
+internal const val NEAR180_STEPS = 12
+internal class NearZoom180(val page: Int, val x: Float, val y: Float, val from: Float, val to: Float)

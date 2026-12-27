@@ -106,7 +106,7 @@ import io.github.karlagathon.signumpdf.ui.components.SearchBar156
 import io.github.karlagathon.signumpdf.ui.components.SearchSheet156
 import kotlinx.coroutines.flow.first
 import io.github.karlagathon.signumpdf.R
-import io.github.karlagathon.signumpdf.ui.workspace.Dial179
+import io.github.karlagathon.signumpdf.ui.workspace.Dial180
 import io.github.karlagathon.signumpdf.data.Prefs
 import io.github.karlagathon.signumpdf.data.Sessions
 import io.github.karlagathon.signumpdf.pdf.PageGeom
@@ -490,7 +490,7 @@ fun ReaderScreen(sessionId: String) {
             Hand168.next = Jump168(s.id, n.page, (a.left + a.right) / 2, (a.top + a.bottom) / 2, (b.left + b.right) / 2, (b.top + b.bottom) / 2, true, back)
             picked = null; page = n.page; leave(action)
         }
-        if (dots && !options && !panel && !waying && !find.open && !contents && !notes && !goto151 && Prefs.dial179 && s.info?.canModify == true) io.github.karlagathon.signumpdf.ui.workspace.Dial180(listOf(
+        if (dots && !options && !panel && !waying && !find.open && !contents && !notes && !goto151 && Prefs.dial179 && s.info?.canModify == true) Dial180(listOf(
             io.github.karlagathon.signumpdf.ui.workspace.Key180("plus", Icons.Outlined.Add, stringResource(R.string.insert)),
             io.github.karlagathon.signumpdf.ui.workspace.Key180("text", Icons.Outlined.TextFields, stringResource(R.string.text), lit = picked != null, why = R.string.m180_first_text, tag = "dock144_text"),
             io.github.karlagathon.signumpdf.ui.workspace.Key180("shapes", Icons.Outlined.Category, stringResource(R.string.mk_shapes), tag = "dock144_shapes"),

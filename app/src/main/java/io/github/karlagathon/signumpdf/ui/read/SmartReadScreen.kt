@@ -131,7 +131,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.karlagathon.signumpdf.R
-import io.github.karlagathon.signumpdf.ui.workspace.Dial179
+import io.github.karlagathon.signumpdf.ui.workspace.Dial180
 import io.github.karlagathon.signumpdf.data.Prefs
 import io.github.karlagathon.signumpdf.data.ReadTheme
 import io.github.karlagathon.signumpdf.data.Sessions
@@ -878,7 +878,7 @@ fun SmartReadScreen(sessionId: String, autoPlay: Boolean = false) {
             }
             Dots154(read, { options = true })
         }
-        if (dots && !sheetOpen && openMark == null && chosen == null && !waying && !panel && !searching && noteFor == null && Prefs.dial179 && mayMark) io.github.karlagathon.signumpdf.ui.workspace.Dial180(
+        if (dots && !sheetOpen && openMark == null && chosen == null && !waying && !panel && !searching && noteFor == null && Prefs.dial179 && mayMark) Dial180(
             // 1.8.0 (owner 27.12.2026): here is only text, so the icons are the markers: choose one and draw the finger over the words
             MarkTool154.entries.map { t -> io.github.karlagathon.signumpdf.ui.workspace.Key180("mark_" + t.name, t.icon, stringResource(t.label), on = marking && tool == t) } +
                 listOfNotNull(if (marking && tool != null) io.github.karlagathon.signumpdf.ui.workspace.Key180("colour", Icons.Outlined.Palette, stringResource(R.string.sel_colour), on = bar.styling != 0) else null),

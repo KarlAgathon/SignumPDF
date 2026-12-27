@@ -1003,10 +1003,10 @@ class DocActions(val st: WsState, val ctx: Context) {
             st.remove(o.id)
             val r = res
             when {
-                !ok || r == null -> App.toast(App.str(R.string.err_unsupported_edit))
+                !ok || r == null -> App.toast(App.str(R.string.m180_no_delete))
                 textRuns == 0 && r.paths == 0 && r.images == 0 -> { App.toast(App.str(R.string.erase_nothing)) }
                 r.covered -> App.toast(App.str(R.string.erase_done_partly, textRuns + r.paths + r.images))
-                else -> App.toast(App.str(R.string.erase_done, textRuns + r.paths + r.images))
+                else -> { val rev = s.current.rev; App.toastAction(App.str(R.string.m180_deleted), App.str(R.string.undo)) { App.scope.launch { if (s.current.rev == rev) s.undo() } } }
             }
         }
     }
@@ -1031,7 +1031,7 @@ class DocActions(val st: WsState, val ctx: Context) {
                 if (changed) { sc = withContext(Dispatchers.IO) { PdfEngine.scanPage(s.current.rev, sel.page) }; parts = map(sc) } else s.undo()
             }
             val ok = parts.filter { it.second != null }
-            if (ok.isEmpty()) { App.toast(App.str(R.string.edit_not_here)); return@launchBusy }
+            if (ok.isEmpty()) { App.toast(App.str(if (erase) R.string.m180_no_delete else R.string.edit_not_here)); return@launchBusy }
             if (caseOnly && (parts.size != 1 || ok.singleOrNull()?.second?.invisible != false ||
                     s.info?.hasSignatures == true)) {
                 App.toast(App.str(R.string.edit_not_here))
@@ -1039,16 +1039,18 @@ class DocActions(val st: WsState, val ctx: Context) {
             }
             val d = Dlg.EditSel(sel.page, text, ok.map { it.second!!.opIndices to it.first }, ok.any { it.second!!.invisible },
                 caseOnly, s.current.rev, ok.singleOrNull()?.second, first = ok.first().second, styled = ok.all { !it.second!!.invisible && it.second!!.unicodeComplete })
-            if (erase) saveSelectionEdit(d, "", null) else if (case != null) saveSelectionEdit(d, case.convert(text, java.util.Locale.getDefault()), null) else if (caseOnly) st.dialog = d else startNativeEdit(d)
+            if (erase) saveSelectionEdit(d, "", null, erase = true) else if (case != null) saveSelectionEdit(d, case.convert(text, java.util.Locale.getDefault()), null) else if (caseOnly) st.dialog = d else startNativeEdit(d)
         }
     }
 
     /** Writes the edited selection: new text replaces the selected part of the first line, other selected parts are removed. */
-    fun saveSelectionEdit(d: Dlg.EditSel, newText: String, format: io.github.karlagathon.signumpdf.pdf.TextFormat?) {
+    fun saveSelectionEdit(d: Dlg.EditSel, newText: String, format: io.github.karlagathon.signumpdf.pdf.TextFormat?, erase: Boolean = false) {
         val clean = newText.replace('\n', ' ')
         App.launchBusy(App.str(R.string.applying), if (d.caseOnly) Diagnostics.Operation.TEXT_CASE else Diagnostics.Operation.PDF_EDIT) {
             var res: io.github.karlagathon.signumpdf.pdf.EditResult? = null
-            s.commitNative { src, out ->
+            // 1.8.0: what can not be deleted is said in one sentence, with the way that always works
+            suspend fun careful(work: suspend () -> Unit): Boolean = if (!erase) { work(); true } else try { work(); true } catch (e: io.github.karlagathon.signumpdf.pdf.UnsupportedEditException) { App.toast(App.str(R.string.m180_no_delete)); false }
+            val went = careful { s.commitNative { src, out ->
                 if (d.revision != null && src != d.revision) {
                     throw io.github.karlagathon.signumpdf.pdf.UnsupportedEditException("text changed")
                 }
@@ -1061,11 +1063,13 @@ class DocActions(val st: WsState, val ctx: Context) {
                     if (cur != src) cur.delete()
                     cur = next
                 }
-            }
+            } }
+            if (!went) return@launchBusy
             if (st.dialog == d) st.dialog = null
             if (d.caseOnly) st.textSel = null
             val r = res ?: return@launchBusy
             when {
+                erase && r.verified -> { val rev = s.current.rev; App.toastAction(App.str(R.string.m180_deleted), App.str(R.string.undo)) { App.scope.launch { if (s.current.rev == rev) s.undo() } } }
                 !r.verified -> App.info = App.str(R.string.edit_verify_warn)
                 r.mode == io.github.karlagathon.signumpdf.pdf.EditMode.SCAN_COVERED -> App.info = App.str(R.string.edit_scan_covered)
                 r.mode == io.github.karlagathon.signumpdf.pdf.EditMode.SUBSTITUTED && format == null -> App.toast(App.str(R.string.edit_substituted_short))

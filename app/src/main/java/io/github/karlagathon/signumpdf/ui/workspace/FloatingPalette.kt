@@ -477,7 +477,7 @@ private fun Actions(content: @Composable androidx.compose.foundation.layout.RowS
 
 @Composable
 private fun ColourChoices(selected: Int, onPick: (Int) -> Unit) {
-    MkColours(selected, onPick)
+    MkColours(selected, onPick = onPick)
 }
 
 private class EndSpec(val done: Boolean, val onCancel: () -> Unit, val onDone: () -> Unit)

@@ -1,5 +1,6 @@
 package io.github.karlagathon.signumpdf.ui.components
 
+import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animateIntAsState
@@ -251,8 +252,10 @@ fun BoxScope.Sheet180(id: String, bar: BarSpot157, title: String, icon: ImageVec
 /** the clear way to put a menu away, the same in every menu */
 @Composable
 fun Hide180(modifier: Modifier, onHide: () -> Unit) {
-    val name = stringResource(R.string.sr_hide); val d = LocalDensity.current
-    Box(modifier.heightIn(min = 34.dp).clip(RoundedCornerShape(17.dp)).clickable(role = Role.Button, onClickLabel = name, onClick = onHide), contentAlignment = Alignment.Center) {
+    val name = stringResource(R.string.sr_hide); val d = LocalDensity.current; val again = stringResource(R.string.m180_again)
+    // the first time it is said how to get the menu back
+    val away = { if (Prefs.showHint("again180", 1)) { Prefs.bumpHint("again180"); io.github.karlagathon.signumpdf.ui.App.toast(again) }; onHide() }
+    Box(modifier.heightIn(min = 34.dp).clip(RoundedCornerShape(17.dp)).clickable(role = Role.Button, onClickLabel = name, onClick = away), contentAlignment = Alignment.Center) {
         Row(Modifier.clip(RoundedCornerShape(14.dp)).background(Color(0xFF26241D)).border(1.dp, Color(0xFFA88F5B), RoundedCornerShape(14.dp)).padding(start = 11.dp, end = 6.dp, top = 3.dp, bottom = 3.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(name, color = Color(0xFFF0DDAE), fontSize = with(d) { 13.dp.toSp() }, lineHeight = with(d) { 17.dp.toSp() }, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
             Icon(Icons.Outlined.ExpandMore, null, tint = Color(0xFFF0DDAE), modifier = Modifier.size(20.dp)) } }
@@ -275,6 +278,14 @@ fun Hint180(text: String, icon: ImageVector, modifier: Modifier, x: Int, w: Int,
         Icon(icon, null, tint = Champagne.Soft, modifier = Modifier.size(22.dp))
         Text(text, color = Color.White, fontSize = 14.sp, lineHeight = 18.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(start = 10.dp))
     }
+}
+
+/** the same message at a fixed place; a tap takes it away */
+@Composable
+fun SaidHere180(text: String, modifier: Modifier, onTap: () -> Unit) {
+    val shape = RoundedCornerShape(14.dp)
+    Row(modifier.widthIn(max = 250.dp).shadow(8.dp, shape).clip(shape).background(Color(0xFF1B1B1E)).border(1.dp, Color(0xFFA88F5B), shape).clickable(onClick = onTap).padding(horizontal = 13.dp, vertical = 10.dp).testTag("said180")) {
+        Text(text, color = Color.White, fontSize = 14.sp, lineHeight = 18.sp, fontWeight = FontWeight.SemiBold) }
 }
 
 @Composable
@@ -352,7 +363,7 @@ private fun Order180(id: String, title: String, groups: List<Group180>, onClose:
                 key(k) { Row(Modifier.fillMaxWidth().height(52.dp).graphicsLayer { translationY = if (held == k) off else 0f }.testTag("order180_$k"), verticalAlignment = Alignment.CenterVertically) {
                     val latest by rememberUpdatedState(now)
                     Box(Modifier.size(44.dp).systemGestureExclusion().pointerInput(k) {
-                        androidx.compose.foundation.gestures.detectDragGestures(onDragStart = { held = k; off = 0f }, onDragEnd = { held = null; put(latest, true) }, onDragCancel = { held = null; put(latest, true) }) { ch, d -> ch.consume(); off += d.y
+                        detectDragGestures(onDragStart = { held = k; off = 0f }, onDragEnd = { held = null; put(latest, true) }, onDragCancel = { held = null; put(latest, true) }) { ch, d -> ch.consume(); off += d.y
                             val i = latest.indexOfFirst { it.first == k }; val to = if (off > high * .55f) i + 1 else if (off < -high * .55f) i - 1 else i
                             if (to != i && to in latest.indices) { off += if (to > i) -high else high; put(latest.toMutableList().apply { add(to, removeAt(i)) }, false) } }
                     }.testTag("order180_drag_$k"), contentAlignment = Alignment.Center) { Icon(Icons.Outlined.DragHandle, stringResource(R.string.dp_move), tint = Champagne.Line, modifier = Modifier.size(24.dp)) }

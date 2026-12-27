@@ -1,5 +1,6 @@
 package io.github.karlagathon.signumpdf.ui.home
 
+import androidx.compose.ui.graphics.drawscope.clipPath
 import android.graphics.Paint
 import android.graphics.Typeface
 import androidx.compose.animation.core.Animatable
@@ -108,7 +109,7 @@ internal fun CupPicture179(modifier: Modifier, t: () -> Float?) {
             drawPath(p[0], gold, style = Stroke(7.5f, cap = StrokeCap.Round)); drawPath(p[1], gold)
             drawOval(Color(0xFFF7E6BC), Offset(20f, 39.5f), Size(80f, 17f)); drawOval(Color(0xFF5A3516), Offset(25.5f, 42.6f), Size(69f, 12f)); drawPath(p[2], Color(0xFFF3DFB0))
             drawPath(p[3], Color.White.copy(alpha = .5f), style = Stroke(4f, cap = StrokeCap.Round))
-            if (now != null) androidx.compose.ui.graphics.drawscope.clipPath(p[1]) { val x = -40f + 190f * now
+            if (now != null) clipPath(p[1]) { val x = -40f + 190f * now
                 drawRect(Brush.linearGradient(listOf(Color.Transparent, Color.White.copy(alpha = .75f * e), Color.Transparent), Offset(x, 40f), Offset(x + 26f, 48f)), Offset(x, 30f), Size(30f, 90f)) }
             drawRoundRect(gold, Offset(24f, 110f), Size(74f, 6.5f), CornerRadius(3.2f))
         }

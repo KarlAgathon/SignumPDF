@@ -1,5 +1,7 @@
 package io.github.karlagathon.signumpdf.ui.workspace
 
+import io.github.karlagathon.signumpdf.ui.read.PageTag180
+import io.github.karlagathon.signumpdf.ui.read.QuickMarks180
 import io.github.karlagathon.signumpdf.ui.v159.Lens159
 import io.github.karlagathon.signumpdf.ui.v159.Touched159
 import io.github.karlagathon.signumpdf.ui.read.WayBar157
@@ -437,6 +439,27 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
         if (kotlin.math.abs(st.zoom - a.second) > 0.01f) return
         val g = s.geoms.getOrNull(page) ?: return
         if (zoomGeo.focus(page, xPt, yPt, g.width, a.second, a.first)) st.zoom = a.first
+    }
+    // 1.8.0 (owner 27.12.2026: "the page may come 20-30 % nearer"): a menu that was called brings the chosen thing a little
+    // nearer and the old view comes back afterwards; not when the user had zoomed himself
+    val menu180 = st.editing153 && (st.bar179 || st.dock144 == "move") && st.newTextDraft == null && st.nativeEdit == null
+    LaunchedEffect(menu180) {
+        if (menu180) {
+            val at = st.near180() ?: return@LaunchedEffect; val g = s.geoms.getOrNull(at.first) ?: return@LaunchedEffect
+            val z0 = st.zoom; if (st.autoZoom != null || z0 !in .98f..1.02f) return@LaunchedEffect
+            var z = z0
+            for (i in 1..NEAR180_STEPS) { androidx.compose.runtime.withFrameNanos { }; if (kotlin.math.abs(st.zoom - z) > .001f) return@LaunchedEffect
+                val n = z0 + (NEAR180 - 1f) * z0 * i / NEAR180_STEPS; if (!zoomGeo.focus(at.first, at.second, at.third, g.width, z, n)) break; st.zoom = n; z = n }
+            if (z > z0) st.menuZoom180 = NearZoom180(at.first, at.second, at.third, z0, z)
+        } else {
+            val m = st.menuZoom180 ?: return@LaunchedEffect
+            // typing or the other menu may follow at once: then the page stays where it is
+            kotlinx.coroutines.delay(260); st.menuZoom180 = null
+            if (st.autoZoom != null || kotlin.math.abs(st.zoom - m.to) > .01f) return@LaunchedEffect
+            val g = s.geoms.getOrNull(m.page) ?: return@LaunchedEffect; var z = m.to
+            for (i in 1..NEAR180_STEPS) { androidx.compose.runtime.withFrameNanos { }; if (kotlin.math.abs(st.zoom - z) > .001f) return@LaunchedEffect
+                val n = m.to + (m.from - m.to) * i / NEAR180_STEPS; if (!zoomGeo.focus(m.page, m.x, m.y, g.width, z, n)) { st.zoom = m.from; break }; st.zoom = n; z = n }
+        }
     }
     actions.onEditZoom = { page, x, y, pt -> autoZoomFor(page, x, y, pt) }
     // 1.4.2: tapping an object shows its handles at once; the menu waits behind the ⋯
@@ -1733,13 +1756,17 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
                 if (beside180) { KeepClear159(st, st.markBar154)
                     val box = chosen?.let { ts -> st.scans[st.scanKey(ts.page)]?.let { sc -> selectionLines(sc, ts.norm()) }?.takeIf { it.isNotEmpty() }?.let { l -> st.pagePlacement[ts.page]?.let { (o, k) ->
                         androidx.compose.ui.geometry.Rect(o.x + l.minOf { it.left } * k, o.y + l.minOf { it.top } * k, o.x + l.maxOf { it.right } * k, o.y + l.maxOf { it.bottom } * k) } } }
-                    if (st.note153 == null) io.github.karlagathon.signumpdf.ui.read.QuickMarks180(box, onCopy = { chosen?.let { actions.copySelection(it) }; st.textSel = null }) { t -> val ts = chosen ?: return@QuickMarks180
+                    if (st.note153 == null) QuickMarks180(box, onCopy = { chosen?.let { actions.copySelection(it) }; st.textSel = null }) { t -> val ts = chosen ?: return@QuickMarks180
                         if (s.info?.canAnnotate != true) st.dialog = Dlg.Restricted else if (t == io.github.karlagathon.signumpdf.ui.components.MarkTool154.NOTE) st.dialog = Dlg.Comment(ts)
                         else actions.markSelection(ts, t.type, null, io.github.karlagathon.signumpdf.ui.components.MarkStyles156.of(t.type)) } }
                 if (chosen != null && st.one159 != null) LaunchedEffect(Unit) { st.one159 = null }
                 val quiet = !waying157 && !looking157 && st.note153 == null && !panel179(st)
                 val open159: () -> Unit = { quiet159(); st.dock144 = null; st.oneBar159.again(); st.one159 = "doc" }
                 if (dots153 && !panel179(st) && chosen == null && st.region146 == null && st.note153 == null && st.tool == Tool.SELECT && (st.one159 == null || st.oneBar159.side != 0) && (!st.marking154 || st.markBar154.side != 0)) {
+                    // 1.8.0: said once, beside the dots
+                    if (st.one159 == null) { var told by remember { mutableStateOf(!Prefs.showHint("dots180", 1)) }
+                        if (!told) { LaunchedEffect(Unit) { kotlinx.coroutines.delay(5000); Prefs.bumpHint("dots180"); told = true }
+                            io.github.karlagathon.signumpdf.ui.components.SaidHere180(stringResource(R.string.m180_dots), Modifier.align(Alignment.BottomEnd).padding(end = 76.dp, bottom = 14.dp)) { Prefs.bumpHint("dots180"); told = true } } }
                     if (!flat157) Dots153(App.background != null, open159)
                     else Box(Modifier.align(Alignment.BottomEnd).padding(end = 10.dp, bottom = 12.dp)) {
                         io.github.karlagathon.signumpdf.ui.read.Dots154(if (s.geoms.size <= 1) 1f else (listState.firstVisibleItemIndex + 1f) / s.geoms.size, open159)
@@ -1757,7 +1784,7 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
                 }
                 if (quiet && chosen == null && !st.marking154 && st.dialog == null) DocMenu180(st, actions)
                 if (st.marking154 && !beside180 && st.dialog == null && quiet) MarkLayer154(st, actions)
-                io.github.karlagathon.signumpdf.ui.read.PageTag180((pageNo161(listState) - 1).coerceAtLeast(0), s.geoms.size, s.sourceUri?.toString(), !dots153 && chosen == null && st.dialog == null && !st.search156.open && st.one159 == null, listState.isScrollInProgress) { st.dialog = Dlg.GoTo }
+                PageTag180((pageNo161(listState) - 1).coerceAtLeast(0), s.geoms.size, s.sourceUri?.toString(), !dots153 && chosen == null && st.dialog == null && !st.search156.open && st.one159 == null, listState.isScrollInProgress) { st.dialog = Dlg.GoTo }
             } else if (!fullScreen && !st.search156.open) PageNo161(pageNo161(listState), s.geoms.size, Modifier.align(Alignment.TopEnd).padding(horizontal = 10.dp, vertical = 4.dp)) { st.dialog = Dlg.GoTo }
             Insert159(st); Lifted159(st)
             // 1.7.9: Text, Shapes and the joystick on the left, while reading and while editing
