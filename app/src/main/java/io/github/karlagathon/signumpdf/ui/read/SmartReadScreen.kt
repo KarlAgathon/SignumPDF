@@ -889,7 +889,7 @@ fun SmartReadScreen(sessionId: String, autoPlay: Boolean = false) {
         openMark?.let { m -> MarkPanel154(m.hit?.contents.orEmpty(), mayMark && m.hit != null, { removeMark(m) }, m.type, MarkStyle156(m.argb, m.width, m.opacity), restyle, { restyle = it }, { applyRestyle(m) }) { openMark = null } }
         if (options) {
             fun opt(key: String, icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, run: () -> Unit) = Option154(key, icon, label) { options = false; run() }
-            OptionsRow154(listOf(
+            OptionsRow154(s, listOf(
                 opt("goto", Icons.Outlined.Pageview, stringResource(R.string.w160_page)) { goTo = true },
                 opt("contents", Icons.AutoMirrored.Outlined.List, stringResource(R.string.d154_contents)) { contents = true },
                 opt("notes", Icons153.Note, stringResource(R.string.d153_fan_notes)) { notes = true },
@@ -899,9 +899,7 @@ fun SmartReadScreen(sessionId: String, autoPlay: Boolean = false) {
                 opt("look", Icons.Outlined.FormatSize, stringResource(R.string.sr_look)) { closeMarking(); waying = false; lookBar.side = 0; lookBar.open = null; panel = true },
                 opt("aloud", if (speaking) Icons.Outlined.Pause else Icons.AutoMirrored.Outlined.VolumeUp, stringResource(R.string.d154_aloud)) { toggleSpeech() },
                 opt("translate", Icons.Outlined.Translate, stringResource(R.string.translate)) { toPage(pageNow(), StartAction.TRANSLATE) },
-                opt("mark", Icons.Outlined.BorderColor, stringResource(R.string.d154_mark)) { waying = false; panel = false; bar.side = 0; bar.styling = 0; marking = true; if (mayMark && tool == null) tool = MarkTool154.HIGHLIGHT },
-                opt("edit", Icons153.Pen, stringResource(R.string.document_edit)) { toPage(pageNow(), StartAction.EDIT) },
-                opt("original", Icons.Outlined.PictureAsPdf, stringResource(R.string.sr_original)) { toPage(pageNow()) })) { options = false }
+                opt("original", Icons.Outlined.PictureAsPdf, stringResource(R.string.sr_original)) { toPage(pageNow()) }), leave = { if (it != StartAction.TOOLS) Back180.next = s.id to io.github.karlagathon.signumpdf.ui.Screen.SmartRead(s.id); toPage(pageNow(), it) }) { options = false }
         }
         if (panel && !sheetOpen) LookBar157(lookBar, Looks157(PAPERS157, Prefs.readTheme.name, { k -> Prefs.readTheme = ReadTheme.valueOf(k); Prefs.saveReader() },
             Prefs.readFontSize, 12f..36f, 1f, "${Prefs.readFontSize.toInt()}", { Prefs.readFontSize = it; Prefs.saveReader() },

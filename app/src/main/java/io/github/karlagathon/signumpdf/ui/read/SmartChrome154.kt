@@ -1,5 +1,17 @@
 package io.github.karlagathon.signumpdf.ui.read
 
+import io.github.karlagathon.signumpdf.data.Prefs
+import io.github.karlagathon.signumpdf.ui.App
+import io.github.karlagathon.signumpdf.ui.StartAction
+import io.github.karlagathon.signumpdf.ui.components.Sheet180
+import androidx.compose.material.icons.outlined.Apps
+import androidx.compose.material.icons.outlined.History
+import androidx.compose.material.icons.outlined.Layers
+import androidx.compose.material.icons.outlined.StarBorder
+import androidx.compose.material.icons.outlined.Star
+import androidx.compose.material.icons.outlined.Print
+import androidx.compose.material.icons.outlined.Share
+import androidx.compose.material.icons.outlined.Save
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
@@ -195,30 +207,24 @@ internal object Options154 {
  * The options of reading at the bottom. 1.6.6 (owner 25.12.2026): the same compact grid as the other bars, only as wide as
  * its icons; four and More upright, eight and More with much room; what is behind More stands centred above.
  */
+/** 1.8.0: the same menu "Document" as in the document itself, in every way of reading; what only the document can do leads there and back */
 @Composable
-internal fun BoxScope.OptionsRow154(items: List<Option154>, onClose: () -> Unit) {
-    val closeLabel = stringResource(R.string.close); val moreLabel = stringResource(R.string.more)
-    var open by remember { mutableStateOf(false) }
-    BoxWithConstraints(Modifier.align(Alignment.BottomCenter).windowInsetsPadding(WindowInsets.navigationBars).padding(bottom = 6.dp).fillMaxWidth(), contentAlignment = Alignment.BottomCenter) {
-        val area = maxWidth.value
-        val parts = Menu165.split(items, Grid166.front(area))
-        val front = if (parts.second.isEmpty()) parts.first else parts.first + Option154("more", Icons.Outlined.MoreHoriz, moreLabel) { open = !open }
-        val columns = front.size + 1
-        val cell = Grid166.cell(area, columns).dp
-        val shape = RoundedCornerShape(20.dp)
-        fun item(o: Option154, on: Boolean = false) = BarItem157(o.key, o.icon, o.label, on = on, run = o.run)
-        Column(Modifier.clip(shape).background(Color(0xFF101012)).border(1.dp, Color(0xFF5A5038), shape)
-            .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {}
-            .padding(horizontal = 4.dp, vertical = 4.dp).testTag("sr_options154"), horizontalAlignment = Alignment.CenterHorizontally) {
-            if (open && parts.second.isNotEmpty()) Box(Modifier.testTag("sr_more165")) {
-                Centred166(parts.second.size, columns, cell, 70) { i, m -> val o = parts.second[i]; Entry157(item(o), "sr_opt_${o.key}", m, 1) }
-            }
-            Row {
-                front.forEach { o -> Entry157(item(o, o.key == "more" && open), "sr_opt_${o.key}", Modifier.width(cell), 1) }
-                End166(BarItem157("close", Icons.Outlined.Close, closeLabel, run = onClose), "sr_opt_close", Modifier.width(cell))
-            }
-        }
-    }
+internal fun BoxScope.OptionsRow154(s: io.github.karlagathon.signumpdf.data.DocumentSession, items: List<Option154>, leave: (StartAction) -> Unit, onClose: () -> Unit) {
+    val spot = remember { io.github.karlagathon.signumpdf.ui.components.BarSpot157("read180") }
+    fun go(key: String, icon: ImageVector, label: Int, run: () -> Unit) = Option154(key, icon, App.str(label)) { onClose(); run() }
+    val doc = io.github.karlagathon.signumpdf.ui.workspace.doc161(s); val starred = doc?.let { Prefs.isFavoriteDoc(it) } == true
+    val all = (listOfNotNull(
+        go("save", Icons.Outlined.Save, R.string.save) { leave(StartAction.DIAL_SAVE) }, go("share", Icons.Outlined.Share, R.string.share) { leave(StartAction.DIAL_SHARE) },
+        if (s.info?.canPrint != false) go("print", Icons.Outlined.Print, R.string.t_print) { leave(StartAction.DIAL_PRINT) } else null,
+        if (doc != null) Option154("star", if (starred) Icons.Outlined.Star else Icons.Outlined.StarBorder, stringResource(R.string.m180_favourite)) { io.github.karlagathon.signumpdf.ui.workspace.star161(s, !starred) } else null,
+        if (s.info?.canModify == true) go("pages", Icons.Outlined.Layers, R.string.t_pages) { App.go(io.github.karlagathon.signumpdf.ui.Screen.Pages(s.id)) } else null,
+        if (s.sourceUri != null) go("versions", Icons.Outlined.History, R.string.versions_title) { leave(StartAction.DIAL_VERSIONS) } else null) + items).associateBy { it.key }
+    fun g(vararg k: String) = k.mapNotNull { all[it] }.map { BarItem157(it.key, it.icon, it.label, on = it.key == "star" && starred, calm = false, run = it.run) }
+    Sheet180("doc180", spot, stringResource(R.string.m180_document), Icons.Outlined.MoreHoriz, listOf(
+        io.github.karlagathon.signumpdf.ui.components.Group180("save", stringResource(R.string.m180_save_share), g("save", "share", "print", "star")),
+        io.github.karlagathon.signumpdf.ui.components.Group180("find", stringResource(R.string.m180_find_pages), g("search", "goto", "pages", "contents", "notes", "versions")),
+        io.github.karlagathon.signumpdf.ui.components.Group180("read", stringResource(R.string.m180_read), g("aloud", "night", "magnifier", "smart", "original", "look", "way", "translate"))), onClose, itemTag = { "sr_opt_$it" },
+        foot = { io.github.karlagathon.signumpdf.ui.workspace.Line180(Icons.Outlined.Apps, stringResource(R.string.m180_all_tools), stringResource(R.string.m180_all_tools_sub), "sr_opt_tools", more = true) { onClose(); leave(StartAction.TOOLS) } })
 }
 
 /** the thin gold slider */

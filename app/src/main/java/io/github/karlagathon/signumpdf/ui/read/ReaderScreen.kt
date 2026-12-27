@@ -499,7 +499,7 @@ fun ReaderScreen(sessionId: String) {
         PageTag180(page, count, key, !dots && !options && !panel && picked == null && !find.open && !contents && !notes, moving180) { goto151 = true }
         if (options) {
             fun opt(key: String, icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, run: () -> Unit) = Option154(key, icon, label) { options = false; run() }
-            OptionsRow154(listOf(
+            OptionsRow154(s, listOf(
                 opt("goto", Icons.Outlined.Pageview, stringResource(R.string.w160_page)) { goto151 = true },
                 opt("contents", Icons.AutoMirrored.Outlined.List, stringResource(R.string.d154_contents)) { contents = true },
                 opt("notes", io.github.karlagathon.signumpdf.ui.components.Icons153.Note, stringResource(R.string.d153_fan_notes)) { notes = true },
@@ -512,10 +512,7 @@ fun ReaderScreen(sessionId: String) {
                     if (g != null) { Hand168.next = Jump168(s.id, page, g.width / 2, g.height * .3f, back = io.github.karlagathon.signumpdf.ui.Screen.Reader(s.id)); leave(io.github.karlagathon.signumpdf.ui.StartAction.LENS) } },
                 opt("smart", Icons.Outlined.AutoStories, stringResource(R.string.w160_smart)) { s.lastPage = page; App.go(io.github.karlagathon.signumpdf.ui.Screen.SmartRead(s.id)) },
                 opt("night", if (tone == ReaderTone.NIGHT) Icons.Outlined.LightMode else Icons.Outlined.DarkMode, stringResource(if (tone == ReaderTone.NIGHT) R.string.reader_original else R.string.reader_night)) {
-                    tone = if (tone == ReaderTone.NIGHT) ReaderTone.ORIGINAL else ReaderTone.NIGHT; ReaderPrefs.setTone(tone) },
-                opt("mark", Icons.Outlined.BorderColor, stringResource(R.string.d154_mark)) { leave(io.github.karlagathon.signumpdf.ui.StartAction.MARK) },
-                opt("edit", io.github.karlagathon.signumpdf.ui.components.Icons153.Pen, stringResource(R.string.document_edit)) { leave(io.github.karlagathon.signumpdf.ui.StartAction.EDIT) },
-                opt("tools", io.github.karlagathon.signumpdf.ui.components.Icons153.Bars, stringResource(R.string.d153_fan_tools)) { leave(io.github.karlagathon.signumpdf.ui.StartAction.TOOLS) })) { options = false }
+                    tone = if (tone == ReaderTone.NIGHT) ReaderTone.ORIGINAL else ReaderTone.NIGHT; ReaderPrefs.setTone(tone) }), leave = { if (it != io.github.karlagathon.signumpdf.ui.StartAction.TOOLS) back180(); leave(it) }) { options = false }
         }
         // 1.8.0: right beside the chosen words: Highlight, Underline, Strike, Note, Copy
         val t168 = picked; val sc168 = t168?.let { scans[it.page] }
