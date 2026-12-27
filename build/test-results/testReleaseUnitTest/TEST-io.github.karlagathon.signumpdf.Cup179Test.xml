@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.github.karlagathon.signumpdf.Cup179Test" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-27T11:47:04" hostname="ip-10-0-140-130" time="0.007">
+  <properties/>
+  <testcase name="theLinkCarriesTheChosenAmount" classname="io.github.karlagathon.signumpdf.Cup179Test" time="0.007"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
