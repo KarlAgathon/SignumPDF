@@ -306,30 +306,30 @@ internal fun BoxScope.Keys180(open: Boolean, run: () -> Unit) {
 
 /**
  * 1.8.0 (owner 27.12.2026: "so that menus are not there twice"): text that already stands in the PDF is changed with the same menu as added text.
- * It comes when Text on the left is touched; put away, only the keyboard and Done stay.
+ * It comes when Text is touched; put away, only Text, the keyboard and Done stay.
  */
 @Composable
 internal fun BoxScope.NativeMenu180(st: WsState, actions: DocActions, keyboard: Pair<Boolean, () -> Unit>) {
     val e = st.nativeEdit ?: return
-    val dial = st.editing153 && Prefs.dial179
-    var mine by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(true) }
+    // the icons on the left rest while letters of the document are written, so Text stands here beside the keyboard
+    var mine by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(st.bar179) }
     var sub by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf<String?>(null) }
     var rainbow by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
     val done = { if (e.text == e.original && e.family == null && e.color == null) actions.cancelNativeEdit() else actions.saveNativeEdit() }
     fun change(f: (NativeTextEdit) -> NativeTextEdit) { st.nativeEdit?.let { st.nativeEdit = f(it) } }
     KeepClear159(st, st.oneBar159)
     if (rainbow) CustomColourDialog((e.color ?: 0xFF111111.toInt()) or (0xFF shl 24), { rainbow = false }) { c -> rainbow = false; change { it.copy(color = c or (0xFF shl 24)) } }
-    if (!(if (dial) st.bar179 else mine)) {
+    if (!mine) {
         Keys180(keyboard.first, keyboard.second)
         val name = stringResource(R.string.done)
         Box(Modifier.align(Alignment.BottomEnd).padding(end = 14.dp, bottom = 15.dp).size(50.dp).clip(CircleShape).background(Champagne.Fill).clickable(role = Role.Button, onClickLabel = name, onClick = done).semantics { contentDescription = name }.testTag("text_done156"), contentAlignment = Alignment.Center) {
             Icon(Icons.Outlined.Check, null, tint = Champagne.Ink, modifier = Modifier.size(27.dp)) }
-        if (!dial) { val text = stringResource(R.string.text)
+        run { val text = stringResource(R.string.text)
             Box(Modifier.align(Alignment.BottomEnd).padding(end = 126.dp, bottom = 17.dp).size(46.dp).clip(CircleShape).background(Color(0xFF202018)).border(1.dp, Color(0xFF7D6A42), CircleShape).clickable(role = Role.Button, onClickLabel = text) { mine = true }.semantics { contentDescription = text }.testTag("text_open180"), contentAlignment = Alignment.Center) {
                 Icon(Icons.Outlined.TextFields, null, tint = Champagne.Soft, modifier = Modifier.size(24.dp)) } }
         return
     }
-    val hide = { sub = null; if (dial) st.bar179 = false else mine = false }
+    val hide = { sub = null; st.bar179 = false; mine = false }
     val size = e.size ?: e.baseSize ?: 12f; val may = e.canStyle
     BackHandler { if (sub != null) sub = null else hide() }
     val nFont = stringResource(R.string.d153_font); val nSize = stringResource(R.string.sort_size); val nBold = stringResource(R.string.bold); val nItalic = stringResource(R.string.text_italic); val nOriginal = stringResource(R.string.te_font_original)

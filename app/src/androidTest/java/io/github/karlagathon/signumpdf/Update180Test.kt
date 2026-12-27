@@ -253,7 +253,7 @@ class Update180Test {
     @Test fun q_marksMove() = marksMove(false)
     @Test fun q_marksMoveLand() = marksMove(true)
     private fun marksMove(land: Boolean) { val id = open("Move", letter + "\n\n" + letter); turn(land); wait("dock180_plus"); Thread.sleep(1200); val x = e(land); val near = if (land) 60f else 90f
-        fun choose() { val p = at(id, 75f, near); finger(if (p.y in 40f..h * .8f) p else at(id, 75f, near + 60f), hold = 900); wait("marks180"); Thread.sleep(700); rule.waitForIdle() }
+        fun choose() { val x0 = if (at(id, 75f, near).x < 40f) 170f else 75f; val p = at(id, x0, near); finger(if (p.y in 40f..h * .8f) p else at(id, x0, near + 60f), hold = 900); wait("marks180"); Thread.sleep(700); rule.waitForIdle() }
         choose(); inside("marks180"); apart("marks180", "dock180_trash"); shot("240_beside_$x")
         val a = box("marks180"); val g = box("marks180_grip").let { Offset(it.left + it.width * .3f, it.center.y) }; finger(g, Offset(w * .75f, h * .75f), steps = 20); Thread.sleep(400); val b = box("marks180"); shot("241_moved_$x"); assertTrue("it followed: $a $b", b.top > a.top + h * if (land) .15f else .3f); inside("marks180"); apart("marks180", "dock180_trash")
         finger(box("marks180_grip").let { Offset(it.left + it.width * .3f, it.center.y) }, Offset(2f, 2f), steps = 20); Thread.sleep(400); inside("marks180"); apart("marks180", "dock180_trash"); shot("242_corner_$x")
@@ -283,16 +283,16 @@ class Update180Test {
     @Test fun t_nativeLand() = native(true)
     private fun native(land: Boolean) { val id = open("Native", letter); turn(land); wait("dock180_plus"); Thread.sleep(1200); val x = e(land); val near = if (land) 60f else 90f
         val p = at(id, 75f, near); finger(if (p.y in 40f..h * .8f) p else at(id, 75f, near + 60f), hold = 900); rule.waitUntil(20_000) { on { state(id).textSel } != null }; Thread.sleep(700)
-        tap("dock144_text"); sheet("text180"); ui { state(id).tab180 = 2 }; tap("tool153_change"); rule.waitUntil(20_000) { on { state(id).nativeEdit } != null }; ui { state(id).tab180 = 0; state(id).bar179 = false }; Thread.sleep(900); rule.waitForIdle()
-        inside("text_done156"); inside("keys180"); shot("260_native_away_$x"); keys(); Thread.sleep(900)
-        tap("dock144_text"); sheet("text180"); inside("editing_done151"); inside("tool153_larger"); inside("text_bold156"); shot("261_native_text_$x")
+        tap("dock144_text"); sheet("text180"); ui { state(id).tab180 = 2 }; tap("tool153_change"); rule.waitUntil(20_000) { on { state(id).nativeEdit } != null }; ui { state(id).tab180 = 0 }; Thread.sleep(900); rule.waitForIdle(); if (has("text180_hide")) tap("text180_hide")
+        inside("text_done156"); inside("text_open180"); inside("keys180"); shot("260_native_away_$x"); keys(); Thread.sleep(900)
+        tap("text_open180"); sheet("text180"); inside("editing_done151"); inside("tool153_larger"); inside("text_bold156"); shot("261_native_text_$x")
         tap("text_bold156"); rule.waitUntil(5_000) { on { state(id).nativeEdit!!.bold } }; tap("tool153_larger")
         ui { state(id).tab180 = 1 }; Thread.sleep(600); shot("262_native_colour_$x"); tap("text_colour_8156"); rule.waitUntil(5_000) { on { state(id).nativeEdit!!.color } == 0xFFD32F2F.toInt() }
         ui { state(id).tab180 = 2 }; Thread.sleep(600); inside("text_all156"); inside("text_cancel156"); shot("263_native_more_$x"); ui { state(id).tab180 = 0 }; tap("tool153_font"); Thread.sleep(700); shot("264_native_fonts_$x"); back()
         val was = on { ses(id).current.rev }; tap("editing_done151"); rule.waitUntil(40_000) { on { state(id).nativeEdit } == null && on { ses(id).current.rev } != was }; Thread.sleep(900); shot("265_native_done_$x") }
 
     /** the search on the first screen finds every tool, also with its English name, and the PDFs of the phone */
-    @Test fun s_search() { closeAll(); ui { App.home() }; Thread.sleep(800); tap("home_search180"); wait("search158"); shot("250_search_${e(false)}")
+    @Test fun s_search() { closeAll(); File(ctx.filesDir, "drafts").deleteRecursively(); ui { App.home() }; Thread.sleep(800); tap("home_search180"); wait("search158"); shot("250_search_${e(false)}")
         fun ask(t: String) { rule.onNodeWithTag("search158", useUnmergedTree = true).performTextReplacement(t); Thread.sleep(900); rule.waitForIdle() }
         for ((q, id) in listOf("convert" to R.string.t_convert, "merge" to R.string.merge, "compress" to R.string.compress, "scan" to R.string.t_scan, "watermark" to R.string.watermark, "protect" to R.string.t_protect, "ocr" to R.string.t_ocr, "compare" to R.string.compare, "stamp" to R.string.t_stamps)) { ask(q); assertTrue("$q finds its tool", has("home_tool_$id")); if (q == "convert") { keys(); shot("251_convert_${e(false)}") } }
         ask("qqqzzz"); wait("home_nothing180")

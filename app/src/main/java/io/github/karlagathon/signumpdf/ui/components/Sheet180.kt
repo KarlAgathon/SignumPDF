@@ -328,6 +328,8 @@ private fun Groups180(id: String, groups: List<Group180>, width: Dp, itemTag: (S
     val counts = shown.map { if (it.body != null || it.grid > 0) columns else it.items.size }
     val cell = (width - 7.dp * (columns - 1)) / columns
     val rows = Place180.rows(counts, columns)
+    // lines of nearly the same length get equally wide icons that stand exactly below each other
+    val most = shown.indices.filter { shown[it].body == null && shown[it].grid == 0 && counts[it] <= columns }.maxOfOrNull { counts[it] } ?: 0
     (if (lying && rows.size > 2 && shown.all { it.body == null && it.grid == 0 }) Place180.strips(counts, columns) else rows).forEach { line ->
         if (line.sumOf { counts[it] } > columns) { Strip180(id, line.map { shown[it] }, cell, itemTag, tile); return@forEach }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
@@ -342,7 +344,8 @@ private fun Groups180(id: String, groups: List<Group180>, width: Dp, itemTag: (S
                         g.grid > 0 -> { val n = if (width > 520.dp) g.items.size.coerceAtMost(g.grid * 2) else g.grid
                             Column(verticalArrangement = Arrangement.spacedBy(7.dp)) { g.items.chunked(n).forEach { r -> Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
                                 r.forEach { Cell180(it, itemTag(it.key), Modifier.weight(1f), tile) }; repeat(n - r.size) { Spacer(Modifier.weight(1f)) } } } } }
-                        else -> Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) { g.items.forEach { Cell180(it, itemTag(it.key), Modifier.weight(1f), tile) } }
+                        else -> Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) { g.items.forEach { Cell180(it, itemTag(it.key), Modifier.weight(1f), tile) }
+                            if (line.size == 1 && g.items.size >= 3 && g.items.size == most - 1) Spacer(Modifier.weight(1f)) }
                     }
                 }
             }
@@ -355,12 +358,15 @@ private fun Groups180(id: String, groups: List<Group180>, width: Dp, itemTag: (S
 private fun Strip180(id: String, parts: List<Group180>, cell: Dp, itemTag: (String) -> String, tile: Dp) {
     val state = rememberScrollState(); val scope = androidx.compose.runtime.rememberCoroutineScope(); val key = parts.first().key
     val by = with(LocalDensity.current) { ((cell + 7.dp) * 3).toPx() }
+    // the name of a single part stays where it is while its icons move
+    val alone = parts.size == 1
     Box(Modifier.fillMaxWidth()) {
+        Column { if (alone) { parts[0].name.let { if (it != null) Caption180(it) else Spacer(Modifier.height(8.dp)) } }
         Row(Modifier.fillMaxWidth().horizontalScroll(state).testTag("${id}_row_$key"), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
             parts.forEach { g -> Column {
-                if (g.name != null) Caption180(g.name) else Spacer(Modifier.height(8.dp))
+                if (!alone) { if (g.name != null) Caption180(g.name) else Spacer(Modifier.height(8.dp)) }
                 Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) { g.items.forEach { Cell180(it, itemTag(it.key), Modifier.width(cell), tile) } } } }
-        }
+        } }
         if (parts.first().name != null) Row(Modifier.align(Alignment.TopEnd).background(Ground180).padding(start = 6.dp)) {
             for (on in listOf(false, true)) { val can = if (on) state.canScrollForward else state.canScrollBackward
                 Box(Modifier.size(34.dp, 26.dp).clickable(enabled = can) { scope.launch { state.animateScrollBy(if (on) by else -by) } }.testTag("${id}_${if (on) "next" else "before"}_$key"), contentAlignment = Alignment.Center) {
