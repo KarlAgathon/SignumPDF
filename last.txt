@@ -1,0 +1,40 @@
+12-27 22:17:28.289 I/BugleNetwork( 4484): RegistrationProvider: Refresh Tachyon Registration Now
+12-27 22:17:28.289 I/SP      ( 1627): GC for 'delight' (10) with ttl of 0 ms took 0 ms (0/0/0)
+12-27 22:17:28.291 I/SuperDelight( 1627): SuperDelightManager$2.onSuccess():635 delight sync success, adding to data file manager
+12-27 22:17:28.291 I/DataFileManager( 1627): DataFileManager.addDataWithoutNotify():166 adding data en-840 delight
+12-27 22:17:28.299 I/BugleNetwork( 4484): RegistrationProvider: Tachyon registration token is null, ignore immediate refresh
+12-27 22:17:28.303 I/DataFileManager( 1627): DataFileManager.addDataWithoutNotify():162 data en-US already exists
+12-27 22:17:28.307 W/A       ( 1773): Missing generator mapping for generator GENERATOR_CONTEXTUAL_SUGGESTIONS
+12-27 22:17:28.307 W/A       ( 1773): Missing generator mapping for generator GENERATOR_FRE_SUGGESTIONS_ON_TIMEOUT
+12-27 22:17:28.307 W/A       ( 1773): Missing generator mapping for generator GENERATOR_FRE_SUGGESTIONS_ON_INVOCATION
+12-27 22:17:28.312 I/RcsClientLib( 4484): com.google.android.rcs.client.lifecycle.RcsEngineLifecycleService connected
+12-27 22:17:28.314 I/A       ( 1773): #onActiveStateChangeEvent, newState: IDLE, previousState: IDLE.
+12-27 22:17:28.317 W/A       ( 1773): Routing took 0 ms
+12-27 22:17:28.321 W/RcsClientLib( 4484): Error while stopping RCS engine.
+12-27 22:17:28.321 W/RcsClientLib( 4484): java.lang.IllegalStateException: JibeService Not Initialized
+12-27 22:17:28.321 W/RcsClientLib( 4484): 	at android.os.Parcel.createExceptionOrNull(Parcel.java:3065)
+12-27 22:17:28.321 W/RcsClientLib( 4484): 	at android.os.Parcel.createException(Parcel.java:3041)
+12-27 22:17:28.321 W/RcsClientLib( 4484): 	at android.os.Parcel.readException(Parcel.java:3024)
+12-27 22:17:28.321 W/RcsClientLib( 4484): 	at android.os.Parcel.readException(Parcel.java:2966)
+12-27 22:17:28.321 W/RcsClientLib( 4484): 	at com.google.android.aidl.BaseProxy.transactAndReadExceptionReturnVoid(PG:3)
+12-27 22:17:28.321 W/RcsClientLib( 4484): 	at com.google.android.ims.rcs.engine.IRcsEngineTemporaryController$Stub$Proxy.triggerStopRcsStack(PG:3)
+12-27 22:17:28.321 W/RcsClientLib( 4484): 	at com.google.android.rcs.client.lifecycle.RcsEngineLifecycleService.triggerStopRcsStack(PG:2)
+12-27 22:17:28.321 W/RcsClientLib( 4484): 	at awzl.call(PG:1)
+12-27 22:17:28.321 W/RcsClientLib( 4484): 	at cnsg.a(PG:1)
+12-27 22:17:28.321 W/RcsClientLib( 4484): 	at cnpm.a(PG:3)
+12-27 22:17:28.321 W/RcsClientLib( 4484): 	at ctfv.a(PG:1)
+12-27 22:17:28.321 W/RcsClientLib( 4484): 	at ctet.run(PG:4)
+12-27 22:17:28.321 W/RcsClientLib( 4484): 	at ctfx.run(PG:1)
+12-27 22:17:28.321 W/RcsClientLib( 4484): 	at bxfd.run(PG:1)
+12-27 22:17:28.321 W/RcsClientLib( 4484): 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-27 22:17:28.321 W/RcsClientLib( 4484): 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-27 22:17:28.321 W/RcsClientLib( 4484): 	at bxef.run(PG:2)
+12-27 22:17:28.321 W/RcsClientLib( 4484): 	at java.lang.Thread.run(Thread.java:1012)
+12-27 22:17:28.321 W/RcsClientLib( 4484): 	at bxfj.run(PG:5)
+12-27 22:17:28.328 I/PhenotypeModule( 1627): PhenotypeModule.handlePhenotypeConfigurationUpdatesInternal():350 Latency of updating configurations from phenotype (experiment v4): 1
+12-27 22:17:28.328 I/PhenotypeModule( 1627): PhenotypeModule.handlePhenotypeConfigurationUpdates():277 Latency of updating configurations from phenotype (ExperimentV4): 1
+12-27 22:17:28.328 I/PhenotypeModule( 1627): PhenotypeModule.lambda$fetchAndUpdate$2():220 fetchAndUpdate() : Success, hasFlags=true, fetchStatus=2026-12-27 22:17:28{reason=2, isFullFetch=false, success=true, isEmpty=false, isDelta=true, fetchedFlagsCount=1, deletedFlagsCount=0, updatedFlagsCount=0, totalTime=98}
+12-27 22:17:28.331 I/A       ( 1773): Successfully initialized all components
+12-27 22:17:28.341 I/DynamiteModule( 2898): Considering local module com.google.android.gms.googlecertificates:7 and remote module com.google.android.gms.googlecertificates:7
+12-27 22:17:28.343 W/ActivityManager(  550): Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+12-27 22:17:28.345 I/DynamiteModule( 2898): Selected local version of com.google.android.gms.googlecertificates
