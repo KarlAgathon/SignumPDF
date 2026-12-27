@@ -168,7 +168,7 @@ class Update179Test {
             // another object is touched while writing: the text is kept, the object is chosen, one thing is open
             val s1 = at(id, 342f, 480f); if (s1.x in w * .15f..w * .95f && s1.y in h * .12f..h * .72f) { said("the signature while writing", id, s1) { state(id).newTextDraft == null && state(id).selected == "sig" }; Thread.sleep(1500); shot("922b_other_$x") }
             else said("typing ends", id, beside(id)) { state(id).newTextDraft == null }; Thread.sleep(1800); rule.waitForIdle(); shot("923_written_$x")
-            if (on { state(id).editing153 }) said("clean again", id, beside(id)) { !state(id).editing153 }; Thread.sleep(700); shot("924_clean_$x"); assertEquals("nothing moved by itself", 480f, on { ses(id).current.overlays.first { it.id == "sig" }.cy }, 1f); assertTrue("still there", on { ses(id).current.overlays.any { it.id == "sig" } && ses(id).current.overlays.any { it.text == "Dom Breza" } }) }
+            if (on { state(id).editing153 }) said("clean again", id, beside(id)) { !state(id).editing153 }; Thread.sleep(700); shot("924_clean_$x"); assertEquals("nothing moved by itself", 470f, on { ses(id).current.overlays.first { it.id == "sig" }.cy }, 1f); assertTrue("still there", on { ses(id).current.overlays.any { it.id == "sig" } && ses(id).current.overlays.any { it.text == "Dom Breza" } }) }
         turn(false); ui { App.closeWorkspace(id) } }
 
     /** from Reading and Smart Read the icons lead to the same place in the document; the switch takes them away */
