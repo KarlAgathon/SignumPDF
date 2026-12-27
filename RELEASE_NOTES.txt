@@ -4,12 +4,16 @@ SIGNUM PDF 1.8.0 • build 175
 - [NEW] Diagnostics, Update and installation: the last ten updates, how far each came and exactly why one stopped, with a button to send it. The Updates screen says the reason too.
 - [NEW] Four icons on the left, the same in every way of reading and editing: Insert, Text, Shapes, Move. A grey icon says what to do first. The bin comes only when something is chosen; it deletes at once and can be undone.
 - [CHANGED] One kind of menu everywhere. It opens only when it is called, on the side where you are not working, can be dragged where you like and is put away with Hide. Icons can be put in another order or hidden.
+- [CHANGED] The menus are low, two rows at a time: move them left and right or up and down, and the document stays in view.
 - [CHANGED] The three dots hold everything for the whole document: save, share, print, find, pages, reading.
 - [CHANGED] Signum always asks before saving: as a copy, over the original, in another format or locked. After saving over the original one touch brings the old version back.
 - [NEW] Shapes begin with Cover, a white box over what can not be deleted. It can be chosen, coloured and deleted.
 - [NEW] Page number and bookmark at the upper right while the page moves, in every way of reading. Notes and bookmarks are in one list.
 - [NEW] Chosen words get Highlight, Underline, Strike, Note and Copy right beside them. Smart Read has these four markers on the left.
-- [NEW] Home: search in the recent documents, a broom that clears the list with one touch and Undo, and a selection for Continue reading.
+- [NEW] Home: the search finds every tool and all PDFs on the phone by name; a broom that clears the list with one touch and Undo, and a selection for Continue reading.
+- [CHANGED] The menu beside chosen words can be moved anywhere and put away.
+- [CHANGED] Settings: Saving and Edit are two pages, each with only what belongs to it.
+- [FIXED] Text that is moved keeps its real colour, also on a coloured picture.
 - [FASTER] Fewer touches: keyboard with its own icon, menus close themselves after a choice.
 
 SIGNUM PDF 1.7.9 • build 174
