@@ -1,0 +1,32 @@
+-rw-r--r-- 1 runner runner 267232389 Dec 27 05:44 /tmp/old.apk
+restarting adbd as root
+x86_64,arm64-v8a
+15
+/tmp/c8750f0d.0: 1 file pushed, 0 skipped. 24.1 MB/s (1172 bytes in 0.000s)
+/tmp/ca.sh: 1 file pushed, 0 skipped. 7.4 MB/s (479 bytes in 0.000s)
+146
+Performing Streamed Install
+Success
+    primaryCpuAbi=arm64-v8a
+    versionName=1.7.8
+Starting: Intent { cmp=io.github.karlagathon.signumpdf/.MainActivity (has extras) }
+[05:45:08] start: Pixel Launcher isn't responding|Close app|Wait|
+tap Continue -> 
+[05:45:15] settings: Pixel Launcher isn't responding|Close app|Wait|
+[05:45:21] scroll: Pixel Launcher isn't responding|Close app|Wait|
+[05:45:26] scroll: Pixel Launcher isn't responding|Close app|Wait|
+[05:45:32] scroll: Pixel Launcher isn't responding|Close app|Wait|
+[05:45:37] scroll: Pixel Launcher isn't responding|Close app|Wait|
+[05:45:43] scroll: Pixel Launcher isn't responding|Close app|Wait|
+tap Updates -> 
+[05:45:52] updates: Pixel Launcher isn't responding|Close app|Wait|
+tap Check for updates|Retry -> 
+[05:46:04] checked: Pixel Launcher isn't responding|Close app|Wait|
+ls: /data/data/io.github.karlagathon.signumpdf/cache/updates: No such file or directory
+<?xml version='1.0' encoding='utf-8' standalone='yes' ?><map>    <long name="last_success" value="1798350283989" /></map>
+NO OFFER
+[05:45:41.361][127.0.0.1:41350] client connect
+[05:45:41.371][127.0.0.1:41350] server connect play.googleapis.com:80 (172.217.119.4:80)
+MITM GET play.googleapis.com /generate_204 range None 204 0
+127.0.0.1:41350: GET http://play.googleapis.com/generate_204
+              << 204 No Content 0b
