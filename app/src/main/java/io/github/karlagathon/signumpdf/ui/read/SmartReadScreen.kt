@@ -855,8 +855,8 @@ fun SmartReadScreen(sessionId: String, autoPlay: Boolean = false) {
             val c = chosen!!
             listOf(true, false).forEach { start ->
                 val end = if (start) c.from else c.to
-                Handle154(list, { root }, holds157(end), end.at, start, onMove = { p ->
-                    spotAt(p)?.let { sp -> chosen = if (start) Chosen154(if (sp > c.to) c.to else sp, chosen?.to ?: c.to) else Chosen154(chosen?.from ?: c.from, if (sp < c.from) c.from else sp) } })
+                io.github.karlagathon.signumpdf.ui.components.LeftToRight180 { Box(Modifier.fillMaxSize()) { Handle154(list, { root }, holds157(end), end.at, start, onMove = { p ->
+                    spotAt(p)?.let { sp -> chosen = if (start) Chosen154(if (sp > c.to) c.to else sp, chosen?.to ?: c.to) else Chosen154(chosen?.from ?: c.from, if (sp < c.from) c.from else sp) } }) } }
             }
         }
         if (searching) SearchBar156(query, searchAt, if (query.isBlank()) null else places.size, { query = it },

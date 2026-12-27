@@ -1688,6 +1688,8 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
                         val ns = st.nativeSel?.takeIf { it.page == i }
                         if (trimOn157) trim157.Page(i)
                         val part157 = frame157(i); val wide157 = pageWidth(i, g); val tall157 = wide157 * (g.height / g.width.coerceAtLeast(1f))
+                        // the page and all that lies on it is never mirrored, also in Arabic: a signature stood somewhere else than in the file
+                        io.github.karlagathon.signumpdf.ui.components.LeftToRight180 {
                         Box(if (!trimmed157) Modifier else Modifier.size(boxW * st.zoom, tall157 * (part157[3] - part157[1])).graphicsLayer { clip = true }) {
                         Box(if (!trimmed157) Modifier else Modifier.offset(-wide157 * part157[0], -tall157 * part157[1]).wrapContentSize(Alignment.TopStart, unbounded = true)) {
                         PageView(
@@ -1720,7 +1722,7 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
                             onPlaced = { page, origin, scale -> st.pagePlacement[page] = origin to scale },
                         )
                         }
-                        }
+                        } }
                     }
                 }
             }

@@ -1,5 +1,6 @@
 package io.github.karlagathon.signumpdf.ui.workspace
 
+import androidx.compose.foundation.layout.absoluteOffset
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.background
@@ -125,7 +126,7 @@ internal fun MovePad(
                         knob = if (len > radius) n * (radius / len) else n
                     }
                 }.testTag("pad_knob"), contentAlignment = Alignment.Center) {
-                Box(Modifier.offset { IntOffset(knob.x.roundToInt(), knob.y.roundToInt()) }.size(30.dp).clip(CircleShape)
+                Box(Modifier.absoluteOffset { IntOffset(knob.x.roundToInt(), knob.y.roundToInt()) }.size(30.dp).clip(CircleShape)
                     .background(Brush.radialGradient(listOf(Color(0xFFF3DDA5), V2.Gold))))
             }
         }

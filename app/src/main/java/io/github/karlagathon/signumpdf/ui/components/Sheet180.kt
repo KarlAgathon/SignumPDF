@@ -381,3 +381,7 @@ private fun Order180(id: String, title: String, groups: List<Group180>, onClose:
         SButton(stringResource(R.string.m180_all_back), { list.forEach { Prefs.putOrder180("${id}_${it.key}", null) } }, Modifier.fillMaxWidth().padding(top = 10.dp).testTag("order180_reset"), icon = Icons.Outlined.RestartAlt)
     }
 }
+
+/** what lies on a page keeps its place in every language: x is counted from the left edge of the paper */
+@Composable
+fun LeftToRight180(content: @Composable () -> Unit) = CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr, content = content)

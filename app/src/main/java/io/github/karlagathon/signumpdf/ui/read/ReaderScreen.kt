@@ -240,7 +240,7 @@ fun ReaderScreen(sessionId: String) {
     fun loadScan(i: Int) { if (scans[i] == null) scope168.launch {
         kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { runCatching { io.github.karlagathon.signumpdf.pdf.PdfEngine.scanPage(revision.rev, i) }.getOrNull() }?.let { scans[i] = it } } }
     val over168: @Composable (Int, PageGeom, FloatArray?) -> Unit = { i, g, crop ->
-        Box(Modifier.fillMaxSize()) { Pick168(i, g, crop, scans[i], picked, { loadScan(i) }, { picked = it; options = false }, { picking = it }, { place180 = it }) { App.toast(App.str(R.string.d159_no_text)) } }
+        io.github.karlagathon.signumpdf.ui.components.LeftToRight180 { Box(Modifier.fillMaxSize()) { Pick168(i, g, crop, scans[i], picked, { loadScan(i) }, { picked = it; options = false }, { picking = it }, { place180 = it }) { App.toast(App.str(R.string.d159_no_text)) } } }
     }
     fun leave(action: io.github.karlagathon.signumpdf.ui.StartAction) { s.lastPage = page; Prefs.setPagePosition(key, page); leaveTo151(s.id, action) }
     BackHandler {
