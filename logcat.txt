@@ -1,0 +1,400 @@
+12-27 12:21:28.088 D/PackageManager(  689): Clear ephemeral installer activity
+12-27 12:21:28.100 D/PackageManager(  689): Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-27 12:21:28.100 D/PackageManager(  689): Clear ephemeral installer activity
+12-27 12:21:28.113 D/PackageManager(  689): Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-27 12:21:28.113 D/PackageManager(  689): Clear ephemeral installer activity
+12-27 12:21:28.126 D/PackageManager(  689): Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-27 12:21:28.126 D/PackageManager(  689): Clear ephemeral installer activity
+12-27 12:21:28.134 D/PackageManager(  689): Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-27 12:21:28.134 D/PackageManager(  689): Clear ephemeral installer activity
+12-27 12:21:28.142 D/PackageManager(  689): Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-27 12:21:28.142 D/PackageManager(  689): Clear ephemeral installer activity
+12-27 12:21:28.157 D/PackageManager(  689): Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-27 12:21:28.157 D/PackageManager(  689): Clear ephemeral installer activity
+12-27 12:21:28.159 D/PackageManager(  689): Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-27 12:21:28.159 D/PackageManager(  689): Clear ephemeral installer activity
+12-27 12:21:28.162 D/PackageManager(  689): Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-27 12:21:28.162 D/PackageManager(  689): Clear ephemeral installer activity
+12-27 12:21:28.163 D/PackageManager(  689): Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-27 12:21:28.163 D/PackageManager(  689): Clear ephemeral installer activity
+12-27 12:21:28.174 D/PackageManager(  689): Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-27 12:21:28.174 D/PackageManager(  689): Clear ephemeral installer activity
+12-27 12:21:28.181 D/PackageManager(  689): Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-27 12:21:28.181 D/PackageManager(  689): Clear ephemeral installer activity
+12-27 12:21:28.188 D/PackageManager(  689): Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-27 12:21:28.188 D/PackageManager(  689): Clear ephemeral installer activity
+12-27 12:21:28.257 D/PackageManager(  689): Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-27 12:21:28.257 D/PackageManager(  689): Clear ephemeral installer activity
+12-27 12:21:28.294 D/PackageManager(  689): Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-27 12:21:28.294 D/PackageManager(  689): Clear ephemeral installer activity
+12-27 12:21:28.346 D/PackageManager(  689): Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-27 12:21:28.346 D/PackageManager(  689): Clear ephemeral installer activity
+12-27 12:21:28.549 D/PackageManager(  689): Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-27 12:21:28.549 D/PackageManager(  689): Clear ephemeral installer activity
+12-27 12:21:28.560 D/PackageManager(  689): Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-27 12:21:28.560 D/PackageManager(  689): Clear ephemeral installer activity
+12-27 12:21:28.568 D/PackageManager(  689): Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-27 12:21:28.568 D/PackageManager(  689): Clear ephemeral installer activity
+12-27 12:21:28.579 D/PackageManager(  689): Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-27 12:21:28.579 D/PackageManager(  689): Clear ephemeral installer activity
+12-27 12:21:28.582 D/PackageManager(  689): Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-27 12:21:28.582 D/PackageManager(  689): Clear ephemeral installer activity
+12-27 12:21:28.608 D/PackageManager(  689): Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-27 12:21:28.609 D/PackageManager(  689): Clear ephemeral installer activity
+12-27 12:21:28.616 D/PackageManager(  689): Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-27 12:21:28.616 D/PackageManager(  689): Clear ephemeral installer activity
+12-27 12:21:28.633 D/PackageManager(  689): Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-27 12:21:28.633 D/PackageManager(  689): Clear ephemeral installer activity
+12-27 12:21:28.634 D/PackageManager(  689): Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-27 12:21:28.634 D/PackageManager(  689): Clear ephemeral installer activity
+12-27 12:21:28.636 D/PackageManager(  689): Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-27 12:21:28.636 D/PackageManager(  689): Clear ephemeral installer activity
+12-27 12:21:28.636 D/PackageManager(  689): Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-27 12:21:28.636 D/PackageManager(  689): Clear ephemeral installer activity
+12-27 12:21:28.639 D/PackageManager(  689): Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-27 12:21:28.639 D/PackageManager(  689): Clear ephemeral installer activity
+12-27 12:21:28.641 D/PackageManager(  689): Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-27 12:21:28.641 D/PackageManager(  689): Clear ephemeral installer activity
+12-27 12:21:28.641 D/PackageManager(  689): Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-27 12:21:28.641 D/PackageManager(  689): Clear ephemeral installer activity
+12-27 12:21:28.642 D/PackageManager(  689): Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-27 12:21:28.642 D/PackageManager(  689): Clear ephemeral installer activity
+12-27 12:21:28.765 W/abjj    ( 2096): android.content.pm.PackageManager$NameNotFoundException: com.google.android.apps.tv.dreamx
+12-27 12:21:28.765 W/abjj    ( 2096): 	at android.app.ApplicationPackageManager.getPackageInfoAsUser(ApplicationPackageManager.java:280)
+12-27 12:21:28.765 W/abjj    ( 2096): 	at android.app.ApplicationPackageManager.getPackageInfo(ApplicationPackageManager.java:240)
+12-27 12:21:28.765 W/abjj    ( 2096): 	at android.app.ApplicationPackageManager.getPackageInfo(ApplicationPackageManager.java:234)
+12-27 12:21:28.766 D/PackageManager(  689): Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-27 12:21:28.766 D/PackageManager(  689): Clear ephemeral installer activity
+12-27 12:21:28.767 W/abjj    ( 2096): android.content.pm.PackageManager$NameNotFoundException: com.google.android.apps.tv.launcherx
+12-27 12:21:28.767 W/abjj    ( 2096): 	at android.app.ApplicationPackageManager.getPackageInfoAsUser(ApplicationPackageManager.java:280)
+12-27 12:21:28.767 W/abjj    ( 2096): 	at android.app.ApplicationPackageManager.getPackageInfo(ApplicationPackageManager.java:240)
+12-27 12:21:28.767 W/abjj    ( 2096): 	at android.app.ApplicationPackageManager.getPackageInfo(ApplicationPackageManager.java:234)
+12-27 12:21:28.769 D/PackageManager(  689): Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-27 12:21:28.769 D/PackageManager(  689): Clear ephemeral installer activity
+12-27 12:21:28.770 D/PackageManager(  689): Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-27 12:21:28.770 D/PackageManager(  689): Clear ephemeral installer activity
+12-27 12:21:28.772 D/PackageManager(  689): Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-27 12:21:28.772 D/PackageManager(  689): Clear ephemeral installer activity
+12-27 12:21:28.775 D/PackageManager(  689): Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-27 12:21:28.775 D/PackageManager(  689): Clear ephemeral installer activity
+12-27 12:21:28.778 D/PackageManager(  689): Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-27 12:21:28.778 D/PackageManager(  689): Clear ephemeral installer activity
+12-27 12:21:28.783 D/PackageManager(  689): Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-27 12:21:28.783 D/PackageManager(  689): Clear ephemeral installer activity
+12-27 12:21:28.843 D/PackageManager(  689): Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-27 12:21:28.843 D/PackageManager(  689): Clear ephemeral installer activity
+12-27 12:21:28.859 D/PackageManager(  689): Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-27 12:21:28.859 D/PackageManager(  689): Clear ephemeral installer activity
+12-27 12:21:28.868 D/PackageManager(  689): Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-27 12:21:28.872 D/PackageManager(  689): Clear ephemeral installer activity
+12-27 12:21:29.249 D/PackageManager(  689): Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-27 12:21:29.250 D/PackageManager(  689): Clear ephemeral installer activity
+12-27 12:21:29.252 D/PackageManager(  689): Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-27 12:21:29.252 D/PackageManager(  689): Clear ephemeral installer activity
+12-27 12:21:30.035 D/PackageManager(  689): Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-27 12:21:30.035 D/PackageManager(  689): Clear ephemeral installer activity
+12-27 12:21:30.122 D/PackageManager(  689): Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-27 12:21:30.122 D/PackageManager(  689): Clear ephemeral installer activity
+12-27 12:21:31.264 D/SessionCommitReceiver( 1412): Removing unneeded PromiseIcon for package: io.github.karlagathon.signumpdf, install reason: 0, alreadyAddedPromiseIcon: false
+12-27 12:21:31.264 D/LauncherAppsCallbackImpl( 1412): onPackageAdded triggered for packageName=io.github.karlagathon.signumpdf, user=UserHandle{0}
+12-27 12:21:31.264 D/PackageUpdatedTask( 1412): Package updated: mOp=ADD packages=[io.github.karlagathon.signumpdf], user=UserHandle{0}
+12-27 12:21:31.656 D/PackageManager(  689): Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-27 12:21:31.656 D/PackageManager(  689): Clear ephemeral installer activity
+12-27 12:21:31.789 D/PackageUpdatedTask( 1412): Package updated: mOp=UPDATE packages=[io.github.karlagathon.signumpdf], user=UserHandle{0}
+12-27 12:21:32.373 D/PackageManager(  689): Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-27 12:21:32.373 D/PackageManager(  689): Clear ephemeral installer activity
+12-27 12:21:32.377 D/PackageManager(  689): Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-27 12:21:32.377 D/PackageManager(  689): Clear ephemeral installer activity
+12-27 12:21:42.102 D/PackageManager(  689): Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-27 12:21:42.102 D/PackageManager(  689): Clear ephemeral installer activity
+12-27 12:21:45.014 D/AndroidRuntime( 4216): >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-27 12:21:45.024 I/AndroidRuntime( 4216): Using default boot image
+12-27 12:21:45.024 I/AndroidRuntime( 4216): Leaving lock profiling enabled
+12-27 12:21:45.113 D/AndroidRuntime( 4216): Calling main entry com.android.commands.uiautomator.Launcher
+12-27 12:21:46.334 D/AndroidRuntime( 4216): Shutting down VM
+12-27 12:21:47.230 D/CoreBackPreview(  689): Window{2de7f23 u0 io.github.karlagathon.signumpdf/io.github.karlagathon.signumpdf.MainActivity}: Setting back callback null
+12-27 12:21:47.604 I/ImeTracker(  689): io.github.karlagathon.signumpdf:ca50a3c2: onRequestHide at ORIGIN_SERVER reason HIDE_UNSPECIFIED_WINDOW fromUser false
+12-27 12:21:47.604 I/ImeTracker( 3426): io.github.karlagathon.signumpdf:ca50a3c2: onCancelled at PHASE_CLIENT_ALREADY_HIDDEN
+12-27 12:21:47.606 I/GoogleInputMethodService( 1680): GoogleInputMethodService.onStartInput():1293 onStartInput(EditorInfo{EditorInfo{packageName=io.github.karlagathon.signumpdf, inputType=0, inputTypeString=NULL, enableLearning=false, autoCorrection=false, autoComplete=false, imeOptions=0, privateImeOptions=null, actionName=UNSPECIFIED, actionLabel=null, initialSelStart=-1, initialSelEnd=-1, initialCapsMode=0, label=null, fieldId=0, fieldName=null, extras=null, hintText=null, hintLocales=[]}}, false)
+12-27 12:21:47.608 W/PackageConfigPersister(  689): App-specific configuration not found for packageName: io.github.karlagathon.signumpdf and userId: 0
+12-27 12:21:52.546 D/AndroidRuntime( 4245): >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-27 12:21:52.550 I/AndroidRuntime( 4245): Using default boot image
+12-27 12:21:52.550 I/AndroidRuntime( 4245): Leaving lock profiling enabled
+12-27 12:21:52.634 D/AndroidRuntime( 4245): Calling main entry com.android.commands.uiautomator.Launcher
+12-27 12:21:53.737 D/AndroidRuntime( 4245): Shutting down VM
+12-27 12:21:58.488 D/AndroidRuntime( 4270): >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-27 12:21:58.491 I/AndroidRuntime( 4270): Using default boot image
+12-27 12:21:58.492 I/AndroidRuntime( 4270): Leaving lock profiling enabled
+12-27 12:21:58.572 D/AndroidRuntime( 4270): Calling main entry com.android.commands.uiautomator.Launcher
+12-27 12:21:59.604 D/AndroidRuntime( 4270): Shutting down VM
+12-27 12:22:06.823 D/AndroidRuntime( 4319): >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-27 12:22:06.826 I/AndroidRuntime( 4319): Using default boot image
+12-27 12:22:06.826 I/AndroidRuntime( 4319): Leaving lock profiling enabled
+12-27 12:22:06.908 D/AndroidRuntime( 4319): Calling main entry com.android.commands.uiautomator.Launcher
+12-27 12:22:07.940 D/AndroidRuntime( 4319): Shutting down VM
+12-27 12:22:08.952 W/PackageManager(  689): Missing required system package: com.google.android.flipendo.
+12-27 12:22:09.081 I/athon.signumpdf( 3426): AssetManager2(0x7ae388c209f8) locale list changing from [] to [en-US]
+12-27 12:22:09.184 I/GoogleInputMethodService( 1680): GoogleInputMethodService.onStartInput():1293 onStartInput(EditorInfo{EditorInfo{packageName=io.github.karlagathon.signumpdf, inputType=0, inputTypeString=NULL, enableLearning=false, autoCorrection=false, autoComplete=false, imeOptions=0, privateImeOptions=null, actionName=UNSPECIFIED, actionLabel=null, initialSelStart=-1, initialSelEnd=-1, initialCapsMode=0, label=null, fieldId=0, fieldName=null, extras=null, hintText=null, hintLocales=[]}}, true)
+12-27 12:22:09.188 W/PackageConfigPersister(  689): App-specific configuration not found for packageName: io.github.karlagathon.signumpdf and userId: 0
+12-27 12:22:09.315 D/InputDispatcher(  689):     * [TOUCHED] package=io.github.karlagathon.signumpdf/10216, id=137, mode=USE_OPACITY, alpha=1.00, frame=[0,0][1080,2400], touchableRegion=[0,0][1080,2400], window={eaa2b1d io.github.karlagathon.signumpdf/io.github.karlagathon.signumpdf.MainActivity}, inputConfig={0x0}, hasToken=true, applicationInfo.name=ActivityRecord{70150300 u0 io.github.karlagathon.signumpdf/.MainActivity t8}, applicationInfo.token=0x7ae2d8d48c70
+12-27 12:22:19.637 D/AndroidRuntime( 4388): >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-27 12:22:19.640 I/AndroidRuntime( 4388): Using default boot image
+12-27 12:22:19.640 I/AndroidRuntime( 4388): Leaving lock profiling enabled
+12-27 12:22:19.725 D/AndroidRuntime( 4388): Calling main entry com.android.commands.uiautomator.Launcher
+12-27 12:22:20.747 D/AndroidRuntime( 4388): Shutting down VM
+12-27 12:22:21.657 I/ActivityManager(  689): Background started FGS: Allowed [callingPackage: io.github.karlagathon.signumpdf; callingUid: 10216; uidState: TOP ; uidBFSL: [BFSL]; intent: Intent { xflg=0x4 cmp=io.github.karlagathon.signumpdf/.update.UpdateService }; code:PROC_STATE_TOP; tempAllowListReason:<null>; allowWiu:12; targetSdkVersion:35; callerTargetSdkVersion:35; startForegroundCount:0; bindFromPackage:null: isBindService:false]
+12-27 12:22:21.670 I/ActivityManager(  689): Background started FGS: Allowed [callingPackage: io.github.karlagathon.signumpdf; callingUid: 10216; uidState: TOP ; uidBFSL: [BFSL]; intent: Intent { cmp=io.github.karlagathon.signumpdf/.update.UpdateService }; code:PROC_STATE_TOP; tempAllowListReason:<null>; allowWiu:12; targetSdkVersion:35; callerTargetSdkVersion:35; startForegroundCount:0; bindFromPackage:null: isBindService:false]
+12-27 12:22:21.889 I/NotificationListener( 1412): received notification posted event - io.github.karlagathon.signumpdf#UserHandle{0},category=-1
+12-27 12:22:22.897 I/NotificationListener( 1412): received notification posted event - io.github.karlagathon.signumpdf#UserHandle{0},category=-1
+12-27 12:22:24.318 I/NotificationListener( 1412): received notification posted event - io.github.karlagathon.signumpdf#UserHandle{0},category=-1
+12-27 12:22:25.485 I/NotificationListener( 1412): received notification posted event - io.github.karlagathon.signumpdf#UserHandle{0},category=-1
+12-27 12:22:26.704 I/NotificationListener( 1412): received notification posted event - io.github.karlagathon.signumpdf#UserHandle{0},category=-1
+12-27 12:22:27.570 D/AndroidRuntime( 4423): >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-27 12:22:27.574 I/AndroidRuntime( 4423): Using default boot image
+12-27 12:22:27.574 I/AndroidRuntime( 4423): Leaving lock profiling enabled
+12-27 12:22:27.831 D/AndroidRuntime( 4423): Calling main entry com.android.commands.uiautomator.Launcher
+12-27 12:22:27.835 I/NotificationListener( 1412): received notification posted event - io.github.karlagathon.signumpdf#UserHandle{0},category=-1
+12-27 12:22:29.151 I/NotificationListener( 1412): received notification posted event - io.github.karlagathon.signumpdf#UserHandle{0},category=-1
+12-27 12:22:29.229 D/AndroidRuntime( 4423): Shutting down VM
+12-27 12:22:30.178 I/NotificationListener( 1412): received notification posted event - io.github.karlagathon.signumpdf#UserHandle{0},category=-1
+12-27 12:22:31.323 I/NotificationListener( 1412): received notification posted event - io.github.karlagathon.signumpdf#UserHandle{0},category=-1
+12-27 12:22:32.531 I/NotificationListener( 1412): received notification posted event - io.github.karlagathon.signumpdf#UserHandle{0},category=-1
+12-27 12:22:33.619 I/NotificationListener( 1412): received notification posted event - io.github.karlagathon.signumpdf#UserHandle{0},category=-1
+12-27 12:22:34.771 I/NotificationListener( 1412): received notification posted event - io.github.karlagathon.signumpdf#UserHandle{0},category=-1
+12-27 12:22:35.879 D/AndroidRuntime( 4448): >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-27 12:22:35.884 I/AndroidRuntime( 4448): Using default boot image
+12-27 12:22:35.884 I/AndroidRuntime( 4448): Leaving lock profiling enabled
+12-27 12:22:36.011 I/NotificationListener( 1412): received notification posted event - io.github.karlagathon.signumpdf#UserHandle{0},category=-1
+12-27 12:22:36.146 D/AndroidRuntime( 4448): Calling main entry com.android.commands.uiautomator.Launcher
+12-27 12:22:37.155 I/NotificationListener( 1412): received notification posted event - io.github.karlagathon.signumpdf#UserHandle{0},category=-1
+12-27 12:22:37.509 D/AndroidRuntime( 4448): Shutting down VM
+12-27 12:22:38.345 I/NotificationListener( 1412): received notification posted event - io.github.karlagathon.signumpdf#UserHandle{0},category=-1
+12-27 12:22:39.595 I/NotificationListener( 1412): received notification posted event - io.github.karlagathon.signumpdf#UserHandle{0},category=-1
+12-27 12:22:40.877 I/NotificationListener( 1412): received notification posted event - io.github.karlagathon.signumpdf#UserHandle{0},category=-1
+12-27 12:22:42.255 I/NotificationListener( 1412): received notification posted event - io.github.karlagathon.signumpdf#UserHandle{0},category=-1
+12-27 12:22:43.424 I/NotificationListener( 1412): received notification posted event - io.github.karlagathon.signumpdf#UserHandle{0},category=-1
+12-27 12:22:44.163 D/AndroidRuntime( 4479): >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-27 12:22:44.171 I/AndroidRuntime( 4479): Using default boot image
+12-27 12:22:44.171 I/AndroidRuntime( 4479): Leaving lock profiling enabled
+12-27 12:22:44.318 D/AndroidRuntime( 4479): Calling main entry com.android.commands.uiautomator.Launcher
+12-27 12:22:44.558 I/NotificationListener( 1412): received notification posted event - io.github.karlagathon.signumpdf#UserHandle{0},category=-1
+12-27 12:22:45.662 I/NotificationListener( 1412): received notification posted event - io.github.karlagathon.signumpdf#UserHandle{0},category=-1
+12-27 12:22:45.907 D/AndroidRuntime( 4479): Shutting down VM
+12-27 12:22:46.953 I/NotificationListener( 1412): received notification posted event - io.github.karlagathon.signumpdf#UserHandle{0},category=-1
+12-27 12:22:48.059 I/NotificationListener( 1412): received notification posted event - io.github.karlagathon.signumpdf#UserHandle{0},category=-1
+12-27 12:22:49.207 I/NotificationListener( 1412): received notification posted event - io.github.karlagathon.signumpdf#UserHandle{0},category=-1
+12-27 12:22:50.437 I/NotificationListener( 1412): received notification posted event - io.github.karlagathon.signumpdf#UserHandle{0},category=-1
+12-27 12:22:51.689 I/NotificationListener( 1412): received notification posted event - io.github.karlagathon.signumpdf#UserHandle{0},category=-1
+12-27 12:22:52.956 I/NotificationListener( 1412): received notification posted event - io.github.karlagathon.signumpdf#UserHandle{0},category=-1
+12-27 12:22:53.007 D/AndroidRuntime( 4498): >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-27 12:22:53.013 I/AndroidRuntime( 4498): Using default boot image
+12-27 12:22:53.013 I/AndroidRuntime( 4498): Leaving lock profiling enabled
+12-27 12:22:53.168 D/AndroidRuntime( 4498): Calling main entry com.android.commands.uiautomator.Launcher
+12-27 12:22:53.973 I/NotificationListener( 1412): received notification posted event - io.github.karlagathon.signumpdf#UserHandle{0},category=-1
+12-27 12:22:54.660 D/AndroidRuntime( 4498): Shutting down VM
+12-27 12:22:55.149 I/NotificationListener( 1412): received notification posted event - io.github.karlagathon.signumpdf#UserHandle{0},category=-1
+12-27 12:22:56.388 I/NotificationListener( 1412): received notification posted event - io.github.karlagathon.signumpdf#UserHandle{0},category=-1
+12-27 12:22:57.691 I/NotificationListener( 1412): received notification posted event - io.github.karlagathon.signumpdf#UserHandle{0},category=-1
+12-27 12:22:58.845 I/NotificationListener( 1412): received notification posted event - io.github.karlagathon.signumpdf#UserHandle{0},category=-1
+12-27 12:23:00.154 I/NotificationListener( 1412): received notification posted event - io.github.karlagathon.signumpdf#UserHandle{0},category=-1
+12-27 12:23:01.351 D/AndroidRuntime( 4517): >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-27 12:23:01.359 I/AndroidRuntime( 4517): Using default boot image
+12-27 12:23:01.359 I/AndroidRuntime( 4517): Leaving lock profiling enabled
+12-27 12:23:01.446 I/NotificationListener( 1412): received notification posted event - io.github.karlagathon.signumpdf#UserHandle{0},category=-1
+12-27 12:23:01.616 D/AndroidRuntime( 4517): Calling main entry com.android.commands.uiautomator.Launcher
+12-27 12:23:02.664 I/NotificationListener( 1412): received notification posted event - io.github.karlagathon.signumpdf#UserHandle{0},category=-1
+12-27 12:23:02.960 D/AndroidRuntime( 4517): Shutting down VM
+12-27 12:23:03.778 I/NotificationListener( 1412): received notification posted event - io.github.karlagathon.signumpdf#UserHandle{0},category=-1
+12-27 12:23:05.026 I/NotificationListener( 1412): received notification posted event - io.github.karlagathon.signumpdf#UserHandle{0},category=-1
+12-27 12:23:06.323 I/NotificationListener( 1412): received notification posted event - io.github.karlagathon.signumpdf#UserHandle{0},category=-1
+12-27 12:23:07.511 I/NotificationListener( 1412): received notification posted event - io.github.karlagathon.signumpdf#UserHandle{0},category=-1
+12-27 12:23:08.665 I/NotificationListener( 1412): received notification posted event - io.github.karlagathon.signumpdf#UserHandle{0},category=-1
+12-27 12:23:09.869 I/NotificationListener( 1412): received notification posted event - io.github.karlagathon.signumpdf#UserHandle{0},category=-1
+12-27 12:23:09.871 D/AndroidRuntime( 4550): >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-27 12:23:09.887 I/AndroidRuntime( 4550): Using default boot image
+12-27 12:23:09.887 I/AndroidRuntime( 4550): Leaving lock profiling enabled
+12-27 12:23:10.164 D/AndroidRuntime( 4550): Calling main entry com.android.commands.uiautomator.Launcher
+12-27 12:23:11.090 I/NotificationListener( 1412): received notification posted event - io.github.karlagathon.signumpdf#UserHandle{0},category=-1
+12-27 12:23:11.702 D/AndroidRuntime( 4550): Shutting down VM
+12-27 12:23:12.332 I/NotificationListener( 1412): received notification posted event - io.github.karlagathon.signumpdf#UserHandle{0},category=-1
+12-27 12:23:13.602 I/NotificationListener( 1412): received notification posted event - io.github.karlagathon.signumpdf#UserHandle{0},category=-1
+12-27 12:23:14.633 I/NotificationListener( 1412): received notification posted event - io.github.karlagathon.signumpdf#UserHandle{0},category=-1
+12-27 12:23:15.789 I/NotificationListener( 1412): received notification posted event - io.github.karlagathon.signumpdf#UserHandle{0},category=-1
+12-27 12:23:16.944 I/NotificationListener( 1412): received notification posted event - io.github.karlagathon.signumpdf#UserHandle{0},category=-1
+12-27 12:23:18.140 I/NotificationListener( 1412): received notification posted event - io.github.karlagathon.signumpdf#UserHandle{0},category=-1
+12-27 12:23:18.492 D/AndroidRuntime( 4577): >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-27 12:23:18.497 I/AndroidRuntime( 4577): Using default boot image
+12-27 12:23:18.497 I/AndroidRuntime( 4577): Leaving lock profiling enabled
+12-27 12:23:18.659 D/AndroidRuntime( 4577): Calling main entry com.android.commands.uiautomator.Launcher
+12-27 12:23:19.479 I/NotificationListener( 1412): received notification posted event - io.github.karlagathon.signumpdf#UserHandle{0},category=-1
+12-27 12:23:20.600 D/AndroidRuntime( 4577): Shutting down VM
+12-27 12:23:20.683 I/NotificationListener( 1412): received notification posted event - io.github.karlagathon.signumpdf#UserHandle{0},category=-1
+12-27 12:23:21.891 I/NotificationListener( 1412): received notification posted event - io.github.karlagathon.signumpdf#UserHandle{0},category=-1
+12-27 12:23:23.223 I/NotificationListener( 1412): received notification posted event - io.github.karlagathon.signumpdf#UserHandle{0},category=-1
+12-27 12:23:24.553 I/NotificationListener( 1412): received notification posted event - io.github.karlagathon.signumpdf#UserHandle{0},category=-1
+12-27 12:23:25.747 I/NotificationListener( 1412): received notification posted event - io.github.karlagathon.signumpdf#UserHandle{0},category=-1
+12-27 12:23:27.077 I/NotificationListener( 1412): received notification posted event - io.github.karlagathon.signumpdf#UserHandle{0},category=-1
+12-27 12:23:27.565 D/AndroidRuntime( 4598): >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-27 12:23:27.569 I/AndroidRuntime( 4598): Using default boot image
+12-27 12:23:27.569 I/AndroidRuntime( 4598): Leaving lock profiling enabled
+12-27 12:23:27.656 D/AndroidRuntime( 4598): Calling main entry com.android.commands.uiautomator.Launcher
+12-27 12:23:28.029 I/athon.signumpdf( 3426): AssetManager2(0x7ae388c1ac38) locale list changing from [] to [en-US]
+12-27 12:23:28.031 I/NotificationListener( 1412): received notification posted event - io.github.karlagathon.signumpdf#UserHandle{0},category=-1
+12-27 12:23:28.682 D/AndroidRuntime( 4598): Shutting down VM
+12-27 12:23:29.042 I/NotificationListener( 1412): received notification posted event - io.github.karlagathon.signumpdf#UserHandle{0},category=-1
+12-27 12:23:29.087 I/PackageParsing( 3426): Parse times for '/data/user/0/io.github.karlagathon.signumpdf/cache/updates/SIGNUM-175.apk.part': parse=1060ms, update_cache=0 ms
+12-27 12:23:29.646 E/SystemServiceRegistry(  689): 	at com.android.server.pm.PackageInstallerSession.markAsSealed(PackageInstallerSession.java:2449)
+12-27 12:23:29.646 E/SystemServiceRegistry(  689): 	at com.android.server.pm.PackageInstallerSession.commit(PackageInstallerSession.java:2198)
+12-27 12:23:29.646 E/SystemServiceRegistry(  689): 	at android.content.pm.IPackageInstallerSession$Stub.onTransact(IPackageInstallerSession.java:466)
+12-27 12:23:29.648 D/ActivityManager(  689): Stop FGS timeout: ServiceRecord{5041ad8 u0 io.github.karlagathon.signumpdf/.update.UpdateService c:io.github.karlagathon.signumpdf}
+12-27 12:23:29.651 I/NotificationListener( 1412): received notification removed event - io.github.karlagathon.signumpdf#UserHandle{0},category=-1
+12-27 12:23:30.494 W/BroadcastLoopers(  689): Found previously unknown looper Thread[PackageInstaller,5,main]
+12-27 12:23:30.567 I/ActivityTaskManager(  689): START u0 {act=android.content.pm.action.CONFIRM_INSTALL flg=0x2010001 xflg=0x4 pkg=com.google.android.packageinstaller cmp=com.google.android.packageinstaller/com.android.packageinstaller.PackageInstallerActivity (has extras)} with LAUNCH_MULTIPLE from uid 10103 (sr=209077744) (BAL_ALLOW_VISIBLE_WINDOW) result code=0
+12-27 12:23:30.829 D/CoreBackPreview(  689): Window{31cea0a u0 com.google.android.packageinstaller/com.android.packageinstaller.PackageInstallerActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@85b62b0, mPriority=0, mIsAnimationCallback=false, mOverrideBehavior=0}
+12-27 12:23:31.011 D/CoreBackPreview(  689): Window{458b062 u0 com.google.android.packageinstaller/com.android.packageinstaller.PackageInstallerActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@e1570ae, mPriority=0, mIsAnimationCallback=false, mOverrideBehavior=0}
+12-27 12:23:31.134 I/ActivityTaskManager(  689): Displayed com.google.android.packageinstaller/com.android.packageinstaller.PackageInstallerActivity for user 0: +623ms
+12-27 12:23:33.893 D/AndroidRuntime( 4634): >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-27 12:23:33.896 I/AndroidRuntime( 4634): Using default boot image
+12-27 12:23:33.896 I/AndroidRuntime( 4634): Leaving lock profiling enabled
+12-27 12:23:33.972 D/AndroidRuntime( 4634): Calling main entry com.android.commands.uiautomator.Launcher
+12-27 12:23:34.997 D/AndroidRuntime( 4634): Shutting down VM
+12-27 12:23:35.966 D/CoreBackPreview(  689): Window{31cea0a u0 com.google.android.packageinstaller/com.android.packageinstaller.PackageInstallerActivity}: Setting back callback null
+12-27 12:23:35.968 E/PackageManager(  689): No required verifiers
+12-27 12:23:35.968 D/InstallDependencyHelper(  689): No missing dependency for io.github.karlagathon.signumpdf
+12-27 12:23:35.972 I/PackageManager(  689): Update package io.github.karlagathon.signumpdf code path from /data/app/~~OIQQTCfhvN5e8Xs1uxbRfw==/io.github.karlagathon.signumpdf-0DNQ8yC7s3jozlix9EphTQ== to /data/app/vmdl241004720.tmp; Retain data and using new
+12-27 12:23:36.080 I/ArtService(  689): Adjusting the compiler filter for 'io.github.karlagathon.signumpdf' from 'speed-profile' to 'verify' because there is no valid profile
+12-27 12:23:36.103 I/artd    ( 4671): GetBestInfo: /data/app/~~o2WbUQ3sqh_LGUYWaS-gpw==/io.github.karlagathon.signumpdf-0PfWShxmLbOmOo3DR4tVDg==/base.apk has no usable artifacts
+12-27 12:23:36.281 I/artd    ( 4671): Running dex2oat: /apex/com.android.art/bin/art_exec --drop-capabilities --set-task-profile=Dex2OatBootComplete --set-priority=background --keep-fds=7:8:9:10 -- /apex/com.android.art/bin/dex2oat64 --zip-fd=7 --zip-location=/data/app/~~o2WbUQ3sqh_LGUYWaS-gpw==/io.github.karlagathon.signumpdf-0PfWShxmLbOmOo3DR4tVDg==/base.apk --oat-fd=8 --oat-location=/data/app/~~o2WbUQ3sqh_LGUYWaS-gpw==/io.github.karlagathon.signumpdf-0PfWShxmLbOmOo3DR4tVDg==/oat/x86_64/base.odex --output-vdex-fd=9 --swap-fd=10 --class-loader-context=PCL[] --classpath-dir=/data/app/~~o2WbUQ3sqh_LGUYWaS-gpw==/io.github.karlagathon.signumpdf-0PfWShxmLbOmOo3DR4tVDg== --instruction-set=x86_64 --instruction-set-features=default --instruction-set-variant=x86_64 --compiler-filter=verify --compilation-reason=install --max-image-block-size=524288 --resolve-startup-const-strings=true --generate-mini-debug-info --runtime-arg -Xtarget-sdk-version:35 --runtime-arg -Xhidden-api-policy:enabled --runtime-arg -Xms64m --runtime-arg -Xmx512m --comments=app-name:io.github.karlagathon.signumpdf,app-version-name:1.8.0,app-version-code:175,art-version:360527520
+12-27 12:23:36.281 I/artd    ( 4671): Opened FDs: 7:/data/app/~~o2WbUQ3sqh_LGUYWaS-gpw==/io.github.karlagathon.signumpdf-0PfWShxmLbOmOo3DR4tVDg==/base.apk 8:/data/app/~~o2WbUQ3sqh_LGUYWaS-gpw==/io.github.karlagathon.signumpdf-0PfWShxmLbOmOo3DR4tVDg==/oat/x86_64/base.odex.K83GMf.tmp 9:/data/app/~~o2WbUQ3sqh_LGUYWaS-gpw==/io.github.karlagathon.signumpdf-0PfWShxmLbOmOo3DR4tVDg==/oat/x86_64/base.vdex.UhxHK7.tmp 10:/data/app/~~o2WbUQ3sqh_LGUYWaS-gpw==/io.github.karlagathon.signumpdf-0PfWShxmLbOmOo3DR4tVDg==/oat/x86_64/base.odex.swap.WteQsM.tmp 
+12-27 12:23:36.333 V/WindowManager(  689):         {WCT{RemoteToken{7831a7b Task{21cb7a3 #8 type=standard A=10216:io.github.karlagathon.signumpdf}}} m=CHANGE f=MOVE_TO_TOP leash=Surface(name=Task=8)/@0xe3de814 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) epz=Point(1080, 2400) d=0 taskParent=-1},
+12-27 12:23:36.342 D/VRI[PackageInstallerActivity]( 3657): visibilityChanged oldVisibility=true newVisibility=false
+12-27 12:23:36.357 I/ImeTracker(  689): io.github.karlagathon.signumpdf:7cb3ba85: onRequestHide at ORIGIN_SERVER reason HIDE_SAME_WINDOW_FOCUSED_WITHOUT_EDITOR fromUser false
+12-27 12:23:36.359 I/ImeTracker( 3426): io.github.karlagathon.signumpdf:7cb3ba85: onCancelled at PHASE_CLIENT_ALREADY_HIDDEN
+12-27 12:23:36.361 I/GoogleInputMethodService( 1680): GoogleInputMethodService.onStartInput():1293 onStartInput(EditorInfo{EditorInfo{packageName=io.github.karlagathon.signumpdf, inputType=0, inputTypeString=NULL, enableLearning=false, autoCorrection=false, autoComplete=false, imeOptions=0, privateImeOptions=null, actionName=UNSPECIFIED, actionLabel=null, initialSelStart=-1, initialSelEnd=-1, initialCapsMode=0, label=null, fieldId=0, fieldName=null, extras=null, hintText=null, hintLocales=[]}}, false)
+12-27 12:23:36.363 W/PackageConfigPersister(  689): App-specific configuration not found for packageName: io.github.karlagathon.signumpdf and userId: 0
+12-27 12:23:36.547 D/CoreBackPreview(  689): Window{458b062 u0 com.google.android.packageinstaller/com.android.packageinstaller.PackageInstallerActivity}: Setting back callback null
+12-27 12:23:36.554 W/dex2oat64( 4678): /apex/com.android.art/bin/dex2oat64 --zip-fd=7 --zip-location=/data/app/~~o2WbUQ3sqh_LGUYWaS-gpw==/io.github.karlagathon.signumpdf-0PfWShxmLbOmOo3DR4tVDg==/base.apk --oat-fd=8 --oat-location=/data/app/~~o2WbUQ3sqh_LGUYWaS-gpw==/io.github.karlagathon.signumpdf-0PfWShxmLbOmOo3DR4tVDg==/oat/x86_64/base.odex --output-vdex-fd=9 --swap-fd=10 --class-loader-context=PCL[] --classpath-dir=/data/app/~~o2WbUQ3sqh_LGUYWaS-gpw==/io.github.karlagathon.signumpdf-0PfWShxmLbOmOo3DR4tVDg== --instruction-set=x86_64 --instruction-set-features=default --instruction-set-variant=x86_64 --compiler-filter=verify --compilation-reason=install --max-image-block-size=524288 --resolve-startup-const-strings=true --generate-mini-debug-info --runtime-arg -Xtarget-sdk-version:35 --runtime-arg -Xhidden-api-policy:enabled --runtime-arg -Xms64m --runtime-arg -Xmx512m --comments=app-name:io.github.karlagathon.signumpdf,app-version-name:1.8.0,app-version-code:175,art-version:360527520
+12-27 12:23:36.557 I/dex2oat64( 4678): /apex/com.android.art/bin/dex2oat64 --output-vdex-fd=9 --class-loader-context=PCL[] --classpath-dir=/data/app/~~o2WbUQ3sqh_LGUYWaS-gpw==/io.github.karlagathon.signumpdf-0PfWShxmLbOmOo3DR4tVDg== --compiler-filter=verify --compilation-reason=install --max-image-block-size=524288 --resolve-startup-const-strings=true --generate-mini-debug-info --comments=app-name:io.github.karlagathon.signumpdf,app-version-name:1.8.0,app-version-code:175,art-version:360527520
+12-27 12:23:36.971 I/ArtService(  689): Dexopt result: [packageName = io.github.karlagathon.signumpdf] DexContainerFileDexoptResult{dexContainerFile=/data/app/~~o2WbUQ3sqh_LGUYWaS-gpw==/io.github.karlagathon.signumpdf-0PfWShxmLbOmOo3DR4tVDg==/base.apk, primaryAbi=true, abi=x86_64, actualCompilerFilter=verify, status=PERFORMED, dex2oatWallTimeMillis=687, dex2oatCpuTimeMillis=750, sizeBytes=11609820, sizeBeforeBytes=0, extendedStatusFlags=[]}
+12-27 12:23:36.972 I/AppsFilter(  689): interaction: PackageSetting{63ca20e com.android.microdroid.empty_payload/10205} -> PackageSetting{78e07c4 io.github.karlagathon.signumpdf/10216} BLOCKED
+12-27 12:23:36.972 I/ActivityManager(  689): Force stopping io.github.karlagathon.signumpdf appid=10216 user=-1: installPackageLI
+12-27 12:23:36.972 I/AppsFilter(  689): interaction: PackageSetting{63ca20e com.android.microdroid.empty_payload/10205} -> PackageSetting{96da6d8 io.github.karlagathon.signumpdf/10216} BLOCKED
+12-27 12:23:36.973 I/ActivityManager(  689): Killing 3426:io.github.karlagathon.signumpdf/u0a216 (adj 0): stop io.github.karlagathon.signumpdf due to installPackageLI
+12-27 12:23:36.974 W/ActivityTaskManager(  689): Force removing ActivityRecord{70150300 u0 io.github.karlagathon.signumpdf/.MainActivity t8 f}}: app died, no saved state
+12-27 12:23:36.981 V/WindowManagerShell( 1104): Transition requested (#15): android.os.BinderProxy@a19e7f5 TransitionRequestInfo { type = CLOSE, triggerTask = TaskInfo{userId=0 taskId=8 effectiveUid=10216 displayId=0 isRunning=false baseIntent=Intent { flg=0x10000000 cmp=io.github.karlagathon.signumpdf/.MainActivity } baseActivity=null topActivity=null origActivity=null realActivity=ComponentInfo{io.github.karlagathon.signumpdf/io.github.karlagathon.signumpdf.MainActivity} numActivities=0 lastActiveTime=210756 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@e32998a} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 0 - 0, 0) topActivityInfo=null launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=true isVisible=true isVisibleRequested=true isTopActivityNoDisplay=false isSleeping=false locusId=null displayAreaFeatureId=1 isTopActivityTransparent=false isActivityStackTransparent=true lastNonFullscreenBounds=Rect(276, 692 - 804, 1772) capturedLink=null capturedLinkTimestamp=0 requestedVisibleTypes=-9 topActivityRequestOpenInBrowserEducationTimestamp=0 appCompatTaskInfo=AppCompatTaskInfo { topActivityInSizeCompat=false eligibleForLetterboxEducation= false isLetterboxEducationEnabled= false isLetterboxDoubleTapEnabled= false eligibleForUserAspectRatioButton= false topActivityBoundsLetterboxed= false isFromLetterboxDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 topActivityAppBounds=Rect(0, 0 - 0, 0) isUserFullscreenOverrideEnabled=false isSystemFullscreenOverrideEnabled=false hasMinAspectRatioOverride=false topActivityLetterboxBounds=null cameraCompatTaskInfo=CameraCompatTaskInfo { freeformCameraCompatMode=undefined}} topActivityMainWindowFrame=null}, pipChange = null, remoteTransition = null, displayChange = null, flags = 0, debugId = 15 }
+12-27 12:23:36.986 W/InputDispatcher(  689): channel 'eaa2b1d io.github.karlagathon.signumpdf/io.github.karlagathon.signumpdf.MainActivity' ~ Consumer closed input channel or an error occurred.  events=0x9
+12-27 12:23:36.986 E/InputDispatcher(  689): channel 'eaa2b1d io.github.karlagathon.signumpdf/io.github.karlagathon.signumpdf.MainActivity' ~ Channel is unrecoverably broken and will be disposed!
+12-27 12:23:36.988 I/ImeTracker(  689): io.github.karlagathon.signumpdf:55d310dc: onRequestHide at ORIGIN_SERVER reason HIDE_REMOVE_CLIENT fromUser false
+12-27 12:23:36.988 I/ImeTracker(  689): io.github.karlagathon.signumpdf:55d310dc: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-27 12:23:37.019 D/PackageManager(  689): Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-27 12:23:37.019 D/PackageManager(  689): Clear ephemeral installer activity
+12-27 12:23:37.025 I/WindowManager(  689): WINDOW DIED Window{eaa2b1d u0 io.github.karlagathon.signumpdf/io.github.karlagathon.signumpdf.MainActivity}
+12-27 12:23:37.029 V/ActivityManager(  689): Got obituary of 3426:io.github.karlagathon.signumpdf
+12-27 12:23:37.029 I/WindowManager(  689): WIN DEATH: Window{eaa2b1d u0 io.github.karlagathon.signumpdf/io.github.karlagathon.signumpdf.MainActivity EXITING}
+12-27 12:23:37.037 I/PackageManager(  689): installation completed for package:io.github.karlagathon.signumpdf. Final code path: /data/app/~~o2WbUQ3sqh_LGUYWaS-gpw==/io.github.karlagathon.signumpdf-0PfWShxmLbOmOo3DR4tVDg==
+12-27 12:23:37.037 I/AppsFilter(  689): interaction: PackageSetting{91e66f1 com.android.microdroid.empty_payload/10205} -> PackageSetting{466738e io.github.karlagathon.signumpdf/10216} BLOCKED
+12-27 12:23:37.062 I/ActivityManager(  689): Force stopping io.github.karlagathon.signumpdf appid=10216 user=0: pkg removed
+12-27 12:23:37.063 I/WindowManager(  689):   Force removing ActivityRecord{70150300 u0 io.github.karlagathon.signumpdf/.MainActivity t8 f} isExiting}
+12-27 12:23:37.063 W/WindowManager(  689): removeAppToken: Attempted to remove non-existing token: Token{1400aa0 ActivityRecord{70150300 u0 io.github.karlagathon.signumpdf/.MainActivity t8 f} isExiting}}
+12-27 12:23:37.106 D/ActivityThread( 1359): Package [io.github.karlagathon.signumpdf] reported as REPLACED, but missing application info. Assuming REMOVED.
+12-27 12:23:37.107 D/ActivityThread( 3350): Package [io.github.karlagathon.signumpdf] reported as REPLACED, but missing application info. Assuming REMOVED.
+12-27 12:23:37.107 D/ActivityThread( 1824): Package [io.github.karlagathon.signumpdf] reported as REPLACED, but missing application info. Assuming REMOVED.
+12-27 12:23:37.107 D/ActivityThread( 3657): Package [io.github.karlagathon.signumpdf] reported as REPLACED, but missing application info. Assuming REMOVED.
+12-27 12:23:37.110 I/SatelliteAppTracker( 1253): onPackageUpdateFinished : io.github.karlagathon.signumpdf
+12-27 12:23:37.130 D/ActivityThread( 1416): Package [io.github.karlagathon.signumpdf] reported as REPLACED, but missing application info. Assuming REMOVED.
+12-27 12:23:37.133 W/PackageConfigPersister(  689): App-specific configuration not found for packageName: io.github.karlagathon.signumpdf and userId: 0
+12-27 12:23:37.134 I/SdkSandboxManager(  689): No SDKs used. Skipping SDK data reconcilation for CallingInfo{mUid=10216, mPackageName='io.github.karlagathon.signumpdf, mAppProcessToken='null'}
+12-27 12:23:37.134 D/ShortcutService(  689): replacing package: io.github.karlagathon.signumpdf userId=0
+12-27 12:23:37.136 D/ActivityThread( 1852): Package [io.github.karlagathon.signumpdf] reported as REPLACED, but missing application info. Assuming REMOVED.
+12-27 12:23:37.136 D/ActivityThread( 2096): Package [io.github.karlagathon.signumpdf] reported as REPLACED, but missing application info. Assuming REMOVED.
+12-27 12:23:37.136 D/ActivityThread( 3688): Package [io.github.karlagathon.signumpdf] reported as REPLACED, but missing application info. Assuming REMOVED.
+12-27 12:23:37.137 D/ActivityThread( 1812): Package [io.github.karlagathon.signumpdf] reported as REPLACED, but missing application info. Assuming REMOVED.
+12-27 12:23:37.137 D/ActivityThread( 1680): Package [io.github.karlagathon.signumpdf] reported as REPLACED, but missing application info. Assuming REMOVED.
+12-27 12:23:37.138 D/ActivityThread( 4001): Package [io.github.karlagathon.signumpdf] reported as REPLACED, but missing application info. Assuming REMOVED.
+12-27 12:23:37.141 D/ActivityThread( 1717): Package [io.github.karlagathon.signumpdf] reported as REPLACED, but missing application info. Assuming REMOVED.
+12-27 12:23:37.142 D/ActivityThread( 1888): Package [io.github.karlagathon.signumpdf] reported as REPLACED, but missing application info. Assuming REMOVED.
+12-27 12:23:37.142 I/SatelliteAppTracker( 1253): onPackageModified : io.github.karlagathon.signumpdf
+12-27 12:23:37.144 D/ActivityThread( 1104): Package [io.github.karlagathon.signumpdf] reported as REPLACED, but missing application info. Assuming REMOVED.
+12-27 12:23:37.145 D/ActivityThread( 1239): Package [io.github.karlagathon.signumpdf] reported as REPLACED, but missing application info. Assuming REMOVED.
+12-27 12:23:37.147 D/ActivityThread( 3657): Package [io.github.karlagathon.signumpdf] reported as REPLACED, but missing application info. Assuming REMOVED.
+12-27 12:23:37.147 D/ActivityThread( 1200): Package [io.github.karlagathon.signumpdf] reported as REPLACED, but missing application info. Assuming REMOVED.
+12-27 12:23:37.148 D/ActivityThread( 1416): Package [io.github.karlagathon.signumpdf] reported as REPLACED, but missing application info. Assuming REMOVED.
+12-27 12:23:37.148 D/ActivityThread( 3350): Package [io.github.karlagathon.signumpdf] reported as REPLACED, but missing application info. Assuming REMOVED.
+12-27 12:23:37.148 D/ActivityThread( 1359): Package [io.github.karlagathon.signumpdf] reported as REPLACED, but missing application info. Assuming REMOVED.
+12-27 12:23:37.149 D/ActivityThread( 1824): Package [io.github.karlagathon.signumpdf] reported as REPLACED, but missing application info. Assuming REMOVED.
+12-27 12:23:37.150 D/CarrierSvcBindHelper( 1253): onPackageUpdateFinished: io.github.karlagathon.signumpdf
+12-27 12:23:37.152 D/CarrierSvcBindHelper( 1253): onPackageModified: io.github.karlagathon.signumpdf
+12-27 12:23:37.153 D/ActivityThread( 2096): Package [io.github.karlagathon.signumpdf] reported as REPLACED, but missing application info. Assuming REMOVED.
+12-27 12:23:37.153 D/ActivityThread( 3688): Package [io.github.karlagathon.signumpdf] reported as REPLACED, but missing application info. Assuming REMOVED.
+12-27 12:23:37.153 D/ActivityThread( 1680): Package [io.github.karlagathon.signumpdf] reported as REPLACED, but missing application info. Assuming REMOVED.
+12-27 12:23:37.154 D/ActivityThread( 1888): Package [io.github.karlagathon.signumpdf] reported as REPLACED, but missing application info. Assuming REMOVED.
+12-27 12:23:37.154 D/ActivityThread( 1852): Package [io.github.karlagathon.signumpdf] reported as REPLACED, but missing application info. Assuming REMOVED.
+12-27 12:23:37.155 D/ActivityThread( 1200): Package [io.github.karlagathon.signumpdf] reported as REPLACED, but missing application info. Assuming REMOVED.
+12-27 12:23:37.155 D/ActivityThread( 4001): Package [io.github.karlagathon.signumpdf] reported as REPLACED, but missing application info. Assuming REMOVED.
+12-27 12:23:37.155 D/ActivityThread( 1717): Package [io.github.karlagathon.signumpdf] reported as REPLACED, but missing application info. Assuming REMOVED.
+12-27 12:23:37.157 D/ActivityThread( 1239): Package [io.github.karlagathon.signumpdf] reported as REPLACED, but missing application info. Assuming REMOVED.
+12-27 12:23:37.157 D/ActivityThread( 1812): Package [io.github.karlagathon.signumpdf] reported as REPLACED, but missing application info. Assuming REMOVED.
+12-27 12:23:37.157 D/ActivityThread( 1104): Package [io.github.karlagathon.signumpdf] reported as REPLACED, but missing application info. Assuming REMOVED.
+12-27 12:23:37.158 D/PackageInstallerSession(  689): Marking session 241004720 as applied
+12-27 12:23:37.160 D/ActivityThread( 3265): Package [io.github.karlagathon.signumpdf] reported as REPLACED, but missing application info. Assuming REMOVED.
+12-27 12:23:37.160 D/ActivityThread( 2168): Package [io.github.karlagathon.signumpdf] reported as REPLACED, but missing application info. Assuming REMOVED.
+12-27 12:23:37.160 D/ActivityThread( 2168): Package [io.github.karlagathon.signumpdf] reported as REPLACED, but missing application info. Assuming REMOVED.
+12-27 12:23:37.161 D/ActivityThread( 3288): Package [io.github.karlagathon.signumpdf] reported as REPLACED, but missing application info. Assuming REMOVED.
+12-27 12:23:37.163 D/ActivityThread( 3288): Package [io.github.karlagathon.signumpdf] reported as REPLACED, but missing application info. Assuming REMOVED.
+12-27 12:23:37.163 D/ActivityThread( 3265): Package [io.github.karlagathon.signumpdf] reported as REPLACED, but missing application info. Assuming REMOVED.
+12-27 12:23:37.168 D/ActivityThread( 2128): Package [io.github.karlagathon.signumpdf] reported as REPLACED, but missing application info. Assuming REMOVED.
+12-27 12:23:37.169 D/ActivityThread( 2128): Package [io.github.karlagathon.signumpdf] reported as REPLACED, but missing application info. Assuming REMOVED.
+12-27 12:23:37.172 I/AiAiEcho( 1824): AppIndexer Package:[io.github.karlagathon.signumpdf] UserProfile:[0] Enabled:[true].
+12-27 12:23:37.172 I/AiAiEcho( 1824): AppFetcherImplV2 updateApps package:[io.github.karlagathon.signumpdf], userId:[0], reason:[package is updated.].
+12-27 12:23:37.188 I/SdkSandboxManager(  689): No SDKs used. Skipping SDK data reconcilation for CallingInfo{mUid=10216, mPackageName='io.github.karlagathon.signumpdf, mAppProcessToken='null'}
+12-27 12:23:37.193 I/Telecom (  689): CarModeTracker: Package io.github.karlagathon.signumpdf is not tracked.: SSH.oR@AZg🔒
+12-27 12:23:37.204 D/PackageUpdatedTask( 1412): Package updated: mOp=UPDATE packages=[io.github.karlagathon.signumpdf], user=UserHandle{0}
+12-27 12:23:37.206 D/ActivityThread(  689): Package [io.github.karlagathon.signumpdf] reported as REPLACED, but missing application info. Assuming REMOVED.
+12-27 12:23:37.206 D/ActivityThread(  689): Package [io.github.karlagathon.signumpdf] reported as REPLACED, but missing application info. Assuming REMOVED.
+12-27 12:23:37.255 W/AlarmManager(  689): Package io.github.karlagathon.signumpdf, uid 10216 lost permission to set exact alarms!
+12-27 12:23:37.343 I/ActivityManager(  689): Start proc 4706:io.github.karlagathon.signumpdf/u0a216 for broadcast {io.github.karlagathon.signumpdf/io.github.karlagathon.signumpdf.update.UpdateInstallReceiver}
+12-27 12:23:37.367 I/athon.signumpdf( 4706): Using CollectorTypeCMC GC.
+12-27 12:23:37.368 W/athon.signumpdf( 4706): Unexpected CPU variant for x86: x86_64.
+12-27 12:23:37.368 W/athon.signumpdf( 4706): Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, goldmont-without-sha-xsaves, tremont, kabylake, alderlake, default
+12-27 12:23:37.399 W/ActivityTaskManager(  689): Unable to send transaction to client proc io.github.karlagathon.signumpdf: no app thread
+12-27 12:23:37.517 E/athon.signumpdf( 4706): Not starting debugger since process cannot load the jdwp agent.
+12-27 12:23:37.579 D/ImsResolver( 1253): maybeAddedImsService, packageName: io.github.karlagathon.signumpdf
+12-27 12:23:37.579 V/ImsResolver( 1253): searchForImsServices: package=io.github.karlagathon.signumpdf, users=[UserHandle{0}]
+12-27 12:23:37.581 W/VvmPkgInstalledRcvr( 1253): carrierVvmPkgAdded: carrier vvm packages doesn't contain io.github.karlagathon.signumpdf
+12-27 12:23:37.585 D/ActivityThread( 1412): Package [io.github.karlagathon.signumpdf] reported as REPLACED, but missing application info. Assuming REMOVED.
+12-27 12:23:37.588 D/ActivityThread( 1412): Package [io.github.karlagathon.signumpdf] reported as REPLACED, but missing application info. Assuming REMOVED.
+12-27 12:23:37.589 V/ImsResolver( 1253): searchForImsServices: package=io.github.karlagathon.signumpdf, users=[UserHandle{0}]
+12-27 12:23:37.657 D/ActivityThread( 1253): Package [io.github.karlagathon.signumpdf] reported as REPLACED, but missing application info. Assuming REMOVED.
+12-27 12:23:37.683 D/ActivityThread( 1581): Package [io.github.karlagathon.signumpdf] reported as REPLACED, but missing application info. Assuming REMOVED.
+12-27 12:23:37.689 D/nativeloader( 4706): Configuring clns-9 for other apk /data/app/~~o2WbUQ3sqh_LGUYWaS-gpw==/io.github.karlagathon.signumpdf-0PfWShxmLbOmOo3DR4tVDg==/base.apk. target_sdk_version=35, uses_libraries=, library_path=/data/app/~~o2WbUQ3sqh_LGUYWaS-gpw==/io.github.karlagathon.signumpdf-0PfWShxmLbOmOo3DR4tVDg==/lib/arm64:/data/app/~~o2WbUQ3sqh_LGUYWaS-gpw==/io.github.karlagathon.signumpdf-0PfWShxmLbOmOo3DR4tVDg==/base.apk!/lib/arm64-v8a, permitted_path=/data:/mnt/expand:/data/user/0/io.github.karlagathon.signumpdf
+12-27 12:23:37.693 D/ActivityThread( 1581): Package [io.github.karlagathon.signumpdf] reported as REPLACED, but missing application info. Assuming REMOVED.
+12-27 12:23:37.700 D/ActivityThread( 1253): Package [io.github.karlagathon.signumpdf] reported as REPLACED, but missing application info. Assuming REMOVED.
+12-27 12:23:37.706 D/SatelliteController( 1253): packageStateChanged: package:io.github.karlagathon.signumpdf DefaultSmsPackageName:com.google.android.apps.messaging
+12-27 12:23:37.711 D/ActivityThread( 4087): Package [io.github.karlagathon.signumpdf] reported as REPLACED, but missing application info. Assuming REMOVED.
+12-27 12:23:37.711 D/ActivityThread( 4087): Package [io.github.karlagathon.signumpdf] reported as REPLACED, but missing application info. Assuming REMOVED.
+12-27 12:23:37.864 D/ActivityThread( 1105): Package [io.github.karlagathon.signumpdf] reported as REPLACED, but missing application info. Assuming REMOVED.
+12-27 12:23:37.866 D/ActivityThread( 1105): Package [io.github.karlagathon.signumpdf] reported as REPLACED, but missing application info. Assuming REMOVED.
+12-27 12:23:37.919 V/WindowManager(  689): Sent Transition (#15) createdAt=12-27 12:23:36.974 via request=TransitionRequestInfo { type = CLOSE, triggerTask = TaskInfo{userId=0 taskId=8 effectiveUid=10216 displayId=0 isRunning=false baseIntent=Intent { flg=0x10000000 cmp=io.github.karlagathon.signumpdf/.MainActivity } baseActivity=null topActivity=null origActivity=null realActivity=ComponentInfo{io.github.karlagathon.signumpdf/io.github.karlagathon.signumpdf.MainActivity} numActivities=0 lastActiveTime=210756 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{7831a7b Task{21cb7a3 #8 type=standard A=10216:io.github.karlagathon.signumpdf}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 0 - 0, 0) topActivityInfo=null launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=true isVisible=true isVisibleRequested=true isTopActivityNoDisplay=false isSleeping=false locusId=null displayAreaFeatureId=1 isTopActivityTransparent=false isActivityStackTransparent=true lastNonFullscreenBounds=Rect(276, 692 - 804, 1772) capturedLink=null capturedLinkTimestamp=0 requestedVisibleTypes=-9 topActivityRequestOpenInBrowserEducationTimestamp=0 appCompatTaskInfo=AppCompatTaskInfo { topActivityInSizeCompat=false eligibleForLetterboxEducation= false isLetterboxEducationEnabled= false isLetterboxDoubleTapEnabled= false eligibleForUserAspectRatioButton= false topActivityBoundsLetterboxed= false isFromLetterboxDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 topActivityAppBounds=Rect(0, 0 - 0, 0) isUserFullscreenOverrideEnabled=false isSystemFullscreenOverrideEnabled=false hasMinAspectRatioOverride=false topActivityLetterboxBounds=null cameraCompatTaskInfo=CameraCompatTaskInfo { freeformCameraCompatMode=undefined}} topActivityMainWindowFrame=null}, pipChange = null, remoteTransition = null, displayChange = null, flags = 0, debugId = 15 }
+12-27 12:23:37.919 V/WindowManager(  689):         {WCT{RemoteToken{7831a7b Task{21cb7a3 #8 type=standard A=10216:io.github.karlagathon.signumpdf}}} m=CLOSE f=NONE leash=Surface(name=Task=8)/@0xe3de814 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) epz=Point(1080, 2400) d=0 taskParent=-1},
+12-27 12:23:37.951 W/WindowManager(  689): Exception thrown during dispatchAppVisibility Window{eaa2b1d u0 io.github.karlagathon.signumpdf/io.github.karlagathon.signumpdf.MainActivity EXITING}
+12-27 12:23:38.032 I/athon.signumpdf( 4706): AssetManager2(0x7ae388c11f98) locale list changing from [] to [en-US]
+12-27 12:23:38.069 V/GraphicsEnvironment( 4706): io.github.karlagathon.signumpdf is not listed in per-application setting
+12-27 12:23:38.069 V/GraphicsEnvironment( 4706): io.github.karlagathon.signumpdf is not listed in ANGLE allowlist or settings, returning default
+12-27 12:23:38.332 I/SafetyLabelChangedBroadcastReceiver( 1105): received broadcast packageName: io.github.karlagathon.signumpdf, current user: UserHandle{0}, packageChangeEvent: UPDATE, intent user: UserHandle{0}
+12-27 12:23:38.938 W/SQLiteLog( 1581): (28) double-quoted string literal: "io.github.karlagathon.signumpdf"
+12-27 12:23:43.876 D/ProfileInstaller( 4706): Installing profile for io.github.karlagathon.signumpdf
+12-27 12:23:48.589 D/ActivityThread( 2536): Package [io.github.karlagathon.signumpdf] reported as REPLACED, but missing application info. Assuming REMOVED.
+12-27 12:23:48.589 D/ActivityThread( 2536): Package [io.github.karlagathon.signumpdf] reported as REPLACED, but missing application info. Assuming REMOVED.
+12-27 12:23:48.646 D/ActivityManager(  689): freezing 4706 io.github.karlagathon.signumpdf
+12-27 12:23:51.135 D/AndroidRuntime( 4809): >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-27 12:23:51.138 I/AndroidRuntime( 4809): Using default boot image
+12-27 12:23:51.138 I/AndroidRuntime( 4809): Leaving lock profiling enabled
+12-27 12:23:51.227 D/AndroidRuntime( 4809): Calling main entry com.android.commands.uiautomator.Launcher
+12-27 12:23:52.262 D/AndroidRuntime( 4809): Shutting down VM
+12-27 12:23:58.123 I/artd    ( 4671): GetBestInfo: odex next to the dex file (/data/app/~~o2WbUQ3sqh_LGUYWaS-gpw==/io.github.karlagathon.signumpdf-0PfWShxmLbOmOo3DR4tVDg==/oat/x86_64/base.odex) is kOatUpToDate with filter 'verify' executable 'false'
+12-27 12:23:58.931 D/AndroidRuntime( 4833): >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-27 12:23:58.934 I/AndroidRuntime( 4833): Using default boot image
+12-27 12:23:58.934 I/AndroidRuntime( 4833): Leaving lock profiling enabled
+12-27 12:23:59.014 D/AndroidRuntime( 4833): Calling main entry com.android.commands.uiautomator.Launcher
+12-27 12:24:00.036 D/AndroidRuntime( 4833): Shutting down VM
+12-27 12:24:00.913 I/artd    ( 4671): GetBestInfo: odex next to the dex file (/data/app/~~o2WbUQ3sqh_LGUYWaS-gpw==/io.github.karlagathon.signumpdf-0PfWShxmLbOmOo3DR4tVDg==/oat/x86_64/base.odex) is kOatUpToDate with filter 'verify' executable 'false'
