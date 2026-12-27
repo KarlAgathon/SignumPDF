@@ -31,7 +31,7 @@ object Diag2 {
 
     enum class Level { OFF, BASIC, ADVANCED, LAB }
 
-    @Volatile var level: Level = Level.BASIC
+    @Volatile var level: Level = Level.LAB
         private set
 
     private lateinit var ctx: Context
@@ -51,7 +51,7 @@ object Diag2 {
 
     fun init(context: Context) {
         ctx = context.applicationContext
-        level = runCatching { Level.valueOf(prefs().getString("level", Level.BASIC.name)!!) }.getOrDefault(Level.BASIC)
+        level = runCatching { Level.valueOf(prefs().getString("level", Level.LAB.name)!!) }.getOrDefault(Level.LAB)
         Models.registerBuiltIns()
     }
 

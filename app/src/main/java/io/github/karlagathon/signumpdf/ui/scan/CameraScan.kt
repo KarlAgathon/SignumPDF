@@ -726,7 +726,8 @@ internal fun CameraScan(
                                         } else if (frameKind != ScanKind.DOCUMENT) leanCorners = null
                                         // 1.5.9: LEAN is not sure, or its outline does not lie on edges: the other finder is asked as well
                                         if (leanCorners != null) leanAt159 = now0
-                                        val doubt159 = frameKind == ScanKind.DOCUMENT && (leanCorners?.let { io.github.karlagathon.signumpdf.scan.OutlinePick159.support(gray, uw, uh, it) < .35f } ?: (now0 - leanAt159 < 2_000))
+                                        // 27.12.2026 (Leo's crocheted cloth): papers go by the order of 1.4.8 again, LEAN first; the pattern of a cloth looks more like an edge than white paper on it
+                                        val doubt159 = !io.github.karlagathon.signumpdf.scan.Outline148.ON && frameKind == ScanKind.DOCUMENT && (leanCorners?.let { io.github.karlagathon.signumpdf.scan.OutlinePick159.support(gray, uw, uh, it) < .35f } ?: (now0 - leanAt159 < 2_000))
                                         missingFrames = if (full.corners == null || full.ambiguous || full.reviewOuterBoundary) missingFrames + 1 else 0
                                         if (missingFrames == 0 || yoloRotation != rot) yoloBox = null
                                         if (missingFrames >= 2 && now0 - lastYolo >= 1800) {
@@ -772,7 +773,7 @@ internal fun CameraScan(
                                                 quality = if (full.quality == OpenCvScanner.Quality.NO_BOUNDARY) OpenCvScanner.Quality.READY else full.quality,
                                                 scene = full.scene ?: OpenCvScanner.sceneOf(gray, uw, uh, q))
                                         }
-                                        val chosen159 = if (frameKind != ScanKind.DOCUMENT) null else pick159.pick(gray, uw, uh, listOf(leanFull?.corners, aligned?.corners, full.corners), now0)
+                                        val chosen159 = if (io.github.karlagathon.signumpdf.scan.Outline148.ON || frameKind != ScanKind.DOCUMENT) null else pick159.pick(gray, uw, uh, listOf(leanFull?.corners, aligned?.corners, full.corners), now0)
                                         if (pick159.held && !said159) { said159 = true; Diagnostics.mark("OUTLINE_HELD") } else if (chosen159 != null && !pick159.held) said159 = false
                                         val held159 = if (chosen159 == -1) pick159.outline?.let { q -> full.copy(corners = q, ambiguous = false, reviewOuterBoundary = false,
                                             quality = if (full.quality == OpenCvScanner.Quality.NO_BOUNDARY) OpenCvScanner.Quality.READY else full.quality, scene = full.scene ?: OpenCvScanner.sceneOf(gray, uw, uh, q)) } else null
@@ -907,7 +908,7 @@ internal fun CameraScan(
                                                 ((detection.goodQuality && !detection.ambiguous) || relaxed)
                                             // the outline jumps between two sheets, but the telephone rests: that is enough
                                             // 1.6.4: also when the outline rests: the page check of before took the next page of a letter for the same one and waited 12 seconds
-                                            val still163 = frameKind == ScanKind.DOCUMENT && q != null && !wrongShape && !capturing && autoNow.value && detection.quality != OpenCvScanner.Quality.DARK && patient163.ready
+                                            val still163 = frameKind == ScanKind.DOCUMENT && q != null && !wrongShape && !capturing && autoNow.value && detection.quality != OpenCvScanner.Quality.DARK && patient163.ready && (stable || !io.github.karlagathon.signumpdf.scan.Outline148.ON)
                                             rests164 = stable; latestScene = scene
                                             quality = detection.quality
                                             frameAspect = uw.toFloat() / uh; quad = sm; steady = st

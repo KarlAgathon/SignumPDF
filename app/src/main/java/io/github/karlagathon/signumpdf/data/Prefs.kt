@@ -82,6 +82,8 @@ object Prefs {
         languageSetupNeeded = !sp.getBoolean("language_setup_done", false)
         // 1.8.1: papers start with SD3 (owner 27.12.2026); who had SD2 as the start gets it once, any other choice stays. After the question about the language: a new install must still be empty there
         if (!sp.contains("sd3_start181")) sp.edit().apply { if (sp.getString("scan_start_filter_DOCUMENT", null) == "SIGNUM_D2") remove("scan_start_filter_DOCUMENT") }.putBoolean("sd3_start181", true).apply()
+        // trial only: Leo's documents still began with an older look he had chosen before
+        if (io.github.karlagathon.signumpdf.BuildConfig.VERSION_NAME.endsWith("PROBA4") && !sp.contains("sd3_trial4")) sp.edit().remove("scan_start_filter_DOCUMENT").putBoolean("sd3_trial4", true).apply()
         themeMode = runCatching { ThemeMode.valueOf(sp.getString("theme", "DARK")!!) }.getOrDefault(ThemeMode.DARK)
         keepHistory = sp.getBoolean("history", true)
         signatureLock = sp.getBoolean("sig_lock", false)

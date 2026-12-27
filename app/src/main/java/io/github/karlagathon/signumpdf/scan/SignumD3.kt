@@ -170,13 +170,13 @@ object SignumD3 {
             while (j < letters.size && mid[j] < mid[k] + .9f * u && mates < 7) { val o = letters[j]; if (abs(s.x0[o] - s.x0[i]) < 60 * u && s.high(o) > .55f * s.high(i) && s.high(o) < 1.8f * s.high(i)) mates++; j++ }
             print[i] = mates >= 7
         }
-        // blue on purpose measured 86..102, black under cold light 5..50; a few letters of a logo are left alone
+        // blue on purpose measured 86..102, black under cold light 5..66 (Leo's page, 27.12.2026); a few letters of a logo are left alone
         if ((1 until n).count { print[it] && d[it] > 12 && d[it] < 62 } < 25) return
-        val fix = BooleanArray(n) { print[it] && d[it] > 3 && d[it] < 62 }
+        val fix = BooleanArray(n) { print[it] && d[it] > 3 && d[it] < 74 }
         val zone = grow(s.mask(fix), w, h, maxOf(1, (1.1f * u).toInt())); val beside = BooleanArray(n); s.each { l, i -> if (zone[i]) beside[l] = true }
         for (l in 1 until n) if (beside[l] && s.high(l) < 1.6f * u && s.wide(l) < 1.6f * u && d[l] < 70) fix[l] = true
         val change = grow(s.mask(fix), w, h, 2)
-        val big = grow(s.mask(BooleanArray(n) { it > 0 && (d[it] >= 62 || s.high(it) >= 5 * u || s.wide(it) >= 9 * u) }), w, h, 2)
+        val big = grow(s.mask(BooleanArray(n) { it > 0 && (d[it] >= 74 || s.high(it) >= 5 * u || s.wide(it) >= 9 * u) }), w, h, 2)
         for (i in 0 until w * h) if (change[i] && !big[i]) { val l = lum(px[i]); val v = if (l < 120) (l * .62f).toInt() else l; px[i] = (0xff shl 24) or (v * 0x010101) }
     }
 }
