@@ -36,6 +36,8 @@ class Menus180Test {
         assertEquals(listOf(listOf(0, 1)), Place180.rows(listOf(1, 1), 4))
         assertEquals("an empty group disappears", listOf(listOf(1)), Place180.rows(listOf(0, 3), 4))
         assertTrue(Place180.rows(listOf(0, 0), 4).isEmpty())
+        assertEquals("lying: two strips of the same length", listOf(listOf(0, 1), listOf(2)), Place180.strips(listOf(4, 6, 7), 7))
+        assertEquals(listOf(listOf(0), listOf(1)), Place180.strips(listOf(6, 6), 6)); assertEquals(listOf(listOf(0, 2)), Place180.strips(listOf(2, 0, 3), 7)); assertTrue(Place180.strips(listOf(0), 7).isEmpty())
     }
 
     @Test fun theOwnOrderSurvivesNewIcons() {

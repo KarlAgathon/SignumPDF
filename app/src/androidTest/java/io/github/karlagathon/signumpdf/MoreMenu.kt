@@ -29,3 +29,19 @@ fun SemanticsNodeInteractionsProvider.openMoreFor(tag: String) {
     val (_, more, panel) = MORE.firstOrNull { tag.startsWith(it.first) } ?: return
     if (tag != more && has(more) && !has(panel)) runCatching { onNodeWithTag(more, useUnmergedTree = true).performClick() }
 }
+
+/** 1.8.0: the menus are low; what stands further right or further down is brought to where a finger can reach it */
+fun SemanticsNodeInteractionsProvider.bring(tag: String) {
+    if (listOf("one159_", "sr_opt_", "tool153_", "text_").none { tag.startsWith(it) }) return
+    fun node() = onAllNodesWithTag(tag, useUnmergedTree = true).fetchSemanticsNodes().firstOrNull()
+    fun cut(n: androidx.compose.ui.semantics.SemanticsNode) = n.boundsInWindow.let { it.width < n.size.width - 2 || it.height < n.size.height - 2 }
+    for (sign in listOf(1f, -1f, -1f)) {
+        val n = node() ?: return; if (!cut(n)) return
+        val mid = n.positionInWindow + androidx.compose.ui.geometry.Offset(n.size.width / 2f, n.size.height / 2f)
+        var p = n.parent
+        while (p != null) { val go = p.config.getOrElseNullable(androidx.compose.ui.semantics.SemanticsActions.ScrollBy) { null }?.action
+            if (go != null) { val c = p.boundsInWindow.center; androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().runOnMainSync { go((mid.x - c.x) * sign, mid.y - c.y) } }
+            p = p.parent }
+        Thread.sleep(500); node()
+    }
+}

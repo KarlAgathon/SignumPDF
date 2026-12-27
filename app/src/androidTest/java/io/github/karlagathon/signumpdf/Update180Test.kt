@@ -73,7 +73,7 @@ class Update180Test {
 
     private fun has(tag: String) = rule.onAllNodesWithTag(tag, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
     private fun wait(tag: String, ms: Long = 40_000) = try { rule.waitUntil(ms) { rule.openMoreFor(tag); has(tag) } } catch (e: Throwable) { raw("FAIL_wait_$tag"); throw AssertionError("$tag not shown, top=${App.top}", e) }
-    private fun tap(tag: String) { wait(tag); if (tag.startsWith("sb_") || tag.startsWith("scan_page_") || tag.startsWith("settings_section_") || tag.startsWith("way_")) runCatching { rule.onNodeWithTag(tag, useUnmergedTree = true).performScrollTo() }; rule.onNodeWithTag(tag, useUnmergedTree = true).performClick(); rule.waitForIdle() }
+    private fun tap(tag: String) { wait(tag); rule.bring(tag); if (tag.startsWith("sb_") || tag.startsWith("scan_page_") || tag.startsWith("settings_section_") || tag.startsWith("way_")) runCatching { rule.onNodeWithTag(tag, useUnmergedTree = true).performScrollTo() }; rule.onNodeWithTag(tag, useUnmergedTree = true).performClick(); rule.waitForIdle() }
     /** a real finger through the whole system, not a simulated Compose event */
     private fun finger(a: Offset, b: Offset? = null, hold: Long = 0, steps: Int = 12) {
         // lying, the window can begin beside the camera: what is known in the window is touched on the screen
@@ -264,6 +264,15 @@ class Update180Test {
     /** the joystick opens beside the chosen signature, never on it */
     @Test fun r_padAside() { ui { for (st in listOf(1)) Prefs.padAway179 = false }; val id = open("Aside", letter); ui { state(id).padHome180 = null; ses(id).setOverlays(listOf(o1.copy(cx = 480f, cy = 700f), text())) }; Thread.sleep(800); rule.waitForIdle(); wait("dock180_plus"); val s = at(id, 410f, 700f); finger(at(id, 412f, 720f)); rule.waitUntil(10_000) { on { state(id).selected } == "sig" }; wait("move_pad"); Thread.sleep(900); shot("245_pad_${e(false)}")
         val (o, k) = on { state(id).pagePlacement[0]!! }; val p = box("move_pad"); val t = o.y + 670f * k; val b = o.y + 730f * k; assertTrue("the signature is free: pad $p, signature $t..$b $s", p.bottom <= t + 1 || p.top >= b - 1); inside("move_pad"); apart("move_pad", dots) }
+
+    /** owner 27.12.2026: the menus are low, all icons equally wide, the rest is reached sideways and downwards; the order has no empty black place */
+    @Test fun u_low() = low(false)
+    @Test fun u_lowLand() = low(true)
+    private fun low(land: Boolean) { val id = start(land, "Low"); val x = e(land); val all = view().height
+        for ((open, menu, keys) in listOf(Triple(dots, "doc180", listOf("save", "share", "search", "goto")), Triple("dock180_plus", "insert180", listOf("text", "shapes", "signature", "stamp")))) {
+            tap(open); sheet(menu); shot("270_low_${menu}_$x"); val b = box(menu); assertTrue("$menu leaves the page free: ${b.height} of $all", b.height < all * if (land) .66f else .42f)
+            val wide = keys.map { nodes("one159_$it").first().size.width }; assertTrue("equal width $wide", wide.max() - wide.min() <= 2)
+            tap(if (menu == "doc180") "one159_aloud".also { rule.bring(it); shot("271_moved_${menu}_$x") }.let { "${menu}_order" } else "${menu}_order"); wait("order180_${keys[0]}"); Thread.sleep(600); shot("272_order_${menu}_$x"); back(); gone("order180_${keys[0]}"); tap("${menu}_hide"); gone(menu) } }
 
     /** text that already stands in the PDF is changed with the same menu as added text; put away, the keyboard and Done stay */
     @Test fun t_native() = native(false)

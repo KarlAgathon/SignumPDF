@@ -8,6 +8,12 @@ import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
+import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
+import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowLeft
+import androidx.compose.foundation.layout.requiredSize
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
@@ -36,8 +42,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -142,6 +146,13 @@ object Place180 {
         }
         return out
     }
+    /** lying there is little height: the parts share two strips that are moved sideways, as equally long as possible */
+    fun strips(counts: List<Int>, columns: Int): List<List<Int>> {
+        val some = counts.indices.filter { counts[it] > 0 }
+        if (some.size < 2 || some.sumOf { counts[it] } <= columns) return if (some.isEmpty()) emptyList() else listOf(some)
+        val cut = (1 until some.size).minBy { c -> maxOf(some.take(c).sumOf { counts[it] }, some.drop(c).sumOf { counts[it] }) }
+        return listOf(some.take(cut), some.drop(cut))
+    }
     /** the user's order; something new stands at the end, what does not exist any more is forgotten */
     fun <T> arrange(all: List<T>, saved: List<Pair<String, Boolean>>?, key: (T) -> String): List<T> {
         if (saved == null) return all
@@ -210,11 +221,14 @@ fun BoxScope.Sheet180(id: String, bar: BarSpot157, title: String, icon: ImageVec
 
         val now by rememberUpdatedState(at); val free by rememberUpdatedState(room - ownH); val roomNow by rememberUpdatedState(roomX)
         val shape = RoundedCornerShape(22.dp)
-        Column(Modifier.offset { if (ownH == 0) IntOffset(areaW * 2, 0) else at }.width(w).heightIn(max = with(density) { (if (lying && held != null && keys == 0) (room * .62f).roundToInt() else room).toDp() })
+        // owner 27.12.2026: "that it does not cover the whole document": two rows are seen, the others are reached with the finger
+        val slim = top == null && groups.all { it.body == null && it.grid == 0 }; val tile = if (lying && phone.not() && with(density) { areaH.toDp() } < 480.dp) 50.dp else 60.dp
+        val cap = with(density) { if (slim) minOf(room, (46.dp + (tile + 27.dp) * 2 + 14.dp).roundToPx()) else if (lying && held != null && keys == 0) (room * .62f).roundToInt() else room }
+        Column(Modifier.offset { if (ownH == 0) IntOffset(areaW * 2, 0) else at }.width(w).heightIn(max = with(density) { cap.toDp() })
             .onGloballyPositioned { val p = it.positionInWindow(); if (ownH > 0) { bar.top159 = p.y; bar.bottom179 = p.y + it.size.height } }
             .onSizeChanged { ownH = it.height; ownW = it.width }.shadow(12.dp, shape).clip(shape).background(Ground180).border(1.dp, Color(0xFFA88F5B), shape)
             // nothing goes through to the page
-            .clickable(MutableInteractionSource(), null) {}.testTag(id).padding(start = 11.dp, end = 11.dp, bottom = 11.dp)) {
+            .clickable(MutableInteractionSource(), null) {}.testTag(id).padding(start = 11.dp, end = 11.dp)) {
             val moveName = stringResource(R.string.dp_move)
             Column(Modifier.fillMaxWidth().systemGestureExclusion().pointerInput(id, phone) {
                 awaitEachGesture {
@@ -232,19 +246,28 @@ fun BoxScope.Sheet180(id: String, bar: BarSpot157, title: String, icon: ImageVec
                     drag = null; began = null
                 }
             }) {
-                Box(Modifier.fillMaxWidth().height(34.dp).semantics { contentDescription = moveName }.testTag("${id}_grip")) {
-                    Box(Modifier.align(Alignment.TopCenter).padding(top = 9.dp).size(46.dp, 5.dp).clip(CircleShape).background(Color(0xFFA39A86)))
-                    Hide180(Modifier.align(Alignment.CenterEnd).testTag("${id}_hide"), onHide)
+                val one = top == null || !phone
+                Box(Modifier.fillMaxWidth().semantics { contentDescription = moveName }.testTag("${id}_grip")) {
+                    Box(Modifier.align(Alignment.TopCenter).padding(top = if (one) 4.dp else 9.dp).size(46.dp, if (one) 4.dp else 5.dp).clip(CircleShape).background(Color(0xFFA39A86)))
+                    // everything of the head stands in one line
+                    if (!one) Hide180(Modifier.align(Alignment.CenterEnd).testTag("${id}_hide"), onHide)
+                    else Row(Modifier.fillMaxWidth().padding(top = 6.dp).heightIn(min = 40.dp), verticalAlignment = Alignment.CenterVertically) {
+                        if (top != null) Box(Modifier.weight(1f)) { top() } else {
+                            if (back != null) Round180(Icons.AutoMirrored.Outlined.ArrowBack, stringResource(R.string.back), Modifier.testTag("${id}_back"), plain = true, run = back)
+                            else if (icon != null && !phone) Box(Modifier.size(36.dp), contentAlignment = Alignment.Center) { Icon(icon, null, tint = Champagne.Soft, modifier = Modifier.size(24.dp)) }
+                            Text(title, color = Color.White, fontSize = with(density) { 17.dp.toSp() }, fontWeight = FontWeight.Bold, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, modifier = Modifier.weight(1f).padding(start = 4.dp))
+                            head()
+                            if (order) Round180(Icons.Outlined.Tune, stringResource(R.string.d159_bar_tune), Modifier.padding(start = 6.dp).testTag("${id}_order")) { sorting = true }
+                        }
+                        Hide180(Modifier.padding(start = 7.dp).testTag("${id}_hide"), onHide)
+                    }
                 }
-                if (top != null) top() else Row(Modifier.fillMaxWidth().heightIn(min = 40.dp), verticalAlignment = Alignment.CenterVertically) {
-                    if (back != null) Round180(Icons.AutoMirrored.Outlined.ArrowBack, stringResource(R.string.back), Modifier.testTag("${id}_back"), plain = true, run = back)
-                    else if (icon != null) Box(Modifier.size(40.dp), contentAlignment = Alignment.Center) { Icon(icon, null, tint = Champagne.Soft, modifier = Modifier.size(25.dp)) }
-                    Text(title, color = Color.White, fontSize = with(density) { 17.dp.toSp() }, fontWeight = FontWeight.Bold, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, modifier = Modifier.weight(1f).padding(start = 4.dp))
-                    head()
-                    if (order) Round180(Icons.Outlined.Tune, stringResource(R.string.d159_bar_tune), Modifier.padding(start = 7.dp).testTag("${id}_order")) { sorting = true }
-                }
+                if (!one) top?.invoke()
             }
-            Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) { Groups180(id, groups, w - 22.dp, itemTag); foot?.invoke() }
+            val down = rememberScrollState()
+            Column(Modifier.weight(1f, fill = false).verticalScroll(down)) { Groups180(id, groups, w - 22.dp, itemTag, tile, lying); foot?.invoke() }
+            // more stands below
+            Box(Modifier.fillMaxWidth().height(14.dp), contentAlignment = Alignment.Center) { if (down.canScrollForward) Icon(Icons.Outlined.ExpandMore, null, tint = Champagne.Soft, modifier = Modifier.requiredSize(21.dp).testTag("${id}_below")) }
         }
         if (hint > 0 && ownH > 0) {
             val above = at.y > with(density) { 74.dp.roundToPx() }
@@ -295,15 +318,18 @@ fun SaidHere180(text: String, modifier: Modifier, onTap: () -> Unit) {
 
 @Composable
 fun Caption180(text: String) = Text(text.uppercase(), color = Color(0xFFC4A768), fontSize = with(LocalDensity.current) { 12.dp.toSp() }, fontWeight = FontWeight.Bold, letterSpacing = .6.sp, maxLines = 1,
-    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, modifier = Modifier.padding(start = 2.dp, top = 9.dp, bottom = 5.dp))
+    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, lineHeight = with(LocalDensity.current) { 16.dp.toSp() }, modifier = Modifier.padding(start = 2.dp, top = 7.dp, bottom = 4.dp))
 
 @Composable
-private fun Groups180(id: String, groups: List<Group180>, width: Dp, itemTag: (String) -> String) {
+private fun Groups180(id: String, groups: List<Group180>, width: Dp, itemTag: (String) -> String, tile: Dp, lying: Boolean) {
     val columns = Place180.columns(width.value)
     val shown = groups.map { g -> if (g.body != null) g else Group180(g.key, g.name, Place180.arrange(g.items, Prefs.order180("${id}_${g.key}")) { it.key }, g.grid) }
     // what has its own drawing or is a grid never shares its row
     val counts = shown.map { if (it.body != null || it.grid > 0) columns else it.items.size }
-    Place180.rows(counts, columns).forEach { line ->
+    val cell = (width - 7.dp * (columns - 1)) / columns
+    val rows = Place180.rows(counts, columns)
+    (if (lying && rows.size > 2 && shown.all { it.body == null && it.grid == 0 }) Place180.strips(counts, columns) else rows).forEach { line ->
+        if (line.sumOf { counts[it] } > columns) { Strip180(id, line.map { shown[it] }, cell, itemTag, tile); return@forEach }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
             line.forEach { i -> val g = shown[i]
                 Column(Modifier.weight(if (line.size == 1) 1f else counts[i].toFloat())) {
@@ -312,10 +338,8 @@ private fun Groups180(id: String, groups: List<Group180>, width: Dp, itemTag: (S
                         g.body != null -> g.body.invoke()
                         g.grid > 0 -> { val n = if (width > 520.dp) g.items.size.coerceAtMost(g.grid * 2) else g.grid
                             Column(verticalArrangement = Arrangement.spacedBy(7.dp)) { g.items.chunked(n).forEach { r -> Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-                                r.forEach { Cell180(it, itemTag(it.key), Modifier.weight(1f)) }; repeat(n - r.size) { Spacer(Modifier.weight(1f)) } } } } }
-                        g.items.size <= columns || line.size > 1 -> Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) { g.items.forEach { Cell180(it, itemTag(it.key), Modifier.weight(1f)) } }
-                        else -> { val state = rememberLazyListState(); val cell = (width - 7.dp * columns) / (columns + .34f)
-                            LazyRow(Modifier.fillMaxWidth().testTag("${id}_row_${g.key}"), state, horizontalArrangement = Arrangement.spacedBy(7.dp)) { items(g.items.size, key = { g.items[it].key }) { n -> Cell180(g.items[n], itemTag(g.items[n].key), Modifier.width(cell)) } } }
+                                r.forEach { Cell180(it, itemTag(it.key), Modifier.weight(1f), tile) }; repeat(n - r.size) { Spacer(Modifier.weight(1f)) } } } } }
+                        else -> Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) { g.items.forEach { Cell180(it, itemTag(it.key), Modifier.weight(1f), tile) } }
                     }
                 }
             }
@@ -323,20 +347,39 @@ private fun Groups180(id: String, groups: List<Group180>, width: Dp, itemTag: (S
     }
 }
 
+/** one line that is moved sideways: every icon exactly as wide as in the lines above and below, and gold arrows that say there is more */
+@Composable
+private fun Strip180(id: String, parts: List<Group180>, cell: Dp, itemTag: (String) -> String, tile: Dp) {
+    val state = rememberScrollState(); val scope = androidx.compose.runtime.rememberCoroutineScope(); val key = parts.first().key
+    val by = with(LocalDensity.current) { ((cell + 7.dp) * 3).toPx() }
+    Box(Modifier.fillMaxWidth()) {
+        Row(Modifier.fillMaxWidth().horizontalScroll(state).testTag("${id}_row_$key"), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+            parts.forEach { g -> Column {
+                if (g.name != null) Caption180(g.name) else Spacer(Modifier.height(8.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) { g.items.forEach { Cell180(it, itemTag(it.key), Modifier.width(cell), tile) } } } }
+        }
+        if (parts.first().name != null) Row(Modifier.align(Alignment.TopEnd).background(Ground180).padding(start = 6.dp)) {
+            for (on in listOf(false, true)) { val can = if (on) state.canScrollForward else state.canScrollBackward
+                Box(Modifier.size(34.dp, 26.dp).clickable(enabled = can) { scope.launch { state.animateScrollBy(if (on) by else -by) } }.testTag("${id}_${if (on) "next" else "before"}_$key"), contentAlignment = Alignment.Center) {
+                    Icon(if (on) Icons.AutoMirrored.Outlined.KeyboardArrowRight else Icons.AutoMirrored.Outlined.KeyboardArrowLeft, null, tint = Champagne.Soft.copy(alpha = if (can) 1f else .28f), modifier = Modifier.size(22.dp)) } }
+        }
+    }
+}
+
 /** an icon with its word on a tile; the same size in every menu */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-fun Cell180(e: BarItem157, tag: String, modifier: Modifier) {
+fun Cell180(e: BarItem157, tag: String, modifier: Modifier, high: Dp = 60.dp) {
     val shape = RoundedCornerShape(14.dp); val density = LocalDensity.current
     val tint = if (e.key in Menu165.RED) Menu165.Red else Champagne.Soft
     val says = Menu165.explain(e.key)?.let { stringResource(it) } ?: e.label
     val lit = e.on && !e.calm
     val run = { io.github.karlagathon.signumpdf.diagnostics.Diagnostics.mark("DO_$tag"); e.run() }
-    Box(modifier.height(60.dp).clip(shape).background(if (lit) Champagne.Chosen else Tile180).then(if (lit) Modifier.border(1.5.dp, Color(0xFFA88F5B), shape) else Modifier)
+    Box(modifier.height(high).clip(shape).background(if (lit) Champagne.Chosen else Tile180).then(if (lit) Modifier.border(1.5.dp, Color(0xFFA88F5B), shape) else Modifier)
         .combinedClickable(enabled = !e.dim, role = Role.Button, onLongClick = e.long ?: { io.github.karlagathon.signumpdf.ui.App.toast(says) }, onClick = run)
         .semantics(mergeDescendants = true) { selected = e.on }.testTag(tag).then(if (e.dim) Modifier.alpha(.38f) else Modifier)) {
         Column(Modifier.fillMaxSize().padding(horizontal = 2.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-            Box(Modifier.height(27.dp), contentAlignment = Alignment.Center) {
+            Box(Modifier.height(if (high < 56.dp) 25.dp else 27.dp), contentAlignment = Alignment.Center) {
                 when { e.draw != null -> e.draw.invoke()
                     e.icon != null -> Icon(e.icon, null, tint = tint, modifier = Modifier.size(25.dp))
                     else -> Box(Modifier.size(24.dp).clip(CircleShape).background(e.colour ?: Champagne.Soft).border(1.5.dp, Champagne.Soft, CircleShape)) } }
@@ -356,7 +399,7 @@ private fun Order180(id: String, title: String, groups: List<Group180>, onClose:
     val list = groups.filter { it.body == null && it.items.isNotEmpty() }
     SignumDialog(title, onClose, stringResource(R.string.done), onClose) {
         Text(stringResource(R.string.m180_order_sub), color = io.github.karlagathon.signumpdf.ui.theme.LocalSignum.current.text2, fontSize = 13.5.sp, lineHeight = 18.sp)
-        list.forEach { g -> key(g.key) {
+        val lines: @Composable (Group180) -> Unit = { g -> key(g.key) {
             val pref = "${id}_${g.key}"
             var now by remember { mutableStateOf(run { val saved = Prefs.order180(pref); val keys = g.items.map { it.key }
                 if (saved == null) keys.map { it to true } else saved.filter { it.first in keys } + keys.filter { k -> saved.none { it.first == k } }.map { it to true } }) }
@@ -364,23 +407,28 @@ private fun Order180(id: String, title: String, groups: List<Group180>, onClose:
             fun put(l: List<Pair<String, Boolean>>, save: Boolean) { now = l; if (save) Prefs.putOrder180(pref, l + Prefs.order180(pref).orEmpty().filter { o -> g.items.none { it.key == o.first } }) }
             if (g.name != null) Caption180(g.name)
             var held by remember { mutableStateOf<String?>(null) }; var off by remember { mutableFloatStateOf(0f) }
-            val high = with(LocalDensity.current) { 52.dp.toPx() }
+            val high = with(LocalDensity.current) { 44.dp.toPx() }
             now.forEach { (k, on) -> val e = g.items.first { it.key == k }
-                key(k) { Row(Modifier.fillMaxWidth().height(52.dp).graphicsLayer { translationY = if (held == k) off else 0f }.testTag("order180_$k"), verticalAlignment = Alignment.CenterVertically) {
+                key(k) { Row(Modifier.fillMaxWidth().height(44.dp).graphicsLayer { translationY = if (held == k) off else 0f }.padding(vertical = 2.dp).clip(RoundedCornerShape(11.dp)).background(Tile180).testTag("order180_$k"), verticalAlignment = Alignment.CenterVertically) {
                     val latest by rememberUpdatedState(now)
-                    Box(Modifier.size(44.dp).systemGestureExclusion().pointerInput(k) {
+                    Box(Modifier.size(40.dp, 44.dp).systemGestureExclusion().pointerInput(k) {
                         detectDragGestures(onDragStart = { held = k; off = 0f }, onDragEnd = { held = null; put(latest, true) }, onDragCancel = { held = null; put(latest, true) }) { ch, d -> ch.consume(); off += d.y
                             val i = latest.indexOfFirst { it.first == k }; val to = if (off > high * .55f) i + 1 else if (off < -high * .55f) i - 1 else i
                             if (to != i && to in latest.indices) { off += if (to > i) -high else high; put(latest.toMutableList().apply { add(to, removeAt(i)) }, false) } }
                     }.testTag("order180_drag_$k"), contentAlignment = Alignment.Center) { Icon(Icons.Outlined.DragHandle, stringResource(R.string.dp_move), tint = Champagne.Line, modifier = Modifier.size(24.dp)) }
-                    Box(Modifier.size(34.dp), contentAlignment = Alignment.Center) { if (e.draw != null) e.draw.invoke() else if (e.icon != null) Icon(e.icon, null, tint = Champagne.Line, modifier = Modifier.size(24.dp)) }
-                    Text(e.label, color = io.github.karlagathon.signumpdf.ui.theme.LocalSignum.current.text.copy(alpha = if (on) 1f else .45f), fontSize = 16.sp, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, modifier = Modifier.weight(1f).padding(horizontal = 10.dp))
+                    Box(Modifier.size(28.dp), contentAlignment = Alignment.Center) { if (e.draw != null) e.draw.invoke() else if (e.icon != null) Icon(e.icon, null, tint = Champagne.Line, modifier = Modifier.size(24.dp)) }
+                    Text(e.label, color = io.github.karlagathon.signumpdf.ui.theme.LocalSignum.current.text.copy(alpha = if (on) 1f else .45f), fontSize = 15.sp, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, modifier = Modifier.weight(1f).padding(horizontal = 8.dp))
                     val see = stringResource(if (on) R.string.sr_hide else R.string.m180_show)
-                    Box(Modifier.size(46.dp).clip(CircleShape).clickable(role = Role.Switch, onClickLabel = see) { put(now.map { if (it.first == k) k to !on else it }, true) }.semantics { contentDescription = see; selected = on }.testTag("order180_eye_$k"), contentAlignment = Alignment.Center) {
+                    Box(Modifier.size(44.dp, 40.dp).clip(CircleShape).clickable(role = Role.Switch, onClickLabel = see) { put(now.map { if (it.first == k) k to !on else it }, true) }.semantics { contentDescription = see; selected = on }.testTag("order180_eye_$k"), contentAlignment = Alignment.Center) {
                         Icon(if (on) Icons.Outlined.Visibility else Icons.Outlined.VisibilityOff, null, tint = if (on) Champagne.Line else Color(0xFF8A8A8F), modifier = Modifier.size(23.dp)) }
                 } }
             }
         } }
+        // with room two parts stand beside each other instead of an empty black place
+        BoxWithConstraints(Modifier.fillMaxWidth()) {
+            val halves = if (maxWidth >= 430.dp) Place180.strips(list.map { it.items.size }, 1) else listOf(list.indices.toList())
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) { halves.forEach { h -> Column(Modifier.weight(1f)) { h.forEach { lines(list[it]) } } } }
+        }
         SButton(stringResource(R.string.m180_all_back), { list.forEach { Prefs.putOrder180("${id}_${it.key}", null) } }, Modifier.fillMaxWidth().padding(top = 10.dp).testTag("order180_reset"), icon = Icons.Outlined.RestartAlt)
     }
 }
