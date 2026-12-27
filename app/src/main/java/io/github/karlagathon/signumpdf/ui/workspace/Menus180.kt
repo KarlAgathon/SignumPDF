@@ -25,7 +25,10 @@ import androidx.compose.material.icons.automirrored.outlined.Undo
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.Apps
 import androidx.compose.material.icons.outlined.Check
+import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Event
+import androidx.compose.material.icons.outlined.FormatBold
+import androidx.compose.material.icons.outlined.FormatItalic
 import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.Keyboard
 import androidx.compose.material.icons.outlined.KeyboardHide
@@ -46,6 +49,8 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -247,7 +252,7 @@ internal fun BoxScope.EditMenu180(st: WsState, actions: DocActions, h: BarHooks,
             1 -> listOfNotNull(Group180("colours", stringResource(R.string.m180_colours), colours, grid = 5), strength)
             2 -> rest
             // above the keyboard there is room for what is used while writing
-            else -> listOf(Group180("font", stringResource(R.string.d153_font), emptyList(), body = { Font180(st, all, t["font"], t["size"]) })) + if (open) words.take(1) else words
+            else -> listOf(Group180("font", stringResource(R.string.d153_font), emptyList(), body = { Font180(all, t["font"], t["size"]) })) + if (open) words.take(1) else words
         }
         Sheet180(id, st.oneBar159, "", null, groups, hide, order = false, work = work, still = still, itemTag = tag, top = { Tabs180(st, keyboard) { d.leave() } }, sort = sort, sortable = words + rest)
     }
@@ -255,12 +260,13 @@ internal fun BoxScope.EditMenu180(st: WsState, actions: DocActions, h: BarHooks,
 
 /** the three parts of the text menu, the keyboard and Done */
 @Composable
-private fun Tabs180(st: WsState, keyboard: Pair<Boolean, () -> Unit>?, onDone: () -> Unit) {
+private fun Tabs180(st: WsState, keyboard: Pair<Boolean, () -> Unit>?, tabs: Boolean = true, onDone: () -> Unit) {
     Row(Modifier.fillMaxWidth().padding(top = 2.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(7.dp)) {
         if (keyboard != null) { val name = stringResource(if (keyboard.first) R.string.b144_kbd_hide else R.string.b144_kbd_show)
             Box(Modifier.size(44.dp, 42.dp).clip(RoundedCornerShape(13.dp)).background(Color(0xFF1B1B1E)).border(1.dp, Color(0xFF6B6048), RoundedCornerShape(13.dp)).clickable(role = Role.Button, onClickLabel = name, onClick = keyboard.second).semantics { contentDescription = name }.testTag("tool153_keyboard"), contentAlignment = Alignment.Center) {
                 Icon(if (keyboard.first) Icons.Outlined.KeyboardHide else Icons.Outlined.Keyboard, null, tint = Champagne.Soft, modifier = Modifier.size(24.dp)) } }
-        Row(Modifier.weight(1f).clip(RoundedCornerShape(14.dp)).background(Color(0xFF1B1B1E))) {
+        if (!tabs) Text(stringResource(R.string.text), color = Champagne.Soft, fontSize = 16.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f).padding(horizontal = 6.dp))
+        else Row(Modifier.weight(1f).clip(RoundedCornerShape(14.dp)).background(Color(0xFF1B1B1E))) {
             listOf(Icons.Outlined.TextFields to R.string.text, Icons.Outlined.Palette to R.string.sel_colour, Icons.Outlined.MoreHoriz to R.string.more).forEachIndexed { n, (icon, label) ->
                 val on = st.tab180 == n; val shape = RoundedCornerShape(14.dp)
                 Row(Modifier.weight(1f).heightIn(min = 42.dp).clip(shape).then(if (on) Modifier.background(Champagne.Chosen).border(1.5.dp, Color(0xFFA88F5B), shape) else Modifier).clickable(role = Role.Tab) { st.tab180 = n }.semantics { selected = on }.testTag("text180_tab$n").padding(horizontal = 4.dp),
@@ -275,7 +281,7 @@ private fun Tabs180(st: WsState, keyboard: Pair<Boolean, () -> Unit>?, onDone: (
 
 /** the font with its name, and the size with − and + */
 @Composable
-private fun Font180(st: WsState, all: All180, font: BarItem157?, size: BarItem157?) {
+private fun Font180(all: All180, font: BarItem157?, size: BarItem157?) {
     val look = all.look; val shape = RoundedCornerShape(14.dp); val less = stringResource(R.string.smaller); val larger = stringResource(R.string.larger)
     val name = look?.family?.let { id -> DocumentFonts.catalog.firstOrNull { it.id == id }?.name } ?: stringResource(R.string.d153_font)
     Row(horizontalArrangement = Arrangement.spacedBy(7.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -296,4 +302,59 @@ internal fun BoxScope.Keys180(open: Boolean, run: () -> Unit) {
     val name = stringResource(if (open) R.string.b144_kbd_hide else R.string.b144_kbd_show)
     Box(Modifier.align(Alignment.BottomEnd).padding(end = 72.dp, bottom = 17.dp).size(46.dp).clip(CircleShape).background(Color(0xFF202018)).border(1.dp, Color(0xFF7D6A42), CircleShape).clickable(role = Role.Button, onClickLabel = name, onClick = run).semantics { contentDescription = name }.testTag("keys180"), contentAlignment = Alignment.Center) {
         Icon(if (open) Icons.Outlined.KeyboardHide else Icons.Outlined.Keyboard, null, tint = Champagne.Soft, modifier = Modifier.size(24.dp)) }
+}
+
+/**
+ * 1.8.0 (owner 27.12.2026: "so that menus are not there twice"): text that already stands in the PDF is changed with the same menu as added text.
+ * It comes when Text on the left is touched; put away, only the keyboard and Done stay.
+ */
+@Composable
+internal fun BoxScope.NativeMenu180(st: WsState, actions: DocActions, keyboard: Pair<Boolean, () -> Unit>) {
+    val e = st.nativeEdit ?: return
+    val dial = st.editing153 && Prefs.dial179
+    var mine by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(true) }
+    var sub by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf<String?>(null) }
+    var rainbow by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
+    val done = { if (e.text == e.original && e.family == null && e.color == null) actions.cancelNativeEdit() else actions.saveNativeEdit() }
+    fun change(f: (NativeTextEdit) -> NativeTextEdit) { st.nativeEdit?.let { st.nativeEdit = f(it) } }
+    KeepClear159(st, st.oneBar159)
+    if (rainbow) CustomColourDialog((e.color ?: 0xFF111111.toInt()) or (0xFF shl 24), { rainbow = false }) { c -> rainbow = false; change { it.copy(color = c or (0xFF shl 24)) } }
+    if (!(if (dial) st.bar179 else mine)) {
+        Keys180(keyboard.first, keyboard.second)
+        val name = stringResource(R.string.done)
+        Box(Modifier.align(Alignment.BottomEnd).padding(end = 14.dp, bottom = 15.dp).size(50.dp).clip(CircleShape).background(Champagne.Fill).clickable(role = Role.Button, onClickLabel = name, onClick = done).semantics { contentDescription = name }.testTag("text_done156"), contentAlignment = Alignment.Center) {
+            Icon(Icons.Outlined.Check, null, tint = Champagne.Ink, modifier = Modifier.size(27.dp)) }
+        if (!dial) { val text = stringResource(R.string.text)
+            Box(Modifier.align(Alignment.BottomEnd).padding(end = 126.dp, bottom = 17.dp).size(46.dp).clip(CircleShape).background(Color(0xFF202018)).border(1.dp, Color(0xFF7D6A42), CircleShape).clickable(role = Role.Button, onClickLabel = text) { mine = true }.semantics { contentDescription = text }.testTag("text_open180"), contentAlignment = Alignment.Center) {
+                Icon(Icons.Outlined.TextFields, null, tint = Champagne.Soft, modifier = Modifier.size(24.dp)) } }
+        return
+    }
+    val hide = { sub = null; if (dial) st.bar179 = false else mine = false }
+    val size = e.size ?: e.baseSize ?: 12f; val may = e.canStyle
+    BackHandler { if (sub != null) sub = null else hide() }
+    val nFont = stringResource(R.string.d153_font); val nSize = stringResource(R.string.sort_size); val nBold = stringResource(R.string.bold); val nItalic = stringResource(R.string.text_italic); val nOriginal = stringResource(R.string.te_font_original)
+    val nAll = stringResource(R.string.s147_select_all); val nCancel = stringResource(R.string.cancel); val own = stringResource(R.string.colour_custom); val names = androidx.compose.ui.res.stringArrayResource(R.array.document_colors)
+    val tag = { k: String -> "text_${k}156" }; val work = st.oneBar159.clear159
+    if (sub != null) {
+        val body: @Composable () -> Unit = { FontList(e.family, allowOriginal = true) { f -> sub = null
+            change { if (f == null) it.copy(family = null, size = null, bold = false, italic = false) else customFont153(it).copy(family = f) } } }
+        val sizes = Path161.SIZES.map { v -> BarItem157("size_${v.toInt()}", null, formatPt(v), kotlin.math.abs(size - v) < .05f, draw = { Letters161(formatPt(v)) }) { change { customFont153(it).copy(size = v) } } }
+        Sheet180("text180", st.oneBar159, if (sub == "size") nSize else nFont, null, listOf(if (sub == "size") Group180("size", null, sizes, grid = 4) else Group180("fonts", null, emptyList(), body = body)), hide, { sub = null }, order = false, work = work, itemTag = tag)
+        return
+    }
+    val all = All180().apply { isText = true; look = Look161(e.text, e.family.orEmpty(), size, e.bold, e.italic, false, false, e.color ?: 0, 0, 0)
+        this.size = { up -> change { customFont153(it).copy(size = Path161.size(size, up)) } } }
+    val more = Group180("edit", stringResource(R.string.m180_edit), listOf(BarItem157("all", Icons.Outlined.SelectAll, nAll) { SelectAll147.request() }, BarItem157("cancel", Icons.Outlined.Close, nCancel) { actions.cancelNativeEdit() }))
+    val groups = if (!may) listOf(Group180("scan", null, emptyList(), body = { Text(stringResource(R.string.d156_scan_text), color = Color(0xFFB5B0A3), fontSize = 13.5.sp, lineHeight = 18.sp, modifier = Modifier.padding(horizontal = 6.dp, vertical = 6.dp)) }), more)
+        else when (st.tab180) {
+            1 -> listOf(Group180("colours", stringResource(R.string.m180_colours), PALETTE.mapIndexed { n, c -> val argb = c.toInt()
+                BarItem157("colour_$n", null, names.getOrElse(n) { own }, ((e.color ?: 0xFF000000.toInt()) and 0xFFFFFF) == (argb and 0xFFFFFF), colour = Color(argb)) { change { it.copy(color = argb) } } } +
+                BarItem157("rainbow", null, own, group = true, draw = { Rainbow161() }) { rainbow = true }, grid = 5))
+            2 -> listOf(more)
+            else -> listOf(Group180("font", nFont, emptyList(), body = { Font180(all, BarItem157("fonts", null, nFont) { sub = "fonts" }, BarItem157("size", null, nSize) { sub = "size" }) }),
+                Group180("style", stringResource(R.string.m180_style), listOf(BarItem157("bold", Icons.Outlined.FormatBold, nBold, e.bold && e.family != null) { change { val n = customFont153(it); n.copy(bold = !n.bold) } },
+                    BarItem157("italic", Icons.Outlined.FormatItalic, nItalic, e.italic && e.family != null) { change { val n = customFont153(it); n.copy(italic = !n.italic) } },
+                    BarItem157("original", Icons.Outlined.History, nOriginal, e.family == null) { change { it.copy(family = null, size = null, bold = false, italic = false) } })))
+        }
+    Sheet180("text180", st.oneBar159, "", null, groups, hide, order = false, work = work, itemTag = tag, top = { Tabs180(st, keyboard, may, done) })
 }

@@ -265,6 +265,19 @@ class Update180Test {
     @Test fun r_padAside() { ui { for (st in listOf(1)) Prefs.padAway179 = false }; val id = open("Aside", letter); ui { state(id).padHome180 = null; ses(id).setOverlays(listOf(o1.copy(cx = 480f, cy = 700f), text())) }; Thread.sleep(800); rule.waitForIdle(); wait("dock180_plus"); val s = at(id, 410f, 700f); finger(at(id, 412f, 720f)); rule.waitUntil(10_000) { on { state(id).selected } == "sig" }; wait("move_pad"); Thread.sleep(900); shot("245_pad_${e(false)}")
         val (o, k) = on { state(id).pagePlacement[0]!! }; val p = box("move_pad"); val t = o.y + 670f * k; val b = o.y + 730f * k; assertTrue("the signature is free: pad $p, signature $t..$b $s", p.bottom <= t + 1 || p.top >= b - 1); inside("move_pad"); apart("move_pad", dots) }
 
+    /** text that already stands in the PDF is changed with the same menu as added text; put away, the keyboard and Done stay */
+    @Test fun t_native() = native(false)
+    @Test fun t_nativeLand() = native(true)
+    private fun native(land: Boolean) { val id = open("Native", letter); turn(land); wait("dock180_plus"); Thread.sleep(1200); val x = e(land); val near = if (land) 60f else 90f
+        val p = at(id, 75f, near); finger(if (p.y in 40f..h * .8f) p else at(id, 75f, near + 60f), hold = 900); rule.waitUntil(20_000) { on { state(id).textSel } != null }; Thread.sleep(700)
+        tap("dock144_text"); sheet("text180"); ui { state(id).tab180 = 2 }; tap("tool153_change"); rule.waitUntil(20_000) { on { state(id).nativeEdit } != null }; ui { state(id).tab180 = 0; state(id).bar179 = false }; Thread.sleep(900); rule.waitForIdle()
+        inside("text_done156"); inside("keys180"); shot("260_native_away_$x"); keys(); Thread.sleep(900)
+        tap("dock144_text"); sheet("text180"); inside("editing_done151"); inside("tool153_larger"); inside("text_bold156"); shot("261_native_text_$x")
+        tap("text_bold156"); rule.waitUntil(5_000) { on { state(id).nativeEdit!!.bold } }; tap("tool153_larger")
+        ui { state(id).tab180 = 1 }; Thread.sleep(600); shot("262_native_colour_$x"); tap("text_colour_8156"); rule.waitUntil(5_000) { on { state(id).nativeEdit!!.color } == 0xFFD32F2F.toInt() }
+        ui { state(id).tab180 = 2 }; Thread.sleep(600); inside("text_all156"); inside("text_cancel156"); shot("263_native_more_$x"); ui { state(id).tab180 = 0 }; tap("tool153_font"); Thread.sleep(700); shot("264_native_fonts_$x"); back()
+        val was = on { ses(id).current.rev }; tap("editing_done151"); rule.waitUntil(40_000) { on { state(id).nativeEdit } == null && on { ses(id).current.rev } != was }; Thread.sleep(900); shot("265_native_done_$x") }
+
     /** the search on the first screen finds every tool, also with its English name, and the PDFs of the phone */
     @Test fun s_search() { closeAll(); ui { App.home() }; Thread.sleep(800); tap("home_search180"); wait("search158"); shot("250_search_${e(false)}")
         fun ask(t: String) { rule.onNodeWithTag("search158", useUnmergedTree = true).performTextReplacement(t); Thread.sleep(900); rule.waitForIdle() }

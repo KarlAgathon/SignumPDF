@@ -1750,7 +1750,7 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
                 Guides161(st); PasteHere161(st) { o, p, x, y -> place(o, p, x, y) }
                 if (st.nativeEdit != null) {
                     val open156 = WindowInsets.ime.getBottom(androidx.compose.ui.platform.LocalDensity.current) > 0
-                    TextBar156(st, actions, open156) { if (open156) textKeyboard?.hide() else textKeyboard?.show() }
+                    NativeMenu180(st, actions, open156 to { if (open156) textKeyboard?.hide() else textKeyboard?.show() })
                 } else if (st.inlineEdit != null || (st.newTextDraft != null && !st.editing153)) {
                     val imeOpen = WindowInsets.ime.getBottom(androidx.compose.ui.platform.LocalDensity.current) > 0
                     KeyboardChip144(imeOpen) { if (imeOpen) textKeyboard?.hide() else textKeyboard?.show() }
