@@ -1,0 +1,32 @@
+{
+  "channel": "stable",
+  "packageName": "io.github.karlagathon.signumpdf",
+  "versionCode": 174,
+  "versionName": "1.7.9",
+  "apkUrl": "https://github.com/KarlAgathon/SignumPDF/releases/download/v1.7.9/SIGNUM-PDF-v1.7.9-STABLE.apk",
+  "sha256": "56f1cdab316560b7ab82404e87c845394dc43c7a9ae0e6d3c5c3b0a867f015e3",
+  "sizeBytes": 267262690,
+  "certSha256": "c62672aa3282d152ccdc62426bce3e01822f7ed0a68ce8ee831bf7baf600929b",
+  "minSdk": 26,
+  "published": "2026-12-27",
+  "notes": {
+    "bs": "[NOVO] Tri ikone lijevo: Tekst, oblici i joystick su odmah tu kad otvorite dokument. Jedan dodir na stranicu ih skloni, drugi vrati. Možete ih isključiti u Postavkama.\n[PROMIJENJENO] Joystick: Opet je svugdje klasični joystick: pomjerate ga, mijenjate mu veličinu i brzinu, ili ga sklonite.\n[PROMIJENJENO] Donji meni: Čeka u tri tačkice i ne otvara se kad dodirnete potpis ili oblik. Joystick i meni nisu nikad otvoreni zajedno.\n[NOVO] Šolica za kafu: Ako želite, možete podržati Signum. Sve ostaje besplatno.",
+    "en": "[NEW] Three icons on the left: Text, shapes and the joystick are there as soon as a document opens. One touch on the page hides them, another brings them back. You can switch them off in Settings.\n[CHANGED] Joystick: The classic joystick is back everywhere: move it, change its size and speed, or put it away.\n[CHANGED] Menu at the bottom: It waits in the three dots and does not open when you touch a signature or a shape. The joystick and the menu are never open together.\n[NEW] Coffee cup: If you like, you can support Signum. Everything stays free."
+  },
+  "abis": {
+    "arm64-v8a": {
+      "apkUrl": "https://github.com/KarlAgathon/SignumPDF/releases/download/v1.7.9/SIGNUM-PDF-v1.7.9-STABLE.apk",
+      "sha256": "56f1cdab316560b7ab82404e87c845394dc43c7a9ae0e6d3c5c3b0a867f015e3",
+      "sizeBytes": 267262690
+    },
+    "armeabi-v7a": {
+      "apkUrl": "https://github.com/KarlAgathon/SignumPDF/releases/download/v1.7.9/SIGNUM-PDF-v1.7.9-STABLE-armeabi-v7a.apk",
+      "sha256": "117af5e518111fa93befd35de5c72e57d183e932d632359b2c6acc46a815de60",
+      "sizeBytes": 240883607
+    }
+  },
+  "details": {
+    "bs": "[NOVO] Tri ikone lijevo\nTekst, oblici i joystick su odmah tu kad otvorite dokument. Jedan dodir na stranicu ih skloni, drugi vrati. Možete ih isključiti u Postavkama.\n\n[PROMIJENJENO] Joystick\nOpet je svugdje klasični joystick: pomjerate ga, mijenjate mu veličinu i brzinu, ili ga sklonite.\n\n[PROMIJENJENO] Donji meni\nČeka u tri tačkice i ne otvara se kad dodirnete potpis ili oblik. Joystick i meni nisu nikad otvoreni zajedno.\n\n[NOVO] Šolica za kafu\nAko želite, možete podržati Signum. Sve ostaje besplatno.",
+    "en": "[NEW] Three icons on the left\nText, shapes and the joystick are there as soon as a document opens. One touch on the page hides them, another brings them back. You can switch them off in Settings.\n\n[CHANGED] Joystick\nThe classic joystick is back everywhere: move it, change its size and speed, or put it away.\n\n[CHANGED] Menu at the bottom\nIt waits in the three dots and does not open when you touch a signature or a shape. The joystick and the menu are never open together.\n\n[NEW] Coffee cup\nIf you like, you can support Signum. Everything stays free."
+  }
+}
