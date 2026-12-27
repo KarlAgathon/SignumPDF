@@ -142,7 +142,7 @@ jobs:
             refs/heads/beta-*) args+=(-PsignumOfflineModelAssetsDir=../offline-scan-assets) ;;
           esac
           # 1.7.8 (owner 26.12.2026): from now on a beta is an app of its own, installed beside the released one
-          case "$GITHUB_REF" in refs/heads/beta-1.7.[0-7]) ;; refs/heads/beta-*) args+=(-PsignumBeta=true) ;; esac
+          case "$GITHUB_REF" in refs/heads/beta-1.7.[0-7]) ;; refs/heads/nobeta) ;; esac
           # 1.4.4 (owner 17.12.2026): users' APK is arm64 only (~155 MB instead of 436 MB); tags also get a separate
           # armeabi-v7a APK for old 32-bit phones (step "32-bit APK"); the updater picks the right one
           case "$GITHUB_REF" in
