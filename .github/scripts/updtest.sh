@@ -21,7 +21,7 @@ adb shell settings put global verifier_verify_adb_installs 0
 adb install --abi arm64-v8a /tmp/old.apk; adb shell dumpsys package $P | grep -E "versionName|primaryCpuAbi" | head -3
 adb shell pm grant $P android.permission.POST_NOTIFICATIONS; adb shell appops set $P REQUEST_INSTALL_PACKAGES allow
 adb logcat -c; adb logcat -v time > $O/logcat_all.txt &
-n=0; look() { n=$((n+1)); adb exec-out screencap -p > $O/$(printf %02d $n)_$1.png; adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb shell cat /sdcard/u.xml > /tmp/u.xml; echo "[$(date +%T)] $1: $(grep -oE 'text="[^"]+"' /tmp/u.xml | cut -d'"' -f2 | head -30 | tr '\n' '|' | cut -c1-600)"; }
+n=0; look() { n=$((n+1)); adb exec-out screencap -p > $O/$(printf %02d $n)_$1.png; adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb shell cat /sdcard/u.xml > /tmp/u.xml; echo "[$(date +%T)] $1: $(grep -oE 'text="[^"]+"' /tmp/u.xml | cut -d'"' -f2 | head -45 | tr '\n' '|' | cut -c1-600)"; }
 tap() { XY=$(python3 - "$1" <<'Y'
 import re,sys
 t=open('/tmp/u.xml',errors='ignore').read()
@@ -33,7 +33,7 @@ Y
 ); echo "tap $1 -> $XY"; [ -n "$XY" ] && adb shell input tap $XY; }
 A=$(adb shell cmd package resolve-activity --brief $P | tail -1 | tr -d '\r'); adb shell am start -n $A --ez open_updates true; sleep 25; look start
 tap "Continue"; sleep 5; look settings
-for i in 1 2 3 4 5; do grep -q 'text="Updates"' /tmp/u.xml && break; adb shell input swipe 540 1700 540 700 600; sleep 2; look scroll; done
+for i in 1 2 3 4 5; do grep -q 'text="Updates"' /tmp/u.xml && break; adb shell input swipe 540 1900 540 400 $((120+i*60)); sleep 3; look scroll; done
 tap "Updates"; sleep 6; look updates
 state() { adb shell "ls -l /data/data/$P/cache/updates; cat /data/data/$P/shared_prefs/stable_availability.xml | grep -vE 'manifest|notes' | tr -d '\n'"; echo; }
 tap "Check for updates|Retry"; sleep 10; look checked; state; grep -q "Update now" /tmp/u.xml || { echo "NO OFFER"; tail -5 $O/mitm.txt; pkill -f "logcat -v time"; exit 0; }
