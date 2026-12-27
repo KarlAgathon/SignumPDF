@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.github.karlagathon.signumpdf.Release157Test" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-27T12:48:03" hostname="runnervmee2he" time="0.392">
+  <properties/>
+  <testcase name="menusFillEveryScreen" classname="io.github.karlagathon.signumpdf.Release157Test" time="0.025"/>
+  <testcase name="footersWithTheChapterAreNotText" classname="io.github.karlagathon.signumpdf.Release157Test" time="0.029"/>
+  <testcase name="onlyTheBandsOnTheScreenAreDrawn" classname="io.github.karlagathon.signumpdf.Release157Test" time="0.032"/>
+  <testcase name="oneLetterSizeAndNothingCut" classname="io.github.karlagathon.signumpdf.Release157Test" time="0.023"/>
+  <testcase name="theTableAroundACardGoesAndTheCardIsNeverPainted" classname="io.github.karlagathon.signumpdf.Release157Test" time="0.174"/>
+  <testcase name="aHeadingInTwoLinesIsOneHeading" classname="io.github.karlagathon.signumpdf.Release157Test" time="0.038"/>
+  <testcase name="theColourOfTheLettersComesFromTheDocument" classname="io.github.karlagathon.signumpdf.Release157Test" time="0.044"/>
+  <testcase name="aBarStandsWhereItWasLeft" classname="io.github.karlagathon.signumpdf.Release157Test" time="0.027"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
