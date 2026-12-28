@@ -69,44 +69,6 @@ import io.github.karlagathon.signumpdf.ui.theme.Champagne
  * they look, as low bars that can be put anywhere. The same bars in a document, in Reading and in Smart Read.
  */
 
-/** a sheet with a turned corner */
-internal val WayIcon157: ImageVector by lazy {
-    ImageVector.Builder("Way157", 24.dp, 24.dp, 24f, 24f).apply {
-        fun line(b: PathBuilder.() -> Unit) = addPath(androidx.compose.ui.graphics.vector.PathData(b), stroke = SolidColor(Color.White), strokeLineWidth = 1.7f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeJoin.Round)
-        line { moveTo(19f, 12.5f); lineTo(19f, 5f); quadTo(19f, 3.5f, 17.5f, 3.5f); lineTo(6.5f, 3.5f); quadTo(5f, 3.5f, 5f, 5f); lineTo(5f, 19f); quadTo(5f, 20.5f, 6.5f, 20.5f); lineTo(11.5f, 20.5f) }
-        line { moveTo(19f, 12.5f); quadTo(12.5f, 13.5f, 11.5f, 20.5f); lineTo(19f, 12.5f) }
-    }.build()
-}
-
-private fun DrawScope.sheet157(x: Float, w: Float) {
-    val h = size.height * .92f; val y = (size.height - h) / 2; val s = 1.7.dp.toPx()
-    drawRoundRect(Champagne.Soft, Offset(x, y), Size(w, h), CornerRadius(2.5.dp.toPx()), style = Stroke(s))
-    for (k in 1..3) drawLine(Champagne.Soft, Offset(x + w * .24f, y + h * k / 4), Offset(x + w * .76f, y + h * k / 4), 1.4.dp.toPx())
-}
-
-@Composable
-internal fun WayDraw157(l: ReaderLayout) {
-    if (l == ReaderLayout.FLIP) { Icon(WayIcon157, null, tint = Champagne.Soft, modifier = Modifier.size(28.dp)); return }
-    Canvas(Modifier.size(40.dp, 26.dp)) {
-        val w = 15.dp.toPx(); val c = size.width / 2; val my = size.height / 2; val s = 1.9.dp.toPx(); val a = 4.dp.toPx()
-        fun head(x: Float, y: Float, dx: Float, dy: Float) { val p = Path().apply { if (dy == 0f) { moveTo(x - dx * a, y - a); lineTo(x, y); lineTo(x - dx * a, y + a) } else { moveTo(x - a, y - a); lineTo(x, y); lineTo(x + a, y - a) } }
-            drawPath(p, Champagne.Soft, style = Stroke(s, cap = StrokeCap.Round, join = StrokeJoin.Round)) }
-        when (l) {
-            ReaderLayout.VERTICAL -> { sheet157(c - w * .85f, w); val x = c + w * .75f; drawLine(Champagne.Soft, Offset(x, my - 8.dp.toPx()), Offset(x, my + 8.dp.toPx()), s, StrokeCap.Round); head(x, my + 8.dp.toPx(), 0f, 1f) }
-            ReaderLayout.SWIPE -> { sheet157(c - w / 2, w); head(c - w, my, -1f, 0f); head(c + w, my, 1f, 0f) }
-            else -> { sheet157(c - w - 1.dp.toPx(), w); sheet157(c + 1.dp.toPx(), w) }
-        }
-    }
-}
-
-/** [two] = two pages side by side make sense on this screen; a choice closes the bar */
-@Composable
-internal fun BoxScope.WayBar157(bar: BarSpot157, chosen: ReaderLayout, two: Boolean, onPick: (ReaderLayout) -> Unit, onClose: () -> Unit) {
-    val names = listOf(ReaderLayout.FLIP to stringResource(R.string.d157_turn), ReaderLayout.VERTICAL to stringResource(R.string.reader_vertical),
-        ReaderLayout.SWIPE to stringResource(R.string.reader_swipe), ReaderLayout.DOUBLE to stringResource(R.string.reader_double)).filter { two || it.first != ReaderLayout.DOUBLE }
-    FloatBar157(bar, "way157", WayIcon157, { names.map { (l, n) -> BarItem157(l.name.lowercase(), null, n, l == chosen, draw = { WayDraw157(l) }) { onPick(l) } } }, onClose, maxWidth = 600.dp)
-}
-
 internal class Paper157(val key: String, val label: Int, val back: Color, val ink: Color)
 
 /** what a bar for the look can change; null = not here (the page of a PDF has no other font) */

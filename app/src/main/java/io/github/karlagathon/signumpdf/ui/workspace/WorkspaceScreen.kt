@@ -4,7 +4,6 @@ import io.github.karlagathon.signumpdf.ui.read.PageTag180
 import io.github.karlagathon.signumpdf.ui.read.QuickMarks180
 import io.github.karlagathon.signumpdf.ui.v159.Lens159
 import io.github.karlagathon.signumpdf.ui.v159.Touched159
-import io.github.karlagathon.signumpdf.ui.read.WayBar157
 import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.ui.graphics.graphicsLayer
@@ -302,12 +301,10 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
     val reading157 = flat157 && (fullScreen || st.editing153)
     val trimOn157 = reading157 && !st.whole157
     val trim157 = io.github.karlagathon.signumpdf.ui.read.rememberTrim157(s.renderer, s.geoms, trimOn157, listState.firstVisibleItemIndex)
-    var waying157 by remember(s.id) { mutableStateOf(false) }
     var looking157 by remember(s.id) { mutableStateOf(false) }
-    val wayBar157 = remember { io.github.karlagathon.signumpdf.ui.components.BarSpot157("way") }
     val lookBar157 = remember { io.github.karlagathon.signumpdf.ui.read.LookSpot157() }
     val readKey157 = s.sourceUri?.toString() ?: s.id
-    LaunchedEffect(reading157) { if (!reading157) { waying157 = false; looking157 = false } }
+    LaunchedEffect(reading157) { if (!reading157) { looking157 = false } }
     // the way of reading that was chosen last (page turn, two pages …) opens by itself, once for a document
     val tablet158 = androidx.compose.ui.platform.LocalConfiguration.current.smallestScreenWidthDp >= 600
     LaunchedEffect(s.id, reading157) {
@@ -1425,7 +1422,6 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
         when {
             // 1.4.4: Back closes the open choice list, then the object menu / Arrange, the dock panel, the submenu row
             st.lensOn160 -> closeLens168()
-            waying157 -> waying157 = false
             looking157 && lookBar157.open != null -> lookBar157.open = null
             looking157 -> looking157 = false
             st.noteLook156 != null -> st.applyNoteLook156(actions)
@@ -1492,9 +1488,9 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
         pickImage = { pickImage.launch("image/*") }, replaceImage = { replacePick.launch("image/*") }, openSymbolPanel = { symbolPanel = it },
     )
     // 1.5.9: what the one bar needs from this screen
-    fun quiet159() { looking157 = false; waying157 = false; st.marking154 = false; st.markTool154 = null }
+    fun quiet159() { looking157 = false; st.marking154 = false; st.markTool154 = null }
     st.does159 = Does159(bars159, flat157, speaking, { speakText159(st, actions, speaker, speaking, it) }, { translateText159(st, actions, it) }, { listState.firstVisibleItemIndex },
-        edit = { edit153() }, leave = { leaveEditing153() }, way = { quiet159(); wayBar157.side = 0; waying157 = true }, look = { quiet159(); lookBar157.side = 0; lookBar157.open = null; looking157 = true },
+        edit = { edit153() }, leave = { leaveEditing153() }, look = { quiet159(); lookBar157.side = 0; lookBar157.open = null; looking157 = true },
         mark = { quiet159(); st.markBar154.again(); st.marking154 = true; st.markTool154 = io.github.karlagathon.signumpdf.ui.components.MarkTool154.HIGHLIGHT }, lens = { quiet159(); st.lens159 = true })
 
     Column(Modifier.fillMaxSize().background(c.background).windowInsetsPadding(WindowInsets.safeDrawing).imePadding()) {
@@ -1788,7 +1784,7 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
                         if (s.info?.canAnnotate != true) st.dialog = Dlg.Restricted else if (t == io.github.karlagathon.signumpdf.ui.components.MarkTool154.NOTE) st.dialog = Dlg.Comment(ts)
                         else actions.markSelection(ts, t.type, null, io.github.karlagathon.signumpdf.ui.components.MarkStyles156.of(t.type)) } }
                 if (chosen != null && st.one159 != null) LaunchedEffect(Unit) { st.one159 = null }
-                val quiet = !waying157 && !looking157 && st.note153 == null && !panel179(st)
+                val quiet = !looking157 && st.note153 == null && !panel179(st)
                 val open159: () -> Unit = { quiet159(); st.dock144 = null; st.oneBar159.again(); st.one159 = "doc" }
                 if (dots153 && !panel179(st) && chosen == null && st.region146 == null && st.note153 == null && st.tool == Tool.SELECT && (st.one159 == null || st.oneBar159.side != 0) && (!st.marking154 || st.markBar154.side != 0)) {
                     // 1.8.0: said once, beside the dots
@@ -1802,12 +1798,9 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
                     }
                 }
                 // 1.6.1: the page number also while reading, beside the three dots; above the bar while that is open
-                if (dots153 && chosen == null && st.region146 == null && st.note153 == null && st.tool == Tool.SELECT && !st.marking154 && st.dialog == null && !st.search156.open && !waying157 && !looking157 && !panel179(st))
+                if (dots153 && chosen == null && st.region146 == null && st.note153 == null && st.tool == Tool.SELECT && !st.marking154 && st.dialog == null && !st.search156.open && !looking157 && !panel179(st))
                     PageNo161(pageNo161(listState), s.geoms.size, if (st.one159 == null || st.oneBar159.side != 0) Modifier.align(Alignment.BottomEnd).padding(end = 72.dp, bottom = 18.dp) else Modifier.align(Alignment.TopEnd).padding(horizontal = 10.dp, vertical = 4.dp)) { st.dialog = Dlg.GoTo }
                 if (flat157 && chosen == null) {
-                    if (waying157) WayBar157(wayBar157, io.github.karlagathon.signumpdf.ui.read.ReaderLayout.VERTICAL, true, { l ->
-                        waying157 = false; io.github.karlagathon.signumpdf.ui.read.ReaderPrefs.setLayout(readKey157, l, true); s.wayOpened157 = true
-                        if (l != io.github.karlagathon.signumpdf.ui.read.ReaderLayout.VERTICAL) { s.lastPage = listState.firstVisibleItemIndex; s.sourceUri?.let { Prefs.setPagePosition(it.toString(), s.lastPage) }; App.go(Screen.Reader(s.id)) } }) { waying157 = false }
                     if (looking157) PageLook157(st, lookBar157, zoomGeo, docSize157) { looking157 = false; lookBar157.open = null }
                 }
                 if (quiet && chosen == null && !st.marking154 && st.dialog == null) DocMenu180(st, actions)
@@ -1818,7 +1811,7 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
             // 1.7.9: Text, Shapes and the joystick on the left, while reading and while editing
             Quick179(st)
             if (fullScreen || st.editing153) LeftDock179(st, actions, dots153 && st.dialog == null && !st.sheet && !st.search156.open && !st.lensOn160 && st.touched159 == null && st.note153 == null && !st.marking154 &&
-                !waying157 && !looking157 && st.pendingPlace == null && st.pendingField == null && st.newTextStyle == null && !st.smartTap && st.smartPick == null && st.nativeEdit == null &&
+                !looking157 && st.pendingPlace == null && st.pendingField == null && st.newTextStyle == null && !st.smartTap && st.smartPick == null && st.nativeEdit == null &&
                 st.tool != Tool.INK)
             val doing180 = st.one159 != null || st.dock144 != null || st.editing153 || st.dialog != null || App.busy != null || st.pendingPlace != null || st.pendingField != null || st.newTextStyle != null || st.tool != Tool.SELECT || st.smartTap || st.sfRun != null || st.textSel != null || st.sheet
             LaunchedEffect(back180, doing180) { val b = back180; if (b != null && !doing180) { kotlinx.coroutines.delay(900); back180 = null; App.go(b) } }

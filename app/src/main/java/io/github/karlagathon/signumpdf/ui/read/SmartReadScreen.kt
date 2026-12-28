@@ -242,8 +242,6 @@ fun SmartReadScreen(sessionId: String, autoPlay: Boolean = false) {
     val double = wayNow == ReaderLayout.DOUBLE
     val listR = rememberLazyListState()
     val placedR = remember { HashMap<Int, Placed154>() }
-    val wayBar = remember { BarSpot157("way") }
-    var waying by remember { mutableStateOf(false) }
     var viewing by remember { mutableStateOf(false) }
     val lookBar = remember { LookSpot157() }
     val pageChars = remember { HashMap<Int, List<CharBox>>() }
@@ -559,7 +557,6 @@ fun SmartReadScreen(sessionId: String, autoPlay: Boolean = false) {
         when {
             blocks == null -> if (!View182.close(s)) leaveTo151(s.id, StartAction.NONE)
             options -> options = false
-            waying -> waying = false
             viewing -> viewing = false
             panel && lookBar.open != null -> lookBar.open = null
             panel -> panel = false
@@ -869,7 +866,7 @@ fun SmartReadScreen(sessionId: String, autoPlay: Boolean = false) {
             val text = (c.from.block..c.to.block).filter { it in shown }.mapNotNull { k -> c.inBlock(k, b[k].text.length)?.let { b[k].text.substring(it.first, it.last + 1) } }.joinToString("\n")
             ctx.getSystemService(android.content.ClipboardManager::class.java)?.setPrimaryClip(android.content.ClipData.newPlainText("text", text)); App.toast(App.str(R.string.copied)); chosen = null } }; Unit }
         // right beside the words: one touch and it is done
-        if (chosen != null && !all180 && bar.styling == 0 && !waying && !panel && !choosing && !sheetOpen && noteFor == null && openMark == null) {
+        if (chosen != null && !all180 && bar.styling == 0 && !viewing && !panel && !choosing && !sheetOpen && noteFor == null && openMark == null) {
             list.firstVisibleItemScrollOffset; list.firstVisibleItemIndex; val c = chosen!!
             fun corner(sp: Spot154, first: Boolean): Offset? { val pl = holds157(sp) ?: return null; val co = pl.at?.takeIf { it.isAttached } ?: return null; val lay = pl.layout ?: return null
                 val box = runCatching { lay.getBoundingBox((sp.at + pl.lead).coerceIn(0, (lay.layoutInput.text.length - 1).coerceAtLeast(0))) }.getOrNull() ?: return null
@@ -877,7 +874,7 @@ fun SmartReadScreen(sessionId: String, autoPlay: Boolean = false) {
             val p = corner(c.from, true); val q = corner(c.to, false); val at = p ?: q
             val rect = if (at == null) null else (q ?: at).let { z -> androidx.compose.ui.geometry.Rect(minOf(at.x, z.x), minOf(at.y, z.y), maxOf(at.x, z.x), maxOf(at.y, z.y)) }
             QuickMarks180(rect, c, dial = false, onCopy = copy180, more = { all180 = true; bar.side = 0 }) { use(it) } }
-        if (((all180 && chosen != null) || bar.styling != 0) && !waying && !panel && !choosing && !sheetOpen && noteFor == null && openMark == null) MarkBar154(bar, tool, extras =
+        if (((all180 && chosen != null) || bar.styling != 0) && !viewing && !panel && !choosing && !sheetOpen && noteFor == null && openMark == null) MarkBar154(bar, tool, extras =
             chosen?.let { c -> listOf(MarkExtra154("copy", Icons.Outlined.ContentCopy, stringResource(R.string.sel_copy_short)) {
                 if (s.info?.canCopy == false) App.toast(App.str(R.string.restricted_text)) else {
                     val text = (c.from.block..c.to.block).filter { it in shown }.mapNotNull { k -> c.inBlock(k, b[k].text.length)?.let { b[k].text.substring(it.first, it.last + 1) } }.joinToString("\n")
@@ -891,8 +888,7 @@ fun SmartReadScreen(sessionId: String, autoPlay: Boolean = false) {
             viewing = false; View182.pick(s, k, lying157); val p = pageNow()
             when (k) { Kind182.SMART -> View182.opened(s, io.github.karlagathon.signumpdf.ui.Screen.SmartRead(s.id))
                 Kind182.SCROLL -> { View182.opened(s, null); toPage(p) }
-                else -> { s.lastPage = p; s.sourceUri?.let { Prefs.setPagePosition(it.toString(), p) }; View182.go(s, io.github.karlagathon.signumpdf.ui.Screen.Reader(s.id)) } } }, { viewing = false })
-        if (waying && !sheetOpen && !choosing) WayBar157(wayBar, wayNow, twoFit, { way = it; ReaderPrefs.setSmart(it, lying157); waying = false }) { waying = false }
+                else -> { s.lastPage = p; s.sourceUri?.let { Prefs.setPagePosition(it.toString(), p) }; View182.go(s, io.github.karlagathon.signumpdf.ui.Screen.Reader(s.id)) } } }, { viewing = false }, turn = wayNow, two = twoFit, onTurn = { way = it; ReaderPrefs.setSmart(it, lying157) })
         if (dots && !options && !viewing && openMark == null && chosen == null) Row(Modifier.align(Alignment.BottomEnd).windowInsetsPadding(WindowInsets.displayCutout).padding(end = 10.dp, bottom = 12.dp),
             verticalAlignment = Alignment.CenterVertically) {
             if (speaking) Box(Modifier.size(56.dp).clip(CircleShape).clickable(role = Role.Button) { toggleSpeech() }.testTag("sr_pause154"), contentAlignment = Alignment.Center) {
@@ -901,7 +897,7 @@ fun SmartReadScreen(sessionId: String, autoPlay: Boolean = false) {
             }
             Dots154(read, { options = true })
         }
-        if (dots && !sheetOpen && openMark == null && chosen == null && !waying && !viewing && !panel && !searching && noteFor == null && Prefs.dial179 && mayMark) Dial180(
+        if (dots && !sheetOpen && openMark == null && chosen == null && !viewing && !panel && !searching && noteFor == null && Prefs.dial179 && mayMark) Dial180(
             // 1.8.0 (owner 27.12.2026): here is only text, so the icons are the markers: choose one and draw the finger over the words
             MarkTool154.entries.map { t -> io.github.karlagathon.signumpdf.ui.workspace.Key180("mark_" + t.name, t.icon, stringResource(t.label), on = marking && tool == t) } +
                 listOfNotNull(if (marking && tool != null) io.github.karlagathon.signumpdf.ui.workspace.Key180("colour", Icons.Outlined.Palette, stringResource(R.string.sel_colour), on = bar.styling != 0) else null),
@@ -918,9 +914,8 @@ fun SmartReadScreen(sessionId: String, autoPlay: Boolean = false) {
                 opt("notes", Icons153.Note, stringResource(R.string.d153_fan_notes)) { notes = true },
                 opt("search", Icons.Outlined.Search, stringResource(R.string.search)) { openSearch() },
                 opt("magnifier", Icons.Outlined.ZoomIn, stringResource(R.string.d159_lens)) { jumpFrom(null, StartAction.LENS) },
-                opt("view", androidx.compose.material.icons.Icons.Outlined.ViewDay, stringResource(R.string.v182_view)) { closeMarking(); panel = false; waying = false; viewing = true },
-                opt("way", WayIcon157, stringResource(R.string.d157_way)) { closeMarking(); panel = false; wayBar.side = 0; waying = true },
-                opt("look", Icons.Outlined.FormatSize, stringResource(R.string.sr_look)) { closeMarking(); waying = false; lookBar.side = 0; lookBar.open = null; panel = true },
+                opt("view", androidx.compose.material.icons.Icons.Outlined.ViewDay, stringResource(R.string.v182_view)) { closeMarking(); panel = false; viewing = true },
+                opt("look", Icons.Outlined.FormatSize, stringResource(R.string.sr_look)) { closeMarking(); lookBar.side = 0; lookBar.open = null; panel = true },
                 opt("aloud", if (speaking) Icons.Outlined.Pause else Icons.AutoMirrored.Outlined.VolumeUp, stringResource(R.string.d154_aloud)) { toggleSpeech() },
                 opt("translate", Icons.Outlined.Translate, stringResource(R.string.translate)) { toPage(pageNow(), StartAction.TRANSLATE) },
                 opt("original", Icons.Outlined.PictureAsPdf, stringResource(R.string.sr_original)) { toPage(pageNow()) }), leave = { if (it != StartAction.DIAL_TOOLS) Back180.next = s.id to io.github.karlagathon.signumpdf.ui.Screen.SmartRead(s.id); toPage(pageNow(), it) }) { options = false }

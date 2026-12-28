@@ -615,6 +615,9 @@ class Release111Test {
         rule.onNodeWithTag("sr_opt_look", useUnmergedTree = true).performClick()
     }
 
+    private fun view182() { rule.waitForIdle(); if (rule.onAllNodesWithTag("doc180", useUnmergedTree = true).fetchSemanticsNodes().isEmpty()) rule.onNodeWithTag("sr_menu_handle", useUnmergedTree = true).performClick()
+        rule.waitForIdle(); rule.bring("sr_opt_view"); rule.waitForIdle(); rule.onNodeWithTag("sr_opt_view", useUnmergedTree = true).performClick(); rule.waitForIdle() }
+
     @Test fun readerFlipRendersATurnSettlesAndRemembersItsLayout() {
         fun readScale() = instr.uiAutomation.executeShellCommand("settings get global animator_duration_scale")
             .let { android.os.ParcelFileDescriptor.AutoCloseInputStream(it).bufferedReader().use { r -> r.readText().trim() } }
@@ -651,10 +654,10 @@ class Release111Test {
             android.util.Log.i("S154", "flip step 3"); rule.waitUntil(20_000) { id != null && App.top is Screen.Reader }
             android.util.Log.i("S154", "flip step 4"); rule.onNodeWithTag("sr_menu_handle", useUnmergedTree = true).performClick(); look156()
             android.util.Log.i("S154", "flip step 5"); rule.onNodeWithTag("reader_scale_width").performClick()
-            android.util.Log.i("S154", "flip step 6"); rule.onNodeWithTag("reader_layout_vertical").assertExists()
+            android.util.Log.i("S154", "flip step 6"); rule.onNodeWithTag("reader_scale_page").assertExists()
             shot("135_reader_scale_menu")
-            android.util.Log.i("S154", "flip step 7"); rule.onNodeWithTag("reader_layout_flip").performClick()
-            android.util.Log.i("S154", "flip step 8"); rule.onNodeWithTag("reader_hide150").performClick(); rule.waitForIdle()
+            android.util.Log.i("S154", "flip step 7"); rule.onNodeWithTag("reader_hide150").performClick(); rule.waitForIdle()
+            android.util.Log.i("S154", "flip step 8"); view182(); rule.onNodeWithTag("view182_flip", useUnmergedTree = true).performClick(); rule.waitForIdle()
             val pager = rule.onNodeWithTag("reader_pager")
             fun counter(text: String) = rule.waitUntil(8_000) {
                 rule.onAllNodesWithText(text).fetchSemanticsNodes().isNotEmpty()
@@ -687,20 +690,20 @@ class Release111Test {
 
             android.util.Log.i("S154", "flip step 21"); setScale("0")
             android.util.Log.i("S154", "flip step 22"); rule.waitUntil(5_000) { readScale().toFloatOrNull() == 0f }
-            android.util.Log.i("S154", "flip step 23"); rule.onNodeWithTag("sr_menu_handle", useUnmergedTree = true).performClick(); look156()
-            val reduced = ctx.getString(R.string.reader_flip_reduced_motion)
-            android.util.Log.i("S154", "flip step 24"); counter(reduced)
-            android.util.Log.i("S154", "flip step 25"); rule.onNodeWithTag("reader_layout_flip").assertExists(); rule.onNodeWithTag("reader_hide150").performClick()
+            // 1.8.2: who chose the turning page sees it turn, whatever the phone does with its own animations
+            android.util.Log.i("S154", "flip step 23"); rule.waitUntil(10_000) { hasRed() }; pager.performTouchInput { down(center); moveTo(center.copy(x = center.x * 0.30f), delayMillis = 180) }
+            val still = pager.captureToImage().asAndroidBitmap(); pager.performTouchInput { cancel() }
+            assertTrue("it also turns with the animations switched off", (still.width * 3 / 4 until still.width step 5).any { x -> val color = still.getPixel(x, still.height / 2); android.graphics.Color.blue(color) > 160 && android.graphics.Color.red(color) < 70 })
+            rule.waitUntil(8_000) { Sessions.get(id!!)!!.lastPage == 0 }
             val sessionId = requireNotNull(id)
             android.util.Log.i("S154", "flip step 26"); ui { App.back() }
             android.util.Log.i("S154", "flip step 27"); rule.onNodeWithTag("reader").assertDoesNotExist()
             android.util.Log.i("S154", "flip step 28"); ui { App.go(Screen.Reader(sessionId)) }
-            android.util.Log.i("S154", "flip step 29"); rule.onNodeWithTag("sr_menu_handle", useUnmergedTree = true).performClick(); look156()
-            android.util.Log.i("S154", "flip step 30"); rule.onNodeWithTag("reader_layout_flip").assertIsSelected()
-            android.util.Log.i("S154", "flip step 31"); counter(reduced)
+            android.util.Log.i("S154", "flip step 29"); rule.onNodeWithTag("sr_menu_handle", useUnmergedTree = true).performClick(); view182()
+            android.util.Log.i("S154", "flip step 30"); rule.onNodeWithTag("view182_flip").assertIsSelected()
         } finally {
             android.util.Log.i("S154", "flip step 32"); setScale(scale)
-            android.util.Log.i("S154", "flip step 33"); ui { App.home(); id?.let(Sessions::close) }
+            android.util.Log.i("S154", "flip step 33"); ui { App.home(); id?.let(Sessions::close); io.github.karlagathon.signumpdf.ui.read.View182.forget() }
             file.delete()
         }
     }

@@ -96,7 +96,7 @@ internal object Where180 {
     val SIGN = listOf("signature", "stamp", "date", "time", "smartfill", "watermark")
     val SAVE = listOf("save", "share", "print", "star")
     val FIND = listOf("search", "goto", "pages", "view", "contents", "notes", "versions")
-    val READ = listOf("read", "aloud", "night", "lens", "smart", "look", "way")
+    val READ = listOf("read", "aloud", "night", "lens", "smart", "look")
     /** what opened out of what; null = the menu closes */
     fun back(row: String): String? = when (row) { "date", "time" -> "insert"; "save" -> "doc"; "format" -> "save"; "fmt_word", "fmt_ppt", "fmt_jpg", "fmt_png" -> "format"; else -> null }
     /** the menu a place belongs to: each menu remembers its own place */
@@ -154,13 +154,13 @@ internal fun BoxScope.DocMenu180(st: WsState, actions: DocActions) {
         else -> {
             val starred = doc161(s)?.let { Prefs.isFavoriteDoc(it) } == true; val night = darkPagesNow(); val original = stringResource(R.string.reader_original)
             val names = One159.DOC.associate { it.key to stringResource(it.label) }
-            val items = (One159.DOC.filter { o -> when (o.key) { "way", "look" -> d.flat; "print" -> info?.canPrint != false; "star" -> doc161(s) != null; else -> true } }.map { o ->
+            val items = (One159.DOC.filter { o -> when (o.key) { "look" -> d.flat; "print" -> info?.canPrint != false; "star" -> doc161(s) != null; else -> true } }.map { o ->
                 BarItem157(o.key, if (o.key == "star" && starred) Icons.Outlined.Star else o.icon, if (o.key == "night" && night) original else if (o.key == "goto") App.str(R.string.go_to_page) else if (o.key == "star") App.str(R.string.m180_favourite) else names.getValue(o.key), on = o.key == "star" && starred, calm = false, group = o.key == "save") { when (o.key) {
                     "star" -> star161(s, !starred); "save" -> st.one159 = "save"
                     "share" -> close { actions.shareChecked() }; "print" -> close { actions.print() }
                     "search" -> close { st.search156.start(d.page()) }; "notes" -> close { st.dialog = Dlg.Annotations }
                     "read" -> leave(Screen.Reader(s.id)); "smart" -> leave(Screen.SmartRead(s.id)); "aloud" -> leave(Screen.SmartRead(s.id, autoPlay = true))
-                    "lens" -> close(d.lens); "way" -> close(d.way); "look" -> close(d.look)
+                    "lens" -> close(d.lens); "look" -> close(d.look)
                     "contents" -> close { actions.contents157() }; "goto" -> close { st.dialog = Dlg.GoTo }
                     "night" -> Prefs.putDarkPagesMode(if (night) 0 else 2) } } }) + listOfNotNull(
                 if (may) BarItem157("pages", Icons.Outlined.Layers, stringResource(R.string.t_pages)) { leave(Screen.Pages(s.id)) } else null,

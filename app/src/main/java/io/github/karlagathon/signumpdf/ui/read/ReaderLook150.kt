@@ -72,13 +72,13 @@ private val Gr = Color(0xFF9A9A9A)
 
 /**
  * 1.5.0 (owner 21.12.2026, mockup "Izgled čitanja"): reading layout as a bottom sheet with drawn preview cards —
- * Way of reading, Size, Background, Brightness. Gold / black / white only; it scrolls, hides with "Hide" or a swipe down.
+ * Size, Background, Brightness. Gold / black / white only; it scrolls, hides with "Hide" or a swipe down.
  */
 @Composable
 internal fun ReaderLookSheet150(
-    layout: ReaderLayout, scale: ReaderScale, tone: ReaderTone, light: Float,
-    onLayout: (ReaderLayout) -> Unit, onScale: (ReaderScale) -> Unit, onTone: (ReaderTone) -> Unit, onLight: (Float) -> Unit,
-    onHide: () -> Unit, modifier: Modifier = Modifier, still: Boolean = false,
+    scale: ReaderScale, tone: ReaderTone, light: Float,
+    onScale: (ReaderScale) -> Unit, onTone: (ReaderTone) -> Unit, onLight: (Float) -> Unit,
+    onHide: () -> Unit, modifier: Modifier = Modifier,
 ) {
     var drag by remember { mutableFloatStateOf(0f) }
     val low158 = io.github.karlagathon.signumpdf.ui.components.fit157().low
@@ -101,10 +101,6 @@ internal fun ReaderLookSheet150(
             }
         }
         Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 18.dp).padding(bottom = 14.dp)) {
-            Section(R.string.d150_look_way)
-            Cards(listOf(ReaderLayout.VERTICAL to R.string.reader_vertical, ReaderLayout.SWIPE to R.string.reader_swipe,
-                ReaderLayout.DOUBLE to R.string.reader_double, ReaderLayout.FLIP to R.string.reader_flip), layout, { "reader_layout_" + it.name.lowercase() }, onLayout) { l, c -> drawLayout(l, c) }
-            if (still && layout == ReaderLayout.FLIP) Text(stringResource(R.string.reader_flip_reduced_motion), color = Gr, fontSize = 14.sp, modifier = Modifier.padding(top = 8.dp))
             Section(R.string.d150_look_size)
             Cards(listOf(ReaderScale.AUTO to R.string.d150_smart, ReaderScale.WIDTH to R.string.reader_fit_width,
                 ReaderScale.PAGE to R.string.reader_full_page, ReaderScale.MARGINLESS to R.string.d151_marginless), scale, { "reader_scale_" + it.name.lowercase() }, onScale) { s, c -> drawScale(s, c) }
@@ -150,35 +146,6 @@ private fun <V> Cards(items: List<Pair<V, Int>>, chosen: V, tag: (V) -> String, 
 private fun DrawScope.page(l: Float, t: Float, w: Float, h: Float, c: Color, lines: Boolean = true) {
     drawRoundRect(c, Offset(l, t), Size(w, h), CornerRadius(4f), style = Stroke(2.dp.toPx()))
     if (lines) for (k in 1..3) drawLine(c.copy(alpha = .6f), Offset(l + w * .2f, t + h * k / 4.5f), Offset(l + w * .8f, t + h * k / 4.5f), 1.5.dp.toPx())
-}
-
-private fun DrawScope.drawLayout(l: ReaderLayout, c: Color) {
-    val w = size.width; val h = size.height
-    when (l) {
-        ReaderLayout.VERTICAL -> {
-            page(w * .3f, -h * .35f, w * .4f, h * .6f, c.copy(alpha = .5f)); page(w * .3f, h * .32f, w * .4f, h * .6f, c)
-            drawLine(c, Offset(w * .85f, h * .25f), Offset(w * .85f, h * .75f), 2.dp.toPx(), StrokeCap.Round)
-            drawLine(c, Offset(w * .85f, h * .75f), Offset(w * .8f, h * .65f), 2.dp.toPx(), StrokeCap.Round)
-            drawLine(c, Offset(w * .85f, h * .75f), Offset(w * .9f, h * .65f), 2.dp.toPx(), StrokeCap.Round)
-        }
-        ReaderLayout.SWIPE -> {
-            page(w * .3f, h * .05f, w * .4f, h * .9f, c)
-            for (s in listOf(-1f, 1f)) {
-                val x = w * .5f + s * w * .38f
-                drawLine(c, Offset(x, h * .5f), Offset(x - s * w * .07f, h * .38f), 2.dp.toPx(), StrokeCap.Round)
-                drawLine(c, Offset(x, h * .5f), Offset(x - s * w * .07f, h * .62f), 2.dp.toPx(), StrokeCap.Round)
-            }
-        }
-        ReaderLayout.DOUBLE -> { page(w * .12f, h * .1f, w * .37f, h * .8f, c); page(w * .51f, h * .1f, w * .37f, h * .8f, c) }
-        ReaderLayout.FLIP -> {
-            page(w * .25f, h * .08f, w * .5f, h * .84f, c, lines = false)
-            drawPath(Path().apply {
-                moveTo(w * .75f, h * .58f); quadraticTo(w * .55f, h * .62f, w * .52f, h * .92f)
-                lineTo(w * .75f, h * .92f); close()
-            }, c.copy(alpha = .35f))
-            drawLine(c, Offset(w * .75f, h * .58f), Offset(w * .52f, h * .92f), 2.dp.toPx())
-        }
-    }
 }
 
 private fun DrawScope.drawScale(s: ReaderScale, c: Color) {

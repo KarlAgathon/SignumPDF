@@ -194,9 +194,9 @@ class Update157Test {
                 val more = if (has("look157_size_more")) "look157_size_more" else { tap("look157_size"); "size_more157" }; tap(more); tap(more); shot("215_flat_bigger_$name")
                 if (has("look_back157")) tap("look_back157"); tap("look157_close157")
                 assertTrue(!has("look157") && !has("look157_tab157"))
-                option("way"); wait("way157"); shot("217_flat_way_$name"); tap("way157_double"); rule.waitUntil(10_000) { App.top is Screen.Reader }; Thread.sleep(2000); shot("218_flat_double_$name")
-                assertTrue("a choice closes the bar", !has("way157"))
-                option("way"); tap("way157_vertical"); Thread.sleep(1200); shot("219_reader_scroll_$name"); back(); rule.waitUntil(10_000) { App.top is Screen.Workspace }; Thread.sleep(1500); wait("sr_menu_handle"); shot("220_flat_again_$name")
+                option("view"); wait("view182"); shot("217_flat_way_$name"); tap("view182_two"); rule.waitUntil(10_000) { App.top is Screen.Reader }; Thread.sleep(2000); shot("218_flat_double_$name")
+                assertTrue("a choice closes the window", !has("view182"))
+                option("view"); wait("view182"); tap("view182_scroll"); Thread.sleep(1200); shot("219_reader_scroll_$name"); rule.waitUntil(10_000) { App.top is Screen.Workspace }; Thread.sleep(1500); wait("sr_menu_handle"); shot("220_flat_again_$name")
                 option("edit"); Thread.sleep(2500); shot("221_flat_edit_$name")
             }
             turn(false); Thread.sleep(1500); shot("222_upright_${n}_$name"); ui { App.closeWorkspace(id) }
@@ -215,12 +215,12 @@ class Update157Test {
             assertTrue("no small page by itself", App.top is Screen.Workspace); ink("the first turn after $last")
             turn(false); ui { App.go(Screen.Reader(id)) }; Thread.sleep(1500); turn(true); Thread.sleep(2500); shot("226_reader_turned_$last"); ink("Reading, turned after $last")
             if (last == io.github.karlagathon.signumpdf.ui.read.ReaderLayout.SWIPE) {
-                option("way"); tap("way157_swipe"); wait("reader_tall158"); Thread.sleep(2000); shot("227_page_by_page"); ink("page by page"); val v = view()
+                option("view"); wait("view182"); tap("view182_one"); wait("reader_tall158"); Thread.sleep(2000); shot("227_page_by_page"); ink("page by page"); val v = view()
                 finger(Offset(v.width * .4f, v.height * .8f), Offset(v.width * .4f, v.height * .3f)); shot("228_page_down"); ink("page by page, further down")
                 finger(Offset(v.width * .85f, v.height * .5f), Offset(v.width * .15f, v.height * .5f)); Thread.sleep(1500); shot("229_next_page"); ink("the next page")
                 option("look"); wait("reader_look150"); shot("229b_look"); assertTrue("the cards use the whole width", box("reader_scale_marginless").right > v.width * .8f); back()
             }
-            turn(false); ui { App.closeWorkspace(id) }
+            turn(false); ui { App.closeWorkspace(id); io.github.karlagathon.signumpdf.ui.read.View182.forget() }
         }
         ui { io.github.karlagathon.signumpdf.ui.read.ReaderPrefs.setLayout("another document", io.github.karlagathon.signumpdf.ui.read.ReaderLayout.VERTICAL, true) }
     }
@@ -230,9 +230,9 @@ class Update157Test {
         for (land in listOf(false, true)) {
             turn(land); wait("sr_menu_handle"); val e = name + if (land) "_wide" else ""
             for (k in listOf("double", "flip", "swipe", "vertical")) {
-                option("way"); wait("way157"); if (k == "double") shot("230_way_$e")
-                if (!has("way157_$k")) { assertTrue("two pages are missing only on an upright phone", k == "double" && !land && name == "phone"); tap("way157_close157"); continue }
-                tap("way157_$k"); assertTrue("a choice closes the bar", !has("way157") && !has("way157_tab157")); Thread.sleep(1000)
+                option("view"); wait("view182"); if (k == "double") shot("230_way_$e")
+                if (!has("view182_turn_$k")) { assertTrue("two pages are missing only on an upright phone", k == "double" && !land && name == "phone"); tap("view182_hide"); continue }
+                tap("view182_turn_$k"); tap("view182_hide"); assertTrue(!has("view182")); Thread.sleep(1000)
                 shot("231_${k}_$e"); val v = view()
                 if (k == "vertical") finger(Offset(v.width * .5f, v.height * .8f), Offset(v.width * .5f, v.height * .3f)) else finger(Offset(v.width * .85f, v.height * .5f), Offset(v.width * .2f, v.height * .5f))
                 Thread.sleep(1200); rule.waitForIdle(); shot("232_${k}_next_$e")

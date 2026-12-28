@@ -144,7 +144,7 @@ class Update182Test {
         id = again("Eins"); assertTrue("it opens the way it was chosen, top=${App.top}", App.top is Screen.Reader); assertEquals("on the same page", 1, on { ses(id).lastPage })
         val two = open3("Zwei"); assertTrue("every other document too", App.top is Screen.Reader && (App.top as Screen.Reader).sessionId == two); assertEquals(0, on { ses(two).lastPage })
         choose("flip"); Thread.sleep(800); assertTrue(App.top is Screen.Reader); shot("906_flip_${e(false)}")
-        choose("smart"); rule.waitUntil(20_000) { App.top is Screen.SmartRead }; waitDots(); Thread.sleep(1500); look(); assertTrue(lit("smart")); shot("907_smart_${e(false)}"); back(); assertEquals("never two views on top of each other", 1, on { App.stack.count { it is Screen.Reader || it is Screen.SmartRead } })
+        choose("smart"); rule.waitUntil(20_000) { App.top is Screen.SmartRead }; waitDots(); Thread.sleep(1500); look(); assertTrue(lit("smart") && has("view182_turn_flip")); tap("view182_turn_vertical"); Thread.sleep(500); shot("907_smart_${e(false)}"); back(); assertTrue("Mode is gone, View does it", !has("sr_opt_way")); assertEquals("never two views on top of each other", 1, on { App.stack.count { it is Screen.Reader || it is Screen.SmartRead } })
         back(); rule.waitUntil(8_000) { App.top == Screen.Home }
         again("Zwei"); rule.waitUntil(10_000) { App.top is Screen.SmartRead }; waitDots(); choose("scroll"); rule.waitUntil(10_000) { App.top is Screen.Workspace }; shot("908_back_to_scroll_${e(false)}"); back(); assertTrue(App.top == Screen.Home)
         again("Zwei"); assertTrue(App.top is Screen.Workspace)
@@ -184,6 +184,8 @@ class Update182Test {
             val e = "${l ?: "en"}_$what" + if (land) "_land" else ""; val pic = l == null || l in listOf("de", "bs", "ru", "fi", "ar", "fr")
             show(l) { androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.fillMaxSize()) { ViewSheet182(s, Kind182.SCROLL, {}, {}) } }
             wait("view182"); Thread.sleep(400); inside("view182"); for (k in KINDS) { inside("view182_$k") }; inside("view182_gap"); inside("view182_all"); if (pic) shot("930_view_$e")
+            show(l) { androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.fillMaxSize()) { ViewSheet182(s, Kind182.SMART, {}, {}, turn = io.github.karlagathon.signumpdf.ui.read.ReaderLayout.FLIP, two = land) } }
+            wait("view182_turn_flip"); Thread.sleep(400); inside("view182"); for (k in listOf("vertical", "swipe", "flip")) inside("view182_turn_$k"); if (l == "de" || l == "ru") shot("933_smart_$e")
             show(l) { val fit = androidx.compose.ui.platform.LocalConfiguration.current; val beside = fit.orientation == 2; val a = Crop182(true, true, true, true, false, false, false, 0f, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {})
                 androidx.compose.runtime.CompositionLocalProvider(io.github.karlagathon.signumpdf.ui.theme.LocalSignum provides io.github.karlagathon.signumpdf.ui.theme.DarkTokens) {
                     if (beside) androidx.compose.foundation.layout.Row(androidx.compose.ui.Modifier.fillMaxSize().padding(horizontal = 40.dp)) { androidx.compose.foundation.layout.Spacer(androidx.compose.ui.Modifier.weight(1f)); CropTools182(a, true); CropBar182(a, true) }

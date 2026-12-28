@@ -215,15 +215,11 @@ fun ReaderScreen(sessionId: String) {
     // 1.8.2: what was chosen under View comes first; without such a choice everything is as before
     var layout by remember(landscape151) { mutableStateOf(View182.layout(View182.chosen(s), landscape151, phone158) ?: if (landscape151 && phone158 && !s.wayOpened157) ReaderLayout.VERTICAL else ReaderPrefs.layout(key, landscape151)) }
     var viewing by remember { mutableStateOf(false) }
-    // Mode and View are one choice: who has chosen under View once and changes it here finds it that way again
-    fun chooseLayout(l: ReaderLayout) { layout = l; if (View182.chosen(s) != null) View182.pick(s, Kind182.of(l), landscape151); ReaderPrefs.setLayout(key, l, landscape151); if (landscape151) s.wayOpened157 = true }
     var scale by remember(landscape151) { mutableStateOf(ReaderPrefs.scale(key, landscape151)) }
     var zoom by rememberSaveable { mutableStateOf(1f) }
     var tone by rememberSaveable { mutableStateOf(ReaderPrefs.tone()) }
     var light by rememberSaveable { mutableStateOf(ReaderPrefs.brightness()) }
     val trim157 = rememberTrim157(renderer, s.geoms, scale == ReaderScale.MARGINLESS, s.lastPage)
-    var waying by remember { mutableStateOf(false) }
-    val wayBar = remember { io.github.karlagathon.signumpdf.ui.components.BarSpot157("way") }
     // 1.5.6 (owner 22.12.2026, mockup "Čitanje koraci"): only the page and three small dots; the dots open the row of round icons
     var dots by rememberSaveable { mutableStateOf(true) }
     var options by remember { mutableStateOf(false) }
@@ -248,7 +244,7 @@ fun ReaderScreen(sessionId: String) {
     }
     fun leave(action: io.github.karlagathon.signumpdf.ui.StartAction) { s.lastPage = page; Prefs.setPagePosition(key, page); leaveTo151(s.id, action) }
     BackHandler {
-        when { picked != null -> picked = null; find.list -> find.list = false; find.open -> find.close(); options -> options = false; waying -> waying = false; panel -> panel = false; viewing -> viewing = false; else -> if (!View182.close(s)) App.back() }
+        when { picked != null -> picked = null; find.list -> find.list = false; find.open -> find.close(); options -> options = false; panel -> panel = false; viewing -> viewing = false; else -> if (!View182.close(s)) App.back() }
     }
 
     // The fold follows the gesture directly. Pager settling still obeys Android animation settings.
@@ -287,8 +283,8 @@ fun ReaderScreen(sessionId: String) {
             androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
             Box(Modifier.fillMaxSize().background(Color(0x40000000)).clickable(
                 interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }, indication = null) { panel = false }) {
-                ReaderLookSheet150(layout, scale, tone, light, still = reduceMotion,
-                    onLayout = { chooseLayout(it) }, onScale = { scale = it; ReaderPrefs.setScale(key, it, landscape151) },
+                ReaderLookSheet150(scale, tone, light,
+                    onScale = { scale = it; ReaderPrefs.setScale(key, it, landscape151) },
                     onTone = { tone = it; ReaderPrefs.setTone(it) }, onLight = { light = it; ReaderPrefs.setBrightness(it) },
                     onHide = { panel = false }, modifier = Modifier.align(Alignment.BottomCenter))
             }
@@ -499,7 +495,7 @@ fun ReaderScreen(sessionId: String) {
             Hand168.next = Jump168(s.id, n.page, (a.left + a.right) / 2, (a.top + a.bottom) / 2, (b.left + b.right) / 2, (b.top + b.bottom) / 2, true, back)
             picked = null; page = n.page; leave(action)
         }
-        if (dots && !options && !panel && !viewing && !waying && !find.open && !contents && !notes && !goto151 && Prefs.dial179 && s.info?.canModify == true) Dial180(listOf(
+        if (dots && !options && !panel && !viewing && !find.open && !contents && !notes && !goto151 && Prefs.dial179 && s.info?.canModify == true) Dial180(listOf(
             io.github.karlagathon.signumpdf.ui.workspace.Key180("plus", Icons.Outlined.Add, stringResource(R.string.insert)),
             io.github.karlagathon.signumpdf.ui.workspace.Key180("text", Icons.Outlined.TextFields, stringResource(R.string.text), lit = picked != null, why = R.string.m180_first_text, tag = "dock144_text"),
             io.github.karlagathon.signumpdf.ui.workspace.Key180("shapes", Icons.Outlined.Category, stringResource(R.string.mk_shapes), tag = "dock144_shapes"),
@@ -518,8 +514,7 @@ fun ReaderScreen(sessionId: String) {
                 opt("contents", Icons.AutoMirrored.Outlined.List, stringResource(R.string.d154_contents)) { contents = true },
                 opt("notes", io.github.karlagathon.signumpdf.ui.components.Icons153.Note, stringResource(R.string.d153_fan_notes)) { notes = true },
                 opt("search", Icons.Outlined.Search, stringResource(R.string.search)) { find.start(page) },
-                opt("view", Icons.Outlined.ViewDay, stringResource(R.string.v182_view)) { waying = false; viewing = true },
-                opt("way", WayIcon157, stringResource(R.string.d157_way)) { wayBar.side = 0; waying = true },
+                opt("view", Icons.Outlined.ViewDay, stringResource(R.string.v182_view)) { viewing = true },
                 opt("look", Icons.Outlined.FormatSize, stringResource(R.string.sr_look)) { panel = true },
                 opt("aloud", Icons.AutoMirrored.Outlined.VolumeUp, stringResource(R.string.d154_aloud)) { s.lastPage = page; App.go(io.github.karlagathon.signumpdf.ui.Screen.SmartRead(s.id, autoPlay = true)) },
                 opt("magnifier", Icons.Outlined.ZoomIn, stringResource(R.string.d159_lens)) {
@@ -548,8 +543,6 @@ fun ReaderScreen(sessionId: String) {
                 io.github.karlagathon.signumpdf.ui.components.SignumDialog(stringResource(R.string.note), { note180 = false }, stringResource(R.string.apply), { note180 = false; write(io.github.karlagathon.signumpdf.ui.components.MarkTool154.NOTE, text) }, confirmEnabled = text.isNotBlank()) {
                     io.github.karlagathon.signumpdf.ui.components.STextField(text, { text = it }, stringResource(R.string.comment), singleLine = false) } }
         }
-        if (waying && !options && !panel) WayBar157(wayBar, layout, landscape151 || androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp >= 600, {
-            chooseLayout(it); waying = false }) { waying = false }
         if (contents) io.github.karlagathon.signumpdf.ui.components.ContentsSheet156(outline, page, count, onPage = { jump151 = it }, onChapter = { contents = false; jump151 = it.page },
             onSearch = { contents = false; find.start(page) }) { contents = false }
         if (notes) io.github.karlagathon.signumpdf.ui.workspace.NotesSheet154(s, { notes = false }, onAdd = { notes = false; leave(io.github.karlagathon.signumpdf.ui.StartAction.MARK) }, onPick = { n -> notes = false; jump151 = n.page })

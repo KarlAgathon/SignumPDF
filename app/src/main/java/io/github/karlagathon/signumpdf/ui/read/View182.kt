@@ -183,13 +183,14 @@ internal fun room182(gap: Boolean, pages: Int): Dp = if (pages <= 1) 10.dp else 
 
 /** the window "View" in every way of reading. [now] = what is on the screen */
 @Composable
-internal fun BoxScope.ViewSheet182(s: DocumentSession, now: Kind182, onPick: (Kind182) -> Unit, onHide: () -> Unit, bar: BarSpot157 = remember { BarSpot157("view182") }) {
+internal fun BoxScope.ViewSheet182(s: DocumentSession, now: Kind182, onPick: (Kind182) -> Unit, onHide: () -> Unit, bar: BarSpot157 = remember { BarSpot157("view182") },
+    /** only in Smart: how its text goes on */ turn: ReaderLayout? = null, two: Boolean = false, onTurn: (ReaderLayout) -> Unit = {}) {
     BackHandler(onBack = onHide)
     val c = LocalConfiguration.current; val lying = c.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE
-    val two = lying || c.smallestScreenWidthDp >= 600 || now == Kind182.TWO
+    val pair = lying || c.smallestScreenWidthDp >= 600 || now == Kind182.TWO
     Sheet180("view182", bar, stringResource(R.string.v182_view), Icons.Outlined.ViewDay, listOf(Group180("view", null, emptyList(), body = {
         Column {
-            val names = listOfNotNull(Kind182.SCROLL to R.string.reader_vertical, Kind182.ONE to R.string.v182_one, Kind182.FLIP to R.string.d157_turn, Kind182.SMART to R.string.w160_smart, if (two) Kind182.TWO to R.string.v182_two else null)
+            val names = listOfNotNull(Kind182.SCROLL to R.string.reader_vertical, Kind182.ONE to R.string.v182_one, Kind182.FLIP to R.string.d157_turn, Kind182.SMART to R.string.w160_smart, if (pair) Kind182.TWO to R.string.v182_two else null)
             BoxWithConstraints(Modifier.fillMaxWidth()) {
                 val font = androidx.compose.ui.platform.LocalDensity.current.fontScale; val half = (maxWidth - 7.dp * 3) / 3.45f; val each = (maxWidth - 7.dp * (names.size - 1)) / names.size
                 // all of them at once; only where a word would become too small they are moved sideways, and one is seen by half
@@ -198,6 +199,13 @@ internal fun BoxScope.ViewSheet182(s: DocumentSession, now: Kind182, onPick: (Ki
                     names.forEach { (k, n) -> Card182(k, stringResource(n), k == now, if (fits) Modifier.weight(1f) else Modifier.width(half)) { onPick(k) } }
                 }
             }
+            // 1.8.2: Smart shows the words in its own way; how they go on stands here too, so there is one place for all of it
+            if (turn != null) { io.github.karlagathon.signumpdf.ui.components.Caption180(stringResource(R.string.w160_smart))
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                    listOfNotNull(ReaderLayout.VERTICAL to R.string.reader_vertical, ReaderLayout.SWIPE to R.string.v182_one, ReaderLayout.FLIP to R.string.d157_turn, if (two) ReaderLayout.DOUBLE to R.string.v182_two else null).forEach { (l, n) ->
+                        val on = l == turn; val shape = RoundedCornerShape(13.dp); val word = stringResource(n)
+                        Box(Modifier.weight(1f).clip(shape).background(if (on) Color(0xFF26231A) else Color(0xFF1C1C1E)).then(if (on) Modifier.border(1.8.dp, Color(0xFFE2C77F), shape) else Modifier).clickable(role = Role.RadioButton) { onTurn(l) }
+                            .semantics { contentDescription = word; selected = on }.testTag("view182_turn_${l.name.lowercase()}").heightIn(min = 46.dp).padding(horizontal = 4.dp, vertical = 8.dp), contentAlignment = Alignment.Center) { AdaptiveLabel(word, Color.White, Modifier.fillMaxWidth(), maxSp = 13.5f, minSp = 9.5f, lines = 1) } } } }
             if (now == Kind182.SCROLL && s.geoms.size > 1) Switch182(stringResource(R.string.v182_gap), View182.gap, "view182_gap") { View182.putGap(it) }
             Switch182(stringResource(R.string.v182_all), View182.forAll(s), "view182_all") { View182.everywhere(s, it, now, lying) }
         }

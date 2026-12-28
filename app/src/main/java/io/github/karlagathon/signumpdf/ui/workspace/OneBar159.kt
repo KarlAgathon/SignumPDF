@@ -143,7 +143,7 @@ internal object One159 {
         Opt159("star", Icons.Outlined.StarBorder, R.string.w161_star), Opt159("search", Icons.Outlined.Search, R.string.search), Opt159("save", Icons.Outlined.Save, R.string.save), Opt159("share", Icons.Outlined.Share, R.string.share),
         Opt159("undo", Icons.AutoMirrored.Outlined.Undo, R.string.undo), Opt159("print", Icons.Outlined.Print, R.string.t_print), Opt159("notes", Icons153.Note, R.string.d153_fan_notes), Opt159("read", Icons153.Book, R.string.d153_fan_read),
         Opt159("mark", Icons.Outlined.BorderColor, R.string.d154_mark), Opt159("contents", Icons.AutoMirrored.Outlined.List, R.string.d154_contents), Opt159("goto", Icons.Outlined.Pageview, R.string.w160_page), Opt159("aloud", Icons.AutoMirrored.Outlined.VolumeUp, R.string.d154_aloud),
-        Opt159("way", io.github.karlagathon.signumpdf.ui.read.WayIcon157, R.string.d157_way), Opt159("look", Icons.Outlined.FormatSize, R.string.sr_look), Opt159("smart", Icons.Outlined.AutoStories, R.string.w160_smart), Opt159("night", Icons.Outlined.DarkMode, R.string.reader_night),
+        Opt159("look", Icons.Outlined.FormatSize, R.string.sr_look), Opt159("smart", Icons.Outlined.AutoStories, R.string.w160_smart), Opt159("night", Icons.Outlined.DarkMode, R.string.reader_night),
         Opt159("redo", Icons.AutoMirrored.Outlined.Redo, R.string.redo), Opt159("tools", Icons153.Bars, R.string.d153_fan_tools))
     const val FRONT = 8
     val PICTURE = listOf(
@@ -168,7 +168,7 @@ internal fun <T> pick159(name: String, all: List<Opt159>, now: List<T>, key: (T)
 /** what the bar needs from the document screen */
 internal class Does159(
     val bars: BarHooks, val flat: Boolean, val speaking: Boolean, val speak: (TextSel) -> Unit, val translate: (TextSel) -> Unit, val page: () -> Int,
-    val edit: () -> Unit, val leave: () -> Unit, val way: () -> Unit, val look: () -> Unit, val mark: () -> Unit, val lens: () -> Unit,
+    val edit: () -> Unit, val leave: () -> Unit, val look: () -> Unit, val mark: () -> Unit, val lens: () -> Unit,
 )
 
 internal fun speakText159(st: WsState, actions: DocActions, speaker: Lazy<Speaker>, speaking: Boolean, ts: TextSel) {
