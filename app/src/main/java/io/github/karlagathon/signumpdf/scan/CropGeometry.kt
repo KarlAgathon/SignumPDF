@@ -17,11 +17,21 @@ internal object CropGeometry {
     fun rectangular(q: FloatArray) = valid(q) && abs(q[0]-q[6]) < 0.0001f &&
         abs(q[2]-q[4]) < 0.0001f && abs(q[1]-q[3]) < 0.0001f && abs(q[5]-q[7]) < 0.0001f
 
-    fun resize(q: FloatArray, corner: Int, dx: Float, dy: Float, width: Int, height: Int): FloatArray {
+    fun resize(q: FloatArray, corner: Int, dx: Float, dy: Float, width: Int, height: Int): FloatArray =
+        scale(q, q[2 * corner], q[2 * corner + 1], dx, dy, width, height)
+
+    /** 1.8.3: Ratio stays on when a whole side is pulled: everything grows or shrinks with the middle of that side */
+    fun resizeSide(q: FloatArray, side: Int, dx: Float, dy: Float, width: Int, height: Int): FloatArray {
+        val a = side * 2; val b = ((side + 1) % 4) * 2
+        return scale(q, (q[a] + q[b]) / 2, (q[a + 1] + q[b + 1]) / 2, dx, dy, width, height)
+    }
+
+    /** round the middle, so that the point [px], [py] goes the finger's way */
+    private fun scale(q: FloatArray, px: Float, py: Float, dx: Float, dy: Float, width: Int, height: Int): FloatArray {
         val cx = (q[0] + q[2] + q[4] + q[6]) / 4
         val cy = (q[1] + q[3] + q[5] + q[7]) / 4
-        val x = (q[2 * corner] - cx) * width
-        val y = (q[2 * corner + 1] - cy) * height
+        val x = (px - cx) * width
+        val y = (py - cy) * height
         val distance = x * x + y * y
         if (distance == 0f) return q
         val factor = 1 + (x * dx * width + y * dy * height) / distance

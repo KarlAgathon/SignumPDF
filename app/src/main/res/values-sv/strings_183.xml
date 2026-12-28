@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="v183_arrange">Ordna</string>
+    <string name="c183_title">Beskärning</string>
+    <string name="c183_hint">Dra i ett hörn eller en sida</string>
+    <string name="c183_auto">Auto</string>
+    <string name="s183_polish">Finputsar…</string>
+</resources>

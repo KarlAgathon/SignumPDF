@@ -325,6 +325,7 @@ object PdfTools {
                 document.documentCatalog.cosObject.setItem(com.tom_roush.pdfbox.cos.COSName.getPDFName("ViewerPreferences"), viewer)
             }
             repeat(pageCount) { index ->
+                io.github.karlagathon.signumpdf.data.Progress183.at(.02f + .66f * index / pageCount)
                 if (sheet != null && addSheetPage(document, index, sheet)) return@repeat
                 val (bitmap, monochrome, quality) = render(index)
                 try {
@@ -338,8 +339,10 @@ object PdfTools {
                     bitmap.recycle()
                 }
             }
+            io.github.karlagathon.signumpdf.data.Progress183.at(.68f)
             PdfEngine.saveVerified(document, out, pageCount)
         }
+        io.github.karlagathon.signumpdf.data.Progress183.at(.76f); io.github.karlagathon.signumpdf.data.Progress183.picture(out)
     }
 
     /**

@@ -50,21 +50,23 @@ internal fun DrawScope.cropFrame181(q: List<Float>, held: Int, zoom: Float) {
     for (i in 0..3) { drawCircle(dark, r(i), p[i], style = Stroke(5.2f * k)); drawCircle(Gold149, r(i), p[i], style = Stroke((if (i == held) 3f else 2.5f) * k)) }
 }
 
-/** the corner [held] enlarged. [box] = size of the picture on the screen before [zoom] and [pan]; it lies in the middle of the room */
+/** the corner [held] enlarged, or (1.8.3) the middle of the whole [side] under the finger. [box] = size of the picture on the screen before [zoom] and [pan]; it lies in the middle of the room */
 @Composable
-internal fun BoxScope.CropLoupe181(image: ImageBitmap, q: List<Float>, held: Int, box: IntSize, zoom: Float, pan: Offset) {
+internal fun BoxScope.CropLoupe181(image: ImageBitmap, q: List<Float>, held: Int, box: IntSize, zoom: Float, pan: Offset, side: Int = -1) {
     Canvas(Modifier.matchParentSize().testTag("crop_loupe")) {
         val middle = Offset(size.width / 2, size.height / 2); val shown = Size(box.width * zoom, box.height * zoom)
         fun place(i: Int) = middle + pan + Offset((q[i * 2] - .5f) * shown.width, (q[i * 2 + 1] - .5f) * shown.height)
-        val at = place(held); val r = minOf(60.dp.toPx(), minOf(size.width, size.height) * .3f); val s = LoupePlace181.of(at.x, at.y, size.width, size.height, r, 42.dp.toPx(), 16.dp.toPx())
+        val ends = if (held >= 0) listOf((held + 1) % 4, (held + 3) % 4) else listOf(side, (side + 1) % 4)
+        val sx = if (held >= 0) q[held * 2] else (q[ends[0] * 2] + q[ends[1] * 2]) / 2; val sy = if (held >= 0) q[held * 2 + 1] else (q[ends[0] * 2 + 1] + q[ends[1] * 2 + 1]) / 2
+        val at = middle + pan + Offset((sx - .5f) * shown.width, (sy - .5f) * shown.height); val r = minOf(60.dp.toPx(), minOf(size.width, size.height) * .3f); val s = LoupePlace181.of(at.x, at.y, size.width, size.height, r, 42.dp.toPx(), 0f)
         val c = Offset(s.x, s.y); val more = 2.4f
         if (s.above) { val x = at.x.coerceIn(c.x - r * .5f, c.x + r * .5f); val y = c.y + kotlin.math.sqrt(r * r - (x - c.x) * (x - c.x)); val d = 8.dp.toPx()
             drawPath(Path().apply { moveTo(x - d, y); lineTo(x + d, y); lineTo(x, y + 13.dp.toPx()); close() }, Gold149) }
         clipPath(Path().apply { addOval(Rect(c, r)) }) {
             drawRect(Color.Black, c - Offset(r, r), Size(2 * r, 2 * r))
-            val big = Size(shown.width * more, shown.height * more); val from = c - Offset(q[held * 2] * big.width, q[held * 2 + 1] * big.height)
+            val big = Size(shown.width * more, shown.height * more); val from = c - Offset(sx * big.width, sy * big.height)
             drawImage(image, dstOffset = IntOffset(from.x.roundToInt(), from.y.roundToInt()), dstSize = IntSize(big.width.roundToInt().coerceAtLeast(1), big.height.roundToInt().coerceAtLeast(1)), filterQuality = FilterQuality.Medium)
-            for (n in listOf((held + 1) % 4, (held + 3) % 4)) { val v = place(n) - at; val far = hypot(v.x, v.y); if (far < 1f) continue; val u = v / far
+            for (n in ends) { val v = place(n) - at; val far = hypot(v.x, v.y); if (far < 1f) continue; val u = v / far
                 for ((col, wide) in listOf(Color(0xAA000000) to 4.dp, Gold149 to 1.8.dp)) drawLine(col, c + u * 12.dp.toPx(), c + u * minOf(far * more, 2 * r), wide.toPx()) }
             drawCircle(Color.Black, 3.dp.toPx(), c); drawCircle(Gold149, 2.dp.toPx(), c)
         }

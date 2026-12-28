@@ -105,6 +105,8 @@ internal object View182 {
         k.own.forEach { (d, v) -> putString("d_$d", v) } }.apply(); turn++ }
     fun key(s: DocumentSession) = (s.sourceUri?.toString() ?: s.id).hashCode().toString()
     fun chosen(s: DocumentSession): Pick182? = load().of(key(s))
+    /** 1.8.3: this document will open in Smart Read (known before there is a session) */
+    fun smart183(uri: android.net.Uri) = load().of(uri.toString().hashCode().toString())?.kind == Kind182.SMART
     fun forAll(s: DocumentSession) = load().forAll(key(s))
     fun pick(s: DocumentSession, k: Kind182, lying: Boolean) { val now = load(); save(now.pick(key(s), Pick182(k, lying), now.forAll(key(s)))) }
     fun everywhere(s: DocumentSession, on: Boolean, now: Kind182, lying: Boolean) = save(load().everywhere(key(s), on, chosen(s) ?: Pick182(now, lying)))

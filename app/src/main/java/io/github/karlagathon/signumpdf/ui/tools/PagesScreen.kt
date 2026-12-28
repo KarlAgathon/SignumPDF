@@ -181,7 +181,7 @@ fun PagesScreen(sessionId: String) {
     }
 
     ScreenColumn {
-        SignumTopBar(stringResource(R.string.t_pages) + " · " + s.name, onBack = { leave() }) {
+        SignumTopBar(stringResource(R.string.v183_arrange) + " · " + s.name, onBack = { leave() }) {
             IconButton(onClick = { scope.launch { sel.clear(); s.undo() } }, enabled = s.canUndo) { Icon(Icons.AutoMirrored.Outlined.Undo, stringResource(R.string.undo), tint = if (s.canUndo) c.text else c.muted) }
             IconButton(onClick = { scope.launch { sel.clear(); s.redo() } }, enabled = s.canRedo) { Icon(Icons.AutoMirrored.Outlined.Redo, stringResource(R.string.redo), tint = if (s.canRedo) c.text else c.muted) }
         }

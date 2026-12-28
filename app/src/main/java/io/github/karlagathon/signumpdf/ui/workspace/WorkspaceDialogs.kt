@@ -213,7 +213,7 @@ fun ActionsSheet(st: WsState, a: DocActions) {
                             Triple(Icons.Outlined.SwapHoriz, R.string.t_convert) { st.dialog = Dlg.SaveFormat },
                             Triple(Icons.Outlined.TextFields, R.string.t_ocr) { st.dialog = Dlg.Ocr },
                             Triple(Icons.AutoMirrored.Outlined.MenuBook, R.string.t_smart_read) { App.go(Screen.SmartRead(s.id)) },
-                            Triple(Icons.Outlined.Layers, R.string.t_pages) { App.go(Screen.Pages(s.id)) },
+                            Triple(io.github.karlagathon.signumpdf.ui.components.Icons183.Arrange, R.string.v183_arrange) { App.go(Screen.Pages(s.id)) },
                             Triple(Icons.Outlined.FactCheck, R.string.t_forms) { st.dialog = Dlg.Forms },
                             Triple(Icons.Outlined.Shield, R.string.t_protect) { st.dialog = Dlg.Protect },
                             Triple(Icons.Outlined.Compress, R.string.compress) { st.dialog = Dlg.Compress },
@@ -238,7 +238,7 @@ fun ActionsSheet(st: WsState, a: DocActions) {
                         ).filter { Prefs.aiSummary || it.second != R.string.t_summary }   // 1.4.0: off = not offered
                         val groups = listOf(
                             setOf(R.string.t_forms, R.string.watermark, R.string.flatten_annotations, R.string.t_stamps, R.string.t_repeat_month),
-                            setOf(R.string.t_pages, R.string.page_thumbs, R.string.bookmark_add, R.string.t_page_numbers, R.string.compress),
+                            setOf(R.string.v183_arrange, R.string.page_thumbs, R.string.bookmark_add, R.string.t_page_numbers, R.string.compress),
                             setOf(R.string.t_convert, R.string.extract_images),
                             setOf(R.string.t_ocr, R.string.t_smart_read, R.string.t_summary, R.string.read_aloud, R.string.translate),
                             setOf(R.string.t_protect, R.string.redact, R.string.t_cert_sign, R.string.t_verify, R.string.t_sanitize),

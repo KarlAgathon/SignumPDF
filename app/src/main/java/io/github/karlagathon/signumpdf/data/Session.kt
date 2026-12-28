@@ -95,6 +95,21 @@ class DocumentSession(
     var seen182 = false
     /** 1.8.2: Back in that view with unsaved changes: the document asks whether they are kept */
     var askClose182 = false
+    /** 1.8.3: how far the golden line was when the document was open; Smart Read, which follows by itself, goes on from there (read once) */
+    var lead183 = 0f
+    /**
+     * 1.8.3 (approved 28.12.2026): the text Smart Read prepared stays as long as the document is open, and only for the same words: every version it
+     * belongs to is named here (a mark of Smart Read itself changes no word). A phone that runs short of memory may take it at any time.
+     */
+    private var smartText183: java.lang.ref.SoftReference<List<io.github.karlagathon.signumpdf.read.ReadBlock>>? = null
+    private val smartOf183 = HashSet<String>()
+    private fun smartKey183() = current.rev.let { it.name + ":" + it.length() }
+    @Synchronized fun keepSmart183(text: List<io.github.karlagathon.signumpdf.read.ReadBlock>) { smartOf183.clear(); smartOf183 += smartKey183(); smartText183 = java.lang.ref.SoftReference(text) }
+    @Synchronized fun sameWords183() { if (smartText183 != null) smartOf183 += smartKey183() }
+    /** null = it has to be prepared; its pictures lie in the cache, which Android may empty */
+    @Synchronized fun smart183(): List<io.github.karlagathon.signumpdf.read.ReadBlock>? = if (smartKey183() !in smartOf183) null
+        else smartText183?.get()?.takeIf { t -> t.all { (it.image?.isFile ?: true) && (it.icon?.isFile ?: true) } }
+    @Synchronized fun forgetSmart183() { smartOf183.clear(); smartText183 = null }
     val mutex = Mutex()
     private var revCounter = 0
 
@@ -113,9 +128,11 @@ class DocumentSession(
 
     fun newRevFile(): File { while (File(dir, "rev_$revCounter.pdf").exists()) revCounter++; return File(dir, "rev_${revCounter++}.pdf") }
 
+    /** only while a document opens; the same step inside a saving job says nothing about it */
+    private fun step183(v: Float) { Progress183.here?.takeIf { it.kind == Kind183.OPEN }?.reach(v) }
     suspend fun reload(file: File) = withContext(Dispatchers.IO) {
-        val g = PdfEngine.geoms(file)
-        val inf = runCatching { PdfEngine.info(file) }.getOrNull()
+        val g = PdfEngine.geoms(file); step183(.91f)
+        val inf = runCatching { PdfEngine.info(file) }.getOrNull(); step183(.98f)
         val r = PageRenderer(file)
         val old = renderer
         withContext(Dispatchers.Main) { geoms = g; info = originalInfo?.let { policy -> inf?.copy(encrypted = policy.encrypted, canModify = policy.canModify, canCopy = policy.canCopy, canAnnotate = policy.canAnnotate, canFill = policy.canFill, canPrint = policy.canPrint, owner = policy.owner) ?: policy } ?: inf; renderer = r }
@@ -358,6 +375,7 @@ class DocumentSession(
                                        keep: Boolean = !lockedExport): File =
 
         withContext(Dispatchers.IO) {
+            Progress183.at(.04f)
             val dirOut = File(ctx.cacheDir, "export").apply { mkdirs() }
             val out = File(dirOut, "${id}_${System.nanoTime()}.pdf")
 
@@ -374,10 +392,12 @@ class DocumentSession(
                     }
                 }, stampSignatures, encryptWith = encryptWith, keepEditable = keep && encryptWith == null)
             }
+            Progress183.at(.34f); Progress183.picture(out)
             out
         }
 
     fun close() {
+        forgetSmart183()
         synchronized(draftLock) { closed = true }
         writes.close()
         writer.cancel()
@@ -411,7 +431,7 @@ object Sessions {
         var fromCopy = recoveredWrite
         val knownPath = Prefs.recents.firstOrNull { it.uri == uri.toString() }?.path
         try {
-            if (!recoveredWrite) FileIO.copyToFile(ctx, uri, src)
+            if (!recoveredWrite) FileIO.copyToFile(ctx, uri, src, meter = Progress183.meter(m.size, .34f))
         } catch (e: Exception) {
             // the sharing app's temporary permission has expired: the real file (with all-files access), else
             // Signum's private copy
@@ -426,10 +446,12 @@ object Sessions {
         if (!FileIO.looksLikePdf(src)) { dir.deleteRecursively(); return@withContext OpenResult.Error("notpdf") }
         OpenPreview152.look(src)
         if (!fromCopy) { FileIO.persist(ctx, uri); RecentCopies.remember(ctx, uri, src) }
+        Progress183.at(.40f)
         val recentName = Prefs.recents.firstOrNull { it.uri == uri.toString() }?.name
         if (recoveredWrite) File(dir, "restored-write").createNewFile()
         val pending = PendingOpen(dir, uri, (if (fromCopy && recentName != null) recentName else m.name).let { if (it.endsWith(".pdf", true)) it else "$it.pdf" }, m.writable && !fromCopy, src, fromCopy)
         if (PdfEngine.needsPassword(src)) return@withContext OpenResult.NeedPassword(pending)
+        Progress183.at(.47f)
         Prefs.addRecent(RecentDoc(uri.toString(), pending.name, m.size, "application/pdf", System.currentTimeMillis(), FileIO.realPath(ctx, uri) ?: knownPath))
         finish(pending, null)
     }
@@ -451,9 +473,10 @@ object Sessions {
     private suspend fun finish(p: PendingOpen, password: String?): OpenResult {
         val rev0 = File(p.dir, "rev_0.pdf")
         try {
-            if (PdfEngine.info(p.source, password).encrypted) PdfEngine.decryptTo(p.source, password.orEmpty(), rev0) else {
+            val locked = PdfEngine.info(p.source, password).encrypted; Progress183.at(.54f)
+            if (locked) PdfEngine.decryptTo(p.source, password.orEmpty(), rev0) else {
                 // also validates that the engine can parse it
-                PdfEngine.withDoc(p.source) { require(it.numberOfPages > 0) }
+                PdfEngine.withDoc(p.source) { require(it.numberOfPages > 0) }; Progress183.at(.61f)
                 p.source.copyTo(rev0, overwrite = true)
             }
         } catch (e: PdfPasswordException) {
@@ -462,7 +485,8 @@ object Sessions {
             p.dir.deleteRecursively(); return OpenResult.Error("damaged")
         }
         val s = DocumentSession(p.dir.name, p.dir, p.uri, p.name, p.writable, password)
-        s.originalInfo = PdfEngine.info(p.source, password)
+        Progress183.at(.64f)
+        s.originalInfo = PdfEngine.info(p.source, password); Progress183.at(.70f)
         s.openedFromCopy = p.fromCopy
         s.interruptedWriteRecovered = File(p.dir, "restored-write").isFile
         // 1.4.2 (owner 16.12.2026): objects Signum added earlier come back as live, editable objects (not "unsaved")
@@ -471,6 +495,7 @@ object Sessions {
             PdfEngine.liftSignumObjects(rev0, clean, File(p.dir, "lifted")) { id -> runCatching { io.github.karlagathon.signumpdf.sign.SignatureVault.loadBitmap(id) != null }.getOrDefault(false) }
                 .also { if (it.isNotEmpty()) clean.copyTo(rev0, overwrite = true); clean.delete() }
         }.getOrDefault(emptyList())
+        Progress183.at(.84f)
         s.history.add(HistEntry(rev0, lifted))
         try { s.reload(rev0) } catch (e: Throwable) { p.dir.deleteRecursively(); return OpenResult.Error("render") }
         // next update: Recents resume — reopen on the page the document was left on

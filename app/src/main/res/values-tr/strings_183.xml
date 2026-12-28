@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="v183_arrange">Düzenle</string>
+    <string name="c183_title">Kırpma</string>
+    <string name="c183_hint">Bir köşeyi veya kenarı sürükleyin</string>
+    <string name="c183_auto">Oto</string>
+    <string name="s183_polish">İyileştiriliyor…</string>
+</resources>

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="v183_arrange">ترتيب</string>
+    <string name="c183_title">قص</string>
+    <string name="c183_hint">اسحب زاوية أو حافة</string>
+    <string name="c183_auto">تلقائي</string>
+    <string name="s183_polish">جارٍ التحسين…</string>
+</resources>

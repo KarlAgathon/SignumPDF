@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="v183_arrange">Slaganje</string>
+    <string name="c183_title">Obrezivanje</string>
+    <string name="c183_hint">Povuci ugao ili ivicu</string>
+    <string name="c183_auto">Auto</string>
+    <string name="s183_polish">Dotjerujem…</string>
+</resources>

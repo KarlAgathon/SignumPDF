@@ -142,7 +142,7 @@ internal object One159 {
         Opt159("edit", Icons153.Pen, R.string.document_edit), Opt159("insert", Icons.Outlined.AddCircleOutline, R.string.insert), Opt159("sign", Icons.Outlined.Draw, R.string.t_sign), Opt159("lens", Icons.Outlined.ZoomIn, R.string.d159_lens),
         Opt159("star", Icons.Outlined.StarBorder, R.string.w161_star), Opt159("search", Icons.Outlined.Search, R.string.search), Opt159("save", Icons.Outlined.Save, R.string.save), Opt159("share", Icons.Outlined.Share, R.string.share),
         Opt159("undo", Icons.AutoMirrored.Outlined.Undo, R.string.undo), Opt159("print", Icons.Outlined.Print, R.string.t_print), Opt159("notes", Icons153.Note, R.string.d153_fan_notes), Opt159("read", Icons153.Book, R.string.d153_fan_read),
-        Opt159("mark", Icons.Outlined.BorderColor, R.string.d154_mark), Opt159("contents", Icons.AutoMirrored.Outlined.List, R.string.d154_contents), Opt159("goto", Icons.Outlined.Pageview, R.string.w160_page), Opt159("aloud", Icons.AutoMirrored.Outlined.VolumeUp, R.string.d154_aloud),
+        Opt159("mark", Icons.Outlined.BorderColor, R.string.d154_mark), Opt159("contents", Icons.AutoMirrored.Outlined.List, R.string.d154_contents), Opt159("goto", io.github.karlagathon.signumpdf.ui.components.Icons183.Page, R.string.w160_page), Opt159("aloud", Icons.AutoMirrored.Outlined.VolumeUp, R.string.d154_aloud),
         Opt159("look", Icons.Outlined.FormatSize, R.string.sr_look), Opt159("smart", Icons.Outlined.AutoStories, R.string.w160_smart), Opt159("night", Icons.Outlined.DarkMode, R.string.reader_night),
         Opt159("redo", Icons.AutoMirrored.Outlined.Redo, R.string.redo), Opt159("tools", Icons153.Bars, R.string.d153_fan_tools))
     const val FRONT = 8

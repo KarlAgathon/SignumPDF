@@ -1,5 +1,6 @@
 package io.github.karlagathon.signumpdf.io
 
+import io.github.karlagathon.signumpdf.data.metered
 import android.content.ClipData
 import android.content.Context
 import android.content.Intent
@@ -80,7 +81,7 @@ object FileIO {
         runCatching { ctx.contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_WRITE_URI_PERMISSION) }
     }
 
-    fun copyToFile(ctx: Context, uri: Uri, dest: File, maxBytes: Long = 1L shl 31): File {
+    fun copyToFile(ctx: Context, uri: Uri, dest: File, maxBytes: Long = 1L shl 31, meter: io.github.karlagathon.signumpdf.data.Progress183.Meter? = null): File {
         dest.parentFile?.mkdirs()
         val input = ctx.contentResolver.openInputStream(uri) ?: throw IOException("cannot open")
         input.use { ins ->
@@ -92,6 +93,7 @@ object FileIO {
                     total += n
                     if (total > maxBytes) throw IOException("file too large")
                     out.write(buf, 0, n)
+                    meter?.add(n)
                 }
             }
         }
@@ -127,7 +129,9 @@ object FileIO {
 
     /** Keep the pre-write bytes across provider failures, short writes and process death. */
     @Synchronized fun writeToUri(ctx: Context, src: File, uri: Uri) {
-        val expected = src.inputStream().use { it.sha256() }
+        // 1.8.3: read, keep the old one, write and read again; the end is reached only when what was written is the same
+        val meter = io.github.karlagathon.signumpdf.data.Progress183.meter(src.length() * 4, .97f)
+        val expected = src.inputStream().use { it.metered(meter).sha256() }
         val backup = beforeWrite(ctx, uri)
         val directory = requireNotNull(backup.parentFile).apply { mkdirs() }
         val journal = File(directory, backup.name + ".digest")
@@ -137,23 +141,23 @@ object FileIO {
                 val input = ctx.contentResolver.openInputStream(uri) ?: throw IOException("Destination unreadable")
                 input.use { from ->
                     stage.outputStream().use { out ->
-                        from.copyTo(out)
+                        from.metered(meter).copyTo(out)
                         out.fd.sync()
                     }
                 }
                 check(stage.renameTo(backup))
             } finally { stage.delete() }
         }
-        fun writeVerified(file: File, digest: ByteArray) {
+        fun writeVerified(file: File, digest: ByteArray, count: io.github.karlagathon.signumpdf.data.Progress183.Meter? = null) {
             val resolver = ctx.contentResolver
             val stream = resolver.openOutputStream(uri, "wt") ?: throw IOException("Destination unwritable")
-            stream.use { out -> file.inputStream().use { it.copyTo(out) } }
-            val saved = resolver.openInputStream(uri)?.use { it.sha256() }
+            stream.use { out -> file.inputStream().use { it.metered(count).copyTo(out) } }
+            val saved = resolver.openInputStream(uri)?.use { it.metered(count).sha256() }
             if (saved == null || !saved.contentEquals(digest)) throw IOException("Destination verification failed")
         }
         journal.replaceDurably(expected)
         try {
-            writeVerified(src, expected)
+            writeVerified(src, expected, meter)
         } catch (failure: Exception) {
             // If rollback also fails, preserve the original inside private storage for a later retry.
             try {

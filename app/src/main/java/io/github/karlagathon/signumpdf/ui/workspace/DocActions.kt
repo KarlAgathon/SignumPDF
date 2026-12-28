@@ -213,8 +213,10 @@ class DocActions(val st: WsState, val ctx: Context) {
                 // validation: parse with the engine and open with the platform renderer
                 PdfEngine.withDoc(out, enc) { require(it.numberOfPages == s.geoms.size) }
                 if (enc == null) PageRenderer(out).close()
+                io.github.karlagathon.signumpdf.data.Progress183.at(.42f)
                 // 1.2.6 C01: the original's current state is kept as a version before it is overwritten
                 if (!newCopy) io.github.karlagathon.signumpdf.data.Versions.keep(ctx, uri)
+                io.github.karlagathon.signumpdf.data.Progress183.at(.50f)
                 FileIO.writeToUri(ctx, out, uri)
                 out.delete()
             }

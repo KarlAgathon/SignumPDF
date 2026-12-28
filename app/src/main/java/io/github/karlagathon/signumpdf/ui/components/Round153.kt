@@ -110,6 +110,19 @@ object Icons153 {
     val Bars: ImageVector by lazy { line("bars153", "M6 3 H18 A3 3 0 0 1 21 6 V18 A3 3 0 0 1 18 21 H6 A3 3 0 0 1 3 18 V6 A3 3 0 0 1 6 3 Z M3 8 H21 M3 16 H21") }
 }
 
+/** 1.8.3 (approved 28.12.2026): one sheet with its number = go to a page; many sheets, one of them lifted = arrange them. And the two ways of cropping */
+object Icons183 {
+    private fun icon(name: String, line: String, full: String? = null, wide: Float = 1.7f): ImageVector = ImageVector.Builder(name, 24.dp, 24.dp, 24f, 24f).apply {
+        addPath(PathParser().parsePathString(line).toNodes(), stroke = SolidColor(Color.Black), strokeLineWidth = wide, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeJoin.Round)
+        if (full != null) addPath(PathParser().parsePathString(full).toNodes(), fill = SolidColor(Color.Black), stroke = SolidColor(Color.Black), strokeLineWidth = 1f, strokeLineJoin = StrokeJoin.Round) }.build()
+
+    val Page: ImageVector by lazy { icon("page183", "M7 2.8 H14 L18.5 7.3 V19.7 A1.5 1.5 0 0 1 17 21.2 H7 A1.5 1.5 0 0 1 5.5 19.7 V4.3 A1.5 1.5 0 0 1 7 2.8 Z M14 2.8 V7.3 H18.5 M10.6 12.3 L12.3 11 V17.4") }
+    val Arrange: ImageVector by lazy { icon("arrange183", "M4 3 H9 A1 1 0 0 1 10 4 V10 A1 1 0 0 1 9 11 H4 A1 1 0 0 1 3 10 V4 A1 1 0 0 1 4 3 Z M4 13.8 H9 A1 1 0 0 1 10 14.8 V20.5 A1 1 0 0 1 9 21.5 H4 A1 1 0 0 1 3 20.5 V14.8 A1 1 0 0 1 4 13.8 Z M14.6 13.8 H19.6 A1 1 0 0 1 20.6 14.8 V20.5 A1 1 0 0 1 19.6 21.5 H14.6 A1 1 0 0 1 13.6 20.5 V14.8 A1 1 0 0 1 14.6 13.8 Z",
+        "M16 2.2 L21.2 3.3 A.8 .8 0 0 1 21.9 4.2 L20.6 10.2 A.8 .8 0 0 1 19.7 10.8 L14.5 9.7 A.8 .8 0 0 1 13.8 8.8 L15.1 2.8 A.8 .8 0 0 1 16 2.2 Z") }
+    val Ratio: ImageVector by lazy { icon("ratio183", "M8 7 H16 A1 1 0 0 1 17 8 V16 A1 1 0 0 1 16 17 H8 A1 1 0 0 1 7 16 V8 A1 1 0 0 1 8 7 Z M5.2 5.2 L2.2 2.2 M2.2 5 V2.2 H5 M18.8 5.2 L21.8 2.2 M19 2.2 H21.8 V5 M5.2 18.8 L2.2 21.8 M2.2 19 V21.8 H5 M18.8 18.8 L21.8 21.8 M19 21.8 H21.8 V19") }
+    val Free: ImageVector by lazy { icon("free183", "M5 6 L17.5 3.6 L20 16.5 L4 20 Z", "M20 14.4 A2.4 2.4 0 0 1 20 19.2 A2.4 2.4 0 0 1 20 14.4 Z") }
+}
+
 /** the business card (two cards and a phone) for the camera's kind wheel; [h] = half of the icon's size */
 object BusinessCard153 {
 fun DrawScope.draw(color: Color, cx: Float, cy: Float, h: Float, w: Float) {

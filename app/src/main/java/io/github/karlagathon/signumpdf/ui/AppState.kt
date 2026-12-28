@@ -54,6 +54,8 @@ data class Busy(val text: String, val fraction: Float? = null,
                 val preview: String? = null, val startedAt: Long = android.os.SystemClock.elapsedRealtime(),
                 /** 1.5.1: what is being worked on (e.g. the file name), shown in the waiting card */
                 val subject: String? = null,
+                /** 1.8.3: opening and saving show how far they really are */
+                val progress: io.github.karlagathon.signumpdf.data.Progress183? = null,
                 val cancel: (() -> Unit)? = null)
 
 /** App-wide UI state: navigation stack, progress, messages and the document-open flow (incl. passwords). */
@@ -193,14 +195,20 @@ object App {
 
     internal fun launchBusy(text: String, operation: Diagnostics.Operation?, subject: String?, block: suspend CoroutineScope.() -> Unit): Job {
         lateinit var job: Job
-        job = scope.launch(start = kotlinx.coroutines.CoroutineStart.LAZY) {
+        // 1.8.3: only opening has a subject; everything that writes a file says "Saving"
+        val progress = if (subject != null) io.github.karlagathon.signumpdf.data.Progress183(io.github.karlagathon.signumpdf.data.Kind183.OPEN) else if (text == str(R.string.saving)) io.github.karlagathon.signumpdf.data.Progress183(io.github.karlagathon.signumpdf.data.Kind183.SAVE) else null
+        val context = progress?.let(io.github.karlagathon.signumpdf.data.Progress183::element) ?: kotlin.coroutines.EmptyCoroutineContext
+        job = scope.launch(context, start = kotlinx.coroutines.CoroutineStart.LAZY) {
+            // a shared file is not a saved one
+            if (operation == Diagnostics.Operation.SCAN_SHARE) progress?.good = false
             val ticket = operation?.let(Diagnostics::begin)
-            val indicator = Busy(text, null, subject = subject) { job.cancel() }
+            val indicator = Busy(text, null, subject = subject, progress = progress) { job.cancel() }
             activeJobs[job] = indicator
             busy = indicator
             var outcome = Diagnostics.Outcome.SUCCESS
             try {
                 block()
+                if (progress != null && progress.shown && progress.good) settle183(progress)
             } catch (e: OperationStopped) {
                 outcome = e.result
             } catch (e: kotlinx.coroutines.CancellationException) {
@@ -218,6 +226,15 @@ object App {
         }
         job.start()
         return job
+    }
+
+    /** 1.8.3: the work is done: the golden line gets the moment it needs to arrive. What is done cannot be cancelled any more */
+    private suspend fun settle183(p: io.github.karlagathon.signumpdf.data.Progress183) = kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable) {
+        val smart = if (p.kind != io.github.karlagathon.signumpdf.data.Kind183.OPEN) null else (top as? Screen.Workspace)?.let { w ->
+            if (io.github.karlagathon.signumpdf.ui.read.View182.opens(w) is Screen.SmartRead) Sessions.get(w.sessionId) else null }
+        // Smart Read follows: there it is one line from the beginning to the end
+        if (smart != null) smart.lead183 = p.part
+        else { p.finish(); kotlinx.coroutines.delay(if (p.kind == io.github.karlagathon.signumpdf.data.Kind183.OPEN) 300L else 750L) }
     }
 
     /** 1.15: like [launchBusy], but the app stays usable; progress in a small pill that can be tucked to the edge */
@@ -242,7 +259,9 @@ object App {
     /** Opens a PDF into a working session, asking for a password if needed. */
     fun openDocument(uri: Uri, then: (DocumentSession) -> Unit) {
         io.github.karlagathon.signumpdf.data.OpenPreview152.reset()
-        launchBusy(str(R.string.opening), null, displayName151(uri)) {
+        launchBusy(str(R.string.opening), null, displayName151(uri) ?: "PDF") {
+            // where Smart Read follows by itself, opening is the first part of its way
+            if (io.github.karlagathon.signumpdf.ui.read.View182.smart183(uri)) io.github.karlagathon.signumpdf.data.Progress183.window(0f, .4f)
             val ticket = Diagnostics.begin(Diagnostics.Operation.PDF_OPEN)
             val result = Sessions.open(appCtx, uri)
             Diagnostics.finish(ticket, when (result) {
@@ -268,7 +287,7 @@ object App {
 
     internal fun handle(r: OpenResult, then: (DocumentSession) -> Unit) {
         when (r) {
-            is OpenResult.Ok -> { then(r.session); if (r.session.interruptedWriteRecovered) info = str(R.string.previous_write_recovered)
+            is OpenResult.Ok -> { io.github.karlagathon.signumpdf.data.Progress183.here?.good = true; then(r.session); if (r.session.interruptedWriteRecovered) info = str(R.string.previous_write_recovered)
                 else if (r.session.openedFromCopy) info = str(R.string.opened_recent_copy) }
             is OpenResult.NeedPassword -> passwordRequest = PasswordRequest(r.pending, false, then)
             is OpenResult.Error -> toast(
@@ -283,7 +302,7 @@ object App {
 
     fun submitPassword(req: PasswordRequest, pw: String) {
         passwordRequest = null
-        launchBusy(str(R.string.unlocking)) {
+        launchBusy(str(R.string.unlocking), null, req.pending.name.ifBlank { null }) {
             when (val r = Sessions.unlock(req.pending, pw)) {
                 is OpenResult.NeedPassword -> passwordRequest = PasswordRequest(req.pending, true, req.then)
                 else -> handle(r, req.then)

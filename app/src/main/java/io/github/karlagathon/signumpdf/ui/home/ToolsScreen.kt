@@ -170,7 +170,7 @@ internal fun tools180(): List<ToolEntry> {
         ToolEntry(Icons.Outlined.BorderColor, R.string.annotate, R.string.d_annotate, C_EDIT) { ws(WsMode.EDIT) },
         ToolEntry(Icons.Outlined.WaterDrop, R.string.watermark, R.string.d_watermark, C_EDIT) { ws(WsMode.VIEW, StartAction.WATERMARK) },
         ToolEntry(Icons.Outlined.FormatListNumbered, R.string.t_page_numbers, R.string.d_page_numbers, C_PAGES) { ws(WsMode.EDIT, StartAction.PAGE_NUMBERS) },
-        ToolEntry(Icons.Outlined.Layers, R.string.t_pages, R.string.d_pages, C_PAGES) { withPdf { u -> App.openDocument(u) { App.go(Screen.Pages(it.id)) } } },
+        ToolEntry(io.github.karlagathon.signumpdf.ui.components.Icons183.Arrange, R.string.v183_arrange, R.string.d_pages, C_PAGES) { withPdf { u -> App.openDocument(u) { App.go(Screen.Pages(it.id)) } } },
         ToolEntry(Icons.Outlined.CallMerge, R.string.merge, R.string.d_merge, C_PAGES) { App.go(Screen.Tool(ToolKind.MERGE)) },
         ToolEntry(Icons.Outlined.CallSplit, R.string.split, R.string.d_split, C_PAGES) { App.go(Screen.Tool(ToolKind.SPLIT)) },
         ToolEntry(Icons.Outlined.ContentCut, R.string.extract_pages, R.string.d_extract_pages, C_PAGES) { App.go(Screen.Tool(ToolKind.EXTRACT_PAGES)) },

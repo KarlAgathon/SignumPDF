@@ -196,6 +196,9 @@ fun SmartReadScreen(sessionId: String, autoPlay: Boolean = false) {
     var left by remember { mutableStateOf<Int?>(null) }
     var ringOn by remember { mutableStateOf(false) }
     var readyNow by remember { mutableStateOf(false) }
+    // 1.8.3: when the document opened straight into Smart Read, the golden line goes on where opening left it
+    var lead183 by remember { mutableFloatStateOf(s.lead183.also { s.lead183 = 0f }) }
+    var first183 by remember { mutableStateOf(if (lead183 > 0f) io.github.karlagathon.signumpdf.data.OpenPreview152.seen?.first else null) }
     var panel by remember { mutableStateOf(false) }
     var searching by remember { mutableStateOf(false) }
     var query by remember { mutableStateOf("") }
@@ -277,23 +280,30 @@ fun SmartReadScreen(sessionId: String, autoPlay: Boolean = false) {
         // our own mark was written: the words are the same, only the marks are read again
         if ((writing.get() > 0 || s.current.rev.name in ours) && blocks != null) return@LaunchedEffect
         val began = android.os.SystemClock.elapsedRealtime()
-        blocks = null; pageChars.clear(); maps.clear(); done = 0; total = 0; left = null; readyNow = false; ringOn = false
+        blocks = null; pageChars.clear(); maps.clear(); done = 0; total = 0; left = null; readyNow = false; ringOn = lead183 > 0f
         chosen = null; marks = emptyList(); openMark = null
-        // a short document opens without the ring flashing by
-        val ring = launch { kotlinx.coroutines.delay(500); ringOn = true }
-        val job = coroutineContext
-        val fresh = try {
-            withContext(Dispatchers.IO) {
-                val dir = java.io.File(ctx.cacheDir, "smartread/" + Integer.toHexString((s.current.rev.absolutePath + s.current.rev.length()).hashCode()))
-                Reflow.extract(s.current.rev, null, dir, clean = true) { p, n ->
-                    job.ensureActive()
-                    done = p; total = n; left = Match154.left(p, n, android.os.SystemClock.elapsedRealtime() - began)
+        // 1.8.3: prepared once, it stays while the document is open
+        val fresh = withContext(Dispatchers.IO) { s.smart183() } ?: run {
+            // a short document opens without the picture flashing by
+            val ring = launch { kotlinx.coroutines.delay(500); ringOn = true }
+            // its first page, when the opening did not leave it behind
+            val look = launch { if (first183 == null) first183 = withContext(Dispatchers.IO) { runCatching { android.os.ParcelFileDescriptor.open(s.current.rev, android.os.ParcelFileDescriptor.MODE_READ_ONLY).use { io.github.karlagathon.signumpdf.data.Progress183.firstPage(it) } }.getOrNull() } }
+            val job = coroutineContext
+            val text = try {
+                withContext(Dispatchers.IO) {
+                    val dir = java.io.File(ctx.cacheDir, "smartread/" + Integer.toHexString((s.current.rev.absolutePath + s.current.rev.length()).hashCode()))
+                    Reflow.extract(s.current.rev, null, dir, clean = true) { p, n ->
+                        job.ensureActive()
+                        done = p; total = n; left = Match154.left(p, n, android.os.SystemClock.elapsedRealtime() - began)
+                    }.also { if (it.isNotEmpty()) s.keepSmart183(it) }
                 }
-            }
-        } catch (stop: kotlinx.coroutines.CancellationException) { throw stop }
-        catch (failure: Exception) { App.fail(failure); emptyList() }
-        ring.cancel()
-        if (ringOn) { readyNow = true; kotlinx.coroutines.delay(450) }
+            } catch (stop: kotlinx.coroutines.CancellationException) { throw stop }
+            catch (failure: Exception) { App.fail(failure); emptyList() }
+            ring.cancel(); look.cancel()
+            if (ringOn) { readyNow = true; kotlinx.coroutines.delay(320) }
+            text
+        }
+        first183 = null; lead183 = 0f
         blocks = fresh
         // the text opens on the page the document is on; the exact place is kept when it belongs to that page
         val kept = Prefs.readingPosition(posKey)
@@ -451,7 +461,7 @@ fun SmartReadScreen(sessionId: String, autoPlay: Boolean = false) {
                                 cur = next
                             }
                         }
-                        ours += s.current.rev.name
+                        ours += s.current.rev.name; s.sameWords183()
                         loadMarks()
                     }
                 } catch (stop: kotlinx.coroutines.CancellationException) { throw stop }
@@ -469,7 +479,7 @@ fun SmartReadScreen(sessionId: String, autoPlay: Boolean = false) {
                 try {
                     s.commitNative(access = DocumentAccess.ANNOTATE) { a, o ->
                         check(PdfTools.annotations(a, m.page).any { it == hit }); PdfTools.deleteAnnotation(a, o, m.page, hit.index) }
-                    ours += s.current.rev.name
+                    ours += s.current.rev.name; s.sameWords183()
                     loadMarks()
                 } catch (stop: kotlinx.coroutines.CancellationException) { throw stop }
                 catch (failure: Exception) { App.fail(failure) }
@@ -488,7 +498,7 @@ fun SmartReadScreen(sessionId: String, autoPlay: Boolean = false) {
                 try {
                     s.commitNative(access = DocumentAccess.ANNOTATE) { a, o ->
                         check(PdfTools.annotations(a, m.page).any { it == hit }); check(PdfTools.restyleMarkup(a, o, m.page, hit.index, look.argb, width = look.width, opacity = look.opacity)) }
-                    ours += s.current.rev.name
+                    ours += s.current.rev.name; s.sameWords183()
                     loadMarks()
                 } catch (stop: kotlinx.coroutines.CancellationException) { throw stop }
                 catch (failure: Exception) { App.fail(failure) }
@@ -574,7 +584,7 @@ fun SmartReadScreen(sessionId: String, autoPlay: Boolean = false) {
 
     val b = blocks
     if (b == null) {
-        if (ringOn) Preparing154(s.name.removeSuffix(".pdf"), done, total, left, readyNow) { leaveTo151(s.id, StartAction.NONE) }
+        if (ringOn) Preparing154(s.name.removeSuffix(".pdf"), done, total, left, readyNow, lead183, first183) { leaveTo151(s.id, StartAction.NONE) }
         else Box(Modifier.fillMaxSize().background(Color(0xFF0B0B0D)))
         return
     }
@@ -909,7 +919,7 @@ fun SmartReadScreen(sessionId: String, autoPlay: Boolean = false) {
         if (options) {
             fun opt(key: String, icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, run: () -> Unit) = Option154(key, icon, label) { options = false; run() }
             OptionsRow154(s, listOf(
-                opt("goto", Icons.Outlined.Pageview, stringResource(R.string.w160_page)) { goTo = true },
+                opt("goto", io.github.karlagathon.signumpdf.ui.components.Icons183.Page, stringResource(R.string.w160_page)) { goTo = true },
                 opt("contents", Icons.AutoMirrored.Outlined.List, stringResource(R.string.d154_contents)) { contents = true },
                 opt("notes", Icons153.Note, stringResource(R.string.d153_fan_notes)) { notes = true },
                 opt("search", Icons.Outlined.Search, stringResource(R.string.search)) { openSearch() },

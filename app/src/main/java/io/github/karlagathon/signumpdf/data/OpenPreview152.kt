@@ -1,7 +1,6 @@
 package io.github.karlagathon.signumpdf.data
 
 import android.graphics.Bitmap
-import android.graphics.pdf.PdfRenderer
 import android.os.ParcelFileDescriptor
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -31,16 +30,9 @@ internal object OpenPreview152 {
         scope.launch {
             runCatching {
                 ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_ONLY).use { fd ->
-                    PdfRenderer(fd).use { r ->
-                        if (turn.get() == mine) seen = Seen(r.pageCount, null)
-                        r.openPage(0).use { p ->
-                            val w = 220; val h = (w * p.height / p.width.coerceAtLeast(1)).coerceIn(60, 440)
-                            val b = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
-                            b.eraseColor(android.graphics.Color.WHITE)
-                            p.render(b, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
-                            if (turn.get() == mine) seen = Seen(r.pageCount, b)
-                        }
-                    }
+                    var n = 0
+                    val b = Progress183.firstPage(fd) { n = it; if (turn.get() == mine) seen = Seen(it, null) }
+                    if (turn.get() == mine) seen = Seen(n, b)
                 }
             }
         }

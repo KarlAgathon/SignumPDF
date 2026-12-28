@@ -157,13 +157,13 @@ class Update160Test {
     /** 1.8.2: one low row, the other tools behind More, whole sides that can be moved */
     @Test fun c_crop() {
         scan(listOf(1), null)
-        for (land in ways()) { turn(land); tool("crop"); wait("scan_crop"); wait("corner_0"); Thread.sleep(1500); shot("620_crop_${e(land)}"); val row = listOf("crop_cancel", "crop_find", "crop_whole", "crop_more", "crop_apply"); for (t in row) whole(t)
+        for (land in ways()) { turn(land); tool("crop"); wait("scan_crop"); wait("corner_0"); Thread.sleep(1500); shot("620_crop_${e(land)}"); val row = listOf("crop_cancel", "crop_find", "crop_ratio", "crop_free", "crop_more", "crop_apply"); for (t in row) whole(t)
             for (i in row.indices) for (k in i + 1 until row.size) assertTrue("${row[i]} lies on ${row[k]}", !box(row[i]).deflate(1f).overlaps(box(row[k]).deflate(1f)))
-            tap("crop_more"); wait("crop_tools"); Thread.sleep(500); for (t in listOf("crop_free", "crop_ratio", "crop_a4", "crop_hide")) whole(t); shot("620b_more_${e(land)}"); val panel = box("crop_tools"); for (k in 0..3) assertTrue("corner $k under the panel", !panel.contains(box("corner_$k").center))
+            tap("crop_more"); wait("crop_tools"); Thread.sleep(500); for (t in listOf("crop_whole", "crop_a4", "crop_hide")) whole(t); shot("620b_more_${e(land)}"); val panel = box("crop_tools"); for (k in 0..3) assertTrue("corner $k under the panel", !panel.contains(box("corner_$k").center))
             val a = box("corner_0"); val d = box("corner_2"); cropTool("crop_straighten"); wait("crop_tilt"); shot("621_straighten_${e(land)}"); assertEquals("the picture stays where it is", a.center.x, box("corner_0").center.x, 2f); assertEquals(d.center.y, box("corner_2").center.y, 2f)
-            cropTool("crop_zoom"); shot("621b_zoom_${e(land)}"); assertTrue("Zoom keeps the panel", has("crop_tools")); cropTool("crop_square"); gone("crop_tools"); shot("622_square_${e(land)}"); tap("crop_whole"); Thread.sleep(400)
+            cropTool("crop_zoom"); shot("621b_zoom_${e(land)}"); assertTrue("Zoom keeps the panel", has("crop_tools")); cropTool("crop_square"); gone("crop_tools"); shot("622_square_${e(land)}"); cropTool("crop_whole"); tap("crop_free"); Thread.sleep(400)
             for (k in 0..3) { val was = box("side_$k").center; val n = rule.onNodeWithTag("side_$k", useUnmergedTree = true); val dx = when (k) { 1 -> -90f; 3 -> 90f; else -> 0f }; val dy = when (k) { 0 -> 90f; 2 -> -90f; else -> 0f }
-                n.performTouchInput { down(center); moveBy(androidx.compose.ui.geometry.Offset(dx / 2, dy / 2)); moveBy(androidx.compose.ui.geometry.Offset(dx, dy)); up() }; rule.waitForIdle(); Thread.sleep(300); val now = box("side_$k").center
+                n.performTouchInput { down(center); moveBy(androidx.compose.ui.geometry.Offset(dx / 2, dy / 2)); moveBy(androidx.compose.ui.geometry.Offset(dx, dy)) }; rule.waitForIdle(); val now = box("side_$k").center; n.performTouchInput { up() }; rule.waitForIdle(); Thread.sleep(300)
                 assertTrue("side $k moved: $was $now", kotlin.math.abs(now.x - was.x) + kotlin.math.abs(now.y - was.y) > 40f) }
             assertEquals("the sides stay straight", box("corner_0").center.y, box("corner_1").center.y, 2f); shot("622b_sides_${e(land)}"); tap("crop_cancel"); gone("scan_crop") }
         turn(false)
@@ -172,7 +172,7 @@ class Update160Test {
     /** 1.8.1 (Leo): see-through corners; the held one is enlarged above the finger, at the top beside it */
     @Test fun c2_loupe181() {
         scan(listOf(1), null)
-        for (land in ways()) { turn(land); tool("crop"); wait("scan_crop"); wait("corner_0"); Thread.sleep(1200); tap("crop_whole"); cropTool("crop_free"); Thread.sleep(400)
+        for (land in ways()) { turn(land); tool("crop"); wait("scan_crop"); wait("corner_0"); Thread.sleep(1200); cropTool("crop_whole"); tap("crop_free"); Thread.sleep(400)
             for (k in 0..3) { val n = rule.onNodeWithTag("corner_$k", useUnmergedTree = true); val dx = if (k == 0 || k == 3) 70f else -70f; val dy = if (k < 2) 90f else -90f
                 n.performTouchInput { down(center); moveBy(androidx.compose.ui.geometry.Offset(dx / 2, dy / 2)); moveBy(androidx.compose.ui.geometry.Offset(dx, dy)) }; rule.waitForIdle(); wait("crop_loupe"); shot("623_loupe${k}_${e(land)}"); n.performTouchInput { up() }; gone("crop_loupe") }
             shot("624_corners_${e(land)}"); tap("crop_cancel"); gone("scan_crop") }
@@ -312,7 +312,7 @@ class Update160Test {
     @Test fun w_words() {
         val l = App.activity!!.resources.configuration.locales[0].language; ui { Prefs.saveMore160 = true }
         ui { App.home(); App.go(Screen.Settings) }; tap("settings_section_${R.string.nav_scan}"); wait("scan_page_card"); Thread.sleep(700); shot("670_${l}_scanning"); tap("scan_page_card"); Thread.sleep(500); shot("671_${l}_card"); back(); tap("scan_page_book"); Thread.sleep(500); shot("672_${l}_book")
-        scan(listOf(1, 2), null); shot("673_${l}_tools"); tool("crop"); shot("674_${l}_crop"); cropTool("crop_free"); wait("corner_0"); Thread.sleep(1500); shot("675_${l}_crop"); tap("crop_cancel"); back(); tap("scan_finish"); if (has("where159")) tap("where159_new"); wait("scan_fmt_pdf"); Thread.sleep(1500); shot("676_${l}_save"); turn(true); shot("677_${l}_save_land"); turn(false)
+        scan(listOf(1, 2), null); shot("673_${l}_tools"); tool("crop"); shot("674_${l}_crop"); tap("crop_free"); wait("corner_0"); Thread.sleep(1500); shot("675_${l}_crop"); tap("crop_cancel"); back(); tap("scan_finish"); if (has("where159")) tap("where159_new"); wait("scan_fmt_pdf"); Thread.sleep(1500); shot("676_${l}_save"); turn(true); shot("677_${l}_save_land"); turn(false)
         ui { ScanSession.clear(ctx); App.saved160 = Saved160(android.net.Uri.parse("content://x/1"), "Letter 23.12.2026.pdf", "/storage/emulated/0/Documents/Signum/Letter 23.12.2026.pdf", null, 412_000, 2, "application/pdf"); App.home(); App.go(Screen.Saved) }; wait("saved160"); shot("678_${l}_saved")
         show { AfterView160(Shot160("w", false, ScanKind.CARD, Next160.TURN, false, -1), card(true), {}, {}, {}) }; wait("after160_picture"); shot("679_${l}_after"); turn(true); shot("680_${l}_after_land"); turn(false)
     }

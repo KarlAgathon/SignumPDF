@@ -510,7 +510,7 @@ fun ReaderScreen(sessionId: String) {
         if (options) {
             fun opt(key: String, icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, run: () -> Unit) = Option154(key, icon, label) { options = false; run() }
             OptionsRow154(s, listOf(
-                opt("goto", Icons.Outlined.Pageview, stringResource(R.string.w160_page)) { goto151 = true },
+                opt("goto", io.github.karlagathon.signumpdf.ui.components.Icons183.Page, stringResource(R.string.w160_page)) { goto151 = true },
                 opt("contents", Icons.AutoMirrored.Outlined.List, stringResource(R.string.d154_contents)) { contents = true },
                 opt("notes", io.github.karlagathon.signumpdf.ui.components.Icons153.Note, stringResource(R.string.d153_fan_notes)) { notes = true },
                 opt("search", Icons.Outlined.Search, stringResource(R.string.search)) { find.start(page) },

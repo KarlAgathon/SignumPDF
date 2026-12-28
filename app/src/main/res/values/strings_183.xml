@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="v183_arrange">Arrange</string>
+    <string name="c183_title">Crop</string>
+    <string name="c183_hint">Drag a corner or side</string>
+    <string name="c183_auto">Auto</string>
+    <string name="s183_polish">Polishing…</string>
+</resources>

@@ -1542,7 +1542,7 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
                             if (canSwitch && !s.pendingRedaction) DocAction(io.github.karlagathon.signumpdf.ui.components.Icons153.Note, App.str(R.string.d153_my_notes), "annotations") { st.dialog = Dlg.Annotations } else null,
                             DocAction(Icons.Outlined.Search, App.str(R.string.search), "search") { st.search156.start(listState.firstVisibleItemIndex) },
                             DocAction(Icons.AutoMirrored.Outlined.MenuBook, App.str(R.string.outline), "outline") { actions.showOutline() },
-                            DocAction(Icons.Outlined.Pages, App.str(R.string.go_to_page), "go_to") { st.dialog = Dlg.GoTo },
+                            DocAction(io.github.karlagathon.signumpdf.ui.components.Icons183.Page, App.str(R.string.w160_page), "go_to") { st.dialog = Dlg.GoTo },
                         ),
                         App.str(R.string.dm_group_view) to listOfNotNull(
                             if (canSwitch) DocAction(Icons.Outlined.FilterNone, App.str(R.string.dm145_open_other), "open_another") { openTab.launch(arrayOf("application/pdf")) } else null,

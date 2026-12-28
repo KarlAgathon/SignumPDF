@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="v183_arrange">Järjestä</string>
+    <string name="c183_title">Rajaus</string>
+    <string name="c183_hint">Vedä kulmasta tai reunasta</string>
+    <string name="c183_auto">Auto</string>
+    <string name="s183_polish">Viimeistellään…</string>
+</resources>

@@ -155,7 +155,7 @@ internal fun BoxScope.DocMenu180(st: WsState, actions: DocActions) {
             val starred = doc161(s)?.let { Prefs.isFavoriteDoc(it) } == true; val night = darkPagesNow(); val original = stringResource(R.string.reader_original)
             val names = One159.DOC.associate { it.key to stringResource(it.label) }
             val items = (One159.DOC.filter { o -> when (o.key) { "look" -> d.flat; "print" -> info?.canPrint != false; "star" -> doc161(s) != null; else -> true } }.map { o ->
-                BarItem157(o.key, if (o.key == "star" && starred) Icons.Outlined.Star else o.icon, if (o.key == "night" && night) original else if (o.key == "goto") App.str(R.string.go_to_page) else if (o.key == "star") App.str(R.string.m180_favourite) else names.getValue(o.key), on = o.key == "star" && starred, calm = false, group = o.key == "save") { when (o.key) {
+                BarItem157(o.key, if (o.key == "star" && starred) Icons.Outlined.Star else o.icon, if (o.key == "night" && night) original else if (o.key == "star") App.str(R.string.m180_favourite) else names.getValue(o.key), on = o.key == "star" && starred, calm = false, group = o.key == "save") { when (o.key) {
                     "star" -> star161(s, !starred); "save" -> st.one159 = "save"
                     "share" -> close { actions.shareChecked() }; "print" -> close { actions.print() }
                     "search" -> close { st.search156.start(d.page()) }; "notes" -> close { st.dialog = Dlg.Annotations }
@@ -163,7 +163,7 @@ internal fun BoxScope.DocMenu180(st: WsState, actions: DocActions) {
                     "lens" -> close(d.lens); "look" -> close(d.look)
                     "contents" -> close { actions.contents157() }; "goto" -> close { st.dialog = Dlg.GoTo }
                     "night" -> Prefs.putDarkPagesMode(if (night) 0 else 2) } } }) + listOfNotNull(
-                if (may) BarItem157("pages", Icons.Outlined.Layers, stringResource(R.string.t_pages)) { leave(Screen.Pages(s.id)) } else null,
+                if (may) BarItem157("pages", io.github.karlagathon.signumpdf.ui.components.Icons183.Arrange, stringResource(R.string.v183_arrange)) { leave(Screen.Pages(s.id)) } else null,
                 BarItem157("view", Icons.Outlined.ViewDay, stringResource(R.string.v182_view)) { st.one159 = "view" },
                 if (s.sourceUri != null) BarItem157("versions", Icons.Outlined.History, stringResource(R.string.versions_title)) { close { st.dialog = Dlg.Versions } } else null)
             fun g(keys: List<String>) = Where180.pick(keys, items) { it.key }

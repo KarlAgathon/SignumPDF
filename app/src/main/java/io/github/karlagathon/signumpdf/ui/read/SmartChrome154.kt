@@ -128,49 +128,13 @@ private fun Arc154(part: Float, size: Dp, stroke: Dp, track: Color, dot: Boolean
     }
 }
 
-/** preparing the text: real percent (pages done), the page and about how long it still takes */
+/** preparing the text: real percent (pages done), the page and about how long it still takes. 1.8.3: the same picture as opening; [lead] = how far that already was */
 @Composable
-internal fun Preparing154(name: String, done: Int, total: Int, left: Int?, ready: Boolean, onCancel: () -> Unit) {
-    val flat = LocalConfiguration.current.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE
-    val part = if (ready) 1f else if (total <= 0) 0f else done.toFloat() / total
-    val shown by animateFloatAsState(part, tween(260), label = "ring")
-    @Composable fun ring() = Box(Modifier.size(200.dp).semantics { contentDescription = "${(part * 100).toInt()} %" }.testTag("sr_ring154"), contentAlignment = Alignment.Center) {
-        Box(Modifier.size(200.dp).clip(CircleShape).background(Soft154.copy(alpha = .035f)))
-        Box(Modifier.size(172.dp).clip(CircleShape).background(Color(0xFF121214)))
-        Arc154(shown, 172.dp, 6.dp, Color(0xFF2B2923), !ready)
-        if (ready) Icon(Icons.Outlined.Check, null, tint = Soft154, modifier = Modifier.size(84.dp))
-        else Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Icon(Icons153.Book, null, tint = Soft154, modifier = Modifier.size(26.dp))
-            Row(verticalAlignment = Alignment.Bottom) {
-                Text("${(part * 100).toInt()}", color = Color.White, fontSize = 48.sp, fontWeight = FontWeight.Bold)
-                Text("%", color = Soft154, fontSize = 21.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(start = 3.dp, bottom = 8.dp))
-            }
-        }
-    }
-    @Composable fun words(align: Alignment.Horizontal, m: Modifier) = Column(m, horizontalAlignment = align) {
-        val ta = if (align == Alignment.Start) TextAlign.Start else TextAlign.Center
-        Text(name, color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis, textAlign = ta)
-        Text(stringResource(if (ready) R.string.d154_ready else R.string.d154_preparing), color = Grey154, fontSize = 15.sp, textAlign = ta, modifier = Modifier.padding(top = 4.dp))
-        if (!ready && total > 0) {
-            Text(stringResource(R.string.sr_page_of, done.coerceAtLeast(1), total), color = Soft154, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, textAlign = ta, modifier = Modifier.padding(top = 18.dp))
-            Text(when { left == null -> " "; left < 60 -> stringResource(R.string.d154_left_s, left); else -> stringResource(R.string.d154_left_min, (left + 59) / 60) },
-                color = Grey154, fontSize = 15.sp, textAlign = ta, modifier = Modifier.padding(top = 3.dp))
-        }
-    }
-    @Composable fun cancel() = if (ready) Box(Modifier.size(88.dp)) else Column(Modifier.clip(RoundedCornerShape(16.dp)).clickable(role = Role.Button, onClick = onCancel).padding(8.dp).testTag("sr_cancel154"),
-        horizontalAlignment = Alignment.CenterHorizontally) {
-        Round154(Icons.Outlined.Close, 52.dp, false)
-        Text(stringResource(R.string.cancel), color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 6.dp))
-    }
-    Box(Modifier.fillMaxSize().background(Color(0xFF0B0B0D)).windowInsetsPadding(WindowInsets.navigationBars).windowInsetsPadding(WindowInsets.displayCutout).padding(20.dp).testTag("sr_preparing154")) {
-        if (flat) Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(32.dp, Alignment.CenterHorizontally)) {
-            ring(); words(Alignment.Start, Modifier.weight(1f, fill = false).widthIn(max = 340.dp)); cancel()
-        } else {
-            Column(Modifier.align(Alignment.Center).fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(26.dp)) {
-                ring(); words(Alignment.CenterHorizontally, Modifier.fillMaxWidth()) }
-            Box(Modifier.align(Alignment.BottomCenter).padding(bottom = 28.dp)) { cancel() }
-        }
-    }
+internal fun Preparing154(name: String, done: Int, total: Int, left: Int?, ready: Boolean, lead: Float = 0f, first: android.graphics.Bitmap? = null, onCancel: () -> Unit) {
+    val part = lead + (1f - lead) * if (ready) 1f else if (total <= 0) 0f else done.toFloat() / total
+    val lines = if (ready) listOf(stringResource(R.string.d154_ready)) else listOfNotNull(if (total > 0) stringResource(R.string.sr_page_of, done.coerceAtLeast(1), total) else null, stringResource(R.string.d154_preparing),
+        if (total <= 0) null else when { left == null -> " "; left < 60 -> stringResource(R.string.d154_left_s, left); else -> stringResource(R.string.d154_left_min, (left + 59) / 60) })
+    io.github.karlagathon.signumpdf.ui.components.Opening183(name, part, lines, first, "sr_preparing154", "sr_ring154", "sr_cancel154", if (ready) null else onCancel)
 }
 
 @Composable
@@ -217,7 +181,7 @@ internal fun BoxScope.OptionsRow154(s: io.github.karlagathon.signumpdf.data.Docu
         go("save", Icons.Outlined.Save, R.string.save) { leave(StartAction.DIAL_SAVE) }, go("share", Icons.Outlined.Share, R.string.share) { leave(StartAction.DIAL_SHARE) },
         if (s.info?.canPrint != false) go("print", Icons.Outlined.Print, R.string.t_print) { leave(StartAction.DIAL_PRINT) } else null,
         if (doc != null) Option154("star", if (starred) Icons.Outlined.Star else Icons.Outlined.StarBorder, stringResource(R.string.m180_favourite)) { io.github.karlagathon.signumpdf.ui.workspace.star161(s, !starred) } else null,
-        if (s.info?.canModify == true) go("pages", Icons.Outlined.Layers, R.string.t_pages) { App.go(io.github.karlagathon.signumpdf.ui.Screen.Pages(s.id)) } else null,
+        if (s.info?.canModify == true) go("pages", io.github.karlagathon.signumpdf.ui.components.Icons183.Arrange, R.string.v183_arrange) { App.go(io.github.karlagathon.signumpdf.ui.Screen.Pages(s.id)) } else null,
         if (s.sourceUri != null) go("versions", Icons.Outlined.History, R.string.versions_title) { leave(StartAction.DIAL_VERSIONS) } else null) + items).associateBy { it.key }
     fun g(vararg k: String) = k.mapNotNull { all[it] }.map { BarItem157(it.key, it.icon, it.label, on = it.key == "star" && starred, calm = false, run = it.run) }
     Sheet180("doc180", spot, stringResource(R.string.m180_document), Icons.Outlined.MoreHoriz, listOf(

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="v183_arrange">Подреждане</string>
+    <string name="c183_title">Изрязване</string>
+    <string name="c183_hint">Плъзнете ъгъл или страна</string>
+    <string name="c183_auto">Авто</string>
+    <string name="s183_polish">Доизглаждане…</string>
+</resources>

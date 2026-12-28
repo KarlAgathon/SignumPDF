@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="v183_arrange">Ordne</string>
+    <string name="c183_title">Beskæring</string>
+    <string name="c183_hint">Træk i et hjørne eller en side</string>
+    <string name="c183_auto">Auto</string>
+    <string name="s183_polish">Finpudser…</string>
+</resources>

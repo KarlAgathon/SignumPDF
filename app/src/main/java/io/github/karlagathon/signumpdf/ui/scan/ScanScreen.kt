@@ -12,6 +12,8 @@ import androidx.compose.material.icons.outlined.ExpandLess
 import io.github.karlagathon.signumpdf.io.writeDurably
 import io.github.karlagathon.signumpdf.diagnostics.Diagnostics
 import io.github.karlagathon.signumpdf.scan.CropGeometry
+import io.github.karlagathon.signumpdf.scan.Fit183
+import io.github.karlagathon.signumpdf.scan.Look183
 import io.github.karlagathon.signumpdf.scan.OpenCvScanner
 import io.github.karlagathon.signumpdf.scan.ScannerProvider
 import io.github.karlagathon.signumpdf.scan.YoloDocumentModel
@@ -2149,7 +2151,8 @@ fun ScanScreen() {
                     }
                 } else Text(stringResource(if (previewFailed) R.string.scan_preview_failed else R.string.loading),
                     color = colors.text, modifier = Modifier.align(Alignment.Center).padding(12.dp))
-                if (shown != null && !fresh160 && !previewFailed) Wait178(Modifier.align(Alignment.Center).size(44.dp).testTag("scan160_wait"), Gold149)
+                // 1.8.3: the paper stays clean; what is going on stands under it
+                if (shown != null) Polish183(!fresh160 && !previewFailed, reviewPage ?: page, shown.width.toFloat() / shown.height.coerceAtLeast(1), undoBar149 == null)
                 if (holdOriginal149) Box(Modifier.align(Alignment.TopCenter).padding(top = 10.dp).clip(RoundedCornerShape(18.dp))
                     .background(Color(0xFF26241F)).border(1.dp, Gold149, RoundedCornerShape(18.dp)).padding(horizontal = 16.dp, vertical = 8.dp)
                     .testTag("scan149_original_label")) {
@@ -2906,9 +2909,15 @@ internal fun CropScreen(p: ScanPage, onDone: (FloatArray) -> Unit, onCancel: () 
     var zoomTool by remember { mutableStateOf(false) }
     var zoom by remember { mutableFloatStateOf(1f) }
     var pan by remember { mutableStateOf(Offset.Zero) }
-    var proportional by remember { mutableStateOf(CropGeometry.rectangular(p.crop)) }
+    // 1.8.3: it always begins with Free, so one side can be pulled alone; Ratio is on when it is chosen, or a shape
+    var proportional by remember { mutableStateOf(false) }
     var box by remember { mutableStateOf(IntSize.Zero) }
     var held by remember { mutableIntStateOf(-1) }
+    // 1.8.3 (approved 28.12.2026): the room the photo lies in, and the paper comes near by itself; a view chosen with Enlarge stays until something else is chosen
+    var room by remember { mutableStateOf(IntSize.Zero) }
+    var own183 by remember { mutableStateOf(false) }
+    var fit183 by remember { mutableIntStateOf(0) }
+    fun fitAgain183() { own183 = false; fit183++ }
     // 1.8.2 (approved 28.12.2026, version B): the side under the finger, and whether the other tools are open
     var side by remember { mutableIntStateOf(-1) }
     var more by rememberSaveable { mutableStateOf(false) }
@@ -2917,6 +2926,52 @@ internal fun CropScreen(p: ScanPage, onDone: (FloatArray) -> Unit, onCancel: () 
     var tilt by remember(p.file) { mutableFloatStateOf(0f) }
     var tiltBase by remember(p.file) { mutableStateOf<FloatArray?>(null) }
     val density = LocalDensity.current
+    val edge183 = with(density) { 20.dp.toPx() }
+    fun look183() = Look183(zoom, pan.x, pan.y)
+    fun show183(l: Look183) { zoom = l.zoom; pan = Offset(l.x, l.y) }
+    fun fitted183() = Fit183.of(q.toFloatArray(), box.width.toFloat(), box.height.toFloat(), room.width.toFloat(), room.height.toFloat(), edge183)
+    fun whole183() = Fit183.whole(box.width.toFloat(), box.height.toFloat(), room.width.toFloat(), room.height.toFloat(), edge183)
+    /** a place in the room as shares of the photo */
+    fun share183(p: Offset) = Offset(Fit183.share(p.x, room.width.toFloat(), pan.x, zoom, box.width.toFloat()), Fit183.share(p.y, room.height.toFloat(), pan.y, zoom, box.height.toFloat()))
+    fun place183(x: Float, y: Float) = Offset(Fit183.place(x, room.width.toFloat(), pan.x, zoom, box.width.toFloat()), Fit183.place(y, room.height.toFloat(), pan.y, zoom, box.height.toFloat()))
+    fun middle183(k: Int): Offset { val n = (k + 1) % 4; return Offset((q[k * 2] + q[n * 2]) / 2, (q[k * 2 + 1] + q[n * 2 + 1]) / 2) }
+    // the finger: where it is, where it touched, how far from the held place, and the place of the frame then
+    var finger183 by remember { mutableStateOf(Offset.Zero) }
+    var touched183 by remember { mutableStateOf(Offset.Zero) }
+    var grab183 by remember { mutableStateOf(Offset.Zero) }
+    var crowded183 by remember { mutableStateOf(false) }
+    var glide183 by remember { mutableStateOf<kotlinx.coroutines.Job?>(null) }
+    /** the held place goes where the finger is, whatever the photo did meanwhile */
+    fun follow183() {
+        val b = bmp ?: return; val before = dragStart ?: return
+        if (box.width <= 0 || room.width <= 0) return
+        val want = share183(finger183 - grab183)
+        val now = q.toFloatArray()
+        val next = when {
+            held in 0..3 && proportional -> CropGeometry.resize(now, held, want.x - now[held * 2], want.y - now[held * 2 + 1], b.width, b.height)
+            held in 0..3 -> now.copyOf().apply { this[held * 2] = want.x.coerceIn(0f, 1f); this[held * 2 + 1] = want.y.coerceIn(0f, 1f) }
+            side in 0..3 -> { val m = middle183(side)
+                if (proportional) CropGeometry.resizeSide(now, side, want.x - m.x, want.y - m.y, b.width, b.height) else CropGeometry.moveSide(now, side, want.x - m.x, want.y - m.y, b.width, b.height) }
+            else -> { val from = share183(touched183); val to = share183(finger183); CropGeometry.translate(before, to.x - from.x, to.y - from.y) }
+        }
+        if (CropGeometry.valid(next)) displayCrop(next)
+    }
+    // the paper is fitted when the room changes (at once) and after every change (it glides)
+    LaunchedEffect(room, box) { if (room.width > 0 && box.width > 0) { glide183?.cancel(); show183(if (own183) Fit183.hold(look183(), box.width.toFloat(), box.height.toFloat(), room.width.toFloat(), room.height.toFloat(), edge183) else fitted183()) } }
+    LaunchedEffect(fit183) {
+        if (fit183 == 0 || own183 || room.width <= 0 || box.width <= 0) return@LaunchedEffect
+        glide183?.cancel(); val from = look183(); val to = fitted183()
+        if (!from.near(to)) glide183 = launch { androidx.compose.animation.core.animate(0f, 1f, animationSpec = androidx.compose.animation.core.tween(240)) { v, _ -> show183(from.towards(to, v)) } }
+    }
+    // pulled outwards at the edge: the photo gives way until all of it is seen
+    LaunchedEffect(crowded183) {
+        var last = 0L
+        while (crowded183 && dragStart != null) {
+            val whole = whole183(); if (look183().near(whole) || zoom <= whole.zoom) break
+            androidx.compose.runtime.withFrameNanos { n -> val dt = if (last == 0L) .016f else ((n - last) / 1e9f).coerceIn(0f, .05f); last = n; show183(look183().towards(whole, 1f - kotlin.math.exp(-2.6f * dt))) }
+            follow183()
+        }
+    }
     fun hideMore() { more = false; straighten = false; zoomTool = false }
     BackHandler { if (more) hideMore() else onCancel() }
     // 1.6.0: this screen is always dark, so its letters are always light; lying down the picture stands at the left and keeps the whole height
@@ -2924,105 +2979,64 @@ internal fun CropScreen(p: ScanPage, onDone: (FloatArray) -> Unit, onCancel: () 
             // 1.5.3: one step back / forward beside the title
             Bigicon(Icons.AutoMirrored.Outlined.Undo, stringResource(R.string.undo), !detectingEdges && undo.isNotEmpty()) {
                 redo.add(q.toFloatArray())
-                displayCrop(undo.removeAt(undo.lastIndex))
-                proportional = CropGeometry.rectangular(q.toFloatArray())
+                displayCrop(undo.removeAt(undo.lastIndex)); fitAgain183()
             }
             Bigicon(Icons.AutoMirrored.Outlined.Redo, stringResource(R.string.redo), !detectingEdges && redo.isNotEmpty()) {
                 undo.add(q.toFloatArray())
-                displayCrop(redo.removeAt(redo.lastIndex))
-                proportional = CropGeometry.rectangular(q.toFloatArray())
+                displayCrop(redo.removeAt(redo.lastIndex)); fitAgain183()
             }
     }
-    val picture: @Composable (Modifier) -> Unit = { room ->
-        io.github.karlagathon.signumpdf.ui.components.LeftToRight180 { Box(room.clipToBounds().padding(20.dp)
+    val picture: @Composable (Modifier) -> Unit = { place ->
+        io.github.karlagathon.signumpdf.ui.components.LeftToRight180 { Box(place.clipToBounds().onSizeChanged { room = it }
             .pointerInput(zoomTool) {
-                if (zoomTool) detectTransformGestures { _, delta, scale, _ ->
-                    zoom = (zoom * scale).coerceIn(1f, 5f)
-                    val x = box.width * (zoom - 1f) / 2f
-                    val y = box.height * (zoom - 1f) / 2f
-                    pan = Offset((pan.x + delta.x).coerceIn(-x, x), (pan.y + delta.y).coerceIn(-y, y))
+                if (zoomTool) detectTransformGestures { at, delta, scale, _ ->
+                    if (box.width <= 0) return@detectTransformGestures
+                    val low = whole183().zoom.coerceAtMost(1f); val next = (zoom * scale).coerceIn(low, Fit183.MOST); val k = next / zoom; own183 = true; glide183?.cancel()
+                    // what lies between the fingers stays between them
+                    val from = at - Offset(room.width / 2f, room.height / 2f)
+                    show183(Fit183.hold(Look183(next, from.x - (from.x - pan.x) * k + delta.x, from.y - (from.y - pan.y) * k + delta.y), box.width.toFloat(), box.height.toFloat(), room.width.toFloat(), room.height.toFloat(), edge183))
                 }
-            }, contentAlignment = Alignment.Center) {
+            }
+            .cropHand183(p.file to edge183, zoomTool,
+                hit = { at ->
+                    val unit = with(density) { 1.dp.toPx() }
+                    if (bmp == null || box.width <= 0 || detectingEdges) null else {
+                        val corner = (0..3).minByOrNull { (place183(q[it * 2], q[it * 2 + 1]) - at).getDistance() }!!
+                        val side0 = (0..3).filter { sideRoom182(q, it, box, unit / zoom) }.minByOrNull { val m = middle183(it); (place183(m.x, m.y) - at).getDistance() }
+                        val s = share183(at)
+                        when {
+                            (place183(q[corner * 2], q[corner * 2 + 1]) - at).getDistance() <= 30 * unit -> Hold183(corner, -1)
+                            side0 != null && middle183(side0).let { place183(it.x, it.y) - at }.getDistance() <= 28 * unit -> Hold183(-1, side0)
+                            proportional && CropGeometry.rectangular(q.toFloatArray()) && s.x in q[0]..q[4] && s.y in q[1]..q[5] -> Hold183(-1, -1)
+                            else -> null
+                        }
+                    }
+                },
+                start = { what, at -> glide183?.cancel(); dragStart = q.toFloatArray(); touched183 = at; finger183 = at
+                    val on = if (what.corner >= 0) place183(q[what.corner * 2], q[what.corner * 2 + 1]) else if (what.side >= 0) middle183(what.side).let { place183(it.x, it.y) } else at
+                    grab183 = at - on; held = what.corner; side = what.side },
+                move = { at -> finger183 = at; follow183()
+                    if (held >= 0 || side >= 0) { val unit = with(density) { 1.dp.toPx() }; val h = at - grab183; val h0 = touched183 - grab183; val a0 = place183(0f, 0f); val a1 = place183(1f, 1f)
+                        crowded183 = Fit183.wantsRoom(h.x, h0.x, room.width.toFloat(), 30 * unit, 5 * unit, a0.x, a1.x) || Fit183.wantsRoom(h.y, h0.y, room.height.toFloat(), 30 * unit, 5 * unit, a0.y, a1.y) } },
+                end = { good -> crowded183 = false; val before = dragStart; dragStart = null; held = -1; side = -1
+                    if (before != null) { if (good) recordCrop(before) else displayCrop(before) }; if (!own183) fit183++ }),
+            contentAlignment = Alignment.Center) {
             val b = bmp
             if (b == null) Text(stringResource(R.string.loading), color = Color.White) else
-                Box(Modifier.aspectRatio(b.width.toFloat() / b.height).onSizeChanged { box = it }
+                Box(Modifier.padding(8.dp).aspectRatio(b.width.toFloat() / b.height).onSizeChanged { box = it }
                     .graphicsLayer { scaleX = zoom; scaleY = zoom; translationX = pan.x; translationY = pan.y }) {
-                    Image(b.asImageBitmap(), null, Modifier.fillMaxSize().pointerInput(proportional, box, zoomTool) {
-                        if (zoomTool || !proportional || box.width == 0) return@pointerInput
-                        var inside = false
-                        detectDragGestures(onDragStart = { point ->
-                            inside = CropGeometry.rectangular(q.toFloatArray()) && point.x / box.width in q[0]..q[4] && point.y / box.height in q[1]..q[5]
-                        }) { change, delta ->
-                            if (inside) {
-                                change.consume()
-                                CropGeometry.translate(q.toFloatArray(), delta.x / box.width, delta.y / box.height)
-                                    .forEachIndexed { i, value -> q[i] = value }
-                            }
-                        }
-                    }, contentScale = ContentScale.FillBounds)
+                    Image(remember(b) { b.asImageBitmap() }, null, Modifier.fillMaxSize(), contentScale = ContentScale.FillBounds)
                     if (box.width > 0) {
                         // Leo 27.12.2026: the corners are see-through, or nobody sees the corner of the paper under them
                         androidx.compose.foundation.Canvas(Modifier.fillMaxSize()) { cropFrame181(q, held, zoom); cropSides182(q, side, zoom) }
-                        // 1.8.2: a whole side is moved at its middle; the corners lie above, so they always win where it is narrow
-                        for (k in 0 until 4) if (sideRoom182(q, k, box, with(density) { 1.dp.toPx() } / zoom)) {
-                            val n = (k + 1) % 4; val r = with(density) { 24.dp.toPx() }
-                            val x = (q[k * 2] + q[n * 2]) / 2 * box.width; val y = (q[k * 2 + 1] + q[n * 2 + 1]) / 2 * box.height
-                            Box(Modifier.offset { IntOffset((x - r).roundToInt(), (y - r).roundToInt()) }.size(48.dp).systemGestureExclusion().testTag("side_$k")
-                                .pointerInput(k, box, zoomTool) {
-                                    if (zoomTool) return@pointerInput
-                                    detectDragGestures(
-                                        onDragStart = { dragStart = q.toFloatArray(); side = k },
-                                        // a side that was moved by hand is free from then on
-                                        onDragEnd = { dragStart?.let(::recordCrop); dragStart = null; side = -1; proportional = false },
-                                        onDragCancel = { dragStart?.let(::displayCrop); dragStart = null; side = -1 },
-                                    ) { ch, d ->
-                                        ch.consume()
-                                        displayCrop(CropGeometry.moveSide(q.toFloatArray(), k, d.x / box.width, d.y / box.height, b.width, b.height))
-                                    }
-                                })
-                        }
-                        for (k in 0 until 4) {
-                            val x = q[k * 2] * box.width; val y = q[k * 2 + 1] * box.height
-                            val r = with(density) { 24.dp.toPx() }
-                            Box(
-                                Modifier.offset { IntOffset((x - r).roundToInt(), (y - r).roundToInt()) }.size(48.dp)
-                                    .testTag("corner_$k")
-                                    .pointerInput(k, proportional, box, zoomTool) {
-                                        if (zoomTool) return@pointerInput
-                                        detectDragGestures(
-                                            onDragStart = {
-                                                dragStart = q.toFloatArray()
-                                                held = k
-                                            },
-                                            onDragEnd = {
-                                                dragStart?.let(::recordCrop)
-                                                dragStart = null
-                                                held = -1
-                                            },
-                                            onDragCancel = {
-                                                dragStart?.let(::displayCrop)
-                                                dragStart = null
-                                                held = -1
-                                            },
-                                        ) { ch, d ->
-                                            ch.consume()
-                                            val dx = d.x / box.width
-                                            val dy = d.y / box.height
-                                            val previous = q.toFloatArray()
-                                            val next = if (proportional) {
-                                                CropGeometry.resize(previous, k, dx, dy, b.width, b.height)
-                                            } else previous.apply {
-                                                this[k*2] = (this[k*2]+dx).coerceIn(0f,1f)
-                                                this[k*2+1] = (this[k*2+1]+dy).coerceIn(0f,1f)
-                                            }
-                                            if (CropGeometry.valid(next)) next.forEachIndexed { i, value -> q[i] = value }
-                                        }
-                                    }
-                            )
-                        }
+                        // where a finger can hold (the hand of the room does it); the phone's own Back gesture stays away from there
+                        val reach = with(density) { 24.dp.toPx() } / zoom; val wide = 48.dp / zoom
+                        for (k in 0 until 4) if (sideRoom182(q, k, box, with(density) { 1.dp.toPx() } / zoom)) { val m = middle183(k)
+                            Box(Modifier.offset { IntOffset((m.x * box.width - reach).roundToInt(), (m.y * box.height - reach).roundToInt()) }.size(wide).systemGestureExclusion().testTag("side_$k")) }
+                        for (k in 0 until 4) Box(Modifier.offset { IntOffset((q[k * 2] * box.width - reach).roundToInt(), (q[k * 2 + 1] * box.height - reach).roundToInt()) }.size(wide).systemGestureExclusion().testTag("corner_$k"))
                     }
                 }
-            if (b != null && held in 0..3 && box.width > 0) CropLoupe181(remember(b) { b.asImageBitmap() }, q, held, box, zoom, pan)
+            if (b != null && (held in 0..3 || side in 0..3) && box.width > 0) CropLoupe181(remember(b) { b.asImageBitmap() }, q, held, box, zoom, pan, side)
         } }
     }
     val controls: @Composable (@Composable (Crop182) -> Unit) -> Unit = { show ->
@@ -3031,14 +3045,14 @@ internal fun CropScreen(p: ScanPage, onDone: (FloatArray) -> Unit, onCancel: () 
             val b = shapeBmp ?: return
             straighten = false
             applyCrop(CropGeometry.withRatio(q.toFloatArray(), r, b.width, b.height))
-            proportional = true
+            proportional = true; fitAgain183()
         }
         fun findEdges() {
         val b = bmp ?: return
         if (p.recipe != 1) {
             val d = Perspective.detect(b)
             if (d == null) App.toast(App.str(R.string.scan_no_edges)) else {
-                proportional = CropGeometry.rectangular(d); applyCrop(d)
+                proportional = false; applyCrop(d); fitAgain183()
             }
         } else {
             detectingEdges = true
@@ -3054,7 +3068,7 @@ internal fun CropScreen(p: ScanPage, onDone: (FloatArray) -> Unit, onCancel: () 
                         }
                     }
                     if (d == null) App.toast(App.str(R.string.scan_no_edges)) else {
-                        proportional = CropGeometry.rectangular(d); applyCrop(d)
+                        proportional = false; applyCrop(d); fitAgain183()
                     }
                 } catch (cancel: kotlinx.coroutines.CancellationException) { throw cancel }
                 catch (failure: Exception) { App.fail(failure) }
@@ -3064,21 +3078,21 @@ internal fun CropScreen(p: ScanPage, onDone: (FloatArray) -> Unit, onCancel: () 
         }
         val ready = shapeBmp != null && !detectingEdges
         show(Crop182(ready, !detectingEdges, more, !proportional, proportional, straighten, zoomTool, tilt,
-            onTilt = { v -> tilt = v; if (shapeBmp != null) tiltBase?.let { displayCrop(CropGeometry.rotate(it, v, shapeBmp.width, shapeBmp.height)) } }, onTiltDone = { tiltBase?.let(::recordCrop) },
+            onTilt = { v -> tilt = v; if (shapeBmp != null) tiltBase?.let { displayCrop(CropGeometry.rotate(it, v, shapeBmp.width, shapeBmp.height)) } }, onTiltDone = { tiltBase?.let(::recordCrop); fitAgain183() },
             // a shape is chosen: the page is seen again at once; Straighten and Zoom need the panel, so it stays
             onFree = { proportional = false; hideMore() }, onRatio = { proportional = true; hideMore() }, onShape = { shape(it); hideMore() },
             onStraighten = { straighten = !straighten; zoomTool = false; tilt = 0f; tiltBase = q.toFloatArray() }, onZoom = { zoomTool = !zoomTool; straighten = false },
-            onCancel = onCancel, onFind = { findEdges() }, onWhole = { straighten = false; applyCrop(Perspective.FULL) }, onMore = { if (more) hideMore() else more = true }, onDone = { onDone(q.toFloatArray()) }))
+            onCancel = onCancel, onFind = { findEdges() }, onWhole = { hideMore(); applyCrop(Perspective.FULL); fitAgain183() }, onMore = { if (more) hideMore() else more = true }, onDone = { onDone(q.toFloatArray()) }))
     }
     androidx.compose.runtime.CompositionLocalProvider(LocalSignum provides io.github.karlagathon.signumpdf.ui.theme.DarkTokens) {
         val fit = io.github.karlagathon.signumpdf.ui.components.fit157()
         // 1.6.1: a tablet lying down as well: the page over the whole height, everything else at the right
         val beside = fit.low || (fit.tablet && fit.lying)
         Column(Modifier.fillMaxSize().background(Color.Black).windowInsetsPadding(WindowInsets.safeDrawing).testTag("scan_crop")) {
-            if (!beside) SignumTopBar(stringResource(R.string.crop), onBack = onCancel) { steps() }
+            if (!beside) CropTop183(onCancel, steps)
             controls { a ->
                 if (beside) Row(Modifier.weight(1f).fillMaxWidth()) {
-                    Column(Modifier.fillMaxHeight().padding(start = 4.dp, top = 4.dp)) { Bigicon(Icons.AutoMirrored.Outlined.ArrowBack, stringResource(R.string.back), true) { onCancel() }; steps() }
+                    Column(Modifier.fillMaxHeight().padding(start = 4.dp, top = 4.dp)) { CropCross183(onCancel); steps() }
                     picture(Modifier.weight(1f).fillMaxHeight())
                     if (more) CropTools182(a, true)
                     CropBar182(a, true)
