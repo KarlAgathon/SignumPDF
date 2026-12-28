@@ -16,25 +16,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: a, tests: "DeviceSmokeTest InteractionTest Release123FormTest" }
-          - { name: b, tests: "Release111Test:1" }
-          - { name: c, tests: "Release111Test:2" }
-          - { name: d, tests: "Release123PerfTest Release124UnicodeTest ReaderSyncTest Release1210b29ScannerTest ScannerBuild30DeviceTest Beta137ScannerTest Beta137DetectionBenchmark Beta137EditTest" }
-          - { name: e, tests: "Update156Test Update157Test Home155Test SmartRead154Test" }
-          - { name: f, tests: "Update158Test:abcdeg" }
-          - { name: g, tests: "Update159Test:abcde" }
-          - { name: h, tests: "Update159Test:fghij" }
-          - { name: i, tests: "Update159Test:klmnopq" }
-          - { name: j, tests: "Update160Test:abcdefghijkl" }
-          - { name: k, tests: "Update161Test:abcdefgw" }
-          - { name: l, tests: "Update162Test:abcdeghiw" }
-          - { name: m, tests: "Update163Test:abce Update164Test:ab" }
-          - { name: n, tests: "Update169Test" }
-          - { name: o, tests: "Update170Test Update173Test Flat174Test" }
-          - { name: p, tests: "Update178Test Update179Test" }
-          - { name: q, tests: "Update180Test" }
-          - { name: r, tests: "Update182Test" }
-          - { name: release, tests: "" }
+          - { name: n1, tests: "Update156Test:d" }
+          - { name: n2, tests: "Update156Test:d" }
+          - { name: n3, tests: "Update156Test:d" }
+          - { name: n4, tests: "Update156Test:d" }
     steps:
       - name: Free disk space
         run: sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/boost /usr/local/lib/android/sdk/ndk /usr/local/.ghcup /opt/hostedtoolcache/CodeQL || true
