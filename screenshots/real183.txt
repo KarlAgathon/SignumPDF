@@ -1,0 +1,6 @@
+document 0: 141 pulls in 150 s, top=Workspace(sessionId=1879d9c3-5f3, mode=VIEW, action=NONE), heap 18 MB
+smart 0: 171 pulls in 90 s, top=SmartRead(sessionId=1879d9c3-5f3, autoPlay=false), heap 28 MB
+reading 0: 75 pulls in 60 s, top=Reader(sessionId=1879d9c3-5f3), heap 25 MB
+document 1: 181 pulls in 150 s, top=Workspace(sessionId=434c8949-71c, mode=VIEW, action=NONE), heap 24 MB
+smart 1: 177 pulls in 90 s, top=SmartRead(sessionId=434c8949-71c, autoPlay=false), heap 64 MB
+reading 1: 74 pulls in 60 s, top=Reader(sessionId=434c8949-71c), heap 23 MB

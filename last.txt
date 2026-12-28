@@ -1,0 +1,40 @@
+12-28 22:54:39.337 I/binder  (    0): 575:544 cannot find target node
+12-28 22:54:39.339 I/binder  (    0): 544:575 transaction async to 0:0 failed 947397/29189/-22, size 88-0 line 3210
+12-28 22:54:39.181 D/ActivityManager(  544): sync unfroze 1738 com.google.process.gservices for 7
+12-28 22:54:39.192 I/A       ( 1794): Initialize
+12-28 22:54:39.198 I/NgaEntryPointEventSendr( 1794): setupConnection
+12-28 22:54:39.207 I/NgaEntryPointEventSendr( 1794): State changed: Disconnected => Connecting
+12-28 22:54:39.207 I/A       ( 1794): stopListening(NGA_PAUSED_UNKNOWN_REASON, NGA_CREATE), idleOverride=NOT_LISTENING
+12-28 22:54:39.225 W/OpenGLRenderer( 6918): Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-28 22:54:39.234 I/A       ( 1794): Successfully initialized all components
+12-28 22:54:39.268 I/ActivityManager(  544): Flag disabled. Ignoring finishAttachApplication from uid: 10118. pid: 6935
+12-28 22:54:39.294 I/A       ( 1794): State changed: IDLE => IDLE by NGA_STATE_CHANGED and N/A with Optional.empty
+12-28 22:54:39.295 I/A       ( 1794): Recognizer choice: (recognizer_type: 1, recognizer_mode: 1, choice_reason: 4)
+12-28 22:54:39.297 W/A       ( 1794): Routing took 0 ms
+12-28 22:54:39.298 W/Looper  (  902): Slow delivery took 36ms wmshell.main h=android.os.Handler c=null m=11
+12-28 22:54:39.301 D/BtGatt.ScanManager( 1102): uid 10128 isForeground true scanMode -1
+12-28 22:54:39.301 D/BtGatt.ScanManager( 1102): uid 10128 isForeground true scanMode -1
+12-28 22:54:39.303 W/WifiService(  544): Permission violation - getConfiguredNetworks not allowed for uid=10118, packageName=com.google.android.settings.intelligence, reason=java.lang.SecurityException: UID 10118 has no location permission
+12-28 22:54:39.305 I/A       ( 1794): onActiveStateChangeEvent: IDLE => IDLE
+12-28 22:54:39.306 I/A       ( 1794): on opa visibility changed false
+12-28 22:54:39.307 I/A       ( 1883): Creating pss binder().
+12-28 22:54:39.308 I/NgaEntryPointEventSendr( 1794): onServiceConnected
+12-28 22:54:39.309 I/A       ( 1883): Calling beginBinderSession().
+12-28 22:54:39.314 W/AllowlistedPackageIdentifiers( 6935): Is debuggable: false
+12-28 22:54:39.317 W/A       ( 1794): Missing generator mapping for generator GENERATOR_CONTEXTUAL_SUGGESTIONS
+12-28 22:54:39.317 W/A       ( 1794): Missing generator mapping for generator GENERATOR_FRE_SUGGESTIONS_ON_TIMEOUT
+12-28 22:54:39.317 W/A       ( 1794): Missing generator mapping for generator GENERATOR_FRE_SUGGESTIONS_ON_INVOCATION
+12-28 22:54:39.336 I/A       ( 1794): #onActiveStateChangeEvent, newState: IDLE, previousState: IDLE.
+12-28 22:54:39.341 V/ActivityManager(  544): Got obituary of 4880:io.github.karlagathon.signumpdf.debug
+12-28 22:54:39.342 I/ImeTracker(  544): io.github.karlagathon.signumpdf.debug:a6bf1c2a: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_REMOVE_CLIENT
+12-28 22:54:39.508 I/binder  (    0): undelivered TRANSACTION_COMPLETE
+12-28 22:54:39.508 I/servicemanager(    0): Could not find android.hardware.graphics.allocator.IAllocator/default in the VINTF manifest.
+12-28 22:54:39.509 I/binder  (    0): undelivered transaction 947396, process died.
+12-28 22:54:39.509 I/binder  (    0): undelivered transaction 947374, process died.
+12-28 22:54:39.346 I/ImeTracker(  544): io.github.karlagathon.signumpdf.debug:a6bf1c2a: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-28 22:54:39.347 I/hwservicemanager(  154): getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device VINTF manifest.
+12-28 22:54:39.347 I/Gralloc4( 6918): mapper 4.x is not supported
+12-28 22:54:39.349 W/ActivityManager(  544): setHasOverlayUi called on unknown pid: 4880
+12-28 22:54:39.351 I/A       ( 1883): beginBinderSession(): calling binder
+12-28 22:54:39.351 I/NgaEntryPointEventSendr( 1794): State changed: Connecting => Ready
+12-28 22:54:39.351 I/A       ( 1794): on opa visibility changed false
