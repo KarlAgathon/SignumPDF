@@ -190,11 +190,11 @@ class Update183Test {
     /** when Smart Read is the way he reads: one golden line from the beginning to the end, upright and lying */
     @Test fun b_straightToSmart() {
         val f = put(book(200, 110), "Direkt.pdf"); ui { View182.forget() }; var (id, _) = openWatched(f, null); on { View182.pick(ses(id), Kind182.SMART, false) }; closeAll2()
-        for (land in listOf(false, true)) { turn(land); val seen = ArrayList<Float>(); id = ""; var n = 0
+        for (land in listOf(false, true)) { turn(land); val seen = ArrayList<Float>(); val tops = ArrayList<Float>(); id = ""; var n = 0
             ui { App.openDocument(android.net.Uri.fromFile(f)) { s -> id = s.id; App.go(Screen.Workspace(s.id, WsMode.VIEW)) } }
-            rule.waitUntil(300_000) { for (t in listOf("open183_sheet", "sr_ring154")) if (has(t)) runCatching { nodes(t).first().config.getOrNull(androidx.compose.ui.semantics.SemanticsProperties.ContentDescription)?.first()?.removeSuffix(" %")?.toFloat()?.let { seen += it } }
+            rule.waitUntil(300_000) { for (t in listOf("open183_sheet", "sr_ring154")) if (has(t)) runCatching { tops += nodes(t).first().boundsInRoot.top; nodes(t).first().config.getOrNull(androidx.compose.ui.semantics.SemanticsProperties.ContentDescription)?.first()?.removeSuffix(" %")?.toFloat()?.let { seen += it } }
                 if (n == 0 && has("open183") || n == 1 && has("sr_ring154")) { Thread.sleep(400); raw2("b${n}_line_${e(land)}"); n++ }; App.top is Screen.SmartRead && has("sr_menu_handle") }
-            say("straight to smart ${e(land)}: ${seen.distinct().size} steps"); assertEquals("both were seen", 2, n); for (i in 1 until seen.size) assertTrue("one line, never back: ${seen[i - 1]} ${seen[i]}", seen[i] >= seen[i - 1] - .01f)
+            say("straight to smart ${e(land)}: ${seen.distinct().size} steps"); assertEquals("both were seen", 2, n); assertTrue("the page does not jump: ${tops.distinct()}", tops.max() - tops.min() < 6f); for (i in 1 until seen.size) assertTrue("one line, never back: ${seen[i - 1]} ${seen[i]}", seen[i] >= seen[i - 1] - .01f)
             back(); rule.waitUntil(8_000) { App.top == Screen.Home } }
         turn(false); ui { View182.forget() }
     }

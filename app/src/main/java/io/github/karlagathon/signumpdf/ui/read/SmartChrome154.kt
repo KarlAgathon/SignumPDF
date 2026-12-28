@@ -132,8 +132,8 @@ private fun Arc154(part: Float, size: Dp, stroke: Dp, track: Color, dot: Boolean
 @Composable
 internal fun Preparing154(name: String, done: Int, total: Int, left: Int?, ready: Boolean, lead: Float = 0f, first: android.graphics.Bitmap? = null, onCancel: () -> Unit) {
     val part = lead + (1f - lead) * if (ready) 1f else if (total <= 0) 0f else done.toFloat() / total
-    val lines = if (ready) listOf(stringResource(R.string.d154_ready)) else listOfNotNull(if (total > 0) stringResource(R.string.sr_page_of, done.coerceAtLeast(1), total) else null, stringResource(R.string.d154_preparing),
-        if (total <= 0) null else when { left == null -> " "; left < 60 -> stringResource(R.string.d154_left_s, left); else -> stringResource(R.string.d154_left_min, (left + 59) / 60) })
+    val lines = if (ready) listOf(stringResource(R.string.d154_ready)) else listOf(if (total > 0) stringResource(R.string.sr_page_of, done.coerceAtLeast(1), total) else " ", stringResource(R.string.d154_preparing),
+        if (total <= 0) " " else when { left == null -> " "; left < 60 -> stringResource(R.string.d154_left_s, left); else -> stringResource(R.string.d154_left_min, (left + 59) / 60) })
     io.github.karlagathon.signumpdf.ui.components.Opening183(name, part, lines, first, "sr_preparing154", "sr_ring154", "sr_cancel154", if (ready) null else onCancel)
 }
 

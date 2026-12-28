@@ -16,8 +16,10 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.systemBarsIgnoringVisibility
+import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
@@ -177,6 +179,7 @@ private fun Cancel183(tag: String, run: () -> Unit) = Column(Modifier.clip(Round
 }
 
 /** the whole screen while a document opens and while Smart Read prepares its text: one picture for both, so one goes on where the other ends */
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 internal fun Opening183(name: String, part: Float, lines: List<String>, first: Bitmap?, tag: String, sheetTag: String, cancelTag: String, onCancel: (() -> Unit)?) = Calm183 {
     val conf = LocalConfiguration.current; val flat = conf.screenHeightDp < 480 && conf.screenWidthDp > conf.screenHeightDp; val percent = (part.coerceIn(0f, 1f) * 100).toInt()
@@ -186,9 +189,10 @@ internal fun Opening183(name: String, part: Float, lines: List<String>, first: B
         val ta = if (start) TextAlign.Start else TextAlign.Center
         Row(verticalAlignment = Alignment.Bottom) { Text("$percent", color = Color.White, fontSize = 40.sp, fontWeight = FontWeight.Bold, maxLines = 1); Text("%", color = Soft, fontSize = 20.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(start = 4.dp, bottom = 6.dp)) }
         Text(name, color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis, textAlign = ta, modifier = Modifier.padding(top = 6.dp))
-        lines.forEachIndexed { i, t -> Text(t, color = if (i == 0) Soft else Grey, fontSize = 15.sp, textAlign = ta, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = if (i == 0) 8.dp else 3.dp)) }
+        (lines + List(3) { " " }).take(3).forEachIndexed { i, t -> Text(t, color = if (i == 0) Soft else Grey, fontSize = 15.sp, textAlign = ta, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = if (i == 0) 8.dp else 3.dp)) }
     }
-    Box(Modifier.fillMaxSize().background(Ground).windowInsetsPadding(WindowInsets.safeDrawing).padding(horizontal = 20.dp, vertical = 12.dp).testTag(tag)) {
+    Box(Modifier.fillMaxSize().background(Ground)// the bars of the phone count also where they are hidden, and there are always three lines: the page never jumps from one screen to the next
+        .windowInsetsPadding(WindowInsets.systemBarsIgnoringVisibility.union(WindowInsets.displayCutout)).padding(horizontal = 20.dp, vertical = 12.dp).testTag(tag)) {
         if (flat) Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(26.dp, Alignment.CenterHorizontally)) {
             page(); words(Modifier.weight(1f, fill = false).widthIn(max = 340.dp), true); if (onCancel != null) Cancel183(cancelTag, onCancel) }
         else Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -210,7 +214,7 @@ internal fun Wait183(p: Progress183, text: String, subject: String?, pages: Int?
         if (p.kind == Kind183.OPEN) {
             val view = androidx.compose.ui.platform.LocalView.current
             androidx.compose.runtime.SideEffect { (view.parent as? DialogWindowProvider)?.window?.let { w -> w.setDimAmount(0f); androidx.core.view.WindowCompat.getInsetsController(w, view).run { isAppearanceLightStatusBars = false; isAppearanceLightNavigationBars = false } } }
-            Opening183(subject.orEmpty().removeSuffix(".pdf"), p.part, listOfNotNull(if (pages != null) stringResource(R.string.d152_pages, pages) else null, text), first, "open183", "open183_sheet", "busy_cancel151", stop)
+            Opening183(subject.orEmpty().removeSuffix(".pdf"), p.part, listOf(if (pages != null) stringResource(R.string.d152_pages, pages) else " ", text), first, "open183", "open183_sheet", "busy_cancel151", stop)
         } else Saving183(p, text, stop)
     }
 }
