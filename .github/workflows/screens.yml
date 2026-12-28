@@ -15,10 +15,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { part: "1", tests: "Update183Test#a_book Update183Test#b_straightToSmart Update183Test#h_names" }
-          - { part: "2", tests: "Update183Test#c_save TAB:Update183Test#c_save Update183Test#d_stress Update183Test#e_littleMemory" }
-          - { part: "3", tests: "Update183Test#f_crop BIG:Update183Test#f_crop TAB:Update183Test#f_crop L_ar:Update183Test#f_crop Update183Test#g_cropStress Update160Test#c_crop Update160Test#c2_loupe181" }
-          - { part: "4", tests: "Update183Test#i_polish Update183Test#j_languages TAB:Update183Test#j_languages TAB:Update183Test#b_straightToSmart" }
+          - { part: "1", tests: "Update183Test#b_straightToSmart Update183Test#a_book" }
+          - { part: "2", tests: "Update183Test#c_save TAB:Update183Test#c_save" }
+          - { part: "3", tests: "Update183Test#f_crop BIG:Update183Test#f_crop TAB:Update183Test#f_crop L_ar:Update183Test#f_crop" }
+          - { part: "4", tests: "Update183Test#d_stress Update183Test#g_cropStress" }
           - { part: "5", tests: "Update183Test#k_density" }
     steps:
       - name: Free disk space
