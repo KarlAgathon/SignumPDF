@@ -1,0 +1,40 @@
+12-28 22:53:44.594 I/binder  (    0): undelivered TRANSACTION_COMPLETE
+12-28 22:53:44.595 I/binder  (    0): undelivered transaction 991115, process died.
+12-28 22:53:44.367 I/Zygote  (  360): Process 4976 exited due to signal 9 (Killed)
+12-28 22:53:44.380 D/Zygote  (  360): Forked child process 6770
+12-28 22:53:44.380 I/ActivityManager(  546): Start proc 6770:com.android.settings/1000 for content provider {com.android.settings/com.android.settings.slices.SettingsSliceProvider}
+12-28 22:53:44.383 W/rules.WifiRx( 5579): FenceState currentState is not true
+12-28 22:53:44.384 I/ndroid.settings( 6770): Using CollectorTypeCC GC.
+12-28 22:53:44.385 W/ndroid.settings( 6770): Unexpected CPU variant for x86: x86_64.
+12-28 22:53:44.385 W/ndroid.settings( 6770): Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, tremont, kabylake, default
+12-28 22:53:44.387 E/ndroid.settings( 6770): Not starting debugger since process cannot load the jdwp agent.
+12-28 22:53:44.390 D/CompatibilityChangeReporter(  546): Compat change id reported: 168419799; UID 1000; state: DISABLED
+12-28 22:53:44.390 D/CompatibilityChangeReporter(  546): Compat change id reported: 273564678; UID 1000; state: DISABLED
+12-28 22:53:44.408 D/CompatibilityChangeReporter( 6770): Compat change id reported: 171979766; UID 1000; state: ENABLED
+12-28 22:53:44.408 D/CompatibilityChangeReporter( 6770): Compat change id reported: 242716250; UID 1000; state: ENABLED
+12-28 22:53:44.410 D/CompatibilityChangeReporter( 6770): Compat change id reported: 3400644; UID 1000; state: ENABLED
+12-28 22:53:44.425 D/nativeloader( 6770): Configuring clns-shared-6 for other apk /system/framework/org.apache.http.legacy.jar. target_sdk_version=34, uses_libraries=ALL, library_path=/system_ext/priv-app/SettingsGoogle/lib/x86_64:/system_ext/priv-app/SettingsGoogle/SettingsGoogle.apk!/lib/x86_64:/system/lib64:/system_ext/lib64, permitted_path=/data:/mnt/expand:/data/user_de/0/com.android.settings:/system_ext/priv-app/SettingsGoogle:/system/lib64:/system_ext/lib64
+12-28 22:53:44.425 D/ApplicationLoaders( 6770): Returning zygote-cached class loader: /system_ext/framework/androidx.window.extensions.jar
+12-28 22:53:44.425 D/ApplicationLoaders( 6770): Returning zygote-cached class loader: /system_ext/framework/androidx.window.sidecar.jar
+12-28 22:53:44.433 E/OpenGLRenderer( 1904): Unable to match the desired swap behavior.
+12-28 22:53:44.672 I/servicemanager(    0): Could not find android.hardware.graphics.allocator.IAllocator/default in the VINTF manifest.
+12-28 22:53:44.443 D/nativeloader( 6770): Configuring clns-shared-7 for other apk /system_ext/priv-app/SettingsGoogle/SettingsGoogle.apk. target_sdk_version=34, uses_libraries=, library_path=/system_ext/priv-app/SettingsGoogle/lib/x86_64:/system_ext/priv-app/SettingsGoogle/SettingsGoogle.apk!/lib/x86_64:/system/lib64:/system_ext/lib64, permitted_path=/data:/mnt/expand:/data/user_de/0/com.android.settings:/system_ext/priv-app/SettingsGoogle:/system/lib64:/system_ext/lib64
+12-28 22:53:44.443 I/hwservicemanager(  156): getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device VINTF manifest.
+12-28 22:53:44.443 I/Gralloc4( 6729): mapper 4.x is not supported
+12-28 22:53:44.461 V/GraphicsEnvironment( 6770): Currently set values for:
+12-28 22:53:44.461 V/GraphicsEnvironment( 6770):   angle_gl_driver_selection_pkgs=[]
+12-28 22:53:44.461 V/GraphicsEnvironment( 6770):   angle_gl_driver_selection_values=[]
+12-28 22:53:44.461 V/GraphicsEnvironment( 6770): ANGLE GameManagerService for com.android.settings: false
+12-28 22:53:44.461 V/GraphicsEnvironment( 6770): com.android.settings is not listed in per-application setting
+12-28 22:53:44.461 V/GraphicsEnvironment( 6770): Neither updatable production driver nor prerelease driver is supported.
+12-28 22:53:44.462 V/BatteryUsageContentProvider( 6770): initialize provider
+12-28 22:53:44.474 D/SpaSearchProvider( 6770): onCreate
+12-28 22:53:44.474 D/CompatibilityChangeReporter( 6770): Compat change id reported: 183155436; UID 1000; state: ENABLED
+12-28 22:53:44.475 D/BatteryStateDatabase( 6770): initialize battery states database
+12-28 22:53:44.475 W/BatteryUsageContentProvider( 6770): create content provider from null
+12-28 22:53:44.475 D/SettingsSliceProvider( 6770): init
+12-28 22:53:44.475 D/SettingsSliceProvider( 6770): onCreateSliceProvider
+12-28 22:53:44.481 I/ContentCaptureHelper( 1904): Setting logging level to DEBUG
+12-28 22:53:44.481 D/ContentCaptureManager( 1904): setFlushViewTreeAppearingEventDisabled(): setting to false
+12-28 22:53:44.488 D/SlicesIndexer( 6770): Slices already indexed - returning.
+12-28 22:53:44.489 D/SpaEnvironment( 6770): reset
