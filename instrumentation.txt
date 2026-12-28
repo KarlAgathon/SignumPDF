@@ -1,0 +1,12 @@
+== Real183Test#a_realFinger
+
+io.github.karlagathon.signumpdf.Real183Test:s_glBindAttribLocation: bind attrib 0 name position
+s_glBindAttribLocation: bind attrib 1 name color
+s_glBindAttribLocation: bind attrib 2 name localCoord
+.
+
+Time: 686.783
+
+OK (1 test)
+
+
