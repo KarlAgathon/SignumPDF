@@ -191,11 +191,11 @@ internal fun BoxScope.ViewSheet182(s: DocumentSession, now: Kind182, onPick: (Ki
         Column {
             val names = listOfNotNull(Kind182.SCROLL to R.string.reader_vertical, Kind182.ONE to R.string.v182_one, Kind182.FLIP to R.string.d157_turn, Kind182.SMART to R.string.w160_smart, if (two) Kind182.TWO to R.string.v182_two else null)
             BoxWithConstraints(Modifier.fillMaxWidth()) {
-                val font = androidx.compose.ui.platform.LocalDensity.current.fontScale; val each = (maxWidth - 7.dp * (names.size - 1)) / names.size
+                val font = androidx.compose.ui.platform.LocalDensity.current.fontScale; val half = (maxWidth - 7.dp * 3) / 3.45f; val each = (maxWidth - 7.dp * (names.size - 1)) / names.size
                 // all of them at once; only where a word would become too small they are moved sideways, and one is seen by half
                 val fits = each >= 66.dp * font.coerceIn(1f, 1.4f)
                 Row(if (fits) Modifier.fillMaxWidth() else Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-                    names.forEach { (k, n) -> Card182(k, stringResource(n), k == now, if (fits) Modifier.weight(1f) else Modifier.width((maxWidth - 7.dp * 3) / 3.45f)) { onPick(k) } }
+                    names.forEach { (k, n) -> Card182(k, stringResource(n), k == now, if (fits) Modifier.weight(1f) else Modifier.width(half)) { onPick(k) } }
                 }
             }
             if (now == Kind182.SCROLL && s.geoms.size > 1) Switch182(stringResource(R.string.v182_gap), View182.gap, "view182_gap") { View182.putGap(it) }

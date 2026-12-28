@@ -1738,7 +1738,7 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
                             onPlaced = { page, origin, scale -> st.pagePlacement[page] = origin to scale },
                         )
                         }
-                        } }
+                        } } }
                     }
                 }
             }

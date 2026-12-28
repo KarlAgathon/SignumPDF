@@ -1455,7 +1455,7 @@ class DocActions(val st: WsState, val ctx: Context) {
 const val SHARE_LARGE = 10L * 1024 * 1024
 
 /** 1.8.2: the same end also for a document that is read in another view */
-internal fun closeDocument182(s: DocumentSession) {
+internal fun closeDocument182(s: io.github.karlagathon.signumpdf.data.DocumentSession) {
     Sessions.close(s.id)
     OverlayRender.forget()
     App.closeWorkspace(s.id)
