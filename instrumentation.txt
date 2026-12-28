@@ -1,0 +1,60 @@
+== Update159Test#a_touchAndDo
+
+io.github.karlagathon.signumpdf.Update159Test:s_glBindAttribLocation: bind attrib 0 name position
+s_glBindAttribLocation: bind attrib 1 name color
+s_glBindAttribLocation: bind attrib 2 name localCoord
+.
+
+Time: 67.831
+
+OK (1 test)
+
+
+== Update159Test#a_touchAndDo
+
+io.github.karlagathon.signumpdf.Update159Test:s_glBindAttribLocation: bind attrib 0 name position
+s_glBindAttribLocation: bind attrib 1 name color
+s_glBindAttribLocation: bind attrib 2 name localCoord
+.
+
+Time: 57.794
+
+OK (1 test)
+
+
+== Update159Test#a_touchAndDo
+
+io.github.karlagathon.signumpdf.Update159Test:s_glBindAttribLocation: bind attrib 0 name position
+s_glBindAttribLocation: bind attrib 1 name color
+s_glBindAttribLocation: bind attrib 2 name localCoord
+.
+
+Time: 56.879
+
+OK (1 test)
+
+
+== Update159Test#a_touchAndDo
+
+io.github.karlagathon.signumpdf.Update159Test:s_glBindAttribLocation: bind attrib 0 name position
+s_glBindAttribLocation: bind attrib 1 name color
+s_glBindAttribLocation: bind attrib 2 name localCoord
+.
+
+Time: 55.836
+
+OK (1 test)
+
+
+== Update159Test#a_touchAndDo
+
+io.github.karlagathon.signumpdf.Update159Test:s_glBindAttribLocation: bind attrib 0 name position
+s_glBindAttribLocation: bind attrib 1 name color
+s_glBindAttribLocation: bind attrib 2 name localCoord
+.
+
+Time: 55.97
+
+OK (1 test)
+
+
