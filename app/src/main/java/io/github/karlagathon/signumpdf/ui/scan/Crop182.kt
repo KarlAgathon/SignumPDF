@@ -100,11 +100,11 @@ private fun Small182(content: @Composable () -> Unit) { val d = LocalDensity.cur
 
 /** an icon and its word; what is on has a golden ground behind its icon only, so nothing touches its neighbour */
 @Composable
-private fun Key182(icon: ImageVector?, label: String, tag: String, modifier: Modifier, on: Boolean = false, enabled: Boolean = true, says: String = label, draw: (@Composable () -> Unit)? = null, run: () -> Unit) {
+private fun Key182(icon: ImageVector?, label: String, tag: String, modifier: Modifier, on: Boolean = false, enabled: Boolean = true, says: String = label, open: Boolean = false, draw: (@Composable () -> Unit)? = null, run: () -> Unit) {
     val c = LocalSignum.current; val gold = Color(0xFFE2C98F)
-    Column(modifier.clip(RoundedCornerShape(14.dp)).clickable(enabled = enabled, role = Role.Button, onClick = run).semantics { contentDescription = says; selected = on }.testTag(tag).padding(horizontal = 2.dp, vertical = 2.dp),
+    Column(modifier.clip(RoundedCornerShape(14.dp)).clickable(enabled = enabled, role = Role.Button, onClick = run).semantics { contentDescription = says; selected = on || open }.testTag(tag).padding(horizontal = 2.dp, vertical = 2.dp),
         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-        Box(Modifier.size(46.dp, 29.dp).clip(RoundedCornerShape(15.dp)).background(if (on) gold else Color.Transparent), contentAlignment = Alignment.Center) { if (draw != null) draw() else if (icon != null) Icon(icon, null, tint = if (on) Color(0xFF1A1408) else if (enabled) gold else c.muted, modifier = Modifier.size(25.dp)) }
+        Box(Modifier.size(46.dp, 29.dp).clip(RoundedCornerShape(15.dp)).background(if (on) gold else if (open) Color(0xFF3A3222) else Color.Transparent), contentAlignment = Alignment.Center) { if (draw != null) draw() else if (icon != null) Icon(icon, null, tint = if (on) Color(0xFF1A1408) else if (enabled) gold else c.muted, modifier = Modifier.size(25.dp)) }
         AdaptiveLabel(label, if (!enabled) c.muted else if (on) gold else Color.White, Modifier.fillMaxWidth().padding(top = 2.dp), maxSp = 13f, minSp = 9.5f, lines = 1)
     }
 }
@@ -123,7 +123,7 @@ internal fun CropBar182(a: Crop182, beside: Boolean) = Small182 {
         Key182(Icons.Outlined.AutoFixHigh, stringResource(R.string.c183_auto), "crop_find", m, enabled = a.ready, says = stringResource(R.string.c182_auto), run = a.onFind)
         Key182(Icons183.Ratio, stringResource(R.string.crop_ratio), "crop_ratio", m, a.ratio, a.ready, run = a.onRatio)
         Key182(Icons183.Free, stringResource(R.string.w160_free), "crop_free", m, a.free, a.ready, run = a.onFree)
-        Key182(Icons.Outlined.MoreHoriz, stringResource(R.string.more), "crop_more", m, on = a.more, run = a.onMore)
+        Key182(Icons.Outlined.MoreHoriz, stringResource(R.string.more), "crop_more", m, open = a.more, run = a.onMore)
         val done = stringResource(R.string.done)
         Box(m, contentAlignment = Alignment.Center) { Box(Modifier.clip(CircleShape).clickable(enabled = a.may, role = Role.Button, onClick = a.onDone).semantics { contentDescription = done }.testTag("crop_apply")) { GoldRound153(Icons.Outlined.Check, 50.dp, a.may) } }
     }
