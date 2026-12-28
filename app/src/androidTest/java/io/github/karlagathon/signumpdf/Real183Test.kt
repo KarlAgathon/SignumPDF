@@ -28,14 +28,14 @@ class Real183Test {
     private val ctx get() = instr.targetContext
     private fun say(t: String) { android.util.Log.i("SIGNUMTEST", t); File(File(ctx.filesDir, "screens").apply { mkdirs() }, "real183.txt").appendText("$t\n") }
     private fun shot(n: String) { instr.uiAutomation.takeScreenshot()?.let { b -> File(File(ctx.filesDir, "screens").apply { mkdirs() }, "$n.png").outputStream().use { b.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) } } }
-    private fun <T> on(run: () -> T): T { var r: T? = null; instr.runOnMainSync { r = run() }; @Suppress("UNCHECKED_CAST") return r as T }
+    private fun <T> on(run: () -> T): T { val r = ArrayList<T>(); instr.runOnMainSync { r.add(run()) }; return r.first() }
     private fun until(what: String, ms: Long = 120_000, ok: () -> Boolean) { val end = SystemClock.uptimeMillis() + ms; while (!on(ok)) { assertTrue("$what, top=${App.top}", SystemClock.uptimeMillis() < end); Thread.sleep(40) } }
 
     private fun send(t0: Long, what: Int, p: List<Offset>) {
         val props = Array(p.size) { i -> MotionEvent.PointerProperties().apply { id = i; toolType = MotionEvent.TOOL_TYPE_FINGER } }; val at = Array(p.size) { i -> MotionEvent.PointerCoords().apply { x = p[i].x; y = p[i].y; pressure = 1f; size = 1f } }
         MotionEvent.obtain(t0, SystemClock.uptimeMillis(), what, p.size, props, at, 0, 0, 1f, 1f, 0, 0, InputDevice.SOURCE_TOUCHSCREEN, 0).also { instr.uiAutomation.injectInputEvent(it, true); it.recycle() } }
     private fun swipe(a: Offset, b: Offset, steps: Int = 6) { val t = SystemClock.uptimeMillis(); send(t, MotionEvent.ACTION_DOWN, listOf(a)); for (i in 1..steps) { Thread.sleep(8); send(t, MotionEvent.ACTION_MOVE, listOf(a + (b - a) * (i / steps.toFloat()))) }; send(t, MotionEvent.ACTION_UP, listOf(b)) }
-    private fun pinch(m: Offset, from: Float, to: Float) { val t = SystemClock.uptimeMillis(); fun p(d: Float) = listOf(m - Offset(d, d * .3f), m + Offset(d, d * .3f)); send(t, MotionEvent.ACTION_DOWN, p(from).take(1)); send(t, MotionEvent.ACTION_POINTER_DOWN or (1 shl MotionEvent.ACTION_POINTER_INDEX_SHIFT), p(from))
+    private fun pinch(m: Offset, from: Float, to: Float) { val t = SystemClock.uptimeMillis(); val p = { d: Float -> listOf(m - Offset(d, d * .3f), m + Offset(d, d * .3f)) }; send(t, MotionEvent.ACTION_DOWN, p(from).take(1)); send(t, MotionEvent.ACTION_POINTER_DOWN or (1 shl MotionEvent.ACTION_POINTER_INDEX_SHIFT), p(from))
         for (i in 1..10) { Thread.sleep(8); send(t, MotionEvent.ACTION_MOVE, p(from + (to - from) * i / 10)) }; send(t, MotionEvent.ACTION_POINTER_UP or (1 shl MotionEvent.ACTION_POINTER_INDEX_SHIFT), p(to)); send(t, MotionEvent.ACTION_UP, p(to).take(1)) }
 
     private fun book(): File { val f = File(ctx.cacheDir, "real_200.pdf"); if (f.length() > 0) return f
