@@ -240,30 +240,33 @@ class Update183Test {
         return ScanSession.newFile(ctx, "paper").also { f -> f.outputStream().use { b.compress(Bitmap.CompressFormat.JPEG, 92, it) }; b.recycle() } }
     private val quad = floatArrayOf(330f / 1500, 420f / 2000, 1180f / 1500, 460f / 2000, 1120f / 1500, 1620f / 2000, 300f / 1500, 1560f / 2000)
     private var result: FloatArray? = null; private var left183 = false
-    private fun crop(q: FloatArray = quad) { result = null; left183 = false; val f = paper(); show(null) { CropScreen(ScanPage(f, crop = q.copyOf()), onDone = { result = it }, onCancel = { left183 = true }) }; wait("corner_0"); Thread.sleep(700); rule.waitForIdle() }
+    private var warm = false
+    private fun crop(q: FloatArray = quad) { if (!warm) { rule.waitForIdle(); Thread.sleep(5000); rule.waitForIdle(); warm = true }; result = null; left183 = false; val f = paper(); show(null) { CropScreen(ScanPage(f, crop = q.copyOf()), onDone = { result = it }, onCancel = { left183 = true }) }; Thread.sleep(600); if (!has("corner_0")) show(null) { CropScreen(ScanPage(f, crop = q.copyOf()), onDone = { result = it }, onCancel = { left183 = true }) }; wait("corner_0"); Thread.sleep(700); rule.waitForIdle() }
     private fun drag(tag: String, dx: Float, dy: Float, held: () -> Unit = {}) { val n = rule.onNodeWithTag(tag, useUnmergedTree = true); n.performTouchInput { down(center); moveBy(Offset(dx / 2, dy / 2)); moveBy(Offset(dx / 2, dy / 2)) }; rule.waitForIdle(); held(); rule.onNodeWithTag(tag, useUnmergedTree = true); rule.onNodeWithTag("scan_crop", useUnmergedTree = true).performTouchInput { up() }; rule.waitForIdle(); Thread.sleep(500); rule.waitForIdle() }
     private fun done(): FloatArray { result = null; tap("crop_apply"); rule.waitUntil(8_000) { result != null }; return result!! }
     private fun lit183(t: String) = rule.onNodeWithTag(t, useUnmergedTree = true).fetchSemanticsNode().config.getOrNull(androidx.compose.ui.semantics.SemanticsProperties.Selected) == true
-    private fun allFree() { val v = view(); for (k in 0..3) { val c = box("corner_$k").center; assertTrue("corner $k can be held: $c in ${v.width} x ${v.height}", c.x > 8 && c.x < v.width - 8 && c.y > box(if (has("crop_top")) "crop_top" else "scan_crop").top && c.y < v.height) } }
+    private fun allFree() { val v = view(); for (k in 0..3) { val c = mid("corner_$k"); assertTrue("corner $k can be held: $c in ${v.width} x ${v.height}", c.x > 8 && c.x < v.width - 8 && c.y > box(if (has("crop_top")) "crop_top" else "scan_crop").top && c.y < v.height) } }
 
+    /** the middle of what can be held, also where a part of it lies behind the edge of the room */
+    private fun mid(tag: String) = nodes(tag).first().let { n -> on { val c = n.layoutInfo.coordinates; c.localToWindow(Offset(c.size.width / 2f, c.size.height / 2f)) } }
     /** the paper is near, a corner stays under the finger, Free moves one side and Ratio all of it, and pulled outwards the photo gives way */
     @Test fun f_crop() {
         for (land in listOf(false, true)) { turn(land); crop(); shot("f0_near_${e(land)}"); allFree(); assertTrue("it begins free", lit183("crop_free") && !lit183("crop_ratio"))
-            val wide = box("corner_1").center.x - box("corner_0").center.x; val high = box("corner_3").center.y - box("corner_0").center.y; assertTrue("it fills the width or the height: $wide x $high of ${view().width} x ${view().height}", wide > view().width * .7f || high > (view().height) * .5f)
+            val wide = mid("corner_1").x - mid("corner_0").x; val high = mid("corner_3").y - mid("corner_0").y; assertTrue("it fills the width or the height: $wide x $high of ${view().width} x ${view().height}", wide > view().width * .7f || high > (view().height) * .5f)
             // nothing touched, nothing changed
             done().forEachIndexed { i, v -> assertEquals(quad[i], v, .0005f) }
-            val u = ctx.resources.displayMetrics.density; val c0 = box("corner_0").center
-            drag("corner_0", 24 * u, 20 * u) { val now = box("corner_0").center; assertEquals("under the finger", c0.x + 24 * u, now.x, 3f); assertEquals(c0.y + 20 * u, now.y, 3f); assertTrue(has("crop_loupe")); shot("f1_corner_${e(land)}") }
+            val u = ctx.resources.displayMetrics.density; val c0 = mid("corner_0")
+            drag("corner_0", 24 * u, 20 * u) { val now = mid("corner_0"); assertEquals("under the finger", c0.x + 24 * u, now.x, 3f); assertEquals(c0.y + 20 * u, now.y, 3f); assertTrue(has("crop_loupe")); shot("f1_corner_${e(land)}") }
             var q = done(); assertTrue("one corner alone", q[0] > quad[0] && q[1] > quad[1]); for (i in 2..7) assertEquals(quad[i], q[i], .0005f)
             tap2("undo"); q = done(); for (i in 0..7) assertEquals("undone", quad[i], q[i], .0005f)
             drag("side_1", -30 * u, 0f) { assertTrue("the loupe for a side", has("crop_loupe")); shot("f2_side_${e(land)}") }; q = done(); assertTrue("two corners went", q[2] < quad[2] - .005f && q[4] < quad[4] - .005f); assertEquals(quad[0], q[0], .0005f); assertEquals(quad[6], q[6], .0005f); assertTrue("still free", lit183("crop_free")); tap2("undo")
             tap("crop_ratio"); assertTrue(lit183("crop_ratio") && !lit183("crop_free")); val shape = shape(done()); drag("side_1", -26 * u, 0f) { shot("f3_ratio_side_${e(land)}") }; q = done(); assertTrue("everything smaller", q[0] > quad[0] && q[2] < quad[2] && q[1] > quad[1] && q[5] < quad[5]); assertEquals("the same shape", shape, shape(q), .01f); assertTrue("Ratio stays on", lit183("crop_ratio"))
             drag("corner_2", 14 * u, 14 * u); assertEquals("the same shape", shape, shape(done()), .01f); allFree()
             // to the edge of the photo and held there: more of the photo comes
-            tap("crop_free"); val a = box("corner_1").center; val z = box("corner_0").center; val room = view().width - a.x
+            tap("crop_free"); val a = mid("corner_1"); val z = mid("corner_0"); val room = view().width - a.x
             drag("corner_1", (if (land) 60 * u else room - 4 * u), -10 * u) { rule.mainClock.advanceTimeBy(2500); rule.waitForIdle(); shot("f4_outwards_${e(land)}") }; q = done(); assertTrue("further than the screen showed: ${q[2]}", q[2] > quad[2] + .03f); allFree(); assertTrue(z.x >= 0)
             cropTool("crop_whole"); Thread.sleep(400); allFree(); q = done(); assertEquals(0f, q[0], 0f); assertEquals(1f, q[4], 0f); shot("f5_whole_${e(land)}"); cropTool("crop_a4"); allFree(); assertTrue("a shape keeps its ratio", lit183("crop_ratio")); shot("f6_a4_${e(land)}")
-            tap("crop_more"); wait("crop_tools"); Thread.sleep(500); rule.waitForIdle(); shot("f7_more_${e(land)}"); val panel = box("crop_tools"); for (k in 0..3) assertTrue("corner $k under the panel", !panel.contains(box("corner_$k").center)); allFree()
+            tap("crop_more"); wait("crop_tools"); Thread.sleep(500); rule.waitForIdle(); shot("f7_more_${e(land)}"); val panel = box("crop_tools"); for (k in 0..3) assertTrue("corner $k under the panel", !panel.contains(mid("corner_$k"))); allFree()
             tap("crop_zoom"); rule.onNodeWithTag("scan_crop", useUnmergedTree = true).performTouchInput { val m = Offset(width * if (land) .3f else .5f, height * .35f); pinch(m - Offset(20f, 0f), m - Offset(160f, 0f), m + Offset(20f, 0f), m + Offset(160f, 0f)) }; rule.waitForIdle(); shot("f8_zoom_${e(land)}"); tap("crop_hide"); q = done(); assertTrue(q.all { it in 0f..1f })
             tap("crop_cancel"); rule.waitUntil(5_000) { left183 } }
         turn(false)
@@ -277,7 +280,7 @@ class Update183Test {
     /** a hundred quick pulls in every direction: always a frame that can be used */
     @Test fun g_cropStress() { crop(); val r = java.util.Random(5); val u = ctx.resources.displayMetrics.density
         repeat(60) { k -> if (k % 7 == 0) tap(if (k % 2 == 0) "crop_ratio" else "crop_free"); val t = if (r.nextBoolean()) "corner_${r.nextInt(4)}" else "side_${r.nextInt(4)}"; if (!has(t)) return@repeat
-            val b = box(t).center; val v = view(); if (b.x < 2 || b.y < 2 || b.x > v.width - 2 || b.y > v.height - 2) return@repeat
+            val b = mid(t); val v = view(); if (b.x < 2 || b.y < 2 || b.x > v.width - 2 || b.y > v.height - 2) return@repeat
             rule.onNodeWithTag(t, useUnmergedTree = true).performTouchInput { down(center); repeat(4) { moveBy(Offset((r.nextFloat() - .5f) * 120 * u, (r.nextFloat() - .5f) * 120 * u)) } }; if (k % 9 == 0) rule.mainClock.advanceTimeBy(900); rule.onNodeWithTag("scan_crop", useUnmergedTree = true).performTouchInput { if (k % 5 == 0) cancel() else up() }; rule.waitForIdle()
             if (k % 10 == 9) { val q = done(); assertTrue("usable: ${q.toList()}", io.github.karlagathon.signumpdf.scan.CropGeometry.valid(q)); if (k == 29) turn(true); if (k == 49) turn(false) } }
         allFree() }
