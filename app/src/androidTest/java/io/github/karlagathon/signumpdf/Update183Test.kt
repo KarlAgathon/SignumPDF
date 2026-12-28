@@ -158,6 +158,7 @@ class Update183Test {
     private fun put(src: File, as_: String) = File(folder, as_).also { src.copyTo(it, overwrite = true) }
     private fun used() = Runtime.getRuntime().let { (it.totalMemory() - it.freeMemory()) / 1048576 }
     private fun memory() = "heap ${used()} MB of ${Runtime.getRuntime().maxMemory() / 1048576}, native ${android.os.Debug.getNativeHeapAllocatedSize() / 1048576} MB"
+    private fun rest() { repeat(3) { Runtime.getRuntime().gc(); Thread.sleep(250) } }
     private fun closeAll2() { ui { App.stack.filterIsInstance<Screen.Workspace>().map { it.sessionId }.distinct().forEach { App.closeWorkspace(it); io.github.karlagathon.signumpdf.data.Sessions.close(it) }; App.home() } }
     private fun raw2(n: String) = raw(n)
 
@@ -214,7 +215,7 @@ class Update183Test {
 
     /** again and again, turned and stopped in the middle: nothing breaks and the memory comes back */
     @Test fun d_stress() {
-        val f = put(book(200, 110), "Stress.pdf"); var (id, _) = openWatched(f, null); closeAll2(); fun rest() { repeat(3) { Runtime.getRuntime().gc(); Thread.sleep(250) } }; rest(); val m0 = used(); val n0 = android.os.Debug.getNativeHeapAllocatedSize() / 1048576; say("before ${memory()}")
+        val f = put(book(200, 110), "Stress.pdf"); var (id, _) = openWatched(f, null); closeAll2(); rest(); val m0 = used(); val n0 = android.os.Debug.getNativeHeapAllocatedSize() / 1048576; say("before ${memory()}")
         repeat(8) { k -> id = ""
             ui { App.openDocument(android.net.Uri.fromFile(f)) { s -> id = s.id; App.go(Screen.Workspace(s.id, WsMode.VIEW)) } }
             if (k % 4 == 1) ui { App.activity?.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE }; if (k % 4 == 2) ui { App.activity?.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT }
@@ -283,11 +284,12 @@ class Update183Test {
 
     /** Page and Arrange have the same names everywhere, and lead where they say */
     @Test fun h_names() {
-        val id = open3("Namen"); fun word(tag: String) = nodes(tag).first().let { n -> rule.runOnIdle { textOf(n) } }.trim(); val page = App.str(R.string.w160_page); val arrange = App.str(R.string.v183_arrange)
+        val id = open3("Namen"); val page = App.str(R.string.w160_page); val arrange = App.str(R.string.v183_arrange)
         tap(dots); wait("doc180"); rule.bring("one159_goto"); assertTrue(word("one159_goto").contains(page)); assertTrue(word("one159_pages").contains(arrange)); shot("h0_document_$name"); tap("one159_pages"); rule.waitUntil(10_000) { App.top is Screen.Pages }; Thread.sleep(1200); shot("h1_arrange_$name"); back()
         ui { App.go(Screen.Reader(id)) }; waitDots(); Thread.sleep(800); tap(dots); wait("doc180"); rule.bring("sr_opt_goto"); assertTrue(word("sr_opt_goto").contains(page)); assertTrue(word("sr_opt_pages").contains(arrange)); shot("h2_reading_$name"); back(); back()
         rule.waitUntil(8_000) { App.top is Screen.Workspace }; ui { App.go(Screen.SmartRead(id)) }; wait("sr_menu_handle"); tap("sr_menu_handle"); wait("doc180"); rule.bring("sr_opt_goto"); assertTrue(word("sr_opt_goto").contains(page)); assertTrue(word("sr_opt_pages").contains(arrange)); shot("h3_smart_$name"); back()
     }
+    private fun word(tag: String): String { val n = nodes(tag).first(); return rule.runOnIdle { textOf(n) }.trim() }
     private fun textOf(x: androidx.compose.ui.semantics.SemanticsNode): String = x.config.getOrNull(androidx.compose.ui.semantics.SemanticsProperties.Text)?.joinToString(" ") { it.text }.orEmpty() + " " + x.children.joinToString(" ") { textOf(it) }
 
     /** the words under the scan: below a low page, over the edge of one that fills the room, and Done goes by itself */
