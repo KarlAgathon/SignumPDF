@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.github.karlagathon.signumpdf.SignumD3Test" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-28T18:23:13" hostname="runnervmee2he" time="1.198">
+  <properties/>
+  <testcase name="itIsOnlyAChoiceForPapers" classname="io.github.karlagathon.signumpdf.SignumD3Test" time="0.0"/>
+  <testcase name="bluishPrintBecomesBlackAndTheSignatureStaysBlue" classname="io.github.karlagathon.signumpdf.SignumD3Test" time="0.557"/>
+  <testcase name="grainGoesAndEverythingElseStays" classname="io.github.karlagathon.signumpdf.SignumD3Test" time="0.275"/>
+  <testcase name="aCleanPageStaysAsItIs" classname="io.github.karlagathon.signumpdf.SignumD3Test" time="0.08"/>
+  <testcase name="clothAtTheEdgeGoesAnEvenBarStays" classname="io.github.karlagathon.signumpdf.SignumD3Test" time="0.286"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

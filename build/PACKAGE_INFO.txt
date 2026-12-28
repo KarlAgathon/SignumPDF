@@ -1,0 +1,5 @@
+package: name='io.github.karlagathon.signumpdf' versionCode='177' versionName='1.8.2' platformBuildVersionName='15' platformBuildVersionCode='35' compileSdkVersion='35' compileSdkVersionCodename='15'
+targetSdkVersion:'35'
+application-label:'Signum PDF'
+native-code: 'arm64-v8a'
+-rw-r--r-- 1 runner runner 267502534 Dec 28 18:40 SIGNUM-PDF-v1.8.2-STABLE.apk
