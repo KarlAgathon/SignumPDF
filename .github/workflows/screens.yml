@@ -15,11 +15,11 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { part: "1", tests: "Update183Test#b_straightToSmart Update183Test#a_book" }
-          - { part: "2", tests: "Update183Test#c_save TAB:Update183Test#c_save" }
-          - { part: "3", tests: "Update183Test#f_crop BIG:Update183Test#f_crop TAB:Update183Test#f_crop L_ar:Update183Test#f_crop" }
-          - { part: "4", tests: "Update183Test#d_stress Update183Test#g_cropStress" }
-          - { part: "5", tests: "Update183Test#k_density" }
+          - { part: "1", tests: "Real183Test#a_realFinger" }
+          - { part: "2", tests: "TAB:Real183Test#a_realFinger" }
+          - { part: "3", tests: "Update159Test#a_touchAndDo Update159Test#a_touchAndDo Update159Test#a_touchAndDo Update159Test#a_touchAndDo Update159Test#a_touchAndDo" }
+          - { part: "4", tests: "Release123PerfTest#largeDocumentOpenScrollMemory Release123PerfTest#largeDocumentOpenScrollMemory Release123PerfTest#largeDocumentOpenScrollMemory Release123PerfTest#largeDocumentOpenScrollMemory Release123PerfTest#largeDocumentOpenScrollMemory Release123PerfTest#largeDocumentOpenScrollMemory Release123PerfTest#largeDocumentOpenScrollMemory Release123PerfTest#largeDocumentOpenScrollMemory Release123PerfTest#largeDocumentOpenScrollMemory Release123PerfTest#largeDocumentOpenScrollMemory Release123PerfTest#largeDocumentOpenScrollMemory Release123PerfTest#largeDocumentOpenScrollMemory" }
+          - { part: "5", tests: "BIG:Real183Test#a_realFinger" }
     steps:
       - name: Free disk space
         run: sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/boost /usr/local/lib/android/sdk/ndk /usr/local/.ghcup /opt/hostedtoolcache/CodeQL || true
