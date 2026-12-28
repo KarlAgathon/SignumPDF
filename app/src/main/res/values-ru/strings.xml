@@ -1029,7 +1029,7 @@
     <string name="draft_write_failed">Не удалось обновить копию для восстановления. Сохраните изменения перед выходом.</string>
     <string name="draft_history_partial">Восстановлена текущая версия. Более ранняя история отмены недоступна.</string>
     <string name="protected_rewrite">Эта операция не может сохранить исходную защиту PDF. Владелец может создать отдельную защищённую копию.</string>
-    <string name="crop_ratio">Пропорционально</string>
+    <string name="crop_ratio">Пропорции</string>
     <string name="crop_free">Свободная обрезка</string>
     <string name="scanner_choice">Выбрать сканер</string>
     <string name="scanner_internal">Сканер SIGNUM</string>

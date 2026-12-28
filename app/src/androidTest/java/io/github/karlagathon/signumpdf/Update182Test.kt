@@ -128,7 +128,7 @@ class Update182Test {
     private fun look() { waitDots(); tap(dots); val t = if (App.top is Screen.Workspace) "one159_view" else "sr_opt_view"; wait("doc180"); rule.bring(t); wait(t); inside(t); tap(t); wait("view182"); Thread.sleep(600); rule.waitForIdle(); inside("view182") }
     private fun choose(k: String) { look(); tap("view182_$k"); Thread.sleep(1200); rule.waitForIdle() }
     private fun again(name: String): String { val f = File(folder, "$name.pdf"); var id = ""; ui { App.home(); App.openDocument(android.net.Uri.fromFile(f)) { s -> id = s.id; App.go(Screen.Workspace(s.id, WsMode.VIEW)) } }; rule.waitUntil(30_000) { id.isNotEmpty() }; Thread.sleep(2500); rule.waitForIdle(); return id }
-    private fun open3(name: String): String { PdfTools.textToPdf(long, File(folder, "$name.pdf"), 14f); return again(name) }
+    private fun open3(name: String): String { val f = File(folder, "$name.pdf"); PdfTools.textToPdf(long, f, 14f); ui { Prefs.setPagePosition(android.net.Uri.fromFile(f).toString(), 0) }; return again(name) }
     private fun lit(k: String) = rule.onNodeWithTag("view182_$k", useUnmergedTree = true).fetchSemanticsNode().config.getOrNull(androidx.compose.ui.semantics.SemanticsProperties.Selected) == true
 
     /** what was never chosen stays as it was, what was chosen once opens so again, and one Back is enough */
@@ -183,7 +183,7 @@ class Update182Test {
         for (land in listOf(false, true)) { turn(land); for (l in listOf(null, "de", "bs", "hr", "sr-Cyrl", "ar", "bg", "da", "es", "fi", "fr", "it", "pl", "ro", "ru", "sl", "sv", "tr")) {
             val e = "${l ?: "en"}_$what" + if (land) "_land" else ""; val pic = l == null || l in listOf("de", "bs", "ru", "fi", "ar", "fr")
             show(l) { androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.fillMaxSize()) { ViewSheet182(s, Kind182.SCROLL, {}, {}) } }
-            wait("view182"); Thread.sleep(400); inside("view182"); for (k in KINDS) { inside("view182_$k") }; inside("view182_gap"); inside("view182_all"); if (pic) shot("930_view_$e")
+            wait("view182"); Thread.sleep(400); inside("view182"); for (k in KINDS) { runCatching { rule.onNodeWithTag("view182_$k", useUnmergedTree = true).performScrollTo() }; inside("view182_$k") }; inside("view182_gap"); inside("view182_all"); if (pic) shot("930_view_$e")
             show(l) { androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.fillMaxSize()) { ViewSheet182(s, Kind182.SMART, {}, {}, turn = io.github.karlagathon.signumpdf.ui.read.ReaderLayout.FLIP, two = land) } }
             wait("view182_turn_flip"); Thread.sleep(400); inside("view182"); for (k in listOf("vertical", "swipe", "flip")) inside("view182_turn_$k"); if (l == "de" || l == "ru") shot("933_smart_$e")
             show(l) { val fit = androidx.compose.ui.platform.LocalConfiguration.current; val beside = fit.orientation == 2; val a = Crop182(true, true, true, true, false, false, false, 0f, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {})
