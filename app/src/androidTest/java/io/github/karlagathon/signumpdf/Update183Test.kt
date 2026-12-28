@@ -239,7 +239,7 @@ class Update183Test {
         return ScanSession.newFile(ctx, "paper").also { f -> f.outputStream().use { b.compress(Bitmap.CompressFormat.JPEG, 92, it) }; b.recycle() } }
     private val quad = floatArrayOf(330f / 1500, 420f / 2000, 1180f / 1500, 460f / 2000, 1120f / 1500, 1620f / 2000, 300f / 1500, 1560f / 2000)
     private var result: FloatArray? = null; private var left183 = false
-    private fun crop(q: FloatArray = quad) { result = null; left183 = false; val f = paper(); show(null) { CropScreen(ScanPage(f, q.copyOf()), onDone = { result = it }, onCancel = { left183 = true }) }; wait("corner_0"); Thread.sleep(700); rule.waitForIdle() }
+    private fun crop(q: FloatArray = quad) { result = null; left183 = false; val f = paper(); show(null) { CropScreen(ScanPage(f, crop = q.copyOf()), onDone = { result = it }, onCancel = { left183 = true }) }; wait("corner_0"); Thread.sleep(700); rule.waitForIdle() }
     private fun drag(tag: String, dx: Float, dy: Float, held: () -> Unit = {}) { val n = rule.onNodeWithTag(tag, useUnmergedTree = true); n.performTouchInput { down(center); moveBy(Offset(dx / 2, dy / 2)); moveBy(Offset(dx / 2, dy / 2)) }; rule.waitForIdle(); held(); rule.onNodeWithTag(tag, useUnmergedTree = true); rule.onNodeWithTag("scan_crop", useUnmergedTree = true).performTouchInput { up() }; rule.waitForIdle(); Thread.sleep(500); rule.waitForIdle() }
     private fun done(): FloatArray { result = null; tap("crop_apply"); rule.waitUntil(8_000) { result != null }; return result!! }
     private fun lit183(t: String) = rule.onNodeWithTag(t, useUnmergedTree = true).fetchSemanticsNode().config.getOrNull(androidx.compose.ui.semantics.SemanticsProperties.Selected) == true
