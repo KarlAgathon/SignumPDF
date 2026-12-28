@@ -387,22 +387,3 @@ internal fun CardTools160(why: ScanWhy153?, idle: Boolean, side: Boolean, size: 
         Row160("remove", Icons.Outlined.Delete, stringResource(R.string.remove), enabled = idle, tag = "scan_quick_remove", run = run.getValue("remove"))), quiet = why == null) { Note160(why, false) }
 }
 
-/** everything of Crop in one row; the slider of Straighten stands where the sentence was */
-@Composable
-internal fun CropRow160(ready: Boolean, free: Boolean, ratio: Boolean, straighten: Boolean, zoom: Boolean, tilt: Float, onTilt: (Float) -> Unit, onTiltDone: () -> Unit, onFree: () -> Unit, onRatio: () -> Unit,
-                        onShape: (Float) -> Unit, onWhole: () -> Unit, onStraighten: () -> Unit, onZoom: () -> Unit) {
-    fun shape(key: String, label: String, r: Float, drawn: Float) = Row160(key, null, label, enabled = ready, tag = "crop_$key", draw = { Sheet160(drawn) }) { onShape(r) }
-    ToolArea160("crop_screen", listOf(
-        Row160("free", Icons.Outlined.Crop, stringResource(R.string.w160_free), on = free, enabled = ready, tag = "crop_free", run = onFree),
-        Row160("ratio", Icons.Outlined.AspectRatio, stringResource(R.string.crop_ratio), on = ratio, enabled = ready, tag = "crop_ratio", run = onRatio),
-        shape("a4", "A4", 1.4142f, .71f), shape("card", stringResource(R.string.crop_card), 85.6f / 53.98f, 1.5f), shape("letter", "Letter", 11f / 8.5f, .78f), shape("square", "1:1", 1f, 1f),
-        Row160("straighten", Icons.AutoMirrored.Outlined.RotateRight, stringResource(R.string.d153_straighten), on = straighten, enabled = ready, tag = "crop_straighten", run = onStraighten),
-        Row160("whole", Icons.Outlined.Fullscreen, stringResource(R.string.w160_whole), enabled = ready, tag = "crop_whole", run = onWhole),
-        Row160("zoom", Icons.Outlined.ZoomIn, stringResource(R.string.d153_zoom_in), on = zoom, enabled = ready, tag = "crop_zoom", run = onZoom)), twoLines = true, choices = true) {
-        if (straighten) Row(Modifier.fillMaxWidth().padding(horizontal = 18.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text("%+.1f°".format(java.util.Locale.ROOT, tilt), color = Gold160, fontSize = 16.sp, fontWeight = FontWeight.Bold, maxLines = 1, modifier = Modifier.width(66.dp))
-            androidx.compose.material3.Slider(tilt, onTilt, valueRange = -15f..15f, onValueChangeFinished = onTiltDone, colors = androidx.compose.material3.SliderDefaults.colors(thumbColor = Gold160, activeTrackColor = Gold160, inactiveTrackColor = LocalSignum.current.separator),
-                modifier = Modifier.weight(1f).testTag("crop_tilt"))
-        } else AdaptiveLabel(stringResource(if (zoom) R.string.d153_crop_zoom_hint else R.string.d153_crop_hint), Text160, Modifier.fillMaxWidth().padding(horizontal = 16.dp), maxSp = 16f, minSp = 11f)
-    }
-}

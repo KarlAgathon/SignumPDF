@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="v182_view">Affichage</string>
+    <string name="v182_one">Une</string>
+    <string name="v182_two">Deux</string>
+    <string name="v182_gap">Espace entre les pages</string>
+    <string name="v182_all">Pour tous les documents</string>
+    <string name="s182_top">Haut de page</string>
+    <string name="c182_auto">Automatique</string>
+    <string name="c182_tools">Plus d’outils</string>
+    <plurals name="s182_more">
+        <item quantity="one">Encore %1$d réglage</item>
+        <item quantity="many">Encore %1$d réglages</item>
+        <item quantity="other">Encore %1$d réglages</item>
+    </plurals>
+</resources>

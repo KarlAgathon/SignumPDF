@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="v182_view">Вид</string>
+    <string name="v182_one">Одна</string>
+    <string name="v182_two">Две</string>
+    <string name="v182_gap">Промежуток между страницами</string>
+    <string name="v182_all">Для всех документов</string>
+    <string name="s182_top">В начало</string>
+    <string name="c182_auto">Авто</string>
+    <string name="c182_tools">Ещё инструменты</string>
+    <plurals name="s182_more">
+        <item quantity="one">Ещё %1$d настройка</item>
+        <item quantity="few">Ещё %1$d настройки</item>
+        <item quantity="many">Ещё %1$d настроек</item>
+        <item quantity="other">Ещё %1$d настройки</item>
+    </plurals>
+</resources>

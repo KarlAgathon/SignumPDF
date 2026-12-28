@@ -148,6 +148,7 @@ import io.github.karlagathon.signumpdf.ui.components.SearchBar156
 import kotlinx.coroutines.flow.first
 import androidx.compose.ui.unit.sp
 import io.github.karlagathon.signumpdf.R
+import io.github.karlagathon.signumpdf.ui.read.Gap182
 import io.github.karlagathon.signumpdf.data.Sessions
 import io.github.karlagathon.signumpdf.io.FileIO
 import io.github.karlagathon.signumpdf.pdf.MarkupType
@@ -275,6 +276,9 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
     val wanted156 = remember(s.id) { if (resume151 > 0) resume151 else s.lastPage }
     LaunchedEffect(s.id) { if (wanted156 != listState.firstVisibleItemIndex && wanted156 in s.geoms.indices) listState.scrollToItem(wanted156) }
     LaunchedEffect(s.id) { if (resume151 > 0) App.toast(App.str(R.string.d151_resumed, resume151 + 1)) }
+    // 1.8.2: opened as the document itself is a choice too, so nothing else opens by itself; and what Back in another view asked for
+    androidx.compose.runtime.SideEffect { s.seen182 = true }
+    LaunchedEffect(s.id) { if (!s.wayOpened157 && io.github.karlagathon.signumpdf.ui.read.View182.chosen(s)?.kind == io.github.karlagathon.signumpdf.ui.read.Kind182.SCROLL) s.wayOpened157 = true }
     LaunchedEffect(App.pendingNotes151) { if (App.pendingNotes151 == s.id) { App.pendingNotes151 = null; st.dialog = Dlg.Annotations } }
     var docSize157 by remember { mutableStateOf(androidx.compose.ui.unit.IntSize.Zero) }
     val hScroll = rememberScrollState()
@@ -1414,6 +1418,8 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
         if (fullScreen && (st.nativeSel != null || st.selected != null) && s.info?.canModify == true) edit153()
     }
 
+    LaunchedEffect(s.id) { if (s.askClose182) { s.askClose182 = false; actions.close() } }
+
     BackHandler {
         val palette = paletteKind(st)
         when {
@@ -1679,6 +1685,8 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
                     val onPage = st.pagePlacement.any { (n, v) -> s.geoms.getOrNull(n)?.let { g -> at.x in v.first.x..(v.first.x + g.width * v.second) && at.y in v.first.y..(v.first.y + g.height * v.second) } == true }
                     if (!onPage && st.textSel != null) { st.textSel = null; st.selDragging = false } } }
                 .horizontalScroll(hScroll, enabled = st.zoom > 1.01f)) {
+                // 1.8.2 (Leo: "it looks like one long paper"): the pages stand clearly apart, with the number of the next one between them
+                val gapOn182 = io.github.karlagathon.signumpdf.ui.read.View182.gap; val gap182 = io.github.karlagathon.signumpdf.ui.read.room182(gapOn182, s.geoms.size)
                 LazyColumn(
                     state = listState,
                     modifier = Modifier.width(maxOf(boxW, pageW + side157)).fillMaxSize()
@@ -1686,7 +1694,7 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
                         .graphicsLayer { alpha = if (trimOn157 && !trim157.ready && s.renderer != null) 0f else 1f },
                     contentPadding = io.github.karlagathon.signumpdf.ui.v159.lensRoom161(st, if (trimmed157) PaddingValues(vertical = 4.dp) else PaddingValues(8.dp)),
                     verticalArrangement = if (s.geoms.size == 1 && fitWholePage && !landscape && st.zoom <= 1f)
-                        Arrangement.Center else Arrangement.spacedBy(10.dp),
+                        Arrangement.Center else Arrangement.spacedBy(gap182),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
                     itemsIndexed(s.geoms, key = { i, _ -> s.current.rev.name + i }) { i, g ->
@@ -1696,7 +1704,8 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
                         if (trimOn157) trim157.Page(i)
                         val part157 = frame157(i); val wide157 = pageWidth(i, g); val tall157 = wide157 * (g.height / g.width.coerceAtLeast(1f))
                         // the page and all that lies on it is never mirrored, also in Arabic: a signature stood somewhere else than in the file
-                        io.github.karlagathon.signumpdf.ui.components.LeftToRight180 {
+                        io.github.karlagathon.signumpdf.ui.components.LeftToRight180 { Box {
+                        if (gapOn182 && i + 1 < s.geoms.size) Gap182(i + 2, s.geoms.size, gap182)
                         Box(if (!trimmed157) Modifier else Modifier.size(boxW * st.zoom, tall157 * (part157[3] - part157[1])).graphicsLayer { clip = true }) {
                         Box(if (!trimmed157) Modifier else Modifier.offset(-wide157 * part157[0], -tall157 * part157[1]).wrapContentSize(Alignment.TopStart, unbounded = true)) {
                         PageView(

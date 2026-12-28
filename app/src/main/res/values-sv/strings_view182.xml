@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="v182_view">Visning</string>
+    <string name="v182_one">En</string>
+    <string name="v182_two">Två</string>
+    <string name="v182_gap">Avstånd mellan sidor</string>
+    <string name="v182_all">För alla dokument</string>
+    <string name="s182_top">Till början</string>
+    <string name="c182_auto">Automatiskt</string>
+    <string name="c182_tools">Fler verktyg</string>
+    <plurals name="s182_more">
+        <item quantity="one">%1$d inställning till</item>
+        <item quantity="other">%1$d inställningar till</item>
+    </plurals>
+</resources>

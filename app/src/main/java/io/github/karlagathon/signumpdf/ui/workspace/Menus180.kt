@@ -45,6 +45,7 @@ import androidx.compose.material.icons.outlined.Star
 import androidx.compose.material.icons.outlined.SwapHoriz
 import androidx.compose.material.icons.outlined.TextFields
 import androidx.compose.material.icons.outlined.Tune
+import androidx.compose.material.icons.outlined.ViewDay
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -76,6 +77,9 @@ import io.github.karlagathon.signumpdf.pdf.DocumentFonts
 import io.github.karlagathon.signumpdf.ui.App
 import io.github.karlagathon.signumpdf.ui.Screen
 import io.github.karlagathon.signumpdf.ui.components.BarItem157
+import io.github.karlagathon.signumpdf.ui.read.Kind182
+import io.github.karlagathon.signumpdf.ui.read.View182
+import io.github.karlagathon.signumpdf.ui.read.ViewSheet182
 import io.github.karlagathon.signumpdf.ui.components.Group180
 import io.github.karlagathon.signumpdf.ui.components.Round180
 import io.github.karlagathon.signumpdf.ui.components.Sheet180
@@ -91,12 +95,12 @@ internal object Where180 {
     val ADD = listOf("text", "shapes", "photo", "draw", "comment", "paste")
     val SIGN = listOf("signature", "stamp", "date", "time", "smartfill", "watermark")
     val SAVE = listOf("save", "share", "print", "star")
-    val FIND = listOf("search", "goto", "pages", "contents", "notes", "versions")
+    val FIND = listOf("search", "goto", "pages", "view", "contents", "notes", "versions")
     val READ = listOf("read", "aloud", "night", "lens", "smart", "look", "way")
     /** what opened out of what; null = the menu closes */
     fun back(row: String): String? = when (row) { "date", "time" -> "insert"; "save" -> "doc"; "format" -> "save"; "fmt_word", "fmt_ppt", "fmt_jpg", "fmt_png" -> "format"; else -> null }
     /** the menu a place belongs to: each menu remembers its own place */
-    fun sheet(row: String) = if (row == "insert" || row == "date" || row == "time") "insert180" else "doc180"
+    fun sheet(row: String) = if (row == "insert" || row == "date" || row == "time") "insert180" else if (row == "view") "view182" else "doc180"
     fun <T> pick(keys: List<String>, all: List<T>, key: (T) -> String): List<T> { val by = all.associateBy(key); return keys.mapNotNull { by[it] } }
 }
 
@@ -143,6 +147,10 @@ internal fun BoxScope.DocMenu180(st: WsState, actions: DocActions) {
             }
             Sheet180(id, st.oneBar159, stringResource(name), null, listOf(Group180(row, null, emptyList(), body = { Column { list.forEachIndexed { n, (a, b, run) -> Line180(Icons.Outlined.SaveAs, stringResource(a), stringResource(b), "one159_${row}_$n") { close(run) } } } })), hide, back, order = false, itemTag = tag)
         }
+        "view" -> { val lying = androidx.compose.ui.platform.LocalConfiguration.current.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE
+            ViewSheet182(s, Kind182.SCROLL, { k -> View182.pick(s, k, lying)
+                // the document itself is the one that scrolls: the window stays for its space between the pages
+                val to = View182.screen(s, k); View182.opened(s, to); if (to != null) leave(to) }, hide, st.oneBar159) }
         else -> {
             val starred = doc161(s)?.let { Prefs.isFavoriteDoc(it) } == true; val night = darkPagesNow(); val original = stringResource(R.string.reader_original)
             val names = One159.DOC.associate { it.key to stringResource(it.label) }
@@ -156,6 +164,7 @@ internal fun BoxScope.DocMenu180(st: WsState, actions: DocActions) {
                     "contents" -> close { actions.contents157() }; "goto" -> close { st.dialog = Dlg.GoTo }
                     "night" -> Prefs.putDarkPagesMode(if (night) 0 else 2) } } }) + listOfNotNull(
                 if (may) BarItem157("pages", Icons.Outlined.Layers, stringResource(R.string.t_pages)) { leave(Screen.Pages(s.id)) } else null,
+                BarItem157("view", Icons.Outlined.ViewDay, stringResource(R.string.v182_view)) { st.one159 = "view" },
                 if (s.sourceUri != null) BarItem157("versions", Icons.Outlined.History, stringResource(R.string.versions_title)) { close { st.dialog = Dlg.Versions } } else null)
             fun g(keys: List<String>) = Where180.pick(keys, items) { it.key }
             Sheet180(id, st.oneBar159, stringResource(R.string.m180_document), Icons.Outlined.MoreHoriz, listOf(Group180("save", stringResource(R.string.m180_save_share), g(Where180.SAVE)),

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="v182_view">Görünüm</string>
+    <string name="v182_one">Tek</string>
+    <string name="v182_two">İki</string>
+    <string name="v182_gap">Sayfalar arası boşluk</string>
+    <string name="v182_all">Tüm belgeler için</string>
+    <string name="s182_top">Başa dön</string>
+    <string name="c182_auto">Otomatik</string>
+    <string name="c182_tools">Diğer araçlar</string>
+    <plurals name="s182_more">
+        <item quantity="one">%1$d ayar daha</item>
+        <item quantity="other">%1$d ayar daha</item>
+    </plurals>
+</resources>

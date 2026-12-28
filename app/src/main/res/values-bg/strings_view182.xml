@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="v182_view">Изглед</string>
+    <string name="v182_one">Една</string>
+    <string name="v182_two">Две</string>
+    <string name="v182_gap">Разстояние между страниците</string>
+    <string name="v182_all">За всички документи</string>
+    <string name="s182_top">В началото</string>
+    <string name="c182_auto">Автоматично</string>
+    <string name="c182_tools">Още инструменти</string>
+    <plurals name="s182_more">
+        <item quantity="one">Още %1$d настройка</item>
+        <item quantity="other">Още %1$d настройки</item>
+    </plurals>
+</resources>

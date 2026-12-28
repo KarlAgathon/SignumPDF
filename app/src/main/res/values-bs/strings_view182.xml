@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="v182_view">Prikaz</string>
+    <string name="v182_one">Jedna</string>
+    <string name="v182_two">Dvije</string>
+    <string name="v182_gap">Razmak između stranica</string>
+    <string name="v182_all">Za sve dokumente</string>
+    <string name="s182_top">Na početak</string>
+    <string name="c182_auto">Automatski</string>
+    <string name="c182_tools">Više alata</string>
+    <plurals name="s182_more">
+        <item quantity="one">Još %1$d postavka</item>
+        <item quantity="few">Još %1$d postavke</item>
+        <item quantity="other">Još %1$d postavki</item>
+    </plurals>
+</resources>

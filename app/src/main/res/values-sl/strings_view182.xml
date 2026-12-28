@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="v182_view">Prikaz</string>
+    <string name="v182_one">Ena</string>
+    <string name="v182_two">Dve</string>
+    <string name="v182_gap">Razmik med stranmi</string>
+    <string name="v182_all">Za vse dokumente</string>
+    <string name="s182_top">Na začetek</string>
+    <string name="c182_auto">Samodejno</string>
+    <string name="c182_tools">Več orodij</string>
+    <plurals name="s182_more">
+        <item quantity="one">Še %1$d nastavitev</item>
+        <item quantity="two">Še %1$d nastavitvi</item>
+        <item quantity="few">Še %1$d nastavitve</item>
+        <item quantity="other">Še %1$d nastavitev</item>
+    </plurals>
+</resources>

@@ -1,3 +1,10 @@
+SIGNUM PDF 1.8.2 • build 177
+
+- [NEW] View, in the three dots: Scroll, one page, Page turn, Smart; two pages where there is room. What you choose is kept and every document opens that way, or only this one.
+- [NEW] The pages of a document stand clearly apart, with the page number between them. It can be switched off under View.
+- [CHANGED] Settings are rows, one below the other. A button says how many are still below.
+- [CHANGED] Manual crop: a whole side can be moved at its middle, all buttons stand in one low row and the page gets the room. The other tools are behind More and go away with Hide.
+
 SIGNUM PDF 1.8.1 • build 176
 
 - [FIXED] Papers on difficult ground (patterned or crocheted cloth): the picture is taken while the outline rests, never at the moment it jumps.

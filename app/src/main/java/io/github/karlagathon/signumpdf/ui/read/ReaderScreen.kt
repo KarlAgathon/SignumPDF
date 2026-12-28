@@ -52,6 +52,7 @@ import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.AutoStories
 import androidx.compose.material.icons.outlined.ViewAgenda
 import androidx.compose.material.icons.outlined.ViewCarousel
+import androidx.compose.material.icons.outlined.ViewDay
 import androidx.compose.material.icons.outlined.WbSunny
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -211,8 +212,11 @@ fun ReaderScreen(sessionId: String) {
     val landscape151 = androidx.compose.ui.platform.LocalConfiguration.current.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE
     // 1.5.8 (owner 23.12.2026): a phone that is turned starts with the large text; another way only once it was chosen lying down
     val phone158 = androidx.compose.ui.platform.LocalConfiguration.current.smallestScreenWidthDp < 600
-    var layout by remember(landscape151) { mutableStateOf(if (landscape151 && phone158 && !s.wayOpened157) ReaderLayout.VERTICAL else ReaderPrefs.layout(key, landscape151)) }
-    fun chooseLayout(l: ReaderLayout) { layout = l; ReaderPrefs.setLayout(key, l, landscape151); if (landscape151) s.wayOpened157 = true }
+    // 1.8.2: what was chosen under View comes first; without such a choice everything is as before
+    var layout by remember(landscape151) { mutableStateOf(View182.layout(View182.chosen(s), landscape151, phone158) ?: if (landscape151 && phone158 && !s.wayOpened157) ReaderLayout.VERTICAL else ReaderPrefs.layout(key, landscape151)) }
+    var viewing by remember { mutableStateOf(false) }
+    // Mode and View are one choice: who has chosen under View once and changes it here finds it that way again
+    fun chooseLayout(l: ReaderLayout) { layout = l; if (View182.chosen(s) != null) View182.pick(s, Kind182.of(l), landscape151); ReaderPrefs.setLayout(key, l, landscape151); if (landscape151) s.wayOpened157 = true }
     var scale by remember(landscape151) { mutableStateOf(ReaderPrefs.scale(key, landscape151)) }
     var zoom by rememberSaveable { mutableStateOf(1f) }
     var tone by rememberSaveable { mutableStateOf(ReaderPrefs.tone()) }
@@ -244,11 +248,13 @@ fun ReaderScreen(sessionId: String) {
     }
     fun leave(action: io.github.karlagathon.signumpdf.ui.StartAction) { s.lastPage = page; Prefs.setPagePosition(key, page); leaveTo151(s.id, action) }
     BackHandler {
-        when { picked != null -> picked = null; find.list -> find.list = false; find.open -> find.close(); options -> options = false; waying -> waying = false; panel -> panel = false; else -> App.back() }
+        when { picked != null -> picked = null; find.list -> find.list = false; find.open -> find.close(); options -> options = false; waying -> waying = false; panel -> panel = false; viewing -> viewing = false; else -> if (!View182.close(s)) App.back() }
     }
 
     // The fold follows the gesture directly. Pager settling still obeys Android animation settings.
-    val reduceMotion = rememberReducedMotion(panel)
+    // 1.8.2: a turning page that was chosen under View turns also where the phone has its animations switched off
+    val asked182 = View182.chosen(s)?.kind == Kind182.FLIP
+    val reduceMotion = rememberReducedMotion(panel) && !asked182
     val animateTurn = layout == ReaderLayout.FLIP && !reduceMotion
     val direction = if (LocalLayoutDirection.current == LayoutDirection.Rtl) -1f else 1f
     val filter = remember(tone) { toneFilter(tone) }
@@ -377,8 +383,9 @@ fun ReaderScreen(sessionId: String) {
                         val size = list.layoutInfo.visibleItemsInfo.firstOrNull { it.index == h.page }?.size ?: return@LaunchedEffect
                         list.scrollToItem(h.page, ((box.top + box.bottom) / 2 / g.height.coerceAtLeast(1f) * size - boxH * .33f).toInt().coerceAtLeast(0))
                     }
+                    val gap182 = View182.gap
                     LazyColumn(Modifier.fillMaxSize().then(zoomLayer), state = list, contentPadding = (if (scale == ReaderScale.MARGINLESS) 10.dp else 8.dp).let { PaddingValues(start = it, end = it, top = it + cutTop, bottom = it) },
-                        verticalArrangement = Arrangement.spacedBy(8.dp), horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(room182(gap182, count)), horizontalAlignment = Alignment.CenterHorizontally,
                         userScrollEnabled = zoom <= 1.01f) {
                         itemsIndexed(s.geoms) { i, g ->
                             val crop = rememberCrop151(trim157, i, scale == ReaderScale.MARGINLESS)
@@ -386,8 +393,10 @@ fun ReaderScreen(sessionId: String) {
                             val ch = crop?.let { (it[3] - it[1]).coerceAtLeast(.05f) } ?: 1f
                             val aspect = ((g.width * cw) / (g.height * ch).coerceAtLeast(1f)).coerceAtLeast(.01f)
                             val width = readerPageWidth(viewportW, viewportH, aspect, scale)
-                            if (width > 0f) ReaderPage(renderer, i, g,
-                                Modifier.width(with(density) { width.toDp() }).aspectRatio(aspect), filter, sharp, crop = crop, marks = find.marks(i), over = { over168(i, g, crop) })
+                            if (width > 0f) Box {
+                                if (gap182 && i + 1 < count) Gap182(i + 2, count, room182(true, count))
+                                ReaderPage(renderer, i, g, Modifier.width(with(density) { width.toDp() }).aspectRatio(aspect), filter, sharp, crop = crop, marks = find.marks(i), over = { over168(i, g, crop) })
+                            }
                         }
                     }
                 }
@@ -404,7 +413,7 @@ fun ReaderScreen(sessionId: String) {
                     }
                     HorizontalPager(pager, Modifier.fillMaxSize().testTag("reader_pager"), key = { it * per }, userScrollEnabled = zoom <= 1.01f,
                         // a quarter of the way is enough to turn the page
-                        flingBehavior = androidx.compose.foundation.pager.PagerDefaults.flingBehavior(pager, snapPositionalThreshold = .25f),
+                        flingBehavior = androidx.compose.foundation.pager.PagerDefaults.flingBehavior(pager, snapPositionalThreshold = .25f).let { f -> if (asked182) remember(f) { Turn182(f) } else f },
                         beyondViewportPageCount = 1) { spread ->
                         val turningFrom = pager.settledPage
                         val drag = (pager.currentPage - turningFrom) + pager.currentPageOffsetFraction
@@ -480,7 +489,7 @@ fun ReaderScreen(sessionId: String) {
             SearchBar156(find.query, find.at, find.total, { find.query = it }, { find.step(it) }, { find.list = true }) { find.close() }
             if (find.list) SearchSheet156(find.query, find.hits, find.at, find.options, { find.options = it }, onPick = { find.pick(it); find.list = false }, onDismiss = { find.list = false })
         }
-        if (dots && !options && !panel && picked == null) Box(Modifier.align(Alignment.BottomEnd).windowInsetsPadding(WindowInsets.displayCutout).padding(end = 10.dp, bottom = 12.dp)) {
+        if (dots && !options && !panel && !viewing && picked == null) Box(Modifier.align(Alignment.BottomEnd).windowInsetsPadding(WindowInsets.displayCutout).padding(end = 10.dp, bottom = 12.dp)) {
             Dots154(if (count <= 1) 1f else (page + 1f) / count, { options = true }) }
         // 1.8.0: the same four icons as in the document, in every way of reading; afterwards the user is back on this page
         fun back180() { io.github.karlagathon.signumpdf.ui.read.Back180.next = s.id to io.github.karlagathon.signumpdf.ui.Screen.Reader(s.id) }
@@ -490,13 +499,18 @@ fun ReaderScreen(sessionId: String) {
             Hand168.next = Jump168(s.id, n.page, (a.left + a.right) / 2, (a.top + a.bottom) / 2, (b.left + b.right) / 2, (b.top + b.bottom) / 2, true, back)
             picked = null; page = n.page; leave(action)
         }
-        if (dots && !options && !panel && !waying && !find.open && !contents && !notes && !goto151 && Prefs.dial179 && s.info?.canModify == true) Dial180(listOf(
+        if (dots && !options && !panel && !viewing && !waying && !find.open && !contents && !notes && !goto151 && Prefs.dial179 && s.info?.canModify == true) Dial180(listOf(
             io.github.karlagathon.signumpdf.ui.workspace.Key180("plus", Icons.Outlined.Add, stringResource(R.string.insert)),
             io.github.karlagathon.signumpdf.ui.workspace.Key180("text", Icons.Outlined.TextFields, stringResource(R.string.text), lit = picked != null, why = R.string.m180_first_text, tag = "dock144_text"),
             io.github.karlagathon.signumpdf.ui.workspace.Key180("shapes", Icons.Outlined.Category, stringResource(R.string.mk_shapes), tag = "dock144_shapes"),
             io.github.karlagathon.signumpdf.ui.workspace.Key180("move", Icons.Outlined.OpenWith, stringResource(R.string.dp_move), lit = picked != null, why = R.string.m180_first_move, tag = "dock144_move")), faint = picking) { k ->
             back180(); if (picked != null && (k == "text" || k == "move")) { Hand180.move = k == "move"; hand(io.github.karlagathon.signumpdf.ui.StartAction.EDIT, null) } else leave(dial179(k)) }
-        PageTag180(page, count, key, !dots && !options && !panel && picked == null && !find.open && !contents && !notes, moving180) { goto151 = true }
+        if (viewing && !options && !panel) ViewSheet182(s, Kind182.of(layout), { k ->
+            viewing = false; View182.pick(s, k, landscape151); s.lastPage = page; Prefs.setPagePosition(key, page)
+            when (k) { Kind182.SCROLL -> { View182.opened(s, null); leave(io.github.karlagathon.signumpdf.ui.StartAction.NONE) }
+                Kind182.SMART -> View182.go(s, io.github.karlagathon.signumpdf.ui.Screen.SmartRead(s.id))
+                else -> { View182.opened(s, io.github.karlagathon.signumpdf.ui.Screen.Reader(s.id)); layout = View182.layout(Pick182(k, landscape151), landscape151, phone158) ?: layout } } }, { viewing = false })
+        PageTag180(page, count, key, !dots && !options && !panel && !viewing && picked == null && !find.open && !contents && !notes, moving180) { goto151 = true }
         if (options) {
             fun opt(key: String, icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, run: () -> Unit) = Option154(key, icon, label) { options = false; run() }
             OptionsRow154(s, listOf(
@@ -504,6 +518,7 @@ fun ReaderScreen(sessionId: String) {
                 opt("contents", Icons.AutoMirrored.Outlined.List, stringResource(R.string.d154_contents)) { contents = true },
                 opt("notes", io.github.karlagathon.signumpdf.ui.components.Icons153.Note, stringResource(R.string.d153_fan_notes)) { notes = true },
                 opt("search", Icons.Outlined.Search, stringResource(R.string.search)) { find.start(page) },
+                opt("view", Icons.Outlined.ViewDay, stringResource(R.string.v182_view)) { waying = false; viewing = true },
                 opt("way", WayIcon157, stringResource(R.string.d157_way)) { wayBar.side = 0; waying = true },
                 opt("look", Icons.Outlined.FormatSize, stringResource(R.string.sr_look)) { panel = true },
                 opt("aloud", Icons.AutoMirrored.Outlined.VolumeUp, stringResource(R.string.d154_aloud)) { s.lastPage = page; App.go(io.github.karlagathon.signumpdf.ui.Screen.SmartRead(s.id, autoPlay = true)) },

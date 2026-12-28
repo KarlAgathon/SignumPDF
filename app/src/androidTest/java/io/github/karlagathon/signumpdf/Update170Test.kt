@@ -78,27 +78,23 @@ class Update170Test {
         } finally { turn(false); ui { App.home() } }
     }
 
-    /** 1.7.2: all tiles one size, and wherever the list comes to rest none is cut */
+    /** 1.8.2: every setting is a row of the full width of its panel, and the button says how many are still below until there are none */
     @Test fun c_tiles() {
         val tags = listOf(R.string.profile, R.string.t_my_data, R.string.my_signatures, R.string.appearance, R.string.nav_scan, R.string.t_edit, R.string.s170_saving, R.string.ai_summary,
             R.string.t_print, R.string.default_pdf_title, R.string.security, R.string.backup, R.string.updates_title, R.string.diag_title, R.string.about).map { "settings_section_$it" }
         fun nodes() = tags.map { rule.onNodeWithTag(it, useUnmergedTree = true).fetchSemanticsNode() }
-        fun check(where: String) {
-            val all = nodes()
-            assertEquals("$where: one height", 1, all.map { it.size.height }.distinct().size)
-            assertEquals("$where: one width", true, all.maxOf { it.size.width } - all.minOf { it.size.width } <= 1)
-            all.forEach { n -> val seen = n.boundsInRoot.height; assertEquals("$where: cut tile, $seen of ${n.size.height}", true, seen <= 0f || seen >= n.size.height - 2) }
-        }
+        val least = 60 * InstrumentationRegistry.getInstrumentation().targetContext.resources.displayMetrics.density
         try {
             for (land in listOf(false, true)) {
                 turn(land); val e = if (land) "land" else "port"
                 ui { App.home(); App.go(Screen.Settings) }
-                wait(tags[3]); Thread.sleep(1500)
-                for (step in 0..3) {
-                    check("$e $step"); shot("720_tiles_${e}_$step")
-                    rule.onRoot().performTouchInput { swipeUp(startY = height * .8f, endY = height * .35f) }
-                    rule.waitForIdle(); Thread.sleep(900)
-                }
+                wait(tags[3]); Thread.sleep(1500); val all = nodes()
+                assertEquals("one height", 1, all.map { it.size.height }.distinct().size); assertEquals("high enough for a finger", true, all.all { it.size.height >= least }); assertEquals("one width", true, all.maxOf { it.size.width } - all.minOf { it.size.width } <= 2)
+                for (step in 0..6) { shot("720_rows_${e}_$step"); if (nodes().last().boundsInRoot.height >= all[0].size.height - 1) break
+                    val strip = rule.onNodeWithTag("settings182_more", useUnmergedTree = true).fetchSemanticsNode().boundsInRoot; nodes().forEach { n -> val b = n.boundsInRoot; assertEquals("the button lies on a row", false, b.height > 0f && b.bottom > strip.top + 1) }
+                    rule.onNodeWithTag("settings182_more", useUnmergedTree = true).performClick(); rule.waitForIdle(); Thread.sleep(900) }
+                assertEquals("the last one is reached", true, nodes().last().boundsInRoot.height >= all[0].size.height - 1)
+                if (has("settings182_more")) { rule.onRoot().performTouchInput { swipeUp() }; rule.waitForIdle(); Thread.sleep(800); rule.onNodeWithTag("settings182_more", useUnmergedTree = true).performClick(); rule.waitForIdle(); Thread.sleep(1200); assertEquals("back at the top", true, nodes().first().boundsInRoot.height > 0f) }
             }
         } finally { turn(false); ui { App.home() } }
     }

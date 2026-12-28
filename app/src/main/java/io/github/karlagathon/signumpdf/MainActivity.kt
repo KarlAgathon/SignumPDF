@@ -254,15 +254,20 @@ fun AppRoot() {
             Screen.Create -> Full157 { CreateScreen() }
             Screen.Convert -> Full157 { ConvertScreen() }
             Screen.Scan -> androidx.compose.runtime.key(App.scanEntry) { ScanScreen() }
-            is Screen.Workspace -> tabState.SaveableStateProvider(top.sessionId) {
+            // 1.8.2: a view that was chosen once opens at once, without the document flashing up before it
+            is Screen.Workspace -> if (io.github.karlagathon.signumpdf.ui.read.View182.opens(top) != null) LaunchedEffect(top) {
+                val to = io.github.karlagathon.signumpdf.ui.read.View182.opens(top); val s = io.github.karlagathon.signumpdf.data.Sessions.get(top.sessionId)
+                if (to != null && s != null && App.top == top) { io.github.karlagathon.signumpdf.ui.read.View182.opened(s, to); App.go(to) }
+            } else tabState.SaveableStateProvider(top.sessionId) {
                 val session = io.github.karlagathon.signumpdf.data.Sessions.get(top.sessionId)
                 if (session != null) WorkspaceScreen(top, editors.getOrPut(session.id) {
                     io.github.karlagathon.signumpdf.ui.workspace.WsState(session, top.mode)
                 }) else LaunchedEffect(top) { App.closeWorkspace(top.sessionId) }
             }
             is Screen.Pages -> PagesScreen(top.sessionId)
-            is Screen.SmartRead -> SmartReadScreen(top.sessionId, top.autoPlay)
-            is Screen.Reader -> io.github.karlagathon.signumpdf.ui.read.ReaderScreen(top.sessionId)
+            // 1.8.2: every document has its own; closing one may lead straight to another that is read
+            is Screen.SmartRead -> androidx.compose.runtime.key(top.sessionId) { SmartReadScreen(top.sessionId, top.autoPlay) }
+            is Screen.Reader -> androidx.compose.runtime.key(top.sessionId) { io.github.karlagathon.signumpdf.ui.read.ReaderScreen(top.sessionId) }
             is Screen.Tool -> Full157 { ToolScreen(top.kind) }
             is Screen.ImagesToPdf -> Full157 { ImagesToPdfScreen(top.uris) }
             is Screen.Batch -> Full157 { io.github.karlagathon.signumpdf.ui.tools.BatchScreen(top.uris, top.preset) }

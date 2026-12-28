@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="v182_view">Afișare</string>
+    <string name="v182_one">Una</string>
+    <string name="v182_two">Două</string>
+    <string name="v182_gap">Spațiu între pagini</string>
+    <string name="v182_all">Pentru toate documentele</string>
+    <string name="s182_top">Înapoi sus</string>
+    <string name="c182_auto">Automat</string>
+    <string name="c182_tools">Mai multe instrumente</string>
+    <plurals name="s182_more">
+        <item quantity="one">Încă %1$d setare</item>
+        <item quantity="few">Încă %1$d setări</item>
+        <item quantity="other">Încă %1$d de setări</item>
+    </plurals>
+</resources>

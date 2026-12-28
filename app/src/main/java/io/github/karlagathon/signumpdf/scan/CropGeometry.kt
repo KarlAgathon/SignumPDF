@@ -48,6 +48,29 @@ internal object CropGeometry {
     }
 
     /**
+     * 1.8.2: moves one whole side ([side] = the one between corner [side] and the next) by the finger's way [dx], [dy] (shares of the picture).
+     * Only what goes across the side counts, so its direction stays; it stops at the edge of the picture.
+     */
+    fun moveSide(q: FloatArray, side: Int, dx: Float, dy: Float, width: Int, height: Int): FloatArray {
+        if (width <= 0 || height <= 0) return q
+        val a = side * 2; val b = ((side + 1) % 4) * 2
+        val ex = (q[b] - q[a]) * width; val ey = (q[b + 1] - q[a + 1]) * height; val far = ex * ex + ey * ey
+        if (far <= 0f) return q
+        val across = (dx * width * -ey + dy * height * ex) / far
+        var mx = across * -ey / width; var my = across * ex / height
+        // the whole side stops together, or it would turn at the edge of the picture
+        var part = 1f
+        for (i in listOf(a, b)) {
+            if (mx > 0f) part = min(part, (1f - q[i]) / mx) else if (mx < 0f) part = min(part, q[i] / -mx)
+            if (my > 0f) part = min(part, (1f - q[i + 1]) / my) else if (my < 0f) part = min(part, q[i + 1] / -my)
+        }
+        part = part.coerceIn(0f, 1f); mx *= part; my *= part
+        val out = q.copyOf()
+        for (i in listOf(a, b)) { out[i] = (out[i] + mx).coerceIn(0f, 1f); out[i + 1] = (out[i + 1] + my).coerceIn(0f, 1f) }
+        return if (valid(out)) out else q
+    }
+
+    /**
      * Largest axis-aligned rectangle with the given aspect ([ratio] = long side / short side) that fits inside
      * the bounding box of [q], centred on it. Orientation follows the current crop (portrait stays portrait).
      */

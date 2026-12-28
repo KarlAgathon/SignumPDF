@@ -60,6 +60,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.systemGestureExclusion
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -2908,16 +2909,18 @@ internal fun CropScreen(p: ScanPage, onDone: (FloatArray) -> Unit, onCancel: () 
     var proportional by remember { mutableStateOf(CropGeometry.rectangular(p.crop)) }
     var box by remember { mutableStateOf(IntSize.Zero) }
     var held by remember { mutableIntStateOf(-1) }
+    // 1.8.2 (approved 28.12.2026, version B): the side under the finger, and whether the other tools are open
+    var side by remember { mutableIntStateOf(-1) }
+    var more by rememberSaveable { mutableStateOf(false) }
     // 1.3.7 beta.26: locked page shapes and straightening of a tilted page
     var straighten by remember(p.file) { mutableStateOf(false) }
     var tilt by remember(p.file) { mutableFloatStateOf(0f) }
     var tiltBase by remember(p.file) { mutableStateOf<FloatArray?>(null) }
     val density = LocalDensity.current
-    BackHandler { onCancel() }
+    fun hideMore() { more = false; straighten = false; zoomTool = false }
+    BackHandler { if (more) hideMore() else onCancel() }
     // 1.6.0: this screen is always dark, so its letters are always light; lying down the picture stands at the left and keeps the whole height
-    val bar: @Composable () -> Unit = {
-        // 1.3.7 beta.3 (redesign): no Signum / PREMIUM header inside the scanner, only the crop bar
-        SignumTopBar(stringResource(R.string.crop), onBack = onCancel) {
+    val steps: @Composable () -> Unit = {
             // 1.5.3: one step back / forward beside the title
             Bigicon(Icons.AutoMirrored.Outlined.Undo, stringResource(R.string.undo), !detectingEdges && undo.isNotEmpty()) {
                 redo.add(q.toFloatArray())
@@ -2929,10 +2932,9 @@ internal fun CropScreen(p: ScanPage, onDone: (FloatArray) -> Unit, onCancel: () 
                 displayCrop(redo.removeAt(redo.lastIndex))
                 proportional = CropGeometry.rectangular(q.toFloatArray())
             }
-        }
     }
     val picture: @Composable (Modifier) -> Unit = { room ->
-        Box(room.clipToBounds().padding(20.dp)
+        io.github.karlagathon.signumpdf.ui.components.LeftToRight180 { Box(room.clipToBounds().padding(20.dp)
             .pointerInput(zoomTool) {
                 if (zoomTool) detectTransformGestures { _, delta, scale, _ ->
                     zoom = (zoom * scale).coerceIn(1f, 5f)
@@ -2960,7 +2962,25 @@ internal fun CropScreen(p: ScanPage, onDone: (FloatArray) -> Unit, onCancel: () 
                     }, contentScale = ContentScale.FillBounds)
                     if (box.width > 0) {
                         // Leo 27.12.2026: the corners are see-through, or nobody sees the corner of the paper under them
-                        androidx.compose.foundation.Canvas(Modifier.fillMaxSize()) { cropFrame181(q, held, zoom) }
+                        androidx.compose.foundation.Canvas(Modifier.fillMaxSize()) { cropFrame181(q, held, zoom); cropSides182(q, side, zoom) }
+                        // 1.8.2: a whole side is moved at its middle; the corners lie above, so they always win where it is narrow
+                        for (k in 0 until 4) if (sideRoom182(q, k, box, with(density) { 1.dp.toPx() } / zoom)) {
+                            val n = (k + 1) % 4; val r = with(density) { 24.dp.toPx() }
+                            val x = (q[k * 2] + q[n * 2]) / 2 * box.width; val y = (q[k * 2 + 1] + q[n * 2 + 1]) / 2 * box.height
+                            Box(Modifier.offset { IntOffset((x - r).roundToInt(), (y - r).roundToInt()) }.size(48.dp).systemGestureExclusion().testTag("side_$k")
+                                .pointerInput(k, box, zoomTool) {
+                                    if (zoomTool) return@pointerInput
+                                    detectDragGestures(
+                                        onDragStart = { dragStart = q.toFloatArray(); side = k },
+                                        // a side that was moved by hand is free from then on
+                                        onDragEnd = { dragStart?.let(::recordCrop); dragStart = null; side = -1; proportional = false },
+                                        onDragCancel = { dragStart?.let(::displayCrop); dragStart = null; side = -1 },
+                                    ) { ch, d ->
+                                        ch.consume()
+                                        displayCrop(CropGeometry.moveSide(q.toFloatArray(), k, d.x / box.width, d.y / box.height, b.width, b.height))
+                                    }
+                                })
+                        }
                         for (k in 0 until 4) {
                             val x = q[k * 2] * box.width; val y = q[k * 2 + 1] * box.height
                             val r = with(density) { 24.dp.toPx() }
@@ -3003,9 +3023,9 @@ internal fun CropScreen(p: ScanPage, onDone: (FloatArray) -> Unit, onCancel: () 
                     }
                 }
             if (b != null && held in 0..3 && box.width > 0) CropLoupe181(remember(b) { b.asImageBitmap() }, q, held, box, zoom, pan)
-        }
+        } }
     }
-    val controls: @Composable (Boolean) -> Unit = { low ->
+    val controls: @Composable (@Composable (Crop182) -> Unit) -> Unit = { show ->
         val shapeBmp = bmp
         fun shape(r: Float) {
             val b = shapeBmp ?: return
@@ -3042,30 +3062,35 @@ internal fun CropScreen(p: ScanPage, onDone: (FloatArray) -> Unit, onCancel: () 
             }
         }
         }
-        // 1.6.0 (mockup "SIGNUM_Korak_5"): every choice in one row; the sentence above it makes room for the slider, so the picture never changes its size
         val ready = shapeBmp != null && !detectingEdges
-        CropRow160(ready, !proportional, proportional, straighten, zoomTool, tilt, onTilt = { v -> tilt = v; if (shapeBmp != null) tiltBase?.let { displayCrop(CropGeometry.rotate(it, v, shapeBmp.width, shapeBmp.height)) } },
-            onTiltDone = { tiltBase?.let(::recordCrop) }, onFree = { proportional = false }, onRatio = { proportional = true }, onShape = { shape(it) }, onWhole = { straighten = false; applyCrop(Perspective.FULL) },
-            onStraighten = { straighten = !straighten; zoomTool = false; tilt = 0f; tiltBase = q.toFloatArray() }, onZoom = { zoomTool = !zoomTool; straighten = false })
-        io.github.karlagathon.signumpdf.ui.components.CameraRow153(
-            io.github.karlagathon.signumpdf.ui.components.Round153(Icons.Outlined.Close, stringResource(R.string.cancel), "crop_cancel") { onCancel() },
-            io.github.karlagathon.signumpdf.ui.components.Round153(Icons.Outlined.Check, stringResource(R.string.done), "crop_apply", !detectingEdges) { onDone(q.toFloatArray()) },
-            io.github.karlagathon.signumpdf.ui.components.Round153(androidx.compose.material.icons.Icons.Outlined.AutoFixHigh, stringResource(R.string.w160_edges), "crop_find", ready) { findEdges() },
-            mainSize = if (low) 72.dp else 84.dp, sideSize = if (low) 58.dp else 68.dp)
+        show(Crop182(ready, !detectingEdges, more, !proportional, proportional, straighten, zoomTool, tilt,
+            onTilt = { v -> tilt = v; if (shapeBmp != null) tiltBase?.let { displayCrop(CropGeometry.rotate(it, v, shapeBmp.width, shapeBmp.height)) } }, onTiltDone = { tiltBase?.let(::recordCrop) },
+            // a shape is chosen: the page is seen again at once; Straighten and Zoom need the panel, so it stays
+            onFree = { proportional = false; hideMore() }, onRatio = { proportional = true; hideMore() }, onShape = { shape(it); hideMore() },
+            onStraighten = { straighten = !straighten; zoomTool = false; tilt = 0f; tiltBase = q.toFloatArray() }, onZoom = { zoomTool = !zoomTool; straighten = false },
+            onCancel = onCancel, onFind = { findEdges() }, onWhole = { straighten = false; applyCrop(Perspective.FULL) }, onMore = { if (more) hideMore() else more = true }, onDone = { onDone(q.toFloatArray()) }))
     }
     androidx.compose.runtime.CompositionLocalProvider(LocalSignum provides io.github.karlagathon.signumpdf.ui.theme.DarkTokens) {
         val fit = io.github.karlagathon.signumpdf.ui.components.fit157()
+        // 1.6.1: a tablet lying down as well: the page over the whole height, everything else at the right
+        val beside = fit.low || (fit.tablet && fit.lying)
         Column(Modifier.fillMaxSize().background(Color.Black).windowInsetsPadding(WindowInsets.safeDrawing).testTag("scan_crop")) {
-            bar()
-            // 1.6.1: a tablet lying down as well: the page over the whole height, everything else at the right
-            val wide = fit.tablet && fit.lying
-            if (fit.low || wide) Row(Modifier.weight(1f).fillMaxWidth()) { picture(Modifier.weight(if (wide) 1.7f else 1.15f).fillMaxSize()); Column(Modifier.weight(1f).fillMaxSize(), verticalArrangement = Arrangement.SpaceEvenly) { controls(true) } }
-            else { picture(Modifier.weight(1f).fillMaxWidth()); controls(false) }
+            if (!beside) SignumTopBar(stringResource(R.string.crop), onBack = onCancel) { steps() }
+            controls { a ->
+                if (beside) Row(Modifier.weight(1f).fillMaxWidth()) {
+                    Column(Modifier.fillMaxHeight().padding(start = 4.dp, top = 4.dp)) { Bigicon(Icons.AutoMirrored.Outlined.ArrowBack, stringResource(R.string.back), true) { onCancel() }; steps() }
+                    picture(Modifier.weight(1f).fillMaxHeight())
+                    if (more) CropTools182(a, true)
+                    CropBar182(a, true)
+                } else {
+                    picture(Modifier.weight(1f).fillMaxWidth())
+                    if (more) CropTools182(a, false)
+                    CropBar182(a, false)
+                }
+            }
         }
     }
 }
-
-
 
 @Composable
 private fun DualScannerCard(icon: Int, title: String, description: String, tag: String, badge: String? = null, onClick: () -> Unit) {

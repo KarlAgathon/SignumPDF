@@ -89,6 +89,12 @@ class DocumentSession(
     var lastPage by mutableIntStateOf(0)
     /** 1.5.7: the remembered way of reading was already opened by itself for this document */
     var wayOpened157 = false
+    /** 1.8.2: the view this document lives in (chosen under View); there Back closes the document. null = the document itself */
+    var home182: io.github.karlagathon.signumpdf.ui.Screen? = null
+    /** 1.8.2: the document was on the screen once; from then on no view opens by itself (never away from signing or editing) */
+    var seen182 = false
+    /** 1.8.2: Back in that view with unsaved changes: the document asks whether they are kept */
+    var askClose182 = false
     val mutex = Mutex()
     private var revCounter = 0
 

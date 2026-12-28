@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="v182_view">Näkymä</string>
+    <string name="v182_one">Yksi</string>
+    <string name="v182_two">Kaksi</string>
+    <string name="v182_gap">Väli sivujen välissä</string>
+    <string name="v182_all">Kaikille asiakirjoille</string>
+    <string name="s182_top">Alkuun</string>
+    <string name="c182_auto">Automaattinen</string>
+    <string name="c182_tools">Lisää työkaluja</string>
+    <plurals name="s182_more">
+        <item quantity="one">Vielä %1$d asetus</item>
+        <item quantity="other">Vielä %1$d asetusta</item>
+    </plurals>
+</resources>

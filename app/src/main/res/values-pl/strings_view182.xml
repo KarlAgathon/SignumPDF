@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="v182_view">Widok</string>
+    <string name="v182_one">Jedna</string>
+    <string name="v182_two">Dwie</string>
+    <string name="v182_gap">Odstęp między stronami</string>
+    <string name="v182_all">Dla wszystkich dokumentów</string>
+    <string name="s182_top">Na początek</string>
+    <string name="c182_auto">Automatycznie</string>
+    <string name="c182_tools">Więcej narzędzi</string>
+    <plurals name="s182_more">
+        <item quantity="one">Jeszcze %1$d ustawienie</item>
+        <item quantity="few">Jeszcze %1$d ustawienia</item>
+        <item quantity="many">Jeszcze %1$d ustawień</item>
+        <item quantity="other">Jeszcze %1$d ustawienia</item>
+    </plurals>
+</resources>

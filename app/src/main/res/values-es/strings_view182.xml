@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="v182_view">Vista</string>
+    <string name="v182_one">Una</string>
+    <string name="v182_two">Dos</string>
+    <string name="v182_gap">Espacio entre páginas</string>
+    <string name="v182_all">Para todos los documentos</string>
+    <string name="s182_top">Ir arriba</string>
+    <string name="c182_auto">Automático</string>
+    <string name="c182_tools">Más herramientas</string>
+    <plurals name="s182_more">
+        <item quantity="one">%1$d ajuste más</item>
+        <item quantity="many">%1$d ajustes más</item>
+        <item quantity="other">%1$d ajustes más</item>
+    </plurals>
+</resources>

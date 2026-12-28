@@ -31,6 +31,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.automirrored.outlined.VolumeUp
 import androidx.compose.material.icons.outlined.BorderColor
 import androidx.compose.material.icons.outlined.ContentCopy
+import androidx.compose.material.icons.outlined.ViewDay
 import androidx.compose.material.icons.outlined.ZoomIn
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Image
@@ -243,6 +244,7 @@ fun SmartReadScreen(sessionId: String, autoPlay: Boolean = false) {
     val placedR = remember { HashMap<Int, Placed154>() }
     val wayBar = remember { BarSpot157("way") }
     var waying by remember { mutableStateOf(false) }
+    var viewing by remember { mutableStateOf(false) }
     val lookBar = remember { LookSpot157() }
     val pageChars = remember { HashMap<Int, List<CharBox>>() }
     val maps = remember { HashMap<Int, IntArray>() }
@@ -555,9 +557,10 @@ fun SmartReadScreen(sessionId: String, autoPlay: Boolean = false) {
 
     androidx.activity.compose.BackHandler {
         when {
-            blocks == null -> leaveTo151(s.id, StartAction.NONE)
+            blocks == null -> if (!View182.close(s)) leaveTo151(s.id, StartAction.NONE)
             options -> options = false
             waying -> waying = false
+            viewing -> viewing = false
             panel && lookBar.open != null -> lookBar.open = null
             panel -> panel = false
             restyle != null -> openMark?.let { applyRestyle(it) } ?: run { restyle = null }
@@ -568,7 +571,7 @@ fun SmartReadScreen(sessionId: String, autoPlay: Boolean = false) {
             searching -> closeSearch()
             // 1.5.1 (owner 21.12.2026): Back always leaves Smart Read — first it stops the voice, then it closes, never a choice
             speaking -> { tts?.stop(); speaking = false }
-            else -> toPage(pageNow())
+            else -> { val p = pageNow(); s.lastPage = p; s.sourceUri?.let { Prefs.setPagePosition(it.toString(), p) }; if (!View182.close(s)) toPage(p) }
         }
     }
 
@@ -884,8 +887,13 @@ fun SmartReadScreen(sessionId: String, autoPlay: Boolean = false) {
             },
             MarkExtra154("magnifier", Icons.Outlined.ZoomIn, stringResource(R.string.d159_lens)) { jumpFrom(c, StartAction.LENS) },
             MarkExtra154("edit", Icons153.Pen, stringResource(R.string.document_edit)) { jumpFrom(c, StartAction.EDIT) }) } ?: emptyList(), onClose = { closeMarking() }) { use(it) }
+        if (viewing && !sheetOpen && !options && !choosing) ViewSheet182(s, Kind182.SMART, { k ->
+            viewing = false; View182.pick(s, k, lying157); val p = pageNow()
+            when (k) { Kind182.SMART -> View182.opened(s, io.github.karlagathon.signumpdf.ui.Screen.SmartRead(s.id))
+                Kind182.SCROLL -> { View182.opened(s, null); toPage(p) }
+                else -> { s.lastPage = p; s.sourceUri?.let { Prefs.setPagePosition(it.toString(), p) }; View182.go(s, io.github.karlagathon.signumpdf.ui.Screen.Reader(s.id)) } } }, { viewing = false })
         if (waying && !sheetOpen && !choosing) WayBar157(wayBar, wayNow, twoFit, { way = it; ReaderPrefs.setSmart(it, lying157); waying = false }) { waying = false }
-        if (dots && !options && openMark == null && chosen == null) Row(Modifier.align(Alignment.BottomEnd).windowInsetsPadding(WindowInsets.displayCutout).padding(end = 10.dp, bottom = 12.dp),
+        if (dots && !options && !viewing && openMark == null && chosen == null) Row(Modifier.align(Alignment.BottomEnd).windowInsetsPadding(WindowInsets.displayCutout).padding(end = 10.dp, bottom = 12.dp),
             verticalAlignment = Alignment.CenterVertically) {
             if (speaking) Box(Modifier.size(56.dp).clip(CircleShape).clickable(role = Role.Button) { toggleSpeech() }.testTag("sr_pause154"), contentAlignment = Alignment.Center) {
                 Box(Modifier.size(44.dp).clip(CircleShape).champagne(), contentAlignment = Alignment.Center) {
@@ -893,7 +901,7 @@ fun SmartReadScreen(sessionId: String, autoPlay: Boolean = false) {
             }
             Dots154(read, { options = true })
         }
-        if (dots && !sheetOpen && openMark == null && chosen == null && !waying && !panel && !searching && noteFor == null && Prefs.dial179 && mayMark) Dial180(
+        if (dots && !sheetOpen && openMark == null && chosen == null && !waying && !viewing && !panel && !searching && noteFor == null && Prefs.dial179 && mayMark) Dial180(
             // 1.8.0 (owner 27.12.2026): here is only text, so the icons are the markers: choose one and draw the finger over the words
             MarkTool154.entries.map { t -> io.github.karlagathon.signumpdf.ui.workspace.Key180("mark_" + t.name, t.icon, stringResource(t.label), on = marking && tool == t) } +
                 listOfNotNull(if (marking && tool != null) io.github.karlagathon.signumpdf.ui.workspace.Key180("colour", Icons.Outlined.Palette, stringResource(R.string.sel_colour), on = bar.styling != 0) else null),
@@ -910,6 +918,7 @@ fun SmartReadScreen(sessionId: String, autoPlay: Boolean = false) {
                 opt("notes", Icons153.Note, stringResource(R.string.d153_fan_notes)) { notes = true },
                 opt("search", Icons.Outlined.Search, stringResource(R.string.search)) { openSearch() },
                 opt("magnifier", Icons.Outlined.ZoomIn, stringResource(R.string.d159_lens)) { jumpFrom(null, StartAction.LENS) },
+                opt("view", androidx.compose.material.icons.Icons.Outlined.ViewDay, stringResource(R.string.v182_view)) { closeMarking(); panel = false; waying = false; viewing = true },
                 opt("way", WayIcon157, stringResource(R.string.d157_way)) { closeMarking(); panel = false; wayBar.side = 0; waying = true },
                 opt("look", Icons.Outlined.FormatSize, stringResource(R.string.sr_look)) { closeMarking(); waying = false; lookBar.side = 0; lookBar.open = null; panel = true },
                 opt("aloud", if (speaking) Icons.Outlined.Pause else Icons.AutoMirrored.Outlined.VolumeUp, stringResource(R.string.d154_aloud)) { toggleSpeech() },

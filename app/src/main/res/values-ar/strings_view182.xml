@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="v182_view">العرض</string>
+    <string name="v182_one">واحدة</string>
+    <string name="v182_two">اثنتان</string>
+    <string name="v182_gap">مسافة بين الصفحات</string>
+    <string name="v182_all">لكل المستندات</string>
+    <string name="s182_top">إلى الأعلى</string>
+    <string name="c182_auto">تلقائي</string>
+    <string name="c182_tools">أدوات أخرى</string>
+    <plurals name="s182_more">
+        <item quantity="zero">%1$d إعدادات أخرى</item>
+        <item quantity="one">إعداد آخر (%1$d)</item>
+        <item quantity="two">إعدادان آخران (%1$d)</item>
+        <item quantity="few">%1$d إعدادات أخرى</item>
+        <item quantity="many">%1$d إعدادًا آخر</item>
+        <item quantity="other">%1$d إعداد آخر</item>
+    </plurals>
+</resources>

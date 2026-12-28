@@ -278,11 +278,7 @@ class DocActions(val st: WsState, val ctx: Context) {
         if (s.dirty && Prefs.unsavedWarn144) st.dialog = Dlg.Close else finishClose()
     }
 
-    fun finishClose() {
-        Sessions.close(s.id)
-        OverlayRender.forget()
-        App.closeWorkspace(s.id)
-    }
+    fun finishClose() = closeDocument182(s)
 
     /** 1.5.7: also without chapters: the sheet has the page slider */
     fun contents157() { App.launchBusy(App.str(R.string.loading)) { st.dialog = Dlg.Outline(withContext(Dispatchers.IO) { PdfTools.outline(s.current.rev) }) } }
@@ -1457,3 +1453,10 @@ class DocActions(val st: WsState, val ctx: Context) {
 
 /** Files at least this big get the "send a smaller copy" offer before sharing (e-mail limits). */
 const val SHARE_LARGE = 10L * 1024 * 1024
+
+/** 1.8.2: the same end also for a document that is read in another view */
+internal fun closeDocument182(s: DocumentSession) {
+    Sessions.close(s.id)
+    OverlayRender.forget()
+    App.closeWorkspace(s.id)
+}
