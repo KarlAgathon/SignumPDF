@@ -120,7 +120,7 @@ class Update182Test {
 
     private fun waitDots() = rule.waitUntil(20_000) { has("viewer_restore_controls") || has("sr_menu_handle") }
     private val dots get() = if (has("viewer_restore_controls")) "viewer_restore_controls" else "sr_menu_handle"
-    @org.junit.Before fun calm() { ui { for (k in listOf("sheet180_doc180", "sheet180_view182", "sheet180_insert180", "dots180", "again180", "sr_dots154")) Prefs.retireHint(k); View182.forget(); Prefs.dial179 = true; Prefs.unsavedWarn144 = true
+    @org.junit.Before fun calm() { ui { for (k in listOf("sheet180_doc180", "sheet180_view182", "sheet180_insert180", "dots180", "again180", "sr_dots154")) Prefs.retireHint(k); View182.forget(); Prefs.dial179 = true
         for (l in listOf(false, true)) for (k in KEYS) Prefs.putSheet180(k, l, Float.NaN, Float.NaN); for (k in listOf("doc180_find", "doc180_save", "doc180_read")) Prefs.putOrder180(k, null) } }
     private val long = (1..150).joinToString("\n") { "Absatz $it: Der Mieter zahlt die Miete im Voraus." }
     private val KINDS = listOf("scroll", "one", "flip", "smart")
