@@ -1,0 +1,12 @@
+== Tour185Test#b_tools
+
+io.github.karlagathon.signumpdf.Tour185Test:s_glBindAttribLocation: bind attrib 0 name position
+s_glBindAttribLocation: bind attrib 1 name color
+s_glBindAttribLocation: bind attrib 2 name localCoord
+.
+
+Time: 181.96
+
+OK (1 test)
+
+

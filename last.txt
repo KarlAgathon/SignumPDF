@@ -1,0 +1,40 @@
+12-29 06:46:40.470 I/Model   ( 3448): Updating model with new result set.
+12-29 06:46:40.470 D/DirectoryFragment( 3448): Received model update. Loading=false
+12-29 06:46:40.470 D/DefaultSelectionTracker( 3448): Ignoring onDataSetChange. No active selection.
+12-29 06:46:40.477 I/PBSessionCacheImpl( 1824): Deleted sessionId[8023835362841097] from persistence.
+12-29 06:46:40.478 I/MicroDetectionState( 1824): Should stop hotword detection immediately - true
+12-29 06:46:40.478 I/A       ( 1824): Using proto config with mendel
+12-29 06:46:40.478 I/A       ( 1824): Using proto config with mendel
+12-29 06:46:40.523 W/Looper  (  898): Slow delivery took 56ms wmshell.main h=android.os.Handler c=android.window.TaskOrganizer$1$$ExternalSyntheticLambda3@7e88393 m=0
+12-29 06:46:40.525 I/Icing   ( 5695): IndexChimeraService.getServiceInterface callingPackage=com.google.android.googlequicksearchbox componentName=null serviceId=36
+12-29 06:46:40.533 D/BtGatt.ScanManager( 1104): uid 10128 isForeground true scanMode -1
+12-29 06:46:40.533 D/BtGatt.ScanManager( 1104): uid 10128 isForeground true scanMode -1
+12-29 06:46:40.547 W/ServiceManagerCppClient(  541): Permission failure: android.permission.ROTATE_SURFACE_FLINGER from uid=10193 pid=0
+12-29 06:46:40.547 D/PermissionCache(  541): checking android.permission.ROTATE_SURFACE_FLINGER for uid=10193 => denied (45 us)
+12-29 06:46:40.548 W/ServiceManagerCppClient(  541): Permission failure: android.permission.INTERNAL_SYSTEM_WINDOW from uid=10193 pid=0
+12-29 06:46:40.548 D/PermissionCache(  541): checking android.permission.INTERNAL_SYSTEM_WINDOW for uid=10193 => denied (15 us)
+12-29 06:46:40.548 W/ServiceManagerCppClient(  541): Permission failure: android.permission.ACCESS_SURFACE_FLINGER from uid=10193 pid=0
+12-29 06:46:40.548 D/PermissionCache(  541): checking android.permission.ACCESS_SURFACE_FLINGER for uid=10193 => denied (13 us)
+12-29 06:46:40.566 D/AutofillInlineSuggestionsRequestSession(  541): onCreateInlineSuggestionsRequestLocked called: 1073741824@238817122
+12-29 06:46:40.567 W/Looper  (  898): Drained
+12-29 06:46:40.568 I/ProvidersCache( 3448): Provider returned no roots. Possibly naughty: com.google.android.apps.docs.storage
+12-29 06:46:40.573 I/Choreographer( 6920): Skipped 34 frames!  The application may be doing too much work on its main thread.
+12-29 06:46:40.574 D/BoundBrokerSvc( 5695): onBind: Intent { act=com.google.android.gms.feedback.internal.IFeedbackService dat=chimera-action:/... cmp=com.google.android.gms/.chimera.GmsBoundBrokerService }
+12-29 06:46:40.574 D/BoundBrokerSvc( 5695): Loading bound service for intent: Intent { act=com.google.android.gms.feedback.internal.IFeedbackService dat=chimera-action:/... cmp=com.google.android.gms/.chimera.GmsBoundBrokerService }
+12-29 06:46:40.594 W/Settings( 3125): Setting airplane_mode_on has moved from android.provider.Settings.System to android.provider.Settings.Global, returning read-only value.
+12-29 06:46:40.595 I/DialerVoicemailStatusDataServiceImpl( 3125): com.android.dialer.voicemailstatus.dataservice.impl.VoicemailStatusDataServiceImpl.lambda$insertOrUpdateVoicemailStatus$5:213 merged status: # kee@6600c263
+12-29 06:46:40.619 D/ProvidersAccess( 3448): Matched roots: [Root{userId=0, authority=com.android.providers.downloads.documents, rootId=downloads, title=Downloads, isUsb=false, isSd=false, isMtp=false} @ content://com.android.providers.downloads.documents/root/downloads, Root{userId=0, authority=com.android.externalstorage.documents, rootId=primary, title=sdk_gphone64_x86_64, isUsb=false, isSd=false, isMtp=false} @ content://com.android.externalstorage.documents/root/primary]
+12-29 06:46:40.625 I/Icing   ( 5695): IndexChimeraService.getServiceInterface callingPackage=com.google.android.gms componentName=null serviceId=30
+12-29 06:46:40.626 I/Icing   ( 5695): Usage reports ok 1, Failed Usage reports 0, indexed 0, rejected 0
+12-29 06:46:40.632 E/OpenGLRenderer( 3448): Unable to match the desired swap behavior.
+12-29 06:46:40.643 W/oid.documentsui( 3448): Long monitor contention with owner pool-22-thread-4 (6962) at void com.android.documentsui.roots.ProvidersCache$MultiProviderUpdateTask.handleDocumentsProvider(android.content.pm.ProviderInfo, com.android.documentsui.base.UserId)(ProvidersCache.java:645) waiters=5 in void com.android.documentsui.roots.ProvidersCache$MultiProviderUpdateTask.handleDocumentsProvider(android.content.pm.ProviderInfo, com.android.documentsui.base.UserId) for 113ms
+12-29 06:46:40.649 W/oid.documentsui( 3448): Long monitor contention with owner pool-22-thread-4 (6962) at void com.android.documentsui.roots.ProvidersCache$MultiProviderUpdateTask.handleDocumentsProvider(android.content.pm.ProviderInfo, com.android.documentsui.base.UserId)(ProvidersCache.java:645) waiters=2 in void com.android.documentsui.roots.ProvidersCache$MultiProviderUpdateTask.handleDocumentsProvider(android.content.pm.ProviderInfo, com.android.documentsui.base.UserId) for 130ms
+12-29 06:46:40.668 I/DialerActivationTask( 3125): com.android.voicemail.impl.ActivationTask.onExecuteInBackgroundThread:339 sending an activation request [CONTEXT enable_persistent_logger=true ]
+12-29 06:46:40.670 D/SmsNumberUtils( 1132): enter filterDestAddr. destAddr="[BajqU4K5_YhSYbs-7QUn0dOwcmI]"
+12-29 06:46:40.670 D/SmsNumberUtils( 1132): destAddr is not formatted.
+12-29 06:46:40.670 D/SmsNumberUtils( 1132): leave filterDestAddr, new destAddr="[BajqU4K5_YhSYbs-7QUn0dOwcmI]"
+12-29 06:46:40.705 I/Icing   ( 5695): Usage reports ok 0, Failed Usage reports 0, indexed 0, rejected 0
+12-29 06:46:40.713 I/DialerLogcatLoggingBindings( 3125): com.android.dialer.logging.logcat.LogcatLoggingBindings.logImpression:46 Impression: CVVM_SEND_VVM_SMS
+12-29 06:46:40.783 V/RefreshTask( 3448): Provider does not support refresh and did not refresh
+12-29 06:46:40.783 D/AbstractActionHandler( 3448): Creating new directory loader for: content://com.android.providers.downloads.documents/document/downloads
+12-29 06:46:40.797 D/CompatibilityChangeReporter( 3448): Compat change id reported: 163400105; UID 10098; state: ENABLED
