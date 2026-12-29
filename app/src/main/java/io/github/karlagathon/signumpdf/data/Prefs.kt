@@ -621,7 +621,7 @@ object Prefs {
     /** 1.8.0: order and hidden icons of one group of a menu; null = as it came */
     fun order180(key: String): List<Pair<String, Boolean>>? { orderRevision180; return sp.getString("order180_$key", null)?.split(',')?.mapNotNull { e -> e.split(':').takeIf { it.size == 2 }?.let { it[0] to (it[1] == "1") } } }
     fun putOrder180(key: String, list: List<Pair<String, Boolean>>?) { sp.edit().apply { if (list == null) remove("order180_$key") else putString("order180_$key", list.joinToString(",") { "${it.first}:${if (it.second) 1 else 0}" }) }.apply(); orderRevision180++ }
-    private var orderRevision180 by mutableStateOf(0)
+    var orderRevision180 by mutableStateOf(0); private set
 
     fun putPanel149(key: String, x: Float, y: Float, scale: Float) {
         sp.edit().putFloat("p149_${key}_x", x).putFloat("p149_${key}_y", y).putFloat("p149_${key}_s", scale).apply()

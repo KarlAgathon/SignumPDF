@@ -8,4 +8,19 @@
     <string name="x185_clean">Curățare</string>
     <string name="x185_marked">%1$d marcate</string>
     <string name="x185_redact_note">Atinge alt text ca să-l marchezi și pe acela. Nimic nu este eliminat înainte să confirmi.</string>
+    <string name="x185_look">Așa va arăta</string>
+    <string name="x185_crop_page">Decupează pagina</string>
+    <string name="x185_d_crop">Elimină marginile goale</string>
+    <string name="x185_d_reorder">Pictograme în ordinea ta</string>
+    <string name="x185_d_versions">Revino la o copie mai veche</string>
+    <string name="x185_d_trash">La coș, 30 de zile pentru restaurare</string>
+    <string name="x185_d_images">Salvează imaginile documentului</string>
+    <string name="x185_d_flatten">Marcajele devin parte din pagină</string>
+    <string name="x185_d_thumbs">Toate paginile dintr-o privire</string>
+    <string name="x185_d_bookmark">Marchează această pagină</string>
+    <string name="x185_d_numbers">Număr, antet și subsol</string>
+    <string name="x185_d_translate">În altă limbă, pe telefon</string>
+    <string name="x185_d_small">O copie mai mică pentru e-mail</string>
+    <string name="x185_d_night">Pagini întunecate pentru seară</string>
+    <string name="x185_d_info">Mărime, pagini, protecție</string>
 </resources>

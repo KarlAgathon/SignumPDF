@@ -8,4 +8,19 @@
     <string name="x185_clean">Очисти</string>
     <string name="x185_marked">означено: %1$d</string>
     <string name="x185_redact_note">Додирни још текста да и њега означиш. Ништа се не брише док не потврдиш.</string>
+    <string name="x185_look">Овако ће изгледати</string>
+    <string name="x185_crop_page">Изрежи страницу</string>
+    <string name="x185_d_crop">Уклони празне ивице</string>
+    <string name="x185_d_reorder">Иконе по твом реду</string>
+    <string name="x185_d_versions">Врати се на ранију копију</string>
+    <string name="x185_d_trash">У корпу, 30 дана за враћање</string>
+    <string name="x185_d_images">Сачувај слике из документа</string>
+    <string name="x185_d_flatten">Ознаке постају дио странице</string>
+    <string name="x185_d_thumbs">Све странице на једном мјесту</string>
+    <string name="x185_d_bookmark">Означи ову страницу</string>
+    <string name="x185_d_numbers">Број, заглавље и подножје</string>
+    <string name="x185_d_translate">На други језик, на телефону</string>
+    <string name="x185_d_small">Мања копија за е-пошту</string>
+    <string name="x185_d_night">Тамне странице за вече</string>
+    <string name="x185_d_info">Величина, странице, заштита</string>
 </resources>

@@ -417,6 +417,8 @@ class WsState(val s: DocumentSession, initialMode: WsMode) {
 
     var dialog by mutableStateOf<Dlg?>(null)
     var sheet by mutableStateOf(false)
+    /** All tools: the open group (-1 = the overview) */
+    var category185 by mutableIntStateOf(-1)
     /** 1.5.6: the search of this document */
     internal val search156 = io.github.karlagathon.signumpdf.ui.components.Search156()
     /** the last pictures of the pages on screen: they stay until the changed page is drawn */

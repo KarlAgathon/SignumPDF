@@ -186,7 +186,7 @@ internal fun BoxScope.OptionsRow154(s: io.github.karlagathon.signumpdf.data.Docu
     fun g(vararg k: String) = k.mapNotNull { all[it] }.map { BarItem157(it.key, it.icon, it.label, on = it.key == "star" && starred, calm = false, run = it.run) }
     Sheet180("doc180", spot, stringResource(R.string.m180_document), Icons.Outlined.MoreHoriz, listOf(
         io.github.karlagathon.signumpdf.ui.components.Group180("save", stringResource(R.string.m180_save_share), g("save", "share", "print", "star")),
-        io.github.karlagathon.signumpdf.ui.components.Group180("find", stringResource(R.string.m180_find_pages), g("search", "goto", "pages", "view", "contents", "notes", "versions")),
+        io.github.karlagathon.signumpdf.ui.components.Group180("find", stringResource(R.string.m180_find_pages), g("search", "goto", "notes", "pages", "view", "contents", "versions")),
         io.github.karlagathon.signumpdf.ui.components.Group180("read", stringResource(R.string.m180_read), g("aloud", "night", "magnifier", "smart", "original", "look", "translate"))), onClose, itemTag = { "sr_opt_$it" },
         foot = { io.github.karlagathon.signumpdf.ui.workspace.Line180(Icons.Outlined.Apps, stringResource(R.string.m180_all_tools), stringResource(R.string.m180_all_tools_sub), "sr_opt_tools", more = true) { onClose(); leave(StartAction.DIAL_TOOLS) } })
 }

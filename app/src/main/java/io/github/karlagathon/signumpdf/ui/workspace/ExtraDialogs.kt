@@ -191,7 +191,7 @@ fun ExtraDialogs(st: WsState, a: DocActions, list: LazyListState, scope: Corouti
     val c = LocalSignum.current
     val ctx = LocalContext.current
     val s = st.s
-    val dismiss = { st.dialog = null }
+    val dismiss = { st.dialog = null; st.left185() }
     fun copy(t: String) {
         if (!a.redactionGate() || s.info?.canCopy != true) return
         ctx.getSystemService(android.content.ClipboardManager::class.java)?.setPrimaryClip(android.content.ClipData.newPlainText("text", t))

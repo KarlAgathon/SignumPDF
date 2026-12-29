@@ -8,4 +8,19 @@
     <string name="x185_clean">تنظيف</string>
     <string name="x185_marked">%1$d محدد</string>
     <string name="x185_redact_note">اضغط على نص آخر لتحديده أيضًا. لا يُحذف شيء قبل أن تؤكد.</string>
+    <string name="x185_look">هكذا سيبدو</string>
+    <string name="x185_crop_page">قص الصفحة</string>
+    <string name="x185_d_crop">إزالة الحواف الفارغة</string>
+    <string name="x185_d_reorder">الأيقونات بترتيبك</string>
+    <string name="x185_d_versions">العودة إلى نسخة سابقة</string>
+    <string name="x185_d_trash">إلى سلة المهملات، ويمكن الاستعادة خلال 30 يومًا</string>
+    <string name="x185_d_images">حفظ صور المستند</string>
+    <string name="x185_d_flatten">تصبح العلامات جزءًا من الصفحة</string>
+    <string name="x185_d_thumbs">كل الصفحات بنظرة واحدة</string>
+    <string name="x185_d_bookmark">تعليم هذه الصفحة</string>
+    <string name="x185_d_numbers">الرقم والرأس والتذييل</string>
+    <string name="x185_d_translate">إلى لغة أخرى على الهاتف</string>
+    <string name="x185_d_small">نسخة أصغر للبريد الإلكتروني</string>
+    <string name="x185_d_night">صفحات داكنة للمساء</string>
+    <string name="x185_d_info">الحجم والصفحات والحماية</string>
 </resources>

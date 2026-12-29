@@ -121,7 +121,7 @@ import kotlin.math.roundToInt
  */
 
 val Blue180 = Color(0xFF58B4FF)
-private val Ground180 = Color(0xFF101012); private val Tile180 = Color(0xFF1B1B1E)
+internal val Ground180 = Color(0xFF101012); internal val Tile180 = Color(0xFF1B1B1E)
 
 /** Pure (tested): where a menu stands and how its icons are shared out */
 object Place180 {
@@ -301,7 +301,7 @@ fun BoxScope.Sheet180(id: String, bar: BarSpot157, title: String, icon: ImageVec
             Hint180(stringResource(if (phone) R.string.m180_hint else R.string.m180_hint_all), if (phone) Icons.Outlined.SwapVert else Icons.Outlined.OpenWith, Modifier.align(Alignment.TopStart), at.x, wPx) { h -> if (above) at.y - h - 6 else at.y + ownH + 6 }
         }
     }
-    if (sorting || sort?.value == true) Order180(id, title.ifEmpty { stringResource(R.string.d159_bar_tune) }, sortable) { sorting = false; sort?.value = false }
+    if (sorting || sort?.value == true) Reorder185(id, title, sortable) { sorting = false; sort?.value = false }
 }
 
 /** the clear way to put a menu away, the same in every menu */
@@ -428,46 +428,6 @@ fun Cell180(e: BarItem157, tag: String, modifier: Modifier, high: Dp = 60.dp) {
         if (e.group) Box(Modifier.align(Alignment.BottomEnd).padding(5.dp).size(8.dp).drawBehind {
             val p = androidx.compose.ui.graphics.Path().apply { if (layoutDirection == LayoutDirection.Rtl) { moveTo(0f, 0f); lineTo(0f, size.height); lineTo(size.width, size.height) } else { moveTo(size.width, 0f); lineTo(size.width, size.height); lineTo(0f, size.height) }; close() }
             drawPath(p, Champagne.Soft) })
-    }
-}
-
-/** other order, hidden icons, and everything back as it was. The button that opens this can not be hidden itself. */
-@Composable
-private fun Order180(id: String, title: String, groups: List<Group180>, onClose: () -> Unit) {
-    val list = groups.filter { it.body == null && it.items.isNotEmpty() }
-    SignumDialog(title, onClose, stringResource(R.string.done), onClose) {
-        Text(stringResource(R.string.m180_order_sub), color = io.github.karlagathon.signumpdf.ui.theme.LocalSignum.current.text2, fontSize = 13.5.sp, lineHeight = 18.sp)
-        val lines: @Composable (Group180) -> Unit = { g -> key(g.key) {
-            val pref = "${id}_${g.key}"
-            var now by remember { mutableStateOf(run { val saved = Prefs.order180(pref); val keys = g.items.map { it.key }
-                if (saved == null) keys.map { it to true } else saved.filter { it.first in keys } + keys.filter { k -> saved.none { it.first == k } }.map { it to true } }) }
-            val revision = Prefs.order180(pref); LaunchedEffect(revision) { if (revision == null) now = g.items.map { it.key to true } }
-            fun put(l: List<Pair<String, Boolean>>, save: Boolean) { now = l; if (save) Prefs.putOrder180(pref, l + Prefs.order180(pref).orEmpty().filter { o -> g.items.none { it.key == o.first } }) }
-            if (g.name != null) Caption180(g.name)
-            var held by remember { mutableStateOf<String?>(null) }; var off by remember { mutableFloatStateOf(0f) }
-            val high = with(LocalDensity.current) { 44.dp.toPx() }
-            now.forEach { (k, on) -> val e = g.items.first { it.key == k }
-                key(k) { Row(Modifier.fillMaxWidth().height(44.dp).graphicsLayer { translationY = if (held == k) off else 0f }.padding(vertical = 2.dp).clip(RoundedCornerShape(11.dp)).background(Tile180).testTag("order180_$k"), verticalAlignment = Alignment.CenterVertically) {
-                    val latest by rememberUpdatedState(now)
-                    Box(Modifier.size(40.dp, 44.dp).systemGestureExclusion().pointerInput(k) {
-                        detectDragGestures(onDragStart = { held = k; off = 0f }, onDragEnd = { held = null; put(latest, true) }, onDragCancel = { held = null; put(latest, true) }) { ch, d -> ch.consume(); off += d.y
-                            val i = latest.indexOfFirst { it.first == k }; val to = if (off > high * .55f) i + 1 else if (off < -high * .55f) i - 1 else i
-                            if (to != i && to in latest.indices) { off += if (to > i) -high else high; put(latest.toMutableList().apply { add(to, removeAt(i)) }, false) } }
-                    }.testTag("order180_drag_$k"), contentAlignment = Alignment.Center) { Icon(Icons.Outlined.DragHandle, stringResource(R.string.dp_move), tint = Champagne.Line, modifier = Modifier.size(24.dp)) }
-                    Box(Modifier.size(28.dp), contentAlignment = Alignment.Center) { if (e.draw != null) e.draw.invoke() else if (e.icon != null) Icon(e.icon, null, tint = Champagne.Line, modifier = Modifier.size(24.dp)) }
-                    Text(e.label, color = io.github.karlagathon.signumpdf.ui.theme.LocalSignum.current.text.copy(alpha = if (on) 1f else .45f), fontSize = 15.sp, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, modifier = Modifier.weight(1f).padding(horizontal = 8.dp))
-                    val see = stringResource(if (on) R.string.sr_hide else R.string.m180_show)
-                    Box(Modifier.size(44.dp, 40.dp).clip(CircleShape).clickable(role = Role.Switch, onClickLabel = see) { put(now.map { if (it.first == k) k to !on else it }, true) }.semantics { contentDescription = see; selected = on }.testTag("order180_eye_$k"), contentAlignment = Alignment.Center) {
-                        Icon(if (on) Icons.Outlined.Visibility else Icons.Outlined.VisibilityOff, null, tint = if (on) Champagne.Line else Color(0xFF8A8A8F), modifier = Modifier.size(23.dp)) }
-                } }
-            }
-        } }
-        // with room two parts stand beside each other instead of an empty black place
-        BoxWithConstraints(Modifier.fillMaxWidth()) {
-            val halves = if (maxWidth >= 430.dp) Place180.strips(list.map { it.items.size }, 1) else listOf(list.indices.toList())
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) { halves.forEach { h -> Column(Modifier.weight(1f)) { h.forEach { lines(list[it]) } } } }
-        }
-        SButton(stringResource(R.string.m180_all_back), { list.forEach { Prefs.putOrder180("${id}_${it.key}", null) } }, Modifier.fillMaxWidth().padding(top = 10.dp).testTag("order180_reset"), icon = Icons.Outlined.RestartAlt)
     }
 }
 

@@ -8,4 +8,19 @@
     <string name="x185_clean">Puhdista</string>
     <string name="x185_marked">%1$d merkitty</string>
     <string name="x185_redact_note">Napauta lisää tekstiä merkitäksesi senkin. Mitään ei poisteta ennen kuin vahvistat.</string>
+    <string name="x185_look">Tältä se näyttää</string>
+    <string name="x185_crop_page">Rajaa sivu</string>
+    <string name="x185_d_crop">Poista tyhjät reunat</string>
+    <string name="x185_d_reorder">Kuvakkeet omassa järjestyksessä</string>
+    <string name="x185_d_versions">Palaa aiempaan kopioon</string>
+    <string name="x185_d_trash">Roskakoriin, palautettavissa 30 päivää</string>
+    <string name="x185_d_images">Tallenna asiakirjan kuvat</string>
+    <string name="x185_d_flatten">Merkinnöistä tulee osa sivua</string>
+    <string name="x185_d_thumbs">Kaikki sivut yhdellä silmäyksellä</string>
+    <string name="x185_d_bookmark">Merkitse tämä sivu</string>
+    <string name="x185_d_numbers">Numero, ylä- ja alatunniste</string>
+    <string name="x185_d_translate">Toiselle kielelle puhelimessa</string>
+    <string name="x185_d_small">Pienempi kopio sähköpostiin</string>
+    <string name="x185_d_night">Tummat sivut iltaan</string>
+    <string name="x185_d_info">Koko, sivut, suojaus</string>
 </resources>

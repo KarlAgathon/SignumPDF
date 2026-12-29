@@ -8,4 +8,19 @@
     <string name="x185_clean">Temizle</string>
     <string name="x185_marked">%1$d işaretli</string>
     <string name="x185_redact_note">Başka metinlere de dokunarak işaretle. Sen onaylamadan hiçbir şey silinmez.</string>
+    <string name="x185_look">Böyle görünecek</string>
+    <string name="x185_crop_page">Sayfayı kırp</string>
+    <string name="x185_d_crop">Boş kenarları kaldır</string>
+    <string name="x185_d_reorder">Simgeler senin sıranla</string>
+    <string name="x185_d_versions">Önceki bir kopyaya dön</string>
+    <string name="x185_d_trash">Çöpe, 30 gün içinde geri alınır</string>
+    <string name="x185_d_images">Belgedeki resimleri kaydet</string>
+    <string name="x185_d_flatten">İşaretler sayfanın parçası olur</string>
+    <string name="x185_d_thumbs">Tüm sayfalar bir bakışta</string>
+    <string name="x185_d_bookmark">Bu sayfayı işaretle</string>
+    <string name="x185_d_numbers">Numara, üst ve alt bilgi</string>
+    <string name="x185_d_translate">Başka bir dile, telefonda</string>
+    <string name="x185_d_small">E-posta için daha küçük kopya</string>
+    <string name="x185_d_night">Akşam için koyu sayfalar</string>
+    <string name="x185_d_info">Boyut, sayfalar, koruma</string>
 </resources>

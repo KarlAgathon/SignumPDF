@@ -8,4 +8,19 @@
     <string name="x185_clean">Limpiar</string>
     <string name="x185_marked">%1$d marcados</string>
     <string name="x185_redact_note">Toca más texto para marcarlo también. No se elimina nada hasta que confirmes.</string>
+    <string name="x185_look">Así se verá</string>
+    <string name="x185_crop_page">Recortar página</string>
+    <string name="x185_d_crop">Quitar bordes vacíos</string>
+    <string name="x185_d_reorder">Iconos en tu orden</string>
+    <string name="x185_d_versions">Volver a una copia anterior</string>
+    <string name="x185_d_trash">A la papelera, 30 días para recuperar</string>
+    <string name="x185_d_images">Guardar las imágenes del documento</string>
+    <string name="x185_d_flatten">Las marcas pasan a ser parte de la página</string>
+    <string name="x185_d_thumbs">Todas las páginas de un vistazo</string>
+    <string name="x185_d_bookmark">Marcar esta página</string>
+    <string name="x185_d_numbers">Número, encabezado y pie</string>
+    <string name="x185_d_translate">A otro idioma, en el teléfono</string>
+    <string name="x185_d_small">Una copia más pequeña para correo</string>
+    <string name="x185_d_night">Páginas oscuras para la noche</string>
+    <string name="x185_d_info">Tamaño, páginas, protección</string>
 </resources>

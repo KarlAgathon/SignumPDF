@@ -8,4 +8,19 @@
     <string name="x185_clean">Очистить</string>
     <string name="x185_marked">отмечено: %1$d</string>
     <string name="x185_redact_note">Коснитесь другого текста, чтобы отметить и его. Ничего не удаляется, пока вы не подтвердите.</string>
+    <string name="x185_look">Так это будет выглядеть</string>
+    <string name="x185_crop_page">Обрезать страницу</string>
+    <string name="x185_d_crop">Убрать пустые края</string>
+    <string name="x185_d_reorder">Значки в вашем порядке</string>
+    <string name="x185_d_versions">Вернуться к прежней копии</string>
+    <string name="x185_d_trash">В корзину, 30 дней на восстановление</string>
+    <string name="x185_d_images">Сохранить картинки из документа</string>
+    <string name="x185_d_flatten">Пометки становятся частью страницы</string>
+    <string name="x185_d_thumbs">Все страницы сразу</string>
+    <string name="x185_d_bookmark">Отметить эту страницу</string>
+    <string name="x185_d_numbers">Номер, верхний и нижний текст</string>
+    <string name="x185_d_translate">На другой язык, прямо в телефоне</string>
+    <string name="x185_d_small">Уменьшенная копия для почты</string>
+    <string name="x185_d_night">Тёмные страницы для вечера</string>
+    <string name="x185_d_info">Размер, страницы, защита</string>
 </resources>

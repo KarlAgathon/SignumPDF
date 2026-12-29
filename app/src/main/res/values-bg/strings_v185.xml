@@ -8,4 +8,19 @@
     <string name="x185_clean">Почисти</string>
     <string name="x185_marked">маркирани: %1$d</string>
     <string name="x185_redact_note">Докоснете още текст, за да маркирате и него. Нищо не се премахва, докато не потвърдите.</string>
+    <string name="x185_look">Така ще изглежда</string>
+    <string name="x185_crop_page">Изрежи страница</string>
+    <string name="x185_d_crop">Премахни празните краища</string>
+    <string name="x185_d_reorder">Иконите във ваш ред</string>
+    <string name="x185_d_versions">Върнете се към по-ранно копие</string>
+    <string name="x185_d_trash">В кошчето, 30 дни за възстановяване</string>
+    <string name="x185_d_images">Запазете снимките от документа</string>
+    <string name="x185_d_flatten">Маркировките стават част от страницата</string>
+    <string name="x185_d_thumbs">Всички страници наведнъж</string>
+    <string name="x185_d_bookmark">Отбележете тази страница</string>
+    <string name="x185_d_numbers">Номер, горен и долен текст</string>
+    <string name="x185_d_translate">На друг език, на телефона</string>
+    <string name="x185_d_small">По-малко копие за имейл</string>
+    <string name="x185_d_night">Тъмни страници за вечерта</string>
+    <string name="x185_d_info">Размер, страници, защита</string>
 </resources>

@@ -109,7 +109,7 @@ internal object Where180 {
     val ADD = listOf("text", "shapes", "photo", "draw", "comment", "paste")
     val SIGN = listOf("signature", "stamp", "date", "time", "smartfill", "watermark")
     val SAVE = listOf("save", "share", "print", "star")
-    val FIND = listOf("search", "goto", "pages", "view", "contents", "notes", "versions")
+    val FIND = listOf("search", "goto", "notes", "pages", "view", "contents", "versions")
     val READ = listOf("read", "aloud", "night", "lens", "smart", "look")
     /** what opened out of what; null = the menu closes */
     fun back(row: String): String? = when (row) { "date", "time" -> "insert"; "save" -> "doc"; "format" -> "save"; "fmt_word", "fmt_ppt", "fmt_jpg", "fmt_png" -> "format"; else -> null }

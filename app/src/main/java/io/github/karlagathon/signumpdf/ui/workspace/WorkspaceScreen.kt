@@ -1888,6 +1888,9 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
         if (!fullScreen && !st.editing153 && st.mode != WsMode.REDACT) WorkspaceBottomBar(st, actions, listState, barScroll, bars159)
     }
 
+    // 1.8.5: back from a tool that is a screen of its own; and what was done is done, the way back is forgotten
+    LaunchedEffect(s.id) { if (Back185.screen) st.left185() }
+    LaunchedEffect(st.sheet, st.dialog == null, App.busy == null, App.top == scr) { if (!st.sheet && st.dialog == null && App.busy == null && !Back185.screen) { kotlinx.coroutines.delay(1200); if (!Back185.screen) Back185.clear() } }
     if (st.sheet) ActionsSheet(st, actions)
     EditBar159(st)
     WorkspaceDialogs(st, actions, listState, scope)

@@ -8,4 +8,19 @@
     <string name="x185_clean">Bereinigen</string>
     <string name="x185_marked">%1$d markiert</string>
     <string name="x185_redact_note">Tippe weiteren Text an, um ihn auch zu markieren. Nichts wird entfernt, bevor du bestätigst.</string>
+    <string name="x185_look">So wird es aussehen</string>
+    <string name="x185_crop_page">Seite zuschneiden</string>
+    <string name="x185_d_crop">Leere Ränder entfernen</string>
+    <string name="x185_d_reorder">Symbole in deiner Reihenfolge</string>
+    <string name="x185_d_versions">Zu einer früheren Kopie zurück</string>
+    <string name="x185_d_trash">In den Papierkorb, 30 Tage wiederherstellbar</string>
+    <string name="x185_d_images">Bilder des Dokuments speichern</string>
+    <string name="x185_d_flatten">Markierungen werden Teil der Seite</string>
+    <string name="x185_d_thumbs">Alle Seiten auf einen Blick</string>
+    <string name="x185_d_bookmark">Diese Seite merken</string>
+    <string name="x185_d_numbers">Nummer, Kopf- und Fußzeile</string>
+    <string name="x185_d_translate">In eine andere Sprache, auf dem Handy</string>
+    <string name="x185_d_small">Kleinere Kopie für E-Mail</string>
+    <string name="x185_d_night">Dunkle Seiten für den Abend</string>
+    <string name="x185_d_info">Größe, Seiten, Schutz</string>
 </resources>

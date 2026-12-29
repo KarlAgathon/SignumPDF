@@ -8,4 +8,19 @@
     <string name="x185_clean">Pulisci</string>
     <string name="x185_marked">%1$d segnati</string>
     <string name="x185_redact_note">Tocca altro testo per segnare anche quello. Nulla viene rimosso prima della conferma.</string>
+    <string name="x185_look">Ecco come apparirà</string>
+    <string name="x185_crop_page">Ritaglia pagina</string>
+    <string name="x185_d_crop">Togli i bordi vuoti</string>
+    <string name="x185_d_reorder">Icone nel tuo ordine</string>
+    <string name="x185_d_versions">Torna a una copia precedente</string>
+    <string name="x185_d_trash">Nel cestino, 30 giorni per ripristinare</string>
+    <string name="x185_d_images">Salva le immagini del documento</string>
+    <string name="x185_d_flatten">I segni diventano parte della pagina</string>
+    <string name="x185_d_thumbs">Tutte le pagine a colpo d’occhio</string>
+    <string name="x185_d_bookmark">Segna questa pagina</string>
+    <string name="x185_d_numbers">Numero, intestazione e piè di pagina</string>
+    <string name="x185_d_translate">In un’altra lingua, sul telefono</string>
+    <string name="x185_d_small">Una copia più piccola per l’e-mail</string>
+    <string name="x185_d_night">Pagine scure per la sera</string>
+    <string name="x185_d_info">Dimensione, pagine, protezione</string>
 </resources>

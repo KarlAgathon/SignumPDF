@@ -8,4 +8,19 @@
     <string name="x185_clean">Wyczyść</string>
     <string name="x185_marked">zaznaczono: %1$d</string>
     <string name="x185_redact_note">Dotknij kolejnego tekstu, aby też go zaznaczyć. Nic nie zostanie usunięte, dopóki nie potwierdzisz.</string>
+    <string name="x185_look">Tak to będzie wyglądać</string>
+    <string name="x185_crop_page">Przytnij stronę</string>
+    <string name="x185_d_crop">Usuń puste brzegi</string>
+    <string name="x185_d_reorder">Ikony w twojej kolejności</string>
+    <string name="x185_d_versions">Wróć do wcześniejszej kopii</string>
+    <string name="x185_d_trash">Do kosza, 30 dni na przywrócenie</string>
+    <string name="x185_d_images">Zapisz obrazy z dokumentu</string>
+    <string name="x185_d_flatten">Oznaczenia stają się częścią strony</string>
+    <string name="x185_d_thumbs">Wszystkie strony naraz</string>
+    <string name="x185_d_bookmark">Zaznacz tę stronę</string>
+    <string name="x185_d_numbers">Numer, nagłówek i stopka</string>
+    <string name="x185_d_translate">Na inny język, w telefonie</string>
+    <string name="x185_d_small">Mniejsza kopia do e-maila</string>
+    <string name="x185_d_night">Ciemne strony na wieczór</string>
+    <string name="x185_d_info">Rozmiar, strony, ochrona</string>
 </resources>

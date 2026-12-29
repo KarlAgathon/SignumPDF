@@ -1,5 +1,8 @@
 package io.github.karlagathon.signumpdf.ui.workspace
 
+import androidx.compose.material.icons.automirrored.outlined.ArrowBack
+import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material.icons.outlined.Crop
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.DocumentScanner
@@ -167,14 +170,18 @@ import java.io.File
 fun ActionsSheet(st: WsState, a: DocActions) {
     val c = LocalSignum.current
     val s = st.s
-    fun act(f: () -> Unit) { st.sheet = false; f() }
-    var category by remember { mutableIntStateOf(-1) }
+    var category by st::category185
+    fun shut() { st.sheet = false; category = -1; Back185.clear() }
+    // 1.8.5 (owner 29.12.2026: "step by step"): when nothing was changed, Back leads from a tool to its group again
+    fun act(f: () -> Unit) { val from = category; val here = App.top; st.sheet = false; category = -1; Back185.set(s, from); f(); Back185.screen = App.top != here }
     val titles = listOf(R.string.g_edit, R.string.cat_pages_organise, R.string.t_convert,
         R.string.cat_read_translate, R.string.g_security, R.string.cat_advanced)
     val rootScroll = rememberScrollState()
+    var ordering by remember { mutableStateOf(false) }
+    if (ordering) io.github.karlagathon.signumpdf.ui.components.Reorder185("", "", emptyList()) { ordering = false }
     val categoryScroll = remember(category) { androidx.compose.foundation.ScrollState(0) }
     fun back() {
-        if (category >= 0) category = -1 else st.sheet = false
+        if (category >= 0) category = -1 else shut()
     }
 
     androidx.compose.ui.window.Dialog(
@@ -187,7 +194,7 @@ fun ActionsSheet(st: WsState, a: DocActions) {
         ) {
             val maxSheetHeight = maxHeight * .94f
             Box(Modifier.matchParentSize().pointerInput(Unit) {
-                detectTapGestures { st.sheet = false }
+                detectTapGestures { shut() }
             })
             androidx.compose.material3.Surface(
                 modifier = Modifier.fillMaxWidth().heightIn(max = maxSheetHeight).testTag("document_actions_sheet"),
@@ -196,14 +203,12 @@ fun ActionsSheet(st: WsState, a: DocActions) {
             ) {
                 Column(Modifier.padding(horizontal = 14.dp, vertical = 10.dp)) {
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                        if (category >= 0) SButton(stringResource(R.string.back), { category = -1 },
-                            Modifier.testTag("document_actions_back"), outlined = false)
+                        if (category >= 0) IconButton({ category = -1 }, Modifier.size(48.dp).testTag("document_actions_back")) { Icon(Icons.AutoMirrored.Outlined.ArrowBack, stringResource(R.string.back), tint = c.text) }
                         Text(if (category >= 0) stringResource(titles[category]) else s.name,
                             color = c.text, style = MaterialTheme.typography.titleMedium, maxLines = 1,
                             overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
                             modifier = Modifier.weight(1f).padding(start = 4.dp).then(if (category < 0) Modifier.testTag("action_sheet_filename") else Modifier))
-                        SButton(stringResource(R.string.close), { st.sheet = false },
-                            Modifier.testTag("document_actions_close"), outlined = false)
+                        IconButton({ shut() }, Modifier.size(48.dp).testTag("document_actions_close")) { Icon(Icons.Outlined.Close, stringResource(R.string.close), tint = c.text) }
                     }
                     Column(Modifier.weight(1f, fill = false)
                         .verticalScroll(if (category < 0) rootScroll else categoryScroll)
@@ -221,6 +226,7 @@ fun ActionsSheet(st: WsState, a: DocActions) {
                             Triple(Icons.Outlined.Collections, R.string.extract_images) { a.extractImages() },
                             Triple(Icons.Outlined.Block, R.string.redact) { st.mode = WsMode.REDACT; App.toast(App.str(R.string.redact_hint)) },
                             Triple(Icons.Outlined.LayersClear, R.string.flatten_annotations) { a.flattenAnnotations() },
+                            Triple(Icons.Outlined.Crop, R.string.x185_crop_page) { if (a.redactionGate()) st.dialog = Dlg.PageCrop(s.lastPage.coerceIn(0, s.geoms.size - 1)) },
                             Triple(Icons.Outlined.GridView, R.string.page_thumbs) { st.dialog = Dlg.Thumbs },
                             Triple(Icons.Outlined.BookmarkAdd, R.string.bookmark_add) { st.dialog = Dlg.Bookmark(s.lastPage.coerceIn(0, s.geoms.size - 1)) },
                             Triple(Icons.Outlined.FormatListNumbered, R.string.t_page_numbers) { st.dialog = Dlg.PageNumbers },
@@ -238,7 +244,7 @@ fun ActionsSheet(st: WsState, a: DocActions) {
                         ).filter { Prefs.aiSummary || it.second != R.string.t_summary }   // 1.4.0: off = not offered
                         val groups = listOf(
                             setOf(R.string.t_forms, R.string.watermark, R.string.flatten_annotations, R.string.t_stamps, R.string.t_repeat_month),
-                            setOf(R.string.v183_arrange, R.string.page_thumbs, R.string.bookmark_add, R.string.t_page_numbers, R.string.compress),
+                            setOf(R.string.v183_arrange, R.string.x185_crop_page, R.string.page_thumbs, R.string.bookmark_add, R.string.t_page_numbers, R.string.compress),
                             setOf(R.string.t_convert, R.string.extract_images),
                             setOf(R.string.t_ocr, R.string.t_smart_read, R.string.t_summary, R.string.read_aloud, R.string.translate),
                             setOf(R.string.t_protect, R.string.redact, R.string.t_cert_sign, R.string.t_verify, R.string.t_sanitize),
@@ -282,16 +288,16 @@ fun ActionsSheet(st: WsState, a: DocActions) {
                             }
                         } else if (category == 5) {
                             items.filter { group(it.second) == category }.forEach { (icon, label, action) ->
-                                CategoryRow(icon, stringResource(label), modifier = Modifier.testTag("menu_tile"), enabled = permitted(label)) { act(action) }
+                                CategoryRow(icon, stringResource(label), says185(label), modifier = Modifier.testTag("menu_tile"), enabled = permitted(label)) { act(action) }
                             }
                             // 1.4.9 item 9: the bar editor can be found (before: only a long press on the bar)
-                            CategoryRow(Icons.Outlined.Tune, stringResource(R.string.d149_edit_bars),
-                                modifier = Modifier.testTag("document_edit_bars")) { act { st.closeMenus144(); st.choice144 = "customize" } }
-                            if (s.sourceUri != null) CategoryRow(Icons.Outlined.History, stringResource(R.string.versions_title), modifier = Modifier.testTag("document_versions")) { act { st.dialog = Dlg.Versions } }
-                            if (trashPath != null) CategoryRow(Icons.Outlined.DeleteOutline, stringResource(R.string.trash_delete_doc),
+                            CategoryRow(Icons.Outlined.Tune, stringResource(R.string.d159_bar_tune), stringResource(R.string.x185_d_reorder),
+                                modifier = Modifier.testTag("document_edit_bars")) { ordering = true }
+                            if (s.sourceUri != null) CategoryRow(Icons.Outlined.History, stringResource(R.string.versions_title), stringResource(R.string.x185_d_versions), modifier = Modifier.testTag("document_versions")) { act { st.dialog = Dlg.Versions } }
+                            if (trashPath != null) CategoryRow(Icons.Outlined.DeleteOutline, stringResource(R.string.trash_delete_doc), stringResource(R.string.x185_d_trash),
                                 modifier = Modifier.testTag("document_trash")) { act { st.dialog = Dlg.TrashDoc(trashPath) } }
                         } else items.filter { group(it.second) == category }.forEach { (icon, label, action) ->
-                            CategoryRow(icon, stringResource(label), modifier = Modifier.testTag("menu_tile"), enabled = permitted(label)) { act(action) }
+                            CategoryRow(icon, stringResource(label), says185(label), modifier = Modifier.testTag("menu_tile"), enabled = permitted(label)) { act(action) }
                         }
                         Spacer(Modifier.height(12.dp))
                     }
@@ -300,6 +306,34 @@ fun ActionsSheet(st: WsState, a: DocActions) {
         }
     }
 }
+
+/** what a tool does, in a few words */
+@Composable
+private fun says185(label: Int): String? = when (label) {
+    R.string.t_convert -> R.string.d_export_office; R.string.t_ocr -> R.string.d_ocr; R.string.t_smart_read -> R.string.d_smart_read; R.string.v183_arrange -> R.string.d_pages; R.string.t_forms -> R.string.d_forms
+    R.string.t_protect -> R.string.d_protect; R.string.compress -> R.string.d_compress; R.string.watermark -> R.string.d_watermark; R.string.extract_images -> R.string.x185_d_images; R.string.redact -> R.string.d_redact
+    R.string.flatten_annotations -> R.string.x185_d_flatten; R.string.x185_crop_page -> R.string.x185_d_crop; R.string.page_thumbs -> R.string.x185_d_thumbs; R.string.bookmark_add -> R.string.x185_d_bookmark; R.string.t_page_numbers -> R.string.x185_d_numbers
+    R.string.t_stamps -> R.string.d_stamps; R.string.t_repeat_month -> R.string.d_repeat_month; R.string.t_cert_sign -> R.string.d_cert_sign; R.string.t_verify -> R.string.d_verify; R.string.t_summary -> R.string.d_summary
+    R.string.read_aloud -> R.string.d_read_aloud; R.string.translate -> R.string.x185_d_translate; R.string.t_sanitize -> R.string.d_sanitize; R.string.share_small -> R.string.x185_d_small; R.string.night_view -> R.string.x185_d_night; R.string.doc_info -> R.string.x185_d_info
+    else -> null
+}?.let { stringResource(it) }
+
+/**
+ * 1.8.5: where a tool was opened from. Pure rule: only when the tool was left without doing anything (the document is still the very same)
+ * the group comes back; a tool that did something leads to the document.
+ */
+internal object Back185 {
+    private var session: String? = null; private var at: Any? = null; private var group = -1
+    /** the tool is a screen of its own, not a window over the document */
+    var screen = false
+    fun clear() { session = null; at = null; group = -1; screen = false }
+    fun set(s: io.github.karlagathon.signumpdf.data.DocumentSession, category: Int) { session = s.id; at = s.current; group = category; screen = false }
+    /** the group to go back to, or null */
+    fun take(s: io.github.karlagathon.signumpdf.data.DocumentSession): Int? { val g = group.takeIf { session == s.id && at === s.current && it >= -1 && session != null }; clear(); return g }
+}
+
+/** a window of a tool was left without doing anything */
+internal fun WsState.left185() { val g = Back185.take(s) ?: return; category185 = g; sheet = true }
 
 /** one of the four buttons on top of the document menu: a picture with one word */
 @Composable
@@ -341,7 +375,7 @@ fun WorkspaceDialogs(st: WsState, a: DocActions, list: LazyListState, scope: Cor
     val c = LocalSignum.current
     val ctx = LocalContext.current
     val s = st.s
-    val dismiss = { a.closeAfterSave = false; st.dialog = null }
+    val dismiss = { a.closeAfterSave = false; st.dialog = null; st.left185() }
     when (val d = st.dialog) {
         null -> Unit
 

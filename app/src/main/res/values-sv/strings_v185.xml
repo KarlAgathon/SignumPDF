@@ -8,4 +8,19 @@
     <string name="x185_clean">Rensa</string>
     <string name="x185_marked">%1$d markerade</string>
     <string name="x185_redact_note">Tryck på mer text för att markera även den. Inget tas bort förrän du bekräftar.</string>
+    <string name="x185_look">Så här kommer det att se ut</string>
+    <string name="x185_crop_page">Beskär sida</string>
+    <string name="x185_d_crop">Ta bort tomma kanter</string>
+    <string name="x185_d_reorder">Ikoner i din ordning</string>
+    <string name="x185_d_versions">Gå tillbaka till en tidigare kopia</string>
+    <string name="x185_d_trash">Till papperskorgen, 30 dagar att återställa</string>
+    <string name="x185_d_images">Spara dokumentets bilder</string>
+    <string name="x185_d_flatten">Markeringar blir en del av sidan</string>
+    <string name="x185_d_thumbs">Alla sidor på en gång</string>
+    <string name="x185_d_bookmark">Markera den här sidan</string>
+    <string name="x185_d_numbers">Nummer, sidhuvud och sidfot</string>
+    <string name="x185_d_translate">Till ett annat språk, i telefonen</string>
+    <string name="x185_d_small">En mindre kopia för e-post</string>
+    <string name="x185_d_night">Mörka sidor för kvällen</string>
+    <string name="x185_d_info">Storlek, sidor, skydd</string>
 </resources>

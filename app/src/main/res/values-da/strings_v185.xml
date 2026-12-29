@@ -8,4 +8,19 @@
     <string name="x185_clean">Rens</string>
     <string name="x185_marked">%1$d markeret</string>
     <string name="x185_redact_note">Tryk på mere tekst for også at markere den. Intet fjernes, før du bekræfter.</string>
+    <string name="x185_look">Sådan kommer det til at se ud</string>
+    <string name="x185_crop_page">Beskær side</string>
+    <string name="x185_d_crop">Fjern tomme kanter</string>
+    <string name="x185_d_reorder">Ikoner i din rækkefølge</string>
+    <string name="x185_d_versions">Gå tilbage til en tidligere kopi</string>
+    <string name="x185_d_trash">I papirkurven, kan gendannes i 30 dage</string>
+    <string name="x185_d_images">Gem dokumentets billeder</string>
+    <string name="x185_d_flatten">Markeringer bliver en del af siden</string>
+    <string name="x185_d_thumbs">Alle sider på én gang</string>
+    <string name="x185_d_bookmark">Markér denne side</string>
+    <string name="x185_d_numbers">Nummer, sidehoved og sidefod</string>
+    <string name="x185_d_translate">Til et andet sprog, på telefonen</string>
+    <string name="x185_d_small">En mindre kopi til e-mail</string>
+    <string name="x185_d_night">Mørke sider til aftenen</string>
+    <string name="x185_d_info">Størrelse, sider, beskyttelse</string>
 </resources>
