@@ -29,6 +29,9 @@ class Fit183Test {
         for (i in 0..7) assertEquals(((if (i % 2 == 0) cx else cy) + (q[i] - (if (i % 2 == 0) cx else cy)) * k).toFloat(), a[i], .0005f)
         assertTrue(CropGeometry.valid(CropGeometry.resizeSide(q, 3, 3f, 3f, 1500, 2000))); assertTrue(CropGeometry.valid(CropGeometry.resizeSide(q, 0, -9f, -9f, 1500, 2000))) }
     @Test fun wordsUnderThePage() { assertEquals(100f + 22f, Under183.of(400f, 600f, 2f, 44f)!!, .01f); assertNull(Under183.of(400f, 600f, .5f, 44f)); assertNull(Under183.of(0f, 600f, .5f, 44f)); assertNull(Under183.of(400f, 600f, Float.NaN, 44f)) }
+    @Test fun finerOnlyWhereThereIsRoom() { val s = io.github.karlagathon.signumpdf.ui.scan.Sharp184
+        assertTrue(s.may(false, false, 7600, 3000)); assertTrue(!s.may(true, false, 7600, 3000)); assertTrue(!s.may(false, true, 7600, 3000)); assertTrue("2 GB", !s.may(false, false, 1900, 900)); assertTrue("nearly full", !s.may(false, false, 7600, 300))
+        assertTrue(s.fits(1200, 1600, 1800, 2400)); assertTrue("turned", !s.fits(1200, 1600, 2400, 1800)); assertTrue("not finer", !s.fits(1200, 1600, 1200, 1600)); assertTrue(!s.fits(0, 0, 10, 10)) }
     @Test fun sheets() { for (r in listOf(0f, Float.NaN, .1f, .7f, 1.4f, 30f)) { val (w, h) = Sheet183.size(r, 200f, 150f); assertTrue("$w $h", w in 1f..200.01f && h in 1f..150.01f) } }
     @Test fun neverBackAndCounted() { val p = Progress183(Kind183.SAVE); p.reach(.5f); p.reach(.2f); assertEquals(.5f, p.part, .001f); p.window(.6f, .8f); p.reach(.5f); assertEquals(.7f, p.part, .001f)
         val m = Progress183(Kind183.OPEN); val meter = m.Meter(1000, .4f); java.io.ByteArrayInputStream(ByteArray(1000)).metered(meter).use { it.readBytes() }; assertEquals(.4f, m.part, .01f); m.finish(); assertEquals(1f, m.part, 0f); assertTrue(m.done); assertNull(Progress183.here) }

@@ -285,6 +285,21 @@ class Update183Test {
             if (k % 10 == 9) { val q = done(); assertTrue("usable: ${q.toList()}", io.github.karlagathon.signumpdf.scan.CropGeometry.valid(q)); if (k == 29) turn(true); if (k == 49) turn(false) } }
         allFree() }
 
+    /** 1.8.4: photos of every kind and size, opened and left again and again, at once and in the middle of a pull; the frame lies on the same place of the photo, however fine it is shown */
+    @Test fun l_photos184() {
+        fun photo(w0: Int, h0: Int, turn: Int, png: Boolean = false): File { val b = Bitmap.createBitmap(w0, h0, Bitmap.Config.RGB_565); val c = android.graphics.Canvas(b); c.drawColor(0xFF6B5A48.toInt()); val p = android.graphics.Paint(3).apply { color = android.graphics.Color.WHITE }; c.drawRect(w0 * .2f, h0 * .2f, w0 * .8f, h0 * .8f, p); p.color = android.graphics.Color.BLACK; p.textSize = h0 / 60f; for (k in 0 until 20) c.drawText("Der Mieter zahlt die Miete im Voraus $k", w0 * .23f, h0 * (.25f + k * .025f), p)
+            val f = ScanSession.newFile(ctx, "photo"); f.outputStream().use { b.compress(if (png) Bitmap.CompressFormat.PNG else Bitmap.CompressFormat.JPEG, 90, it) }; b.recycle()
+            if (turn != 0) androidx.exifinterface.media.ExifInterface(f).apply { setAttribute(androidx.exifinterface.media.ExifInterface.TAG_ORIENTATION, turn.toString()); saveAttributes() }; return f }
+        val kinds = listOf(photo(3000, 4000, 0), photo(4000, 3000, 6), photo(4000, 3000, 0), photo(6000, 8000, 0), photo(640, 480, 0), photo(1000, 6000, 0), photo(5000, 900, 0), photo(2400, 2400, 3), photo(2000, 2600, 0, true)); val q = floatArrayOf(.2f, .2f, .8f, .2f, .8f, .8f, .2f, .8f)
+        crop(); fun put(f: File) { result = null; left183 = false; show(null) { CropScreen(ScanPage(f, crop = q.copyOf()), onDone = { result = it }, onCancel = { left183 = true }) } }
+        for (land in listOf(false, true)) { turn(land); for ((i, f) in kinds.withIndex()) { put(f); wait("corner_0"); Thread.sleep(1800); rule.waitForIdle(); allFree(); if (i != 4) shot("l_photo${i}_${e(land)}")
+            drag("corner_0", 24f, 24f) { assertTrue(has("crop_loupe")) }; tap2("undo"); done().forEachIndexed { k, v -> assertEquals("photo $i", q[k], v, .0005f) } } }
+        turn(false); for (k in 0 until 40) { put(kinds[k % kinds.size]); if (k % 3 == 0 && has("corner_2")) runCatching { rule.onNodeWithTag("corner_2", useUnmergedTree = true).performTouchInput { down(center); moveBy(Offset(-40f, -40f)) } }; if (k % 8 == 5) Thread.sleep(900) }
+        rest(); say("crop 9 kinds of photos, 40 times in a row: ${memory()}"); put(kinds[0]); wait("corner_0"); allFree() }
+    /** 1.8.4: the row is larger, in one line, and nothing touches */
+    @Test fun m_row184() { crop(); for (land in listOf(false, true)) { turn(land); val u = ctx.resources.displayMetrics.density; val row = listOf("crop_find", "crop_ratio", "crop_free", "crop_more", "crop_apply"); for (t in row) { inside(t); assertTrue("$t can be hit: ${box(t)}", box(t).width >= 48 * u && box(t).height >= 47 * u) }
+        for (i in row.indices) for (k in i + 1 until row.size) assertTrue("${row[i]} lies on ${row[k]}", !box(row[i]).deflate(1f).overlaps(box(row[k]).deflate(1f))); tap("crop_ratio"); shot("m_row_${e(land)}"); tap("crop_more"); wait("crop_tools"); Thread.sleep(500); allFree(); for (t in listOf("crop_whole", "crop_a4", "crop_card", "crop_square")) inside(t); shot("m_more_${e(land)}"); tap("crop_hide"); tap("crop_free") }; turn(false) }
+
     /** Page and Arrange have the same names everywhere, and lead where they say */
     @Test fun h_names() {
         val id = open3("Namen"); val page = App.str(R.string.w160_page); val arrange = App.str(R.string.v183_arrange)

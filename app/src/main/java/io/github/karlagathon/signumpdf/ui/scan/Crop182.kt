@@ -43,6 +43,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.positionChanged
@@ -71,6 +72,7 @@ import kotlin.math.hypot
 /*
  * 1.8.2 (approved 28.12.2026, "Kropanje B"): one low row at the bottom, so the paper gets the room; the other tools come with More and go with Hide.
  * Lying down the same buttons stand in a column at the right. How edges are found is not touched here.
+ * 1.8.4 (approved 29.12.2026, "A+"): icons and words of the row a good size larger; lying down, where the column has no room for that, half of it.
  * 1.8.3 (approved 28.12.2026): Ratio and Free stand in the row and the one that is on is lit; Cancel is the cross at the top left; the bars are lower.
  */
 internal class Crop182(
@@ -98,14 +100,24 @@ internal fun DrawScope.cropSides182(q: List<Float>, held: Int, zoom: Float) {
 @Composable
 private fun Small182(content: @Composable () -> Unit) { val d = LocalDensity.current; CompositionLocalProvider(LocalDensity provides Density(d.density, d.fontScale.coerceAtMost(1.3f)), content = content) }
 
+/** how much larger than in 1.8.3 icons and words are. Pure (tested): lying down five buttons share the height; the other tools give way on a low screen, there the page needs the room */
+internal object Size184 {
+    const val ROW = 1.24f
+    fun row(beside: Boolean, high: Int) = if (!beside) ROW else if (high >= 480) 1.2f else 1.1f
+    fun tools(beside: Boolean, high: Int) = if (beside) row(true, high) else if (high >= 700) 1.16f else 1f
+}
+private val LocalSize184 = androidx.compose.runtime.compositionLocalOf { 1f }
+@Composable
+private fun Sized184(k: Float, content: @Composable () -> Unit) = CompositionLocalProvider(LocalSize184 provides k, content = content)
+
 /** an icon and its word; what is on has a golden ground behind its icon only, so nothing touches its neighbour */
 @Composable
 private fun Key182(icon: ImageVector?, label: String, tag: String, modifier: Modifier, on: Boolean = false, enabled: Boolean = true, says: String = label, open: Boolean = false, draw: (@Composable () -> Unit)? = null, run: () -> Unit) {
-    val c = LocalSignum.current; val gold = Color(0xFFE2C98F)
+    val c = LocalSignum.current; val gold = Color(0xFFE2C98F); val k = LocalSize184.current
     Column(modifier.clip(RoundedCornerShape(14.dp)).clickable(enabled = enabled, role = Role.Button, onClick = run).semantics { contentDescription = says; selected = on || open }.testTag(tag).padding(horizontal = 2.dp, vertical = 2.dp),
         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-        Box(Modifier.size(46.dp, 29.dp).clip(RoundedCornerShape(15.dp)).background(if (on) gold else if (open) Color(0xFF3A3222) else Color.Transparent), contentAlignment = Alignment.Center) { if (draw != null) draw() else if (icon != null) Icon(icon, null, tint = if (on) Color(0xFF1A1408) else if (enabled) gold else c.muted, modifier = Modifier.size(25.dp)) }
-        AdaptiveLabel(label, if (!enabled) c.muted else if (on) gold else Color.White, Modifier.fillMaxWidth().padding(top = 2.dp), maxSp = 13f, minSp = 9.5f, lines = 1)
+        Box(Modifier.size(46.dp * k, 29.dp * k).clip(RoundedCornerShape(15.dp * k)).background(if (on) gold else if (open) Color(0xFF3A3222) else Color.Transparent), contentAlignment = Alignment.Center) { if (draw != null) Box(Modifier.graphicsLayer { scaleX = k; scaleY = k }) { draw() } else if (icon != null) Icon(icon, null, tint = if (on) Color(0xFF1A1408) else if (enabled) gold else c.muted, modifier = Modifier.size(25.dp * k)) }
+        AdaptiveLabel(label, if (!enabled) c.muted else if (on) gold else Color.White, Modifier.fillMaxWidth().padding(top = 2.dp), maxSp = 13f * k, minSp = 9.5f, lines = 1)
     }
 }
 
@@ -114,24 +126,24 @@ private fun Key182(icon: ImageVector?, label: String, tag: String, modifier: Mod
 internal fun ColumnOrRow182(beside: Boolean, content: @Composable (Modifier) -> Unit) {
     if (beside) Column(Modifier.width(92.dp).fillMaxHeight().padding(end = 6.dp, top = 4.dp, bottom = 4.dp), horizontalAlignment = Alignment.CenterHorizontally) { content(Modifier.weight(1f).fillMaxWidth()) }
     else Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-        Row(Modifier.widthIn(max = 600.dp).fillMaxWidth().padding(horizontal = 8.dp).height(58.dp).testTag("crop_bar"), verticalAlignment = Alignment.CenterVertically) { content(Modifier.weight(1f).fillMaxHeight()) } }
+        Row(Modifier.widthIn(max = 600.dp).fillMaxWidth().padding(horizontal = 6.dp).height(72.dp).testTag("crop_bar"), verticalAlignment = Alignment.CenterVertically) { content(Modifier.weight(1f).fillMaxHeight()) } }
 }
 
 @Composable
-internal fun CropBar182(a: Crop182, beside: Boolean) = Small182 {
-    ColumnOrRow182(beside) { m ->
+internal fun CropBar182(a: Crop182, beside: Boolean) = Small182 { val high = androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp
+    Sized184(Size184.row(beside, high)) { ColumnOrRow182(beside) { m ->
         Key182(Icons.Outlined.AutoFixHigh, stringResource(R.string.c183_auto), "crop_find", m, enabled = a.ready, says = stringResource(R.string.c182_auto), run = a.onFind)
         Key182(Icons183.Ratio, stringResource(R.string.crop_ratio), "crop_ratio", m, a.ratio, a.ready, run = a.onRatio)
         Key182(Icons183.Free, stringResource(R.string.w160_free), "crop_free", m, a.free, a.ready, run = a.onFree)
         Key182(Icons.Outlined.MoreHoriz, stringResource(R.string.more), "crop_more", m, open = a.more, run = a.onMore)
         val done = stringResource(R.string.done)
-        Box(m, contentAlignment = Alignment.Center) { Box(Modifier.clip(CircleShape).clickable(enabled = a.may, role = Role.Button, onClick = a.onDone).semantics { contentDescription = done }.testTag("crop_apply")) { GoldRound153(Icons.Outlined.Check, 50.dp, a.may) } }
-    }
+        Box(m, contentAlignment = Alignment.Center) { Box(Modifier.clip(CircleShape).clickable(enabled = a.may, role = Role.Button, onClick = a.onDone).semantics { contentDescription = done }.testTag("crop_apply")) { GoldRound153(Icons.Outlined.Check, if (beside) 54.dp else 59.dp, a.may) } }
+    } }
 }
 
 /** the other tools, above the row (or beside the column): it stands in the room of the page, so no corner lies under it */
 @Composable
-internal fun CropTools182(a: Crop182, beside: Boolean) = Small182 {
+internal fun CropTools182(a: Crop182, beside: Boolean) = Small182 { val size = Size184.tools(beside, androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp); Sized184(size) {
     val shape = RoundedCornerShape(22.dp)
     val keys: List<@Composable (Modifier) -> Unit> = listOf(
         { m -> Key182(Icons.Outlined.Fullscreen, stringResource(R.string.w160_whole), "crop_whole", m, enabled = a.ready, run = a.onWhole) },
@@ -150,13 +162,13 @@ internal fun CropTools182(a: Crop182, beside: Boolean) = Small182 {
             Hide180(Modifier.testTag("crop_hide"), a.onMore, again = false)
         }
         Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) {
-            keys.chunked(if (beside) 2 else 4).forEach { line -> Row(Modifier.fillMaxWidth().padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) { line.forEach { it(Modifier.weight(1f).height(if (beside) 52.dp else 56.dp)) }; repeat((if (beside) 2 else 4) - line.size) { androidx.compose.foundation.layout.Spacer(Modifier.weight(1f)) } } }
+            keys.chunked(if (beside) 2 else 4).forEach { line -> Row(Modifier.fillMaxWidth().padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) { line.forEach { it(Modifier.weight(1f).height((if (beside) 52.dp else 56.dp) * size)) }; repeat((if (beside) 2 else 4) - line.size) { androidx.compose.foundation.layout.Spacer(Modifier.weight(1f)) } } }
         }
     }
     val face = Modifier.clip(shape).background(Color(0xFF15140F)).border(1.dp, Color(0xFFA88F5B), shape).testTag("crop_tools").padding(horizontal = 10.dp, vertical = 8.dp)
     if (beside) Column(Modifier.fillMaxHeight().padding(vertical = 6.dp), verticalArrangement = Arrangement.Center) { Column(Modifier.width(248.dp).then(face), content = inside) }
     else Box(Modifier.fillMaxWidth().padding(horizontal = 10.dp), contentAlignment = Alignment.Center) { Column(Modifier.widthIn(max = 560.dp).fillMaxWidth().then(face), content = inside) }
-}
+} }
 
 @Composable
 private fun Shape182(label: String, tag: String, modifier: Modifier, a: Crop182, ratio: Float, drawn: Float) = Key182(null, label, tag, modifier, enabled = a.ready, draw = { Sheet160(drawn) }) { a.onShape(ratio) }

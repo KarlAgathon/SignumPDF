@@ -2889,7 +2889,10 @@ internal fun CropScreen(p: ScanPage, onDone: (FloatArray) -> Unit, onCancel: () 
     var bmp by remember { mutableStateOf<Bitmap?>(null) }
     val edgeScope = rememberCoroutineScope()
     var detectingEdges by remember { mutableStateOf(false) }
-    LaunchedEffect(p.file) { bmp = withContext(Dispatchers.IO) { PdfTools.loadBitmapOriented(p.file.absolutePath, 1600) } }
+    // 1.8.4 (approved 29.12.2026): the paper is nearer now, so small letters need more points. Only what is seen is finer: finding edges and every
+    // calculation go on with [bmp], as before; a weak phone keeps that one
+    var sharp by remember { mutableStateOf<Bitmap?>(null) }
+    LaunchedEffect(p.file) { bmp = withContext(Dispatchers.IO) { PdfTools.loadBitmapOriented(p.file.absolutePath, 1600) }; sharp = withContext(Dispatchers.IO) { Sharp184.of(App.appCtx, p.file, bmp) } }
     val q = remember(p.file) { mutableStateListOf(*p.crop.toTypedArray()) }
     val undo = remember(p.file) { mutableStateListOf<FloatArray>() }
     val redo = remember(p.file) { mutableStateListOf<FloatArray>() }
@@ -3025,7 +3028,8 @@ internal fun CropScreen(p: ScanPage, onDone: (FloatArray) -> Unit, onCancel: () 
             if (b == null) Text(stringResource(R.string.loading), color = Color.White) else
                 Box(Modifier.padding(8.dp).aspectRatio(b.width.toFloat() / b.height).onSizeChanged { box = it }
                     .graphicsLayer { scaleX = zoom; scaleY = zoom; translationX = pan.x; translationY = pan.y }) {
-                    Image(remember(b) { b.asImageBitmap() }, null, Modifier.fillMaxSize(), contentScale = ContentScale.FillBounds)
+                    val seen = sharp ?: b
+                    Image(remember(seen) { seen.asImageBitmap() }, null, Modifier.fillMaxSize(), contentScale = ContentScale.FillBounds)
                     if (box.width > 0) {
                         // Leo 27.12.2026: the corners are see-through, or nobody sees the corner of the paper under them
                         androidx.compose.foundation.Canvas(Modifier.fillMaxSize()) { cropFrame181(q, held, zoom); cropSides182(q, side, zoom) }
@@ -3036,7 +3040,7 @@ internal fun CropScreen(p: ScanPage, onDone: (FloatArray) -> Unit, onCancel: () 
                         for (k in 0 until 4) Box(Modifier.offset { IntOffset((q[k * 2] * box.width - reach).roundToInt(), (q[k * 2 + 1] * box.height - reach).roundToInt()) }.size(wide).systemGestureExclusion().testTag("corner_$k"))
                     }
                 }
-            if (b != null && (held in 0..3 || side in 0..3) && box.width > 0) CropLoupe181(remember(b) { b.asImageBitmap() }, q, held, box, zoom, pan, side)
+            if (b != null && (held in 0..3 || side in 0..3) && box.width > 0) CropLoupe181((sharp ?: b).let { x -> remember(x) { x.asImageBitmap() } }, q, held, box, zoom, pan, side)
         } }
     }
     val controls: @Composable (@Composable (Crop182) -> Unit) -> Unit = { show ->
