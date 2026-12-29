@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="x185_selected">النص المحدد</string>
+    <string name="x185_paragraph">الفقرة</string>
+    <string name="x185_align">محاذاة</string>
+    <string name="x185_redact">حجب</string>
+    <string name="x185_lock">قفل PDF</string>
+    <string name="x185_clean">تنظيف</string>
+    <string name="x185_marked">%1$d محدد</string>
+    <string name="x185_redact_note">اضغط على نص آخر لتحديده أيضًا. لا يُحذف شيء قبل أن تؤكد.</string>
+</resources>

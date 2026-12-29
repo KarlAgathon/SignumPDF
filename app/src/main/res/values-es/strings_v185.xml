@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="x185_selected">Texto elegido</string>
+    <string name="x185_paragraph">Párrafo</string>
+    <string name="x185_align">Alinear</string>
+    <string name="x185_redact">Censurar</string>
+    <string name="x185_lock">Bloquear</string>
+    <string name="x185_clean">Limpiar</string>
+    <string name="x185_marked">%1$d marcados</string>
+    <string name="x185_redact_note">Toca más texto para marcarlo también. No se elimina nada hasta que confirmes.</string>
+</resources>

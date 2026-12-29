@@ -112,7 +112,7 @@ internal fun BoxScope.LeftDock179(st: WsState, actions: DocActions, show: Boolea
                 // what is being written is finished first
                 st.work180 = if (st.editing153) st.oneBar159.clear159 else null
                 st.group161 = null; st.bar179 = false; st.dock144 = null; if (st.editing153) st.does159?.leave?.invoke(); st.one159 = "insert" }
-            "text" -> { val open = st.bar179; st.dock144 = null; st.group161 = null; st.one159 = null; if (open) st.bar179 = false else { val ts = st.textSel; if (st.editing153 || begin179(st)) { if (ts != null) st.textSel = ts; st.bar179 = true } } }
+            "text" -> { val open = st.bar179 && (st.tab180 != 2 || !words); st.tab180 = 0; st.dock144 = null; st.group161 = null; st.one159 = null; if (open) st.bar179 = false else { val ts = st.textSel; if (st.editing153 || begin179(st)) { if (ts != null) st.textSel = ts; st.bar179 = true } } }
             "shapes" -> if (st.dock144 == "shapes") st.dock144 = null else { st.one159 = null; st.group161 = null; st.bar179 = false
                 if (typing) st.does159?.leave?.invoke()
                 if (shape) st.dock144 = "shapes" else scope.launch { st.closeMenus144(); st.selected = null; st.textSel = null; st.annotSel = null; repeat(3) { withFrameNanos { } }; st.dock144 = "shapes" } }
@@ -135,7 +135,7 @@ internal fun BoxScope.LeftDock179(st: WsState, actions: DocActions, show: Boolea
     val some = !typing && ((sel != null && sel.kind != OverlayKind.REDACT) || st.nativeSel != null || st.textSel != null || st.annotSel != null || st.region146 != null)
     if (show && Prefs.dial179) Dial180(listOf(
         Key180("plus", Icons.Outlined.Add, stringResource(R.string.insert), on = st.one159?.let { Where180.sheet(it) == "insert180" } == true),
-        Key180("text", Icons.Outlined.TextFields, stringResource(R.string.text), on = st.bar179 && words, lit = words && st.textSel?.let { true } != false, why = R.string.m180_first_text, tag = "dock144_text"),
+        Key180("text", Icons.Outlined.TextFields, stringResource(R.string.text), on = st.bar179 && words && st.tab180 != 2, lit = words && st.textSel?.let { true } != false, why = R.string.m180_first_text, tag = "dock144_text"),
         Key180("shapes", Icons.Outlined.Category, stringResource(R.string.mk_shapes), on = st.dock144 == "shapes", tag = "dock144_shapes"),
         Key180("move", Icons.Outlined.OpenWith, stringResource(R.string.dp_move), on = st.dock144 == "move", lit = moves, why = R.string.m180_first_move, tag = "dock144_move")) +
         listOfNotNull(if (some) Key180("trash", Icons.Outlined.DeleteOutline, stringResource(R.string.delete), red = true) else null),
@@ -176,7 +176,7 @@ internal object Paper180 {
 /** the menu of what is chosen, or of the whole document when nothing is */
 private fun openBar179(st: WsState) {
     st.oneBar159.again(); st.dock144 = null; st.wantMove179 = false
-    if (st.newTextDraft != null || editTarget144(st) || st.selectedOverlay() != null) st.bar179 = !st.bar179
+    if (st.newTextDraft != null || editTarget144(st) || st.selectedOverlay() != null) { st.tab180 = 2; st.group161 = null; st.bar179 = !st.bar179 }
     else { st.does159?.leave?.invoke(); st.one159 = "doc" }
 }
 

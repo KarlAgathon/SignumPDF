@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="x185_selected">Izbrano besedilo</string>
+    <string name="x185_paragraph">Odstavek</string>
+    <string name="x185_align">Poravnaj</string>
+    <string name="x185_redact">Odstrani</string>
+    <string name="x185_lock">Zakleni</string>
+    <string name="x185_clean">Počisti</string>
+    <string name="x185_marked">označeno: %1$d</string>
+    <string name="x185_redact_note">Dotakni se še drugega besedila, da ga tudi označiš. Nič se ne odstrani, dokler ne potrdiš.</string>
+</resources>

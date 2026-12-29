@@ -1,5 +1,8 @@
 package io.github.karlagathon.signumpdf.ui.components
 
+import androidx.compose.material.icons.outlined.KeyboardHide
+import androidx.compose.material.icons.outlined.Keyboard
+import androidx.compose.material.icons.outlined.Check
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
@@ -182,7 +185,9 @@ fun BoxScope.Sheet180(id: String, bar: BarSpot157, title: String, icon: ImageVec
                       /** an entry of the menu itself opens the order; [sortable] = everything that can be ordered there */
                       sort: androidx.compose.runtime.MutableState<Boolean>? = null, sortable: List<Group180> = groups,
                       /** 1.8.5: moves the page by so many pixels when the menu lies on what is being edited */
-                      aside: (suspend (Float) -> Unit)? = null) {
+                      aside: (suspend (Float) -> Unit)? = null,
+                      /** 1.8.5: the gold tick and the keyboard stand at the same place in every menu */
+                      done: (() -> Unit)? = null, keyboard: Pair<Boolean, () -> Unit>? = null) {
     var areaH by remember { mutableIntStateOf(0) }; var areaW by remember { mutableIntStateOf(0) }; var areaTop by remember { mutableFloatStateOf(0f) }
     var ownH by remember { mutableIntStateOf(0) }; var ownW by remember { mutableIntStateOf(0) }
     val density = LocalDensity.current; val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
@@ -240,7 +245,7 @@ fun BoxScope.Sheet180(id: String, bar: BarSpot157, title: String, icon: ImageVec
         val shape = RoundedCornerShape(22.dp)
         // owner 27.12.2026: "that it does not cover the whole document": two rows are seen, the others are reached with the finger
         val slim = top == null && groups.all { it.body == null && it.grid == 0 }; val tile = if (lying && phone.not() && with(density) { areaH.toDp() } < 480.dp) 50.dp else 60.dp
-        val cap = with(density) { if (slim) Place180.most(room, (tile + 27.dp).roundToPx(), 46.dp.roundToPx(), 14.dp.roundToPx()) else if (lying && held != null && keys == 0) (room * .62f).roundToInt() else room }
+        val cap = with(density) { if (slim) Place180.most(room, (tile + 27.dp).roundToPx(), 46.dp.roundToPx(), 14.dp.roundToPx()) else if (lying && held != null && keys == 0) (room * .62f).roundToInt() else minOf(room, maxOf(room / 2, 236.dp.roundToPx())) }
         Column(Modifier.offset { if (ownH == 0) IntOffset(areaW * 2, 0) else at }.width(w).heightIn(max = with(density) { cap.toDp() })
             .onGloballyPositioned { val p = it.positionInWindow(); if (ownH > 0) { bar.top159 = p.y; bar.bottom179 = p.y + it.size.height } }
             .onSizeChanged { ownH = it.height; ownW = it.width }.shadow(12.dp, shape).clip(shape).background(Ground180).border(1.dp, Color(0xFFA88F5B), shape)
@@ -272,11 +277,16 @@ fun BoxScope.Sheet180(id: String, bar: BarSpot157, title: String, icon: ImageVec
                         if (top != null) Box(Modifier.weight(1f)) { top() } else {
                             if (back != null) Round180(Icons.AutoMirrored.Outlined.ArrowBack, stringResource(R.string.back), Modifier.testTag("${id}_back"), plain = true, run = back)
                             else if (icon != null && !phone) Box(Modifier.size(36.dp), contentAlignment = Alignment.Center) { Icon(icon, null, tint = Champagne.Soft, modifier = Modifier.size(24.dp)) }
-                            Text(title, color = Color.White, fontSize = with(density) { 17.dp.toSp() }, fontWeight = FontWeight.Bold, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, modifier = Modifier.weight(1f).padding(start = 4.dp))
+                            with(density) { androidx.compose.foundation.text.BasicText(title, Modifier.weight(1f).padding(start = 4.dp), androidx.compose.ui.text.TextStyle(color = Color.White, fontWeight = FontWeight.Bold), maxLines = 1, softWrap = false,
+                                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(11.dp.toSp(), 17.dp.toSp(), 1.dp.toSp())) }
+                            if (keyboard != null) Round180(if (keyboard.first) Icons.Outlined.KeyboardHide else Icons.Outlined.Keyboard, stringResource(if (keyboard.first) R.string.b144_kbd_hide else R.string.b144_kbd_show), Modifier.padding(start = 6.dp).testTag("tool153_keyboard"), run = keyboard.second)
                             head()
                             if (order) Round180(Icons.Outlined.Tune, stringResource(R.string.d159_bar_tune), Modifier.padding(start = 6.dp).testTag("${id}_order")) { sorting = true }
                         }
                         Hide180(Modifier.padding(start = 7.dp).testTag("${id}_hide"), onHide)
+                        if (done != null) { val name = stringResource(R.string.done)
+                            Box(Modifier.padding(start = 7.dp).size(42.dp).clip(CircleShape).background(Champagne.Fill).clickable(role = Role.Button, onClickLabel = name, onClick = done).semantics { contentDescription = name }.testTag("editing_done151"), contentAlignment = Alignment.Center) {
+                                Icon(Icons.Outlined.Check, null, tint = Champagne.Ink, modifier = Modifier.size(25.dp)) } }
                     }
                 }
                 if (!one) top?.invoke()
@@ -345,10 +355,12 @@ private fun Groups180(id: String, groups: List<Group180>, width: Dp, itemTag: (S
     val counts = shown.map { if (it.body != null || it.grid > 0) columns else it.items.size }
     val cell = (width - 7.dp * (columns - 1)) / columns
     val rows = Place180.rows(counts, columns)
+    // 1.8.5: when every line is longer than the menu, the last icon looks in by half: one sees that the line can be moved
+    val strip = if (rows.isNotEmpty() && rows.all { l -> l.sumOf { counts[it] } > columns }) (width - 7.dp * columns) / (columns + .45f) else cell
     // lines of nearly the same length get equally wide icons that stand exactly below each other
     val most = shown.indices.filter { shown[it].body == null && shown[it].grid == 0 && counts[it] <= columns }.maxOfOrNull { counts[it] } ?: 0
     (if (lying && rows.size > 2 && shown.all { it.body == null && it.grid == 0 }) Place180.strips(counts, columns) else rows).forEach { line ->
-        if (line.sumOf { counts[it] } > columns) { Strip180(id, line.map { shown[it] }, cell, itemTag, tile); return@forEach }
+        if (line.sumOf { counts[it] } > columns) { Strip180(id, line.map { shown[it] }, strip, itemTag, tile); return@forEach }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
             line.forEach { i -> val g = shown[i]
                 Column(Modifier.weight(if (line.size == 1) 1f else counts[i].toFloat())) {

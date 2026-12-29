@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="x185_selected">Vald text</string>
+    <string name="x185_paragraph">Stycke</string>
+    <string name="x185_align">Justera</string>
+    <string name="x185_redact">Maskera</string>
+    <string name="x185_lock">Lås PDF</string>
+    <string name="x185_clean">Rensa</string>
+    <string name="x185_marked">%1$d markerade</string>
+    <string name="x185_redact_note">Tryck på mer text för att markera även den. Inget tas bort förrän du bekräftar.</string>
+</resources>

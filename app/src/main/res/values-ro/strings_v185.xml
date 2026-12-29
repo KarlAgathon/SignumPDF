@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="x185_selected">Text ales</string>
+    <string name="x185_paragraph">Paragraf</string>
+    <string name="x185_align">Aliniere</string>
+    <string name="x185_redact">Cenzurare</string>
+    <string name="x185_lock">Blocare</string>
+    <string name="x185_clean">Curățare</string>
+    <string name="x185_marked">%1$d marcate</string>
+    <string name="x185_redact_note">Atinge alt text ca să-l marchezi și pe acela. Nimic nu este eliminat înainte să confirmi.</string>
+</resources>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="x185_selected">Выбранный текст</string>
+    <string name="x185_paragraph">Абзац</string>
+    <string name="x185_align">Выровнять</string>
+    <string name="x185_redact">Скрыть</string>
+    <string name="x185_lock">Закрыть PDF</string>
+    <string name="x185_clean">Очистить</string>
+    <string name="x185_marked">отмечено: %1$d</string>
+    <string name="x185_redact_note">Коснитесь другого текста, чтобы отметить и его. Ничего не удаляется, пока вы не подтвердите.</string>
+</resources>

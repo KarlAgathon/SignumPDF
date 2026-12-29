@@ -91,12 +91,51 @@ internal object Clip161 {
         return PageBounds.keepInside(o.copy(cy = NextRow161.of(o, st.overlays.filter { it.page == o.page } + Lines161.texts(st.scans[st.scanKey(o.page)], o).filter { kotlin.math.abs(it.cy - o.cy) > o.h * .5f }, g.height, rows161(st, o))), null, g)
     }
 
-    /** in the same column, one row below */
+    /** in the same column one row below when that is free and seen; else beside it in the free part of the screen. Always on the page at once, chosen, and shining for a moment. */
     fun duplicate(st: WsState, o: Overlay) {
         val g = st.s.geoms.getOrNull(o.page) ?: return
-        val dy = NextRow161.of(o, st.overlays.filter { it.page == o.page } + Lines161.texts(st.scans[st.scanKey(o.page)], o), g.height, rows161(st, o)) - o.cy
-        val copy = o.copy(id = newId(), cy = o.cy + dy, points = o.points.mapIndexed { i, v -> if (i % 2 == 1) v + dy else v })
-        st.add(PageBounds.keepInside(copy, null, g))
+        val words = Lines161.texts(st.scans[st.scanKey(o.page)], o); val others = st.overlays.filter { it.page == o.page && it.id != o.id }
+        val row = NextRow161.of(o, st.overlays.filter { it.page == o.page } + words, g.height, rows161(st, o)) - o.cy
+        val (cx, cy) = Beside185.place(o, others, words, seen185(st, o.page), g.width, g.height, row)
+        val dx = cx - o.cx; val dy = cy - o.cy
+        val copy = PageBounds.keepInside(o.copy(id = newId(), cx = cx, cy = cy, points = o.points.mapIndexed { i, v -> if (i % 2 == 1) v + dy else v + dx }), null, g)
+        st.add(copy); st.glow185 = copy.id
+    }
+}
+
+/** 1.8.5: the part of the page that is really seen: without the icons on the left and without an open menu */
+private fun seen185(st: WsState, page: Int): io.github.karlagathon.signumpdf.pdf.RectF2? {
+    val (o, k) = st.pagePlacement[page] ?: return null; val v = st.view185; if (v.width <= 0f || k <= 0f) return null
+    val dp = io.github.karlagathon.signumpdf.ui.App.appCtx.resources.displayMetrics.density
+    var top = v.top; var bottom = v.bottom; val from = st.oneBar159.top159; val to = st.oneBar159.bottom179
+    if (from >= 0f && to > from) { if (from - top > bottom - to) bottom = minOf(bottom, from) else top = maxOf(top, to) }
+    return io.github.karlagathon.signumpdf.pdf.RectF2((v.left + Dock179.BESIDE * dp - o.x) / k, (top - o.y) / k, (v.right - o.x) / k, (bottom - o.y) / k)
+}
+
+/** 1.8.5 (owner 29.12.2026: "Duplicate at once on the screen"). Pure (tested): the middle of a copy of [o]; everything in points of the page. */
+internal object Beside185 {
+    /** one centimetre and a bit */
+    const val AIR = 34f
+    private fun over(ax: Float, ay: Float, aw: Float, ah: Float, b: Overlay): Float {
+        val w = minOf(ax + aw / 2, b.cx + b.w / 2) - maxOf(ax - aw / 2, b.cx - b.w / 2); val h = minOf(ay + ah / 2, b.cy + b.h / 2) - maxOf(ay - ah / 2, b.cy - b.h / 2)
+        return if (w <= 0f || h <= 0f) 0f else w * h
+    }
+    fun place(o: Overlay, others: List<Overlay>, words: List<Overlay>, seen: io.github.karlagathon.signumpdf.pdf.RectF2?, width: Float, height: Float, row: Float): Pair<Float, Float> {
+        val r = Math.toRadians(o.rotation.toDouble()); val c = kotlin.math.abs(kotlin.math.cos(r)).toFloat(); val s = kotlin.math.abs(kotlin.math.sin(r)).toFloat()
+        val w = o.w * c + o.h * s; val h = o.w * s + o.h * c
+        val l = maxOf(0f, seen?.left ?: 0f); val t = maxOf(0f, seen?.top ?: 0f); val rt = minOf(width, seen?.right ?: width); val b = minOf(height, seen?.bottom ?: height)
+        val usable = rt - l >= w && b - t >= h
+        fun inside(x: Float, y: Float) = if (usable) x - w / 2 >= l - .5f && x + w / 2 <= rt + .5f && y - h / 2 >= t - .5f && y + h / 2 <= b + .5f else x - w / 2 >= -.5f && x + w / 2 <= width + .5f && y - h / 2 >= -.5f && y + h / 2 <= height + .5f
+        val tries = ArrayList<Pair<Float, Float>>(); if (row != 0f) tries += o.cx to o.cy + row
+        for (a in listOf(AIR, AIR * 1.7f, 12f)) { val dx = w + a; val dy = h + a
+            tries += listOf(o.cx to o.cy + dy, o.cx + dx to o.cy, o.cx - dx to o.cy, o.cx to o.cy - dy, o.cx + dx to o.cy + dy, o.cx - dx to o.cy + dy, o.cx + dx to o.cy - dy, o.cx - dx to o.cy - dy) }
+        val own = o.copy(w = w, h = h)
+        fun cost(p: Pair<Float, Float>) = others.sumOf { over(p.first, p.second, w, h, it).toDouble() } + words.sumOf { over(p.first, p.second, w, h, it).toDouble() } * .6
+        val good = tries.filter { inside(it.first, it.second) && over(it.first, it.second, w, h, own) == 0f }
+        good.firstOrNull { cost(it) == 0.0 }?.let { return it }
+        good.minByOrNull(::cost)?.let { return it }
+        // no room that is free of the original (a large picture): a little aside, so that both are seen
+        return (o.cx + (if (o.cx + w / 2 + 20f <= width) 20f else -20f)) to (o.cy + (if (o.cy + h / 2 + 20f <= height) 20f else -20f))
     }
 }
 

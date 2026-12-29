@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="x185_selected">Seçili metin</string>
+    <string name="x185_paragraph">Paragraf</string>
+    <string name="x185_align">Hizala</string>
+    <string name="x185_redact">Karart</string>
+    <string name="x185_lock">Kilitle</string>
+    <string name="x185_clean">Temizle</string>
+    <string name="x185_marked">%1$d işaretli</string>
+    <string name="x185_redact_note">Başka metinlere de dokunarak işaretle. Sen onaylamadan hiçbir şey silinmez.</string>
+</resources>

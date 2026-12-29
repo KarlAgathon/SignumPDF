@@ -39,7 +39,7 @@ internal object Menu165 {
     /** Pure (tested): what stands on the bar and what waits under More */
     fun <T> split(all: List<T>, front: Int = FRONT): Pair<List<T>, List<T>> = if (all.size <= front + 1) all to emptyList() else all.take(front) to all.drop(front)
     /** these take something away, so they are always red */
-    val RED = setOf("delete", "remove", "erase", "x_erase", "sig_remove", "remove_now")
+    val RED = setOf("redact", "delete", "remove", "erase", "x_erase", "sig_remove", "remove_now")
     val Red = Color(0xFFFF5A52)
     /** what a held entry says about itself; null = its name is enough */
     fun explain(key: String): Int? = when (key) {

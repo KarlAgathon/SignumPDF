@@ -124,6 +124,8 @@ class PageCallbacks(
     val onObjectMenu: () -> Unit = {},
     /** 1.6.1: while the one bar is there its groups have everything, so no second menu on the frame */
     val menuDots: Boolean = true,
+    /** 1.8.5: a copy that has just been made shines for a moment, so that it is found */
+    val glow: String? = null,
     /** 1.2.3 Fill Form: text typed into a real form field, and the keyboard's Next / Done */
     val onFieldText: (String) -> Unit = {},
     val onFieldAlign: (Int) -> Unit = {},
@@ -218,7 +220,9 @@ fun PageView(
     val desc = stringResource(R.string.page_n, index + 1)
     // magnifier ("loupe") above the finger while a selection is dragged, like in other PDF apps
     var loupe by remember { mutableStateOf(androidx.compose.ui.geometry.Offset.Unspecified) }
-    val loupeLift = with(LocalDensity.current) { 70.dp.toPx() }
+    // 1.8.5 (owner 29.12.2026): half a size larger, never wider than the screen. On words it shows the word under the finger, on empty paper what lies under itself
+    val loupeWide = minOf(255, androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp - 16).coerceAtLeast(150).dp
+    val loupeLift = with(LocalDensity.current) { 86.dp.toPx() }; val onWords185 = rememberUpdatedState(textSel != null)
     // 1.3.9: where the page is on screen. A long press zooms in (smart focus) and the page moves under a finger that
     // did not move — that layout move must not stretch the selection over the line above (found by the emulator test)
     val pageRoot = remember { androidx.compose.runtime.mutableStateOf(androidx.compose.ui.geometry.Offset.Zero) }
@@ -226,8 +230,8 @@ fun PageView(
     Box(
         Modifier.requiredSize(widthDp, heightDp).background(if (darkPagesNow()) Color(0xFF141414) else if (io.github.karlagathon.signumpdf.data.Prefs.sepia157) Color(0xFFF4ECD8) else Color.White)
             .onGloballyPositioned { pageRoot.value = it.positionInRoot(); onPlaced?.invoke(index, pageRoot.value, scale) }
-            .magnifier(sourceCenter = { loupe }, magnifierCenter = { if (loupe.isSpecified) loupe - androidx.compose.ui.geometry.Offset(0f, loupeLift) else androidx.compose.ui.geometry.Offset.Unspecified },
-                zoom = 1.8f, size = androidx.compose.ui.unit.DpSize(170.dp, 64.dp), cornerRadius = 12.dp)
+            .magnifier(sourceCenter = { if (loupe.isSpecified && !onWords185.value) loupe - androidx.compose.ui.geometry.Offset(0f, loupeLift) else loupe }, magnifierCenter = { if (loupe.isSpecified) loupe - androidx.compose.ui.geometry.Offset(0f, loupeLift) else androidx.compose.ui.geometry.Offset.Unspecified },
+                zoom = 1.8f, size = androidx.compose.ui.unit.DpSize(loupeWide, 96.dp), cornerRadius = 16.dp)
             .clipToBounds()
             .semantics { contentDescription = desc }
             .pointerInput(index, inkMode, placingNewText) {
@@ -1033,14 +1037,19 @@ private fun OverlayBox(o: Overlay, scale: Float, selected: Boolean, cb: androidx
             if (turning) Text("${(((work ?: o).rotation % 360f + 360f) % 360f).roundToInt()}°", color = Color(0xFFE2C98F),
                 fontSize = 12.sp, modifier = Modifier.offset(pad + wDp / 2 + 20.dp, 8.dp)
                     .background(Color(0xFF17171A), androidx.compose.foundation.shape.RoundedCornerShape(8.dp)).padding(horizontal = 6.dp, vertical = 2.dp))
-            // 1.4.2 (owner 16.12.2026): the menu stays hidden; this small ⋯ at the top right opens it
-            if (cb.value.menuDots) Box(
-                Modifier.offset(pad + wDp - 15.dp, 4.dp).size(30.dp).background(Color(0xFF1C1C1F), CircleShape)
-                    .border(1.5.dp, Color(0xFFE2C98F), CircleShape)
+            // 1.8.5 (owner 29.12.2026): the three dots of the chosen thing stand at its lower left corner, opposite to the size; a thin light ring keeps them seen on every ground
+            if (cb.value.menuDots && o.kind != OverlayKind.REDACT) Box(
+                Modifier.offset(pad - 40.dp, pad + hDp - 2.dp).size(42.dp).background(Color.White.copy(alpha = .7f), CircleShape).padding(2.dp).background(Color(0xFF101012), CircleShape)
+                    .border(2.dp, Color(0xFFE2C98F), CircleShape)
                     .semantics { contentDescription = "menu"; role = androidx.compose.ui.semantics.Role.Button }
                     .clickable { cb.value.onObjectMenu() }.testTag("object_menu_dots"),
                 contentAlignment = Alignment.Center,
-            ) { Icon(Icons.Outlined.MoreHoriz, null, tint = Color(0xFFE2C98F), modifier = Modifier.size(18.dp)) }
+            ) { Icon(Icons.Outlined.MoreHoriz, null, tint = Color(0xFFE2C98F), modifier = Modifier.size(24.dp)) }
+        }
+        if (cb.value.glow == o.id) {
+            val shine = remember { androidx.compose.animation.core.Animatable(0f) }
+            LaunchedEffect(Unit) { repeat(2) { shine.animateTo(1f, androidx.compose.animation.core.tween(260)); shine.animateTo(0f, androidx.compose.animation.core.tween(420)) } }
+            Canvas(Modifier.offset(pad - 6.dp, pad - 6.dp).requiredSize(wDp + 12.dp, hDp + 12.dp)) { drawRoundRect(Color(0xFFFFD36B).copy(alpha = shine.value), cornerRadius = androidx.compose.ui.geometry.CornerRadius(6.dp.toPx()), style = Stroke(6.dp.toPx())) }
         }
     }
 }

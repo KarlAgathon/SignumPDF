@@ -1,5 +1,19 @@
 package io.github.karlagathon.signumpdf.ui.workspace
 
+import io.github.karlagathon.signumpdf.pdf.OverlayKind
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.runtime.remember
+import androidx.compose.material.icons.automirrored.outlined.FormatListBulleted
+import androidx.compose.material.icons.automirrored.outlined.FormatAlignLeft
+import androidx.compose.material.icons.outlined.FormatStrikethrough
+import androidx.compose.material.icons.outlined.FormatUnderlined
+import androidx.compose.material.icons.outlined.BorderColor
+import androidx.compose.material.icons.outlined.DeleteOutline
+import androidx.compose.material.icons.outlined.FormatListNumbered
+import androidx.compose.material.icons.outlined.Draw
+import androidx.compose.material.icons.outlined.CleaningServices
+import androidx.compose.material.icons.outlined.Block
+import androidx.compose.material.icons.outlined.Search
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -234,57 +248,95 @@ internal fun BoxScope.EditMenu180(st: WsState, actions: DocActions, h: BarHooks,
         if (path != null && sub != null) {
             val name = when (path) { "text/fonts" -> R.string.d153_font; "text/size" -> R.string.sort_size; "text/case" -> R.string.d159_bar_case; "colour/mark" -> R.string.highlight; "align" -> R.string.a145_alignment; "list" -> R.string.l145_list
                 "arrange" -> R.string.n165_layers; "copy" -> R.string.sel_copy_short; "picture/strength" -> R.string.w161_strength; "picture/fill" -> R.string.vec_fill; "picture/line" -> R.string.vec_line; "colour" -> R.string.sel_colour; else -> all.title }
-            Sheet180(id, st.oneBar159, stringResource(name), null, listOf(Group180(path, null, sub.items, grid = if (sub.items.size == 5) 5 else 4)), hide, { st.group161 = null }, order = false, aside = st::aside185, work = work, still = still, itemTag = tag)
+            if (path == "colour" && all.isText) { Sheet180(id, st.oneBar159, stringResource(name), null, listOfNotNull(Group180("colours", null, sub.items.filter { it.key !in setOf("marker", "strength") }, grid = 5), all.strength?.let { Group180("strength", stringResource(R.string.w161_strength), emptyList(), body = it) }),
+                hide, { st.group161 = null }, order = false, aside = st::aside185, work = work, still = still, itemTag = tag, done = { st.group161 = null; d.leave() }, keyboard = keyboard); return@Box }
+            Sheet180(id, st.oneBar159, stringResource(name), null, listOf(Group180(path, null, sub.items, grid = if (sub.items.size == 5) 5 else 4)), hide, { st.group161 = null }, order = false, aside = st::aside185, work = work, still = still, itemTag = tag, done = { st.group161 = null; d.leave() }, keyboard = if (all.isText) keyboard else null)
             return@Box
         }
         fun items(row: String) = all.rows[row]?.invoke().orEmpty()
-        val more = items("more").filter { it.key != "hide" && it.key != "cover" }; val by = more.associateBy { it.key }
+        val more = items("more").filter { it.key != "hide" && (all.isText || it.key != "cover") }; val by = more.associateBy { it.key }
         val edit = listOfNotNull(all.undo, by["change"] ?: items("annot").firstOrNull()) + items("copy").filter { it.key != "delete" && !(it.key == "all" && all.isText) } + listOfNotNull(by["note"])
         val arrange = listOfNotNull(by["arrange"], by["pages"])
         val tools = listOfNotNull(by["date"], by["time"], by["translate"], by["aloud"], by["lens"], by["png"], by["front"], by["behind"], by["print"], by["ways"])
-        val sort = androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
-        val rest = listOf(Group180("edit", stringResource(R.string.m180_edit), edit), Group180("arrange", stringResource(R.string.b144_arrange), arrange), Group180("tools", stringResource(R.string.m180_tools), if (all.isText) tools + BarItem157("tune", Icons.Outlined.Tune, stringResource(R.string.d159_bar_tune)) { sort.value = true } else tools))
+        val rest = listOf(Group180("edit", stringResource(R.string.m180_edit), edit), Group180("arrange", stringResource(R.string.b144_arrange), arrange), Group180("tools", stringResource(R.string.m180_tools), tools))
         val colours = items("colour").filter { it.key !in setOf("marker", "strength") }
         val strength = all.strength?.let { Group180("strength", stringResource(R.string.w161_strength), emptyList(), body = it) }
         if (!all.isText) {
             val look = if (all.picture) items("picture") else items("shape")
             Sheet180(id, st.oneBar159, stringResource(all.title), null, listOfNotNull(if (look.isEmpty()) null else Group180("look", stringResource(R.string.sr_look), look),
-                if (colours.isEmpty()) null else Group180("colours", stringResource(R.string.m180_colours), colours, grid = 6), strength) + rest, hide, aside = st::aside185, work = work, still = still, itemTag = tag)
+                if (colours.isEmpty()) null else Group180("colours", stringResource(R.string.m180_colours), colours, grid = 6), strength) + rest, hide, aside = st::aside185, work = work, still = still, itemTag = tag, done = { d.leave() })
             return@Box
         }
-        val open = WindowInsets.ime.getBottom(LocalDensity.current) > 0
-        val t = items("text").associateBy { it.key }; val marker = items("colour").firstOrNull { it.key == "marker" }
-        val everything = by["all"] ?: items("copy").firstOrNull { it.key == "all" }
-        val words = listOf(Group180("style", stringResource(R.string.m180_style), listOfNotNull(t["bold"], t["italic"], t["underline"], marker, t["strike"], t["case"], by["dashed"])),
-            Group180("align", stringResource(R.string.a145_alignment), items("align") + listOfNotNull(by["list"], everything)))
-        val groups = when (st.tab180) {
-            1 -> listOfNotNull(Group180("colours", stringResource(R.string.m180_colours), colours, grid = 5), strength)
-            2 -> rest
-            // above the keyboard there is room for what is used while writing
-            else -> listOf(Group180("font", stringResource(R.string.d153_font), emptyList(), body = { Font180(all, t["font"], t["size"]) })) + if (open) words.take(1) else words
+        val leave = { st.group161 = null; d.leave() }; val order = remember { androidx.compose.runtime.mutableStateOf(false) }
+        // 1.8.5 (owner 29.12.2026): Tt = how the text looks, the three dots = what is done with it. Nothing stands in both, and the places never change
+        if (st.tab180 != 2) {
+            Sheet180(id, st.oneBar159, stringResource(R.string.text), Icons.Outlined.TextFields, look185(st, all, ::items, by), hide, aside = st::aside185, work = work, still = still, itemTag = tag, done = leave, keyboard = keyboard, sort = order)
+            return@Box
         }
-        Sheet180(id, st.oneBar159, "", null, groups, hide, order = false, aside = st::aside185, work = work, still = still, itemTag = tag, top = { Tabs180(st, keyboard) { d.leave() } }, sort = sort, sortable = words + rest)
+        val ts = if (typing) null else st.textSel; val may = st.s.info?.canModify == true
+        val sign = insertItems144(st, h).firstOrNull { it.key == "signature" && it.enabled }
+        val read = listOfNotNull(by["date"], by["time"], by["translate"], by["aloud"], by["lens"], by["print"],
+            ts?.let { c -> BarItem157("find", Icons.Outlined.Search, stringResource(R.string.search)) { val w = st.scans[st.scanKey(c.page)]?.let { selectionText(it, c) }.orEmpty().replace('\n', ' ').trim().take(80)
+                st.textSel = null; hide(); st.search156.start(c.page); st.search156.query = w } })
+        val safe = listOfNotNull(
+            if (ts != null) BarItem157("redact", Icons.Outlined.Block, stringResource(R.string.x185_redact), dim = !may) { hide(); redact185(st, ts) } else null, by["cover"],
+            BarItem157("lock", Icons.Outlined.Lock, stringResource(R.string.x185_lock), dim = st.s.info?.owner != true) { hide(); st.dialog = Dlg.Protect },
+            BarItem157("clean", Icons.Outlined.CleaningServices, stringResource(R.string.x185_clean), dim = !may) { hide(); actions.sanitize() },
+            sign?.let { i -> BarItem157("sign", Icons.Outlined.Draw, stringResource(R.string.t_sign), dim = !may) { st.textSel = null; st.selected = null; hide(); i.onClick() } })
+        val copies = items("copy").filter { it.key != "delete" && it.key != "all" }
+        val first = listOfNotNull(by["change"]) + copies.take(2) + listOfNotNull(by["note"]) + copies.drop(2) + listOfNotNull(by["arrange"], by["pages"], all.undo)
+        Sheet180(id, st.oneBar159, stringResource(if (typing) R.string.text else R.string.x185_selected), Icons.Outlined.MoreHoriz, listOf(Group180("edit", stringResource(R.string.m180_edit), first), Group180("read", stringResource(R.string.m180_read), read), Group180("safe", stringResource(R.string.g_security), safe)),
+            hide, aside = st::aside185, work = work, still = still, itemTag = tag, done = leave, keyboard = keyboard, sort = order,
+            foot = { Line180(Icons.Outlined.Apps, stringResource(R.string.m180_all_tools), stringResource(R.string.m180_all_tools_sub), "tool153_alltools", more = true) { hide(); st.sheet = true } })
     }
 }
 
-/** the three parts of the text menu, the keyboard and Done */
+/** how a text looks: the same three groups for a text of the PDF, an added one and one that is being typed; what does not fit it is grey */
 @Composable
-private fun Tabs180(st: WsState, keyboard: Pair<Boolean, () -> Unit>?, tabs: Boolean = true, onDone: () -> Unit) {
-    Row(Modifier.fillMaxWidth().padding(top = 2.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-        if (keyboard != null) { val name = stringResource(if (keyboard.first) R.string.b144_kbd_hide else R.string.b144_kbd_show)
-            Box(Modifier.size(44.dp, 42.dp).clip(RoundedCornerShape(13.dp)).background(Color(0xFF1B1B1E)).border(1.dp, Color(0xFF6B6048), RoundedCornerShape(13.dp)).clickable(role = Role.Button, onClickLabel = name, onClick = keyboard.second).semantics { contentDescription = name }.testTag("tool153_keyboard"), contentAlignment = Alignment.Center) {
-                Icon(if (keyboard.first) Icons.Outlined.KeyboardHide else Icons.Outlined.Keyboard, null, tint = Champagne.Soft, modifier = Modifier.size(24.dp)) } }
-        if (!tabs) Text(stringResource(R.string.text), color = Champagne.Soft, fontSize = 16.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f).padding(horizontal = 6.dp))
-        else Row(Modifier.weight(1f).clip(RoundedCornerShape(14.dp)).background(Color(0xFF1B1B1E))) {
-            listOf(Icons.Outlined.TextFields to R.string.text, Icons.Outlined.Palette to R.string.sel_colour, Icons.Outlined.MoreHoriz to R.string.more).forEachIndexed { n, (icon, label) ->
-                val on = st.tab180 == n; val shape = RoundedCornerShape(14.dp)
-                Row(Modifier.weight(1f).heightIn(min = 42.dp).clip(shape).then(if (on) Modifier.background(Champagne.Chosen).border(1.5.dp, Color(0xFFA88F5B), shape) else Modifier).clickable(role = Role.Tab) { st.tab180 = n }.semantics { selected = on }.testTag("text180_tab$n").padding(horizontal = 4.dp),
-                    verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
-                    Icon(icon, null, tint = if (on) Champagne.Soft else Color(0xFFB5B0A3), modifier = Modifier.size(19.dp))
-                    Box(Modifier.weight(1f, fill = false).padding(start = 4.dp)) { io.github.karlagathon.signumpdf.ui.components.AdaptiveLabel(stringResource(label), if (on) Champagne.Soft else Color(0xFFB5B0A3), Modifier, maxSp = 14f, minSp = 9f, lines = 1) } } } }
-        val done = stringResource(R.string.done)
-        Box(Modifier.size(42.dp).clip(CircleShape).background(Champagne.Fill).clickable(role = Role.Button, onClickLabel = done, onClick = onDone).semantics { contentDescription = done }.testTag("editing_done151"), contentAlignment = Alignment.Center) {
-            Icon(Icons.Outlined.Check, null, tint = Champagne.Ink, modifier = Modifier.size(25.dp)) }
+private fun look185(st: WsState, all: All180, items: (String) -> List<BarItem157>, by: Map<String, BarItem157>): List<Group180> {
+    val t = items("text").associateBy { it.key }; val lists = items("list").associateBy { it.key }; val colours = items("colour")
+    fun off(key: String, icon: ImageVector, name: String) = BarItem157(key, icon, name, dim = true) { }
+    val align = stringResource(R.string.x185_align); val bullets = stringResource(R.string.l145_bullets).removePrefix("•").trim(); val dashed = stringResource(R.string.d159_bar_dashed); val every = stringResource(R.string.w160_all)
+    val now = lists["list_bullets"]?.on == true
+    return listOf(Group180("font", stringResource(R.string.d153_font), emptyList(), body = { Font180(all, t["font"], t["size"]) }),
+        Group180("style", stringResource(R.string.m180_style), listOfNotNull(t["bold"], t["italic"], t["underline"], t["strike"], colours.firstOrNull { it.key == "marker" },
+            BarItem157("colour", Icons.Outlined.Palette, stringResource(R.string.sel_colour), group = true) { st.group161 = "colour" }, t["case"], by["dashed"] ?: off("dashed", Icons.Outlined.MoreHoriz, dashed)), grid = 4),
+        Group180("para", stringResource(R.string.x185_paragraph), listOf(
+            if (items("align").isEmpty()) off("align", Icons.AutoMirrored.Outlined.FormatAlignLeft, align) else BarItem157("align", Icons.AutoMirrored.Outlined.FormatAlignLeft, align, group = true) { st.group161 = "align" },
+            if (lists.isEmpty()) off("bullets", Icons.AutoMirrored.Outlined.FormatListBulleted, bullets) else BarItem157("bullets", Icons.AutoMirrored.Outlined.FormatListBulleted, bullets, on = now) { (if (now) lists["list_none"] else lists["list_bullets"])?.run?.invoke() },
+            if (lists.isEmpty()) off("list", Icons.Outlined.FormatListNumbered, "1 2 3") else BarItem157("list", Icons.Outlined.FormatListNumbered, "1 2 3", on = !now && lists["list_none"]?.on == false, group = true) { st.group161 = "list" },
+            (by["all"] ?: items("copy").firstOrNull { it.key == "all" })?.let { BarItem157("all", Icons.Outlined.SelectAll, every, dim = it.dim, run = it.run) } ?: off("all", Icons.Outlined.SelectAll, every))))
+}
+
+/** 1.8.5 (owner 29.12.2026: "I look for Redact and can not find it"): the chosen words are marked at once; nothing is removed before it is confirmed */
+internal fun redact185(st: WsState, ts: TextSel) {
+    val lines = st.scans[st.scanKey(ts.page)]?.let { selectionLines(it, ts) }.orEmpty()
+    st.textSel = null; st.selected = null; st.dock144 = null; st.closeMenus144()
+    if (st.editing153) st.does159?.leave?.invoke()
+    st.s.setOverlays(st.s.current.overlays + lines.map { b -> io.github.karlagathon.signumpdf.pdf.Overlay(newId(), OverlayKind.REDACT, ts.page, (b.left + b.right) / 2, (b.top + b.bottom) / 2, b.width + 2f, b.height + 2f, color = 0xFF000000.toInt(), lockAspect = false) })
+    st.mode = io.github.karlagathon.signumpdf.ui.WsMode.REDACT
+}
+
+/** what is marked, Cancel, and one gold button */
+@Composable
+internal fun BoxScope.Redact185(st: WsState) {
+    val marks = st.overlays.count { it.kind == OverlayKind.REDACT }; val red = Color(0xFFF0A39C); val shape = RoundedCornerShape(22.dp)
+    fun away() { if (marks > 0) st.s.setOverlays(st.s.current.overlays.filter { it.kind != OverlayKind.REDACT }); st.selected = null; st.mode = if (st.s.info?.canModify == true) io.github.karlagathon.signumpdf.ui.WsMode.EDIT else io.github.karlagathon.signumpdf.ui.WsMode.VIEW }
+    BackHandler { away() }
+    Column(Modifier.align(Alignment.BottomCenter).padding(8.dp).widthIn(max = 560.dp).fillMaxWidth().clip(shape).background(Color(0xFF101012)).border(1.dp, Color(0xFFA88F5B), shape).clickable(enabled = false) { }.testTag("redact185").padding(horizontal = 12.dp, vertical = 10.dp)) {
+        Row(Modifier.fillMaxWidth().heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
+            Icon(Icons.Outlined.Block, null, tint = red, modifier = Modifier.size(24.dp))
+            Text(stringResource(R.string.x185_redact) + " · " + stringResource(R.string.x185_marked, marks), color = Color.White, fontSize = 17.sp, lineHeight = 21.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f).padding(horizontal = 9.dp).testTag("redact185_count"))
+            val mark = st.selectedOverlay()?.takeIf { it.kind == OverlayKind.REDACT }
+            if (mark != null) io.github.karlagathon.signumpdf.ui.components.Round180(Icons.Outlined.DeleteOutline, stringResource(R.string.remove), Modifier.padding(end = 7.dp).testTag("redact185_remove")) { st.remove(mark.id) }
+            Box(Modifier.heightIn(min = 44.dp).clip(RoundedCornerShape(22.dp)).border(1.dp, Color(0xFFA88F5B), RoundedCornerShape(22.dp)).clickable(role = Role.Button) { away() }.testTag("redact185_cancel").padding(horizontal = 16.dp), contentAlignment = Alignment.Center) {
+                Text(stringResource(R.string.cancel), color = Champagne.Soft, fontSize = 15.sp, fontWeight = FontWeight.Bold, maxLines = 1) }
+        }
+        Text(stringResource(R.string.x185_redact_note), color = Color(0xFFCFC9BB), fontSize = 14.sp, lineHeight = 19.sp, modifier = Modifier.padding(horizontal = 3.dp, vertical = 7.dp))
+        Row(Modifier.fillMaxWidth().heightIn(min = 52.dp).clip(RoundedCornerShape(16.dp)).graphicsLayer { alpha = if (marks > 0) 1f else .4f }.background(Champagne.Fill).clickable(enabled = marks > 0, role = Role.Button) { st.selected = null; st.dialog = Dlg.RedactConfirm }.testTag("redact185_apply").padding(horizontal = 14.dp, vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
+            Icon(Icons.Outlined.Check, null, tint = Champagne.Ink, modifier = Modifier.size(24.dp))
+            Text(stringResource(R.string.redact_apply), color = Champagne.Ink, fontSize = 17.sp, lineHeight = 21.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(start = 9.dp)) }
     }
 }
 
@@ -342,28 +394,34 @@ internal fun BoxScope.NativeMenu180(st: WsState, actions: DocActions, keyboard: 
     val size = e.size ?: e.baseSize ?: 12f; val may = e.canStyle
     BackHandler { if (sub != null) sub = null else hide() }
     val nFont = stringResource(R.string.d153_font); val nSize = stringResource(R.string.sort_size); val nBold = stringResource(R.string.bold); val nItalic = stringResource(R.string.text_italic); val nOriginal = stringResource(R.string.te_font_original)
-    val nAll = stringResource(R.string.s147_select_all); val nCancel = stringResource(R.string.cancel); val own = stringResource(R.string.colour_custom); val names = androidx.compose.ui.res.stringArrayResource(R.array.document_colors)
+    val nCancel = stringResource(R.string.cancel); val own = stringResource(R.string.colour_custom); val names = androidx.compose.ui.res.stringArrayResource(R.array.document_colors)
     val tag = { k: String -> "text_${k}156" }; val work = st.oneBar159.clear159
+    val locale = androidx.compose.ui.platform.LocalConfiguration.current.locales[0]
+    if (sub == "colour") {
+        Sheet180("text180", st.oneBar159, stringResource(R.string.sel_colour), null, listOf(Group180("colours", null, PALETTE.mapIndexed { n, c -> val argb = c.toInt()
+            BarItem157("colour_$n", null, names.getOrElse(n) { own }, ((e.color ?: 0xFF000000.toInt()) and 0xFFFFFF) == (argb and 0xFFFFFF), colour = Color(argb)) { change { it.copy(color = argb) } } } +
+            BarItem157("rainbow", null, own, group = true, draw = { Rainbow161() }) { rainbow = true }, grid = 5)), hide, { sub = null }, order = false, aside = st::aside185, work = work, itemTag = tag, done = done, keyboard = keyboard)
+        return
+    }
     if (sub != null) {
         val body: @Composable () -> Unit = { FontList(e.family, allowOriginal = true) { f -> sub = null
             change { if (f == null) it.copy(family = null, size = null, bold = false, italic = false) else customFont153(it).copy(family = f) } } }
         val sizes = Path161.SIZES.map { v -> BarItem157("size_${v.toInt()}", null, formatPt(v), kotlin.math.abs(size - v) < .05f, draw = { Letters161(formatPt(v)) }) { change { customFont153(it).copy(size = v) } } }
-        Sheet180("text180", st.oneBar159, if (sub == "size") nSize else nFont, null, listOf(if (sub == "size") Group180("size", null, sizes, grid = 4) else Group180("fonts", null, emptyList(), body = body)), hide, { sub = null }, order = false, aside = st::aside185, work = work, itemTag = tag)
+        Sheet180("text180", st.oneBar159, if (sub == "size") nSize else nFont, null, listOf(if (sub == "size") Group180("size", null, sizes, grid = 4) else Group180("fonts", null, emptyList(), body = body)), hide, { sub = null }, order = false, aside = st::aside185, work = work, itemTag = tag, done = done, keyboard = keyboard)
         return
     }
     val all = All180().apply { isText = true; look = Look161(e.text, e.family.orEmpty(), size, e.bold, e.italic, false, false, e.color ?: 0, 0, 0)
         this.size = { up -> change { customFont153(it).copy(size = Path161.size(size, up)) } } }
-    val more = Group180("edit", stringResource(R.string.m180_edit), listOf(BarItem157("all", Icons.Outlined.SelectAll, nAll) { SelectAll147.request() }, BarItem157("cancel", Icons.Outlined.Close, nCancel) { actions.cancelNativeEdit() }))
-    val groups = if (!may) listOf(Group180("scan", null, emptyList(), body = { Text(stringResource(R.string.d156_scan_text), color = Color(0xFFB5B0A3), fontSize = 13.5.sp, lineHeight = 18.sp, modifier = Modifier.padding(horizontal = 6.dp, vertical = 6.dp)) }), more)
-        else when (st.tab180) {
-            1 -> listOf(Group180("colours", stringResource(R.string.m180_colours), PALETTE.mapIndexed { n, c -> val argb = c.toInt()
-                BarItem157("colour_$n", null, names.getOrElse(n) { own }, ((e.color ?: 0xFF000000.toInt()) and 0xFFFFFF) == (argb and 0xFFFFFF), colour = Color(argb)) { change { it.copy(color = argb) } } } +
-                BarItem157("rainbow", null, own, group = true, draw = { Rainbow161() }) { rainbow = true }, grid = 5))
-            2 -> listOf(more)
-            else -> listOf(Group180("font", nFont, emptyList(), body = { Font180(all, BarItem157("fonts", null, nFont) { sub = "fonts" }, BarItem157("size", null, nSize) { sub = "size" }) }),
-                Group180("style", stringResource(R.string.m180_style), listOf(BarItem157("bold", Icons.Outlined.FormatBold, nBold, e.bold && e.family != null) { change { val n = customFont153(it); n.copy(bold = !n.bold) } },
-                    BarItem157("italic", Icons.Outlined.FormatItalic, nItalic, e.italic && e.family != null) { change { val n = customFont153(it); n.copy(italic = !n.italic) } },
-                    BarItem157("original", Icons.Outlined.History, nOriginal, e.family == null) { change { it.copy(family = null, size = null, bold = false, italic = false) } })))
-        }
-    Sheet180("text180", st.oneBar159, "", null, groups, hide, order = false, aside = st::aside185, work = work, itemTag = tag, top = { Tabs180(st, keyboard, may, done) })
+    fun off(key: String, icon: ImageVector, name: String) = BarItem157(key, icon, name, dim = true) { }
+    val every = BarItem157("all", Icons.Outlined.SelectAll, stringResource(R.string.w160_all)) { SelectAll147.request() }
+    val back = Group180("edit", stringResource(R.string.m180_edit), listOf(BarItem157("original", Icons.Outlined.History, nOriginal, e.family == null, dim = !may) { change { it.copy(family = null, size = null, bold = false, italic = false) } }, BarItem157("cancel", Icons.Outlined.Close, nCancel) { actions.cancelNativeEdit() }))
+    val groups = if (!may) listOf(Group180("scan", null, emptyList(), body = { Text(stringResource(R.string.d156_scan_text), color = Color(0xFFB5B0A3), fontSize = 13.5.sp, lineHeight = 18.sp, modifier = Modifier.padding(horizontal = 6.dp, vertical = 6.dp)) }), Group180("para", null, listOf(every)), back)
+        else listOf(Group180("font", nFont, emptyList(), body = { Font180(all, BarItem157("fonts", null, nFont) { sub = "fonts" }, BarItem157("size", null, nSize) { sub = "size" }) }),
+            Group180("style", stringResource(R.string.m180_style), listOf(BarItem157("bold", Icons.Outlined.FormatBold, nBold, e.bold && e.family != null) { change { val n = customFont153(it); n.copy(bold = !n.bold) } },
+                BarItem157("italic", Icons.Outlined.FormatItalic, nItalic, e.italic && e.family != null) { change { val n = customFont153(it); n.copy(italic = !n.italic) } },
+                off("underline", Icons.Outlined.FormatUnderlined, stringResource(R.string.underline)), off("strike", Icons.Outlined.FormatStrikethrough, stringResource(R.string.strikeout)), off("marker", Icons.Outlined.BorderColor, stringResource(R.string.highlight)),
+                BarItem157("colour", Icons.Outlined.Palette, stringResource(R.string.sel_colour), group = true) { sub = "colour" },
+                BarItem157("case", null, stringResource(R.string.d159_bar_case), draw = { Letters161("Aa") }) { change { val up = it.text.uppercase(locale); it.copy(text = if (it.text == up) it.text.lowercase(locale) else up) } }, off("dashed", Icons.Outlined.MoreHoriz, stringResource(R.string.d159_bar_dashed))), grid = 4),
+            Group180("para", stringResource(R.string.x185_paragraph), listOf(off("align", Icons.AutoMirrored.Outlined.FormatAlignLeft, stringResource(R.string.x185_align)), off("bullets", Icons.AutoMirrored.Outlined.FormatListBulleted, stringResource(R.string.l145_bullets).removePrefix("•").trim()), off("list", Icons.Outlined.FormatListNumbered, "1 2 3"), every)), back)
+    Sheet180("text180", st.oneBar159, stringResource(R.string.text), Icons.Outlined.TextFields, groups, hide, order = false, aside = st::aside185, work = work, itemTag = tag, done = done, keyboard = keyboard)
 }

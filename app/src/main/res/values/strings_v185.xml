@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="x185_selected">Selected text</string>
+    <string name="x185_paragraph">Paragraph</string>
+    <string name="x185_align">Align</string>
+    <string name="x185_redact">Redact</string>
+    <string name="x185_lock">Lock PDF</string>
+    <string name="x185_clean">Clean</string>
+    <string name="x185_marked">%1$d marked</string>
+    <string name="x185_redact_note">Tap more text to mark it too. Nothing is removed before you confirm.</string>
+</resources>

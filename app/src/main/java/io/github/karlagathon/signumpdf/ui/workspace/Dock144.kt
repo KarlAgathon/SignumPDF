@@ -1,5 +1,7 @@
 package io.github.karlagathon.signumpdf.ui.workspace
 
+import androidx.compose.material.icons.outlined.ContentPaste
+import androidx.compose.ui.draw.shadow
 import io.github.karlagathon.signumpdf.ui.theme.champagne
 import io.github.karlagathon.signumpdf.ui.theme.Champagne
 import androidx.compose.foundation.Canvas
@@ -335,86 +337,46 @@ internal fun ShapesDefaults144(st: WsState) {
 
 // ------------------------------------------------------------------------------------------- context menu (⋯)
 
+/** 1.8.5. Pure (tested), all in pixels: the list opens from [dots] into the free room - up at the bottom, down at the top - and never over the icons on the left ([left]). */
+internal object Pop185 {
+    fun at(dots: Offset, reach: Float, menu: IntSize, area: IntSize, left: Float, air: Float): Offset {
+        val up = dots.y - reach - menu.height; val down = dots.y + reach
+        val y = when { dots.y > area.height / 2f && up >= air -> up; down + menu.height <= area.height - air -> down; up >= air -> up; else -> (area.height - menu.height) / 2f }
+        val from = left.coerceAtMost((area.width - menu.width - air).coerceAtLeast(air))
+        return Offset(dots.x.coerceIn(from, (area.width - menu.width - air).coerceAtLeast(from)), y.coerceIn(air, (area.height - menu.height - air).coerceAtLeast(air)))
+    }
+}
+
 /**
- * The selected object's own menu, opened by the ⋯ beside the rotation handle — EXACT order: Copy, Cut, Duplicate,
- * Rotate, Arrange, Print, Delete (red, separated). Arrange replaces the menu (Back returns). Placed beside the
- * object where there is room, clamped to the screen.
+ * The list beside the chosen thing (owner 29.12.2026, look A): Copy, Cut, Paste, Duplicate and, apart and red, Delete. As wide as its longest
+ * word. A touch anywhere closes it. Everything else about the thing stays behind the three dots of the page.
  */
 @Composable
 internal fun BoxScope.ContextMenu144(st: WsState, actions: DocActions) {
-    val s = st.s
-    val sel = st.selectedOverlay()
-    if (!st.ctxMenu144 || sel == null) return
-    val density = LocalDensity.current
-    var host by remember { mutableStateOf(Offset.Zero to IntSize.Zero) }
-    Box(Modifier.fillMaxSize().onGloballyPositioned { host = it.positionInRoot() to it.size })
-    var menuSize by remember { mutableStateOf(IntSize.Zero) }
-    val (origin, area) = host
-    if (area == IntSize.Zero) return
-    val place = st.pagePlacement[sel.page]
-    val margin = with(density) { 10.dp.toPx() }
-    val pos = if (place == null) Offset(margin, margin) else {
-        val (o, scale) = place
-        val left = o.x - origin.x + (sel.cx - sel.w / 2) * scale
-        val right = o.x - origin.x + (sel.cx + sel.w / 2) * scale
-        val top = o.y - origin.y + (sel.cy - sel.h / 2) * scale
-        val roomRight = area.width - right - margin
-        val x = if (roomRight >= menuSize.width) right + margin else (left - menuSize.width - margin)
-        Offset(x.coerceIn(margin, (area.width - menuSize.width - margin).coerceAtLeast(margin)),
-            top.coerceIn(margin, (area.height - menuSize.height - margin).coerceAtLeast(margin)))
-    }
-    val canModify = s.info?.canModify == true
-    val samePage = s.current.overlays.filter { it.page == sel.page }
-    val index = samePage.indexOfFirst { it.id == sel.id }
-    fun reorder(to: Int) {
-        // move inside the full list while keeping the other pages' order untouched
-        val list = s.current.overlays.toMutableList()
-        val pageIds = samePage.map { it.id }.toMutableList()
-        pageIds.remove(sel.id); pageIds.add(to.coerceIn(0, pageIds.size), sel.id)
-        val slots = list.indices.filter { list[it].page == sel.page }
-        val byId = samePage.associateBy { it.id }
-        slots.forEachIndexed { i, slot -> list[slot] = byId.getValue(pageIds[i]) }
-        s.setOverlays(list)
-    }
-    Column(Modifier.offset { IntOffset(pos.x.roundToInt(), pos.y.roundToInt()) }.widthIn(min = 210.dp, max = 260.dp)
-        .onSizeChanged { menuSize = it }.clip(RoundedCornerShape(18.dp)).background(Dark144)
-        .border(1.dp, G144.copy(alpha = .55f), RoundedCornerShape(18.dp)).heightIn(max = with(density) { (area.height - 2 * margin).coerceAtLeast(1f).toDp() })
-        .verticalScroll(rememberScrollState()).padding(vertical = 6.dp).testTag("ctx144")) {
-        if (st.ctxArrange144) {
-            CtxRow144(Icons.AutoMirrored.Outlined.ArrowBack, stringResource(R.string.back), "ctx144_back") { st.ctxArrange144 = false }
-            HorizontalDivider(color = Color.White.copy(alpha = .08f))
-            CtxRow144(Icons.Outlined.FlipToFront, stringResource(R.string.b144_front), "ctx144_front", enabled = canModify && index < samePage.lastIndex) { reorder(samePage.size) }
-            CtxRow144(Icons.Outlined.ArrowUpward, stringResource(R.string.b144_forward), "ctx144_forward", enabled = canModify && index < samePage.lastIndex) { reorder(index + 1) }
-            CtxRow144(Icons.Outlined.ArrowDownward, stringResource(R.string.b144_backward), "ctx144_backward", enabled = canModify && index > 0) { reorder(index - 1) }
-            CtxRow144(Icons.Outlined.FlipToBack, stringResource(R.string.b144_to_back), "ctx144_to_back", enabled = canModify && index > 0) { reorder(0) }
-            return@Column
-        }
-        CtxRow144(Icons.Outlined.ContentCopy, stringResource(R.string.copy), "ctx144_copy") {
-            st.ctxMenu144 = false; Clip161.copy(st, sel)
-        }
-        CtxRow144(Icons.Outlined.ContentCut, stringResource(R.string.b144_cut), "ctx144_cut", enabled = canModify) {
-            OverlayClipboard.item = sel; st.ctxMenu144 = false; st.remove(sel.id)
-        }
-        CtxRow144(Icons.Outlined.FilterNone, stringResource(R.string.duplicate), "ctx144_duplicate", enabled = canModify) {
-            st.ctxMenu144 = false
-            Clip161.duplicate(st, sel)
-        }
-        CtxRow144(Icons.Outlined.RotateRight, stringResource(R.string.b144_rotate), "ctx144_rotate",
-            enabled = canModify && sel.kind != OverlayKind.REDACT) {
-            // the same rotation as the handle: a quarter turn clockwise per tap
-            st.update(sel.copy(rotation = (sel.rotation + 90f) % 360f))
-        }
-        CtxRow144(Icons.Outlined.Layers, stringResource(R.string.b144_arrange), "ctx144_arrange", enabled = canModify && samePage.size > 1) {
-            st.ctxArrange144 = true
-        }
-        CtxRow144(Icons.Outlined.Print, stringResource(R.string.t_print), "ctx144_print", enabled = s.info?.canPrint != false) {
-            // only the selected object's area is printed — never the whole document as a silent fallback
-            st.ctxMenu144 = false
-            actions.printSelection(sel.page, io.github.karlagathon.signumpdf.pdf.RectF2(sel.cx - sel.w / 2, sel.cy - sel.h / 2, sel.cx + sel.w / 2, sel.cy + sel.h / 2))
-        }
-        HorizontalDivider(Modifier.padding(vertical = 4.dp), color = Color.White.copy(alpha = .10f))
-        CtxRow144(Icons.Outlined.Delete, stringResource(R.string.delete), "ctx144_delete", enabled = canModify, danger = true) {
-            st.ctxMenu144 = false; st.remove(sel.id)
+    val s = st.s; val sel = st.selectedOverlay()
+    if (!st.ctxMenu144) return
+    if (sel == null) { androidx.compose.runtime.LaunchedEffect(Unit) { st.ctxMenu144 = false }; return }
+    val density = LocalDensity.current; val ctx = androidx.compose.ui.platform.LocalContext.current
+    var host by remember { mutableStateOf(Offset.Zero to IntSize.Zero) }; var own by remember { mutableStateOf(IntSize.Zero) }
+    val close = { st.ctxMenu144 = false }
+    Box(Modifier.fillMaxSize().onGloballyPositioned { host = it.positionInRoot() to it.size }.clickable(interactionSource = null, indication = null, onClick = close).testTag("ctx144_away")) {
+        val (origin, area) = host; if (area == IntSize.Zero) return@Box
+        val place = st.pagePlacement[sel.page]
+        // where the dots stand, also when the thing is turned
+        val dots = if (place == null) Offset(area.width / 2f, area.height / 2f) else { val (o, k) = place; val d = with(density) { 19.dp.toPx() }
+            val x = -sel.w / 2 * k - d; val y = sel.h / 2 * k + d; val r = Math.toRadians(sel.rotation.toDouble()); val co = kotlin.math.cos(r).toFloat(); val si = kotlin.math.sin(r).toFloat()
+            Offset(o.x - origin.x + sel.cx * k + x * co - y * si, o.y - origin.y + sel.cy * k + x * si + y * co) }
+        val at = with(density) { Pop185.at(dots, 27.dp.toPx(), own, area, Dock179.BESIDE.dp.toPx(), 8.dp.toPx()) }
+        val may = s.info?.canModify == true; val shape = RoundedCornerShape(20.dp)
+        Column(Modifier.offset { if (own.height == 0) IntOffset(-9999, 0) else IntOffset(at.x.roundToInt(), at.y.roundToInt()) }.onSizeChanged { own = it }.heightIn(max = with(density) { (area.height - 16.dp.toPx()).coerceAtLeast(1f).toDp() })
+            .shadow(10.dp, shape).clip(shape).background(Color(0xFF101012)).border(1.dp, Color(0xFFA88F5B), shape).width(androidx.compose.foundation.layout.IntrinsicSize.Max).widthIn(max = 300.dp)
+            .verticalScroll(rememberScrollState()).padding(6.dp).testTag("ctx144")) {
+            CtxRow144(Icons.Outlined.ContentCopy, stringResource(R.string.sel_copy_short), "ctx144_copy") { close(); Clip161.copy(st, sel) }
+            CtxRow144(Icons.Outlined.ContentCut, stringResource(R.string.b144_cut), "ctx144_cut", enabled = may) { close(); Clip161.copy(st, sel); st.remove(sel.id) }
+            CtxRow144(Icons.Outlined.ContentPaste, stringResource(R.string.paste), "ctx144_paste", enabled = may && Clip161.any(ctx)) { close(); Clip161.paste(st, ctx) }
+            CtxRow144(Icons.Outlined.FilterNone, stringResource(R.string.duplicate), "ctx144_duplicate", enabled = may) { close(); Clip161.duplicate(st, sel) }
+            HorizontalDivider(Modifier.padding(vertical = 5.dp, horizontal = 10.dp), color = Color.White.copy(alpha = .12f))
+            CtxRow144(Icons.Outlined.Delete, stringResource(R.string.delete), "ctx144_delete", enabled = may, danger = true) { close(); st.remove(sel.id) }
         }
     }
 }
@@ -424,10 +386,10 @@ private fun CtxRow144(icon: ImageVector, label: String, tag: String, enabled: Bo
     val iconTint = when { !enabled -> Grey144; danger -> Color(0xFFFF6B6B); else -> G144 }
     val textTint = when { !enabled -> Grey144; danger -> Color(0xFFFF6B6B); else -> Color.White }
     Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable(enabled = enabled, role = Role.Button, onClick = onClick)
-        .testTag(tag).padding(horizontal = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+        .testTag(tag).padding(start = 14.dp, end = 20.dp), verticalAlignment = Alignment.CenterVertically) {
         Icon(icon, null, tint = iconTint, modifier = Modifier.size(24.dp))
         Spacer(Modifier.width(14.dp))
-        Text(label, color = textTint, fontSize = 15.sp)
+        Text(label, color = textTint, fontSize = 17.sp, lineHeight = 21.sp)
     }
 }
 

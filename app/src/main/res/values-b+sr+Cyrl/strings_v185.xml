@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="x185_selected">Означени текст</string>
+    <string name="x185_paragraph">Пасус</string>
+    <string name="x185_align">Поравнај</string>
+    <string name="x185_redact">Уклони</string>
+    <string name="x185_lock">Закључај</string>
+    <string name="x185_clean">Очисти</string>
+    <string name="x185_marked">означено: %1$d</string>
+    <string name="x185_redact_note">Додирни још текста да и њега означиш. Ништа се не брише док не потврдиш.</string>
+</resources>

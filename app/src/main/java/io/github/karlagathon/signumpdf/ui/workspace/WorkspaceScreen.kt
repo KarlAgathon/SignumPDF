@@ -445,6 +445,7 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
     // 1.8.0 (owner 27.12.2026: "the page may come 20-30 % nearer"): a menu that was called brings the chosen thing a little
     // nearer and the old view comes back afterwards; not when the user had zoomed himself. The joystick comes by itself, it never moves the page
     androidx.compose.runtime.DisposableEffect(listState) { st.move185 = { by -> listState.animateScrollBy(by) }; onDispose { st.move185 = null } }
+    LaunchedEffect(st.glow185) { if (st.glow185 != null) { kotlinx.coroutines.delay(1500); st.glow185 = null } }
     val menu180 = st.editing153 && st.bar179 && st.newTextDraft == null && st.nativeEdit == null
     LaunchedEffect(menu180) {
         if (menu180) {
@@ -1263,7 +1264,7 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
     }
 
     val cb = PageCallbacks(
-        onTap = ::onTap, menuDots = !st.editing153,
+        onTap = ::onTap, glow = st.glow185,
         onDoubleTap = PageCallbacks157@{ page, x, y, pagePx ->
             // 1.5.7: lying down two taps show the whole page, and two more the text from edge to edge again
             if (reading157 && st.zoom < 1.2f) { st.whole157 = !st.whole157; return@PageCallbacks157 }
@@ -1284,7 +1285,7 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
         // 1.7.9: another object is touched while a text is being written: the text is finished first, only one thing is open
         onSelect = { id -> if (st.newTextDraft != null && st.newTextDraft?.editing != id) finishEditing(); st.selected = id },
         // 1.4.4: the ⋯ beside the rotation handle opens the object's own context menu (Copy … Delete)
-        onObjectMenu = { st.ctxArrange144 = false; st.ctxMenu144 = !st.ctxMenu144; st.dock144 = null; st.bar144 = null; st.choice144 = null },
+        onObjectMenu = { st.ctxArrange144 = false; st.ctxMenu144 = !st.ctxMenu144; st.bar179 = false; st.group161 = null; st.one159 = null; st.dock144 = null; st.bar144 = null; st.choice144 = null },
         onLive = { o ->
             // live drag / pinch stays on the visible page (item 21); 1.4.2: dragged past the top or bottom edge toward
             // the neighbouring page it may leave the page — on release it moves onto that page
@@ -1610,7 +1611,7 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
         // ---------------- document
         BoxWithConstraints(
             Modifier.weight(1f).fillMaxWidth().background(c.surface2)
-                .onGloballyPositioned { docOrigin = it.positionInRoot(); docSize157 = it.size }
+                .onGloballyPositioned { docOrigin = it.positionInRoot(); docSize157 = it.size; st.view185 = androidx.compose.ui.geometry.Rect(docOrigin, androidx.compose.ui.geometry.Size(it.size.width.toFloat(), it.size.height.toFloat())) }
                 // 1.5.8: every new touch starts clean — nothing left over from an earlier one can block zoom or marking
                 .pointerInput(Unit) {
                     awaitEachGesture {
@@ -1785,6 +1786,8 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
                         if (s.info?.canAnnotate != true) st.dialog = Dlg.Restricted else if (t == io.github.karlagathon.signumpdf.ui.components.MarkTool154.NOTE) st.dialog = Dlg.Comment(ts)
                         else actions.markSelection(ts, t.type, null, io.github.karlagathon.signumpdf.ui.components.MarkStyles156.of(t.type)) } }
                 if (chosen != null && st.one159 != null) LaunchedEffect(Unit) { st.one159 = null }
+                // 1.8.5: what can be done with the chosen words is behind the same three dots as while editing
+                if (beside180 && chosen != null && st.note153 == null && s.info?.canModify == true) Dots153(App.background != null) { if (begin179(st)) { fullScreen = false; st.textSel = chosen; st.tab180 = 2; st.group161 = null; st.bar179 = true } }
                 val quiet = !looking157 && st.note153 == null && !panel179(st)
                 val open159: () -> Unit = { quiet159(); st.dock144 = null; st.oneBar159.again(); st.one159 = "doc" }
                 if (dots153 && !panel179(st) && chosen == null && st.region146 == null && st.note153 == null && st.tool == Tool.SELECT && (st.one159 == null || st.oneBar159.side != 0) && (!st.marking154 || st.markBar154.side != 0)) {
@@ -1809,6 +1812,7 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
                 PageTag180((pageNo161(listState) - 1).coerceAtLeast(0), s.geoms.size, s.sourceUri?.toString(), !dots153 && chosen == null && st.dialog == null && !st.search156.open && st.one159 == null, listState.isScrollInProgress) { st.dialog = Dlg.GoTo }
             } else if (!fullScreen && !st.search156.open) PageNo161(pageNo161(listState), s.geoms.size, Modifier.align(Alignment.TopEnd).padding(horizontal = 10.dp, vertical = 4.dp)) { st.dialog = Dlg.GoTo }
             Insert159(st); Lifted159(st)
+            if (st.mode == WsMode.REDACT && st.dialog == null && !st.sheet && App.busy == null) Redact185(st)
             // 1.7.9: Text, Shapes and the joystick on the left, while reading and while editing
             Quick179(st)
             if (fullScreen || st.editing153) LeftDock179(st, actions, dots153 && st.dialog == null && !st.sheet && !st.search156.open && !st.lensOn160 && st.touched159 == null && st.note153 == null && !st.marking154 &&
@@ -1881,7 +1885,7 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
             }, Modifier.weight(1f).testTag("unfilled_next"), outlined = false)
             IconButton(onClick = { st.missingQueue = emptyList() }) { Icon(Icons.Outlined.Close, stringResource(R.string.close), tint = c.text) }
         }
-        if (!fullScreen && !st.editing153) WorkspaceBottomBar(st, actions, listState, barScroll, bars159)
+        if (!fullScreen && !st.editing153 && st.mode != WsMode.REDACT) WorkspaceBottomBar(st, actions, listState, barScroll, bars159)
     }
 
     if (st.sheet) ActionsSheet(st, actions)

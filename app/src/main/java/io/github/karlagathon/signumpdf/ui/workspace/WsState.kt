@@ -392,9 +392,13 @@ class WsState(val s: DocumentSession, initialMode: WsMode) {
     /** 1.8.0: a page chosen in the list of bookmarks; -1 = none */
     var goPage180 by mutableIntStateOf(-1)
     /** 1.8.0: the part of the text menu that was used last (0 text, 1 colour, 2 more) */
+    /** the menu of a text: 2 = what to do with it (three dots), otherwise how it looks (Tt) */
     var tab180 by mutableIntStateOf(0)
     /** 1.8.0: upper and lower edge in the window of what was being worked on when a menu was called */
     var work180 by mutableStateOf<Pair<Float, Float>?>(null)
+    /** 1.8.5: the place of the document in the window, and the copy that shines for a moment */
+    var view185 = androidx.compose.ui.geometry.Rect.Zero
+    var glow185 by mutableStateOf<String?>(null)
     /** 1.8.5: scrolls the pages by so many pixels and says how far they really went (set by the workspace) */
     var move185: (suspend (Float) -> Float)? = null
     /** a menu that was put somewhere by hand lies on what is chosen: the page steps aside, the menu stays */

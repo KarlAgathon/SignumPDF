@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="x185_selected">Markierter Text</string>
+    <string name="x185_paragraph">Absatz</string>
+    <string name="x185_align">Ausrichten</string>
+    <string name="x185_redact">Schwärzen</string>
+    <string name="x185_lock">PDF sperren</string>
+    <string name="x185_clean">Bereinigen</string>
+    <string name="x185_marked">%1$d markiert</string>
+    <string name="x185_redact_note">Tippe weiteren Text an, um ihn auch zu markieren. Nichts wird entfernt, bevor du bestätigst.</string>
+</resources>

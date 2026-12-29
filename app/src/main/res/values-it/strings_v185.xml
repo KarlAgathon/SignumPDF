@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="x185_selected">Testo scelto</string>
+    <string name="x185_paragraph">Paragrafo</string>
+    <string name="x185_align">Allinea</string>
+    <string name="x185_redact">Oscura</string>
+    <string name="x185_lock">Blocca</string>
+    <string name="x185_clean">Pulisci</string>
+    <string name="x185_marked">%1$d segnati</string>
+    <string name="x185_redact_note">Tocca altro testo per segnare anche quello. Nulla viene rimosso prima della conferma.</string>
+</resources>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="x185_selected">Zaznaczony tekst</string>
+    <string name="x185_paragraph">Akapit</string>
+    <string name="x185_align">Wyrównaj</string>
+    <string name="x185_redact">Usuń</string>
+    <string name="x185_lock">Zablokuj</string>
+    <string name="x185_clean">Wyczyść</string>
+    <string name="x185_marked">zaznaczono: %1$d</string>
+    <string name="x185_redact_note">Dotknij kolejnego tekstu, aby też go zaznaczyć. Nic nie zostanie usunięte, dopóki nie potwierdzisz.</string>
+</resources>
