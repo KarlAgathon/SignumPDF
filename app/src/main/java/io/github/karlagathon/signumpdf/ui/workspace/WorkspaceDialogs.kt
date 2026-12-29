@@ -1138,7 +1138,7 @@ fun WorkspaceDialogs(st: WsState, a: DocActions, list: LazyListState, scope: Cor
                 V2Header(Icons.Outlined.WaterDrop, stringResource(R.string.watermark), stringResource(R.string.d_watermark))
                 val g = s.geoms.getOrNull(list.firstVisibleItemIndex) ?: s.geoms.first()
                 Box(Modifier.fillMaxWidth().padding(bottom = 8.dp), contentAlignment = Alignment.Center) {
-                    androidx.compose.foundation.Canvas(Modifier.width(150.dp).aspectRatio(g.width / g.height)
+                    androidx.compose.foundation.Canvas(Modifier.width(108.dp).aspectRatio(g.width / g.height)
                         .border(1.dp, c.separator).background(androidx.compose.ui.graphics.Color.White).testTag("wm_preview")) {
                         val k = this.size.width / g.width
                         // a few grey lines stand for the page's text

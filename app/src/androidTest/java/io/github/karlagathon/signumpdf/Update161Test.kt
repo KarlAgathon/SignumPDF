@@ -178,8 +178,8 @@ class Update161Test {
         rule.onNodeWithText(App.str(R.string.apply), useUnmergedTree = true).performClick(); Thread.sleep(700); assertTrue("blue now: %06x".format(sel(id).color), android.graphics.Color.blue(sel(id).color) > 150 && android.graphics.Color.red(sel(id).color) < 120); step()
         ui { Prefs.padAway179 = false; state(id).dock144 = null }; tool("move"); wait("move_pad"); val at = sel(id); tap("pad_right"); tap("pad_down"); Thread.sleep(500); assertTrue("to the right and down", sel(id).cx > at.cx + 1f && sel(id).cy > at.cy + 1f)
         val k = box("pad_knob"); val before = sel(id); slow(k.center, k.center + Offset(60f, 0f)) { for (n in 1..12) { rule.mainClock.advanceTimeBy(60); Thread.sleep(20) } }; assertTrue("the knob moves the text: ${before.cx} ${sel(id).cx}", sel(id).cx > before.cx + 1f); shot("717_knob_$name"); assertTrue("only the joystick", !has("edit_tools153"))
-        tap("move_pad_hide"); gone("move_pad"); tool("align_2"); assertEquals(2, sel(id).align); step(); shot("718_more_$name"); if (has("tool153_strip_back")) step()
-        val steps = ses(id).undoSteps().size; tap("tool153_undo"); rule.waitUntil(10_000) { rule.runOnUiThread { ses(id).undoSteps().size } == steps - 1 }
+        tap("move_pad_hide"); gone("move_pad"); ui { state(id).tab180 = 0; state(id).bar179 = true; state(id).group161 = "align" }; Thread.sleep(500); tool("align_2"); assertEquals(2, sel(id).align); step(); shot("718_more_$name"); if (has("tool153_strip_back")) step()
+        ui { state(id).tab180 = 2 }; Thread.sleep(600); val steps = ses(id).undoSteps().size; tap("tool153_undo"); rule.waitUntil(10_000) { rule.runOnUiThread { ses(id).undoSteps().size } == steps - 1 }
         ui { App.closeWorkspace(id) }
     }
 

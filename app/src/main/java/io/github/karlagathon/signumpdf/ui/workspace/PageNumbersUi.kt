@@ -90,7 +90,7 @@ internal fun PageNumbersSheet(
     val sample = PdfExtra.pageLabel(fmt, start, total + start - 1 - (if (skip) 1 else 0), pageWord, ofWord)
 
     SignumDialog(stringResource(R.string.t_page_numbers), onDismiss, dismissLabel = null, titled = false, foot = {
-        V2Go(stringResource(R.string.pn_go, numbered), Icons.Outlined.FormatListNumbered, Modifier.testTag("pn_go"), enabled = numbered > 0) {
+        V2Go(if (numbered == 1) stringResource(R.string.t_page_numbers) + " · " + androidx.compose.ui.res.pluralStringResource(R.plurals.p159_pages, 1, 1) else stringResource(R.string.pn_go, numbered), Icons.Outlined.FormatListNumbered, Modifier.testTag("pn_go"), enabled = numbered > 0) {
             onApply(fmt, pos, start, skip, header, footer, size, only)
         }
     }) {

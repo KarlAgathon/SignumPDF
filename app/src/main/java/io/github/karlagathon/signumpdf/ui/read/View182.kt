@@ -208,8 +208,14 @@ internal fun BoxScope.ViewSheet182(s: DocumentSession, now: Kind182, onPick: (Ki
                         val on = l == turn; val shape = RoundedCornerShape(13.dp); val word = stringResource(n)
                         Box(Modifier.weight(1f).clip(shape).background(if (on) Color(0xFF26231A) else Color(0xFF1C1C1E)).then(if (on) Modifier.border(1.8.dp, Color(0xFFE2C77F), shape) else Modifier).clickable(role = Role.RadioButton) { onTurn(l) }
                             .semantics { contentDescription = word; selected = on }.testTag("view182_turn_${l.name.lowercase()}").heightIn(min = 46.dp).padding(horizontal = 4.dp, vertical = 8.dp), contentAlignment = Alignment.Center) { AdaptiveLabel(word, Color.White, Modifier.fillMaxWidth(), maxSp = 13.5f, minSp = 9.5f, lines = 1) } } } }
-            if (now == Kind182.SCROLL && s.geoms.size > 1) Switch182(stringResource(R.string.v182_gap), View182.gap, "view182_gap") { View182.putGap(it) }
-            Switch182(stringResource(R.string.v182_all), View182.forAll(s), "view182_all") { View182.everywhere(s, it, now, lying) }
+            val gaps = now == Kind182.SCROLL && s.geoms.size > 1
+            // 1.8.5: lying they stand beside each other, so all of it is seen and the window stays low
+            if (lying && gaps) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                Box(Modifier.weight(1f)) { Switch182(stringResource(R.string.v182_gap), View182.gap, "view182_gap") { View182.putGap(it) } }
+                Box(Modifier.weight(1f)) { Switch182(stringResource(R.string.v182_all), View182.forAll(s), "view182_all") { View182.everywhere(s, it, now, lying) } } }
+            else {
+                if (gaps) Switch182(stringResource(R.string.v182_gap), View182.gap, "view182_gap") { View182.putGap(it) }
+                Switch182(stringResource(R.string.v182_all), View182.forAll(s), "view182_all") { View182.everywhere(s, it, now, lying) } }
         }
     })), onHide, order = false, itemTag = { "view182_$it" })
 }

@@ -74,7 +74,7 @@ internal fun PageScope(pages: Int, current: Int, initialAll: Boolean, onRange: (
     LaunchedEffect(mode, from, to) { publish() }
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         V2Tile(stringResource(R.string.scope_this), stringResource(R.string.scope_this_sub, current + 1), mode == 0, Modifier.weight(1f).testTag("scope_this")) { mode = 0 }
-        V2Tile(stringResource(R.string.scope_all), stringResource(R.string.scope_all_sub, pages), mode == 1, Modifier.weight(1f).testTag("scope_all")) { mode = 1 }
+        V2Tile(stringResource(R.string.scope_all), androidx.compose.ui.res.pluralStringResource(R.plurals.p159_pages, pages, pages), mode == 1, Modifier.weight(1f).testTag("scope_all")) { mode = 1 }
         V2Tile(stringResource(R.string.scope_range), stringResource(R.string.scope_range_sub), mode == 2, Modifier.weight(1f).testTag("scope_range")) { mode = 2 }
     }
     if (mode == 2) Row(Modifier.fillMaxWidth().padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -120,7 +120,7 @@ internal fun SummaryResultSheet(d: Dlg.SummaryResult, docName: String, onDismiss
     val c = LocalSignum.current
     val plain = d.result.points.joinToString("\n") { "• " + it.text + (if (it.page >= 0) " (" + (it.page + 1) + ")" else "") }
     SignumDialog(stringResource(R.string.t_summary), onDismiss, dismissLabel = stringResource(R.string.close)) {
-        Text(docName + " · " + stringResource(R.string.sum_pages_n, d.pages) + " · " +
+        Text(docName + " · " + androidx.compose.ui.res.pluralStringResource(R.plurals.p159_pages, d.pages, d.pages) + " · " +
             stringResource(if (d.nano) R.string.ai_model_nano else R.string.ai_model_fast), color = c.muted, fontSize = 12.5.sp)
         if (d.result.chapters.isNotEmpty()) {
             V2Label(stringResource(R.string.sum_chapters))

@@ -1562,7 +1562,7 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
                             if (readerIdle) DocAction(Icons.Outlined.Square, App.str(R.string.viewer_full_screen), "full_screen") { cleanPage153() } else null,
                             DocAction(Icons.Outlined.Close, App.str(R.string.close_document), "close") { actions.close() },
                         ),
-                    ), subtitle = s.name + " · " + App.str(R.string.info_pages, s.geoms.size)) { overflow = false }
+                    ), subtitle = s.name + " · " + androidx.compose.ui.res.pluralStringResource(R.plurals.p159_pages, s.geoms.size, s.geoms.size)) { overflow = false }
                 }
             }
             HorizontalDivider(color = c.separator)

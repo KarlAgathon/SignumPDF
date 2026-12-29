@@ -169,7 +169,7 @@ fun ToolScreen(kind: ToolKind) {
                     }
                     Column(Modifier.weight(1f).padding(start = 12.dp)) {
                         Text(p.name, color = c.text, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
-                        Text(if (p.encrypted) stringResource(R.string.protected_file) else stringResource(R.string.info_pages, p.pages),
+                        Text(if (p.encrypted) stringResource(R.string.protected_file) else androidx.compose.ui.res.pluralStringResource(R.plurals.p159_pages, p.pages, p.pages),
                             color = if (p.encrypted && kind != ToolKind.UNLOCK) c.error else c.muted, style = MaterialTheme.typography.bodySmall)
                     }
                     @Composable fun small(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, enabled: Boolean, tint: androidx.compose.ui.graphics.Color, onClick: () -> Unit) {
@@ -188,7 +188,7 @@ fun ToolScreen(kind: ToolKind) {
                         androidx.compose.ui.graphics.Color(0xFFFF6B6B)) { files.removeAt(i) }
                 }
             }
-            if (kind == ToolKind.MERGE && files.size >= 2) Text(stringResource(R.string.info_pages, files.sumOf { it.pages }),
+            if (kind == ToolKind.MERGE && files.size >= 2) Text(files.sumOf { it.pages }.let { n -> androidx.compose.ui.res.pluralStringResource(R.plurals.p159_pages, n, n) },
                 color = c.text2, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 10.dp))
             val one = files.firstOrNull()
             Spacer(Modifier.height(12.dp))

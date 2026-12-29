@@ -68,7 +68,7 @@ internal fun Info145(s: DocumentSession, ctx: Context, onClose: () -> Unit, onSh
                 }
                 Column(Modifier.padding(start = 12.dp).weight(1f)) {
                     Text(s.name, color = c.text, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, maxLines = 3)
-                    val chips = listOfNotNull(stringResource(R.string.info_pages, s.geoms.size), FileIO.human(s.current.rev.length()),
+                    val chips = listOfNotNull(androidx.compose.ui.res.pluralStringResource(R.plurals.p159_pages, s.geoms.size, s.geoms.size), FileIO.human(s.current.rev.length()),
                         inf?.version?.let { "PDF $it" })
                     LazyRow(Modifier.padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         items(chips) { t ->

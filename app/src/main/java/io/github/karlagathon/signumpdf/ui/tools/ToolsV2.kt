@@ -209,7 +209,7 @@ internal fun ExtractV2(file: File, name: String, pages: Int, onSave: (File, Stri
             App.toast(App.str(R.string.split_done, ok, list.size))
         }
     }
-    V2Go(stringResource(R.string.extract_go, picked.size), Icons.Outlined.FileOpen, Modifier.testTag("extract_go"), enabled = picked.isNotEmpty()) {
+    V2Go(stringResource(R.string.extract_pages) + " · " + androidx.compose.ui.res.pluralStringResource(R.plurals.p159_pages, picked.size, picked.size), Icons.Outlined.FileOpen, Modifier.testTag("extract_go"), enabled = picked.isNotEmpty()) {
         if (separate) tree.launch(null)
         else App.launchBusy(App.str(R.string.applying)) {
             val out = File(App.appCtx.cacheDir, "tmp/extract_${System.nanoTime()}.pdf").apply { parentFile?.mkdirs() }

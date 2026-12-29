@@ -168,7 +168,7 @@ class Update185Test {
 
     /** a menu stays where the finger left it, also on the words; the page steps aside instead */
     @Test fun c_stays() { val id = start(false, "Stay"); val x = e(false); roll(id, 380f); finger(at(id, 330f, 380f)); rule.waitUntil(10_000) { on { state(id).selected } == "t" }; Thread.sleep(700); tap("dock144_text"); sheet("text180")
-        for (to in listOf(.2f, .75f, .45f)) { val g = box("text180_grip"); finger(Offset(g.center.x, g.top + 14), Offset(g.center.x, h * to), steps = 24); Thread.sleep(300); rule.waitForIdle(); val was = box("text180").top; Thread.sleep(2200); rule.waitForIdle(); val now = box("text180").top; shot("520_stay_${(to * 100).toInt()}_$x"); assertTrue("it jumped from $was to $now", kotlin.math.abs(now - was) < 6f); inside("text180")
+        for (to in listOf(.2f, .75f, .45f)) { val g = box("text180_grip"); finger(Offset(g.center.x, g.top + 14), Offset(g.center.x, h * to), steps = 24); Thread.sleep(300); rule.waitForIdle(); val was = box("text180").top; repeat(30) { rule.mainClock.advanceTimeBy(100); Thread.sleep(40) }; rule.waitForIdle(); val now = box("text180").top; shot("520_stay_${(to * 100).toInt()}_$x"); assertTrue("it jumped from $was to $now", kotlin.math.abs(now - was) < 6f); inside("text180")
             val t = on { state(id).selectedOverlay()!! }; val a = at(id, t.cx, t.cy).y; val m = box("text180"); assertTrue("the text is seen beside the menu: $a in $m", a < m.top + 4 || a > m.bottom - 4 || m.height > visible * .5f) } }
 
     /** Redact right at the chosen words: marked at once, taken back with Cancel, removed only after the question */

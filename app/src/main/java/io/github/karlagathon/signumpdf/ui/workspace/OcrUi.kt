@@ -40,7 +40,7 @@ internal fun OcrSheet(pages: Int, current: Int, onDismiss: () -> Unit, onRun: (L
     var force by remember { mutableStateOf(false) }
     SignumDialog(stringResource(R.string.t_ocr), onDismiss, dismissLabel = null, titled = false, foot = {
         val n = range?.let { it.last - it.first + 1 } ?: 0
-        V2Go(stringResource(R.string.ocr2_go, n), Icons.Outlined.TextFields, Modifier.testTag("ocr_go"), enabled = range != null) {
+        V2Go(if (n == 1) stringResource(R.string.t_ocr) + " · " + androidx.compose.ui.res.pluralStringResource(R.plurals.p159_pages, 1, 1) else stringResource(R.string.ocr2_go, n), Icons.Outlined.TextFields, Modifier.testTag("ocr_go"), enabled = range != null) {
             range?.let { onRun(it.toList(), out, force) }
         }
     }) {
