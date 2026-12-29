@@ -2021,7 +2021,7 @@
     <string name="extract_go">Извлечь %1$d стр.</string>
     <string name="cmp_done">PDF уменьшен</string>
     <string name="cmp_before">До</string>
-    <string name="cmp_now">После</string>
+    <string name="cmp_now">Сейчас</string>
     <string name="cmp_original_kept">Оригинал не меняется – уменьшенный файл это новая копия.</string>
     <string name="cmp_not_enough">Недостаточно мал? Вернитесь и выберите «Минимальный».</string>
     <string name="cmp_how">Насколько уменьшить</string>
@@ -2160,7 +2160,7 @@
     <string name="sr_tight">Узкий</string>
     <string name="sr_medium">Средний</string>
     <string name="sr_wide">Широкий</string>
-    <string name="b144_cover">Закрыть</string>
+    <string name="b144_cover">Закрасить</string>
     <string name="b144_watermark">Водяной знак</string>
     <string name="b144_date">Дата</string>
     <string name="b144_time">Время</string>

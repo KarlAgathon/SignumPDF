@@ -2021,7 +2021,7 @@
     <string name="extract_go">Extraire %1$d pages</string>
     <string name="cmp_done">PDF réduit</string>
     <string name="cmp_before">Avant</string>
-    <string name="cmp_now">Après</string>
+    <string name="cmp_now">Maintenant</string>
     <string name="cmp_original_kept">Le fichier d’origine reste intact – le plus petit est une copie.</string>
     <string name="cmp_not_enough">Pas assez petit ? Revenez et choisissez « Le plus petit ».</string>
     <string name="cmp_how">De combien réduire</string>

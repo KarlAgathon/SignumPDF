@@ -99,10 +99,12 @@ fun V2Card(icon: ImageVector, title: String, desc: String?, tint: Color, selecte
             Icon(icon, null, tint = if (c.dark) tint else tint.darken(), modifier = Modifier.size(28.dp))
         }
         Column(Modifier.weight(1f)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(title, color = c.text, fontWeight = FontWeight.ExtraBold, fontSize = 16.5.sp, modifier = Modifier.weight(1f, fill = false))
+            // 1.8.5: a long name is never broken in the middle of a word: then the small sign goes into the next line
+            @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+            androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(2.dp), itemVerticalAlignment = Alignment.CenterVertically) {
+                Text(title, color = c.text, fontWeight = FontWeight.ExtraBold, fontSize = 16.5.sp)
                 if (badge != null) Text(badge.uppercase(), color = Color(0xFF0B0B0B), fontSize = 10.sp, fontWeight = FontWeight.ExtraBold,
-                    modifier = Modifier.padding(start = 6.dp).clip(RoundedCornerShape(7.dp)).background(tint).padding(horizontal = 6.dp, vertical = 2.dp))
+                    modifier = Modifier.clip(RoundedCornerShape(7.dp)).background(tint).padding(horizontal = 6.dp, vertical = 2.dp))
             }
             if (desc != null) Text(desc, color = c.text2, fontSize = 13.sp, modifier = Modifier.padding(top = 3.dp))
         }

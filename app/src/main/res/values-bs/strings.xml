@@ -30,7 +30,7 @@
     <string name="choose_folder">Izaberi folder</string>
     <string name="choose_pdf">Izaberi PDF</string>
     <string name="clear">Očisti</string>
-    <string name="clear_temp">Obriši privremene datoteke i nesačuvane radne kopije</string>
+    <string name="clear_temp">Obriši privremene fajlove i nesačuvane radne kopije</string>
     <string name="cleared">Obrisano</string>
     <string name="close">Zatvori</string>
     <string name="close_document">Zatvori dokument</string>
@@ -64,7 +64,7 @@
     <string name="cv_html_pdf_note">Prikaz putem Android WebViewa, spremanje putem opcije „Sačuvaj kao PDF”.</string>
     <string name="cv_images_pdf">Slike (JPG, PNG, WEBP) → PDF</string>
     <string name="cv_images_pdf_note">Jedna ili više slika, tvoj redoslijed, pregled</string>
-    <string name="cv_office_to_pdf_detail">Signum pretvara Office datoteke bez interneta vlastitim mehanizmom za raspored stranica. Zadržava tekst, naslove, podebljani, kurzivni i podvučeni tekst, veličine, boje, liste, tabele, slike i format stranice; u Excelu vrijednosti ćelija, datume i širine kolona; u PowerPointu tekstualna polja, oblike, slike i pozadine. Koristi font DejaVu Sans, pa se prijelomi redova mogu razlikovati od Microsoft Officea. Grafikoni, SmartArt, zaglavlja i podnožja, Wordova tekstualna polja i EMF/WMF slike ne prenose se. Svaka konverzija navodi šta nije preneseno. Stari binarni formati (.doc, .xls, .ppt) nisu podržani.</string>
+    <string name="cv_office_to_pdf_detail">Signum pretvara Office fajlove bez interneta vlastitim mehanizmom za raspored stranica. Zadržava tekst, naslove, podebljani, kurzivni i podvučeni tekst, veličine, boje, liste, tabele, slike i format stranice; u Excelu vrijednosti ćelija, datume i širine kolona; u PowerPointu tekstualna polja, oblike, slike i pozadine. Koristi font DejaVu Sans, pa se prijelomi redova mogu razlikovati od Microsoft Officea. Grafikoni, SmartArt, zaglavlja i podnožja, Wordova tekstualna polja i EMF/WMF slike ne prenose se. Svaka konverzija navodi šta nije preneseno. Stari binarni formati (.doc, .xls, .ppt) nisu podržani.</string>
     <string name="cv_office_to_pdf_note">Signumov lokalni mehanizam konverzije – složeni rasporedi mogu se razlikovati</string>
     <string name="cv_pdf_docx">PDF → Word (DOCX)</string>
     <string name="cv_pdf_images">PDF → PNG / JPEG</string>
@@ -81,7 +81,7 @@
     <string name="cv_xlsx_pdf">Excel (XLSX) → PDF</string>
     <string name="d_annotate">Isticanje, podvlačenje, precrtavanje, bilješke i crtanje</string>
     <string name="d_compare">Razlike u tekstu između dva PDF-a</string>
-    <string name="d_compress">Manja datoteka, original ostaje sačuvan</string>
+    <string name="d_compress">Manji fajl, original ostaje sačuvan</string>
     <string name="d_convert">Konverzija slika, teksta, HTML-a i PDF-a</string>
     <string name="d_create">Prazne stranice, slike, tekst</string>
     <string name="d_edit">Mijenjaj postojeći tekst i slike, dodaj objekte</string>
@@ -129,7 +129,7 @@
     <string name="err_memory">Nema dovoljno memorije za ovu radnju.</string>
     <string name="err_not_pdf">Ovo nije PDF fajl.</string>
     <string name="err_password">Pogrešna lozinka.</string>
-    <string name="err_read">Datoteka više nije dostupna. Aplikacija koja ju je podijelila omogućila je samo privremeni pristup ili je datoteka premještena. Ponovo je otvori opcijom Otvori kako bi Signum zadržao pristup.</string>
+    <string name="err_read">Fajl više nije dostupan. Aplikacija koja ga je podijelila omogućila je samo privremeni pristup ili je fajl premješten. Ponovo ga otvori opcijom Otvori kako bi Signum zadržao pristup.</string>
     <string name="err_too_large">Fajl je prevelik.</string>
     <string name="err_unsupported_edit">Ovaj element se ne može direktno mijenjati. Ništa nije izmijenjeno.</string>
     <string name="export">Izvezi</string>
@@ -148,7 +148,7 @@
     <string name="flatten_form_sub">Pretvara polja u trajni sadržaj stranice koji se više ne može uređivati kao obrazac.</string>
     <string name="font_size">Veličina: %1$d pt</string>
     <string name="forms_partial">Sačuvano; nije moguće ažurirati %1$d polja.</string>
-    <string name="forms_saved">Vrijednosti obrasca spremljene s prikazom polja.</string>
+    <string name="forms_saved">Vrijednosti obrasca sačuvane s prikazom polja.</string>
     <string name="from_images">Iz slika</string>
     <string name="from_text">Iz teksta</string>
     <string name="g_convert">Pretvori</string>
@@ -189,7 +189,7 @@
     <string name="keep_history_sub">Samo nazivi i linkovi, nikad sadržaj. Uklanjanje unosa nikad ne briše fajl.</string>
     <string name="keep_protection">Zadrži zaštitu lozinkom</string>
     <string name="keep_signatures_editable">Omogući pomjeranje potpisa u drugim aplikacijama</string>
-    <string name="keep_signatures_editable_sub">Sprema potpise kao standardne anotacije pečata umjesto trajnog sadržaja stranice.</string>
+    <string name="keep_signatures_editable_sub">Čuva potpise kao standardne anotacije pečata umjesto trajnog sadržaja stranice.</string>
     <string name="landscape">Položeno</string>
     <string name="lang_de">Deutsch</string>
     <string name="lang_en">English</string>
@@ -239,7 +239,7 @@
     <string name="notice">Obavještenje</string>
     <string name="ocr_after_scan">Pokreni OCR nakon skeniranja</string>
     <string name="ocr_after_scan_sub">Skenirani tekst postaje pretraživ</string>
-    <string name="ocr_done_searchable">Pretraživi sloj teksta dodan na %1$d stranica (%2$d redova). Izgled skena je nepromijenjen. Spremi za zadržavanje izmjena.</string>
+    <string name="ocr_done_searchable">Pretraživi sloj teksta dodan na %1$d stranica (%2$d redova). Izgled skena je nepromijenjen. Sačuvaj dokument da izmjene ostanu.</string>
     <string name="ocr_force">Uključi i logotipe, slike i tekst pretvoren u konture</string>
     <string name="ocr_force_sub">Na stranicama koje već imaju tekst prepoznaju se samo dijelovi koji još nisu tekst (bez dupliranja)</string>
     <string name="ocr_serbian">Српски (ћирилица)</string>
@@ -249,7 +249,7 @@
     <string name="ocr_nothing_skipped">Odabrane stranice već sadrže tekst pa nije ništa dodano. Uključi opciju za prepoznavanje logotipa, slika i teksta pretvorenog u konture.</string>
     <string name="ocr_out_reconstruct">PDF za uređivanje (novi dokument, samo tekst)</string>
     <string name="ocr_out_searchable">Pretraživi PDF (zadržava sken i dodaje skriveni tekst)</string>
-    <string name="ocr_out_text">Tekstualna datoteka (TXT)</string>
+    <string name="ocr_out_text">Tekstualni fajl (TXT)</string>
     <string name="ocr_page">Prepoznavanje stranice %1$d od %2$d…</string>
     <string name="ocr_reconstruct_note">Ovo je rekonstrukcija: prepoznati tekst postavljen kao tekst za uređivanje, bez skeniranih slika. To je novi dokument; original ostaje nepromijenjen.</string>
     <string name="ocr_running">Prepoznavanje teksta (OCR)…</string>
@@ -340,8 +340,8 @@
     <string name="rotation_deg">Rotacija (°)</string>
     <string name="save">Sačuvaj</string>
     <string name="save_as">Sačuvaj kao</string>
-    <string name="saved">Spremljeno</string>
-    <string name="saving">Spremanje…</string>
+    <string name="saved">Sačuvano</string>
+    <string name="saving">Čuvanje…</string>
     <string name="scan_empty">Još nema stranica. Uslikaj ili izaberi slike.</string>
     <string name="scan_hint">Koristi kameru uređaja. Fotografije ostaju na uređaju. Rotacija, obrezivanje i sivi tonovi primjenjuju se pri izradi PDF-a.</string>
     <string name="scan_name">Skeniranje</string>
@@ -407,7 +407,7 @@
     <string name="unlock">Otključaj</string>
     <string name="unlock_first">Prvo otključaj zaštićene PDF-ove (Alati › Otključaj).</string>
     <string name="unlock_hint">Zaštita se uklanja samo ako znaš lozinku i imaš pravo da je ukloniš.</string>
-    <string name="unlock_no_permission">Ova lozinka otvara datoteku, ali ne dozvoljava uklanjanje zaštite. Potrebna je lozinka vlasnika.</string>
+    <string name="unlock_no_permission">Ova lozinka otvara fajl, ali ne dozvoljava uklanjanje zaštite. Potrebna je lozinka vlasnika.</string>
     <string name="unlock_signatures">Otključaj potpise</string>
     <string name="unlocking">Otključavam…</string>
     <string name="unsaved_text">Imaš izmjene koje još nisu sačuvane u fajlu.</string>
@@ -421,7 +421,7 @@
     <string name="cv_pdf_docx_note">Rekonstrukcija za uređivanje: redoslijed čitanja, naslovi, liste, slike – ne originalni raspored</string>
     <string name="cv_pdf_xlsx_note">Izdvajanje tabela po položaju teksta, jedan list po stranici</string>
     <string name="cv_legacy_office">Stari binarni Office fajlovi (.doc, .xls, .ppt) nisu podržani. Prvo sačuvaj fajl kao .docx, .xlsx ili .pptx.</string>
-    <string name="cv_unknown_office">Ova datoteka nije Word, Excel ni PowerPoint dokument (Office Open XML).</string>
+    <string name="cv_unknown_office">Ovaj fajl nije Word, Excel ni PowerPoint dokument (Office Open XML).</string>
     <string name="cv_result_ok">Pretvoreno: %1$d stranica (osnovni Signumov raspored). Fontovi i prijelomi redova razlikuju se od Officea. Provjeri prije slanja.</string>
     <string name="cv_result_notes">Nije preneseno: %1$s</string>
     <string name="cv_chars_replaced">Znakovi kojih nema u ugrađenim fontovima zamijenjeni su znakom ?: %1$d.</string>
@@ -438,10 +438,10 @@
     <string name="redact_confirm">%1$d područja će biti trajno uklonjeno u NOVOJ kopiji. Na svakoj označenoj stranici originalni sadržaj se briše i zamjenjuje slikom stranice s crnim okvirima; tekst van okvira ostaje pretraživ. Na tim stranicama uklanjaju se anotacije i polja obrasca; metapodaci dokumenta, oznake, prilozi, skripte i oznake pristupačnosti uklanjaju se iz kopije. Tvoj originalni fajl se ne mijenja.</string>
     <string name="redacting">Trajno uklanjanje sadržaja…</string>
     <string name="redact_done">Napravljena je kopija s uklonjenim sadržajem (%1$d stranica). Provjereno: uklonjeni tekst više nije u datoteci. Sačuvaj je opcijom Sačuvaj kao.</string>
-    <string name="redact_failed_verify">Nije moguće potvrditi trajno uklanjanje. Kopija nije spremljena.</string>
-    <string name="redact_marks_pending">Spremanje, štampanje ili dijeljenje ne primjenjuju označena uklanjanja. Prvo primijeni trajno uklanjanje.</string>
+    <string name="redact_failed_verify">Nije moguće potvrditi trajno uklanjanje. Kopija nije sačuvana.</string>
+    <string name="redact_marks_pending">Čuvanje, štampanje ili dijeljenje ne primjenjuju označena uklanjanja. Prvo primijeni trajno uklanjanje.</string>
     <string name="print_office_note">Odštampano pomoću osnovnog Signumovog rasporeda za Office.</string>
-    <string name="err_convert">Konverzija nije uspjela. Datoteka je možda oštećena ili sadrži funkcije koje Signum ne može pročitati.</string>
+    <string name="err_convert">Konverzija nije uspjela. Fajl je možda oštećen ili sadrži funkcije koje Signum ne može pročitati.</string>
     <string name="tap_to_place_field">Dodirni stranicu gdje treba doći novo polje</string>
     <string name="field_added">Polje %1$s dodano</string>
     <string name="add_text_field">Dodaj tekstualno polje</string>
@@ -484,7 +484,7 @@
     <string name="preparing_edit">Pripremam tekst za uređivanje…</string>
     <string name="edit_not_here">Ovdje nema reda teksta za uređivanje. Za skeniranu stranicu prvo koristi Prepoznaj tekst (OCR).</string>
     <string name="edit_scan_covered">Skenirani tekst je izmijenjen: staro područje prekriveno je bijelom bojom, a novi tekst upisan je kao pretraživi tekst. Pikseli originalne slike još su ispod. Za trajno brisanje starog teksta koristi Trajno ukloni sadržaj.</string>
-    <string name="edit_scan_hint">Ovaj red je prepoznat OCR-om na skeniranoj slici. Spremanje prekriva staro područje bijelom bojom i upisuje novi tekst.</string>
+    <string name="edit_scan_hint">Ovaj red je prepoznat OCR-om na skeniranoj slici. Čuvanje prekriva staro područje bijelom bojom i upisuje novi tekst.</string>
     <string name="select_text">Izaberi tekst</string>
     <string name="select_text_hint">Povuci preko teksta da ga izabereš, pa izaberi Kopiraj, Istakni, Podvuci, Precrtaj, Komentar ili Uredi.</string>
     <string name="ocr_offer">Skenirani dokument: prepoznaj tekst da ga možeš izabrati, kopirati i uređivati.</string>
@@ -654,7 +654,7 @@
     <string name="backup_restoring">Vraćam…</string>
     <string name="backup_restored">Vraćeno: %1$d potpisa, %2$d certifikata, %3$d polja podataka</string>
     <string name="backup_restore_hint">Unesi lozinku sigurnosne kopije. Trenutne postavke bit će zamijenjene.</string>
-    <string name="backup_saved">Sigurnosna kopija spremljena</string>
+    <string name="backup_saved">Sigurnosna kopija sačuvana</string>
     <string name="backup_wrong_pw">Pogrešna lozinka ili oštećen fajl</string>
     <string name="certs">Certifikati za potpisivanje</string>
     <string name="certs_hint">Za digitalne potpise (kao Adobe). Vlastiti certifikat dokazuje da dokument nije mijenjan, ali nije kvalifikovani (eIDAS) potpis.</string>
@@ -715,8 +715,8 @@
     <string name="batch_running">Obrađujem…</string>
     <string name="batch_start">Pokreni (%1$d fajlova) i izaberi folder</string>
     <string name="bookmark_add">Dodaj oznaku stranice</string>
-    <string name="bookmark_added">Oznaka stranice spremljena u PDF.</string>
-    <string name="bookmark_hint">Oznaka za stranicu %1$d. Sprema se u PDF i prikazuje u navigaciji PDF preglednika.</string>
+    <string name="bookmark_added">Oznaka stranice sačuvana u PDF-u.</string>
+    <string name="bookmark_hint">Oznaka za stranicu %1$d. Čuva se u PDF-u i prikazuje u navigaciji PDF preglednika.</string>
     <string name="bookmark_title">Naslov</string>
     <string name="cert_none">Još nema certifikata za potpisivanje. Uvezi .p12 / .pfx ili napravi vlastiti u profilu.</string>
     <string name="cert_sign_hint">Potpisuje se cijeli dokument; svaka naknadna izmjena vidljiva je pri provjeri potpisa. Vlastiti certifikat nije kvalifikovani elektronski potpis (eIDAS).</string>
@@ -736,7 +736,7 @@
     <string name="fmt_pptx">PowerPoint (.pptx) – tekst se može uređivati</string>
     <string name="fmt_pptx_exact">PowerPoint (.pptx) – tačan izgled</string>
     <string name="form_data">Podaci obrasca</string>
-    <string name="form_templates">Spremljeni unosi</string>
+    <string name="form_templates">Sačuvani unosi</string>
     <string name="formdata_export_fdf">Izvezi FDF</string>
     <string name="formdata_export_xfdf">Izvezi XFDF</string>
     <string name="formdata_export_xml">Izvezi XML</string>
@@ -767,7 +767,7 @@
     <string name="sanitize_meta">Uklonjeni su autor, naslov, program i XMP metapodaci.</string>
     <string name="sanitize_nothing">Nisu nađeni skriveni podaci. Čista kopija se ipak pravi.</string>
     <string name="sanitizing">Uklanjam skrivene podatke…</string>
-    <string name="share_small">Podijeli manju datoteku</string>
+    <string name="share_small">Podijeli manji fajl</string>
     <string name="share_small_info">%1$s → %2$s</string>
     <string name="sig_location">Mjesto (opcionalno)</string>
     <string name="sig_reason">Razlog (opcionalno)</string>
@@ -804,10 +804,10 @@
     <string name="stamp_received">PRIMLJENO</string>
     <string name="stamp_draft">NACRT</string>
     <string name="stamp_confidential">POVJERLJIVO</string>
-    <string name="settings_saving_section">Spremanje i izvoz</string>
+    <string name="settings_saving_section">Čuvanje i izvoz</string>
     <string name="sel_colour_scope">Ova boja važi za isticanje, podvlačenje i precrtavanje</string>
     <string name="redact_pending_title">Trajno uklanjanje još nije primijenjeno</string>
-    <string name="redact_pending_text">Crna polja zasad su samo oznake. Ako sada spremiš, odštampaš ili podijeliš dokument, tekst ispod njih ostaje u datoteci. Prvo primijeni trajno uklanjanje: napravit će se nova kopija bez označenog sadržaja, a original ostaje nepromijenjen.</string>
+    <string name="redact_pending_text">Crna polja zasad su samo oznake. Ako sada sačuvaš, odštampaš ili podijeliš dokument, tekst ispod njih ostaje u fajlu. Prvo primijeni trajno uklanjanje: napravit će se nova kopija bez označenog sadržaja, a original ostaje nepromijenjen.</string>
     <string name="signed_doc_changed">Ovaj dokument ima digitalni potpis. Tvoje izmjene se čuvaju kao nova verzija, pa će provjera potpisa pokazati da je dokument mijenjan nakon potpisa.</string>
     <string name="security">Sigurnost</string>
     <string name="app_lock_title">Zaključavanje aplikacije</string>
@@ -865,7 +865,7 @@
     <string name="profile_discard_text">Sačuvati izmjene profila ili ih odbaciti?</string>
     <string name="profile_discard">Odbaci</string>
     <string name="profile_delete_text">Briše ime, email i sliku sa ovog telefona. Moji podaci, potpisi, certifikati i tvoji PDF fajlovi se ne brišu.</string>
-    <string name="backup_unsupported">Datoteka nije sigurnosna kopija Signuma ili je napravljena u novijoj verziji aplikacije.</string>
+    <string name="backup_unsupported">Fajl nije sigurnosna kopija Signuma ili je napravljen u novijoj verziji aplikacije.</string>
     <string name="backup_nothing_changed">Ništa nije promijenjeno.</string>
     <string name="backup_manual_cloud">Za čuvanje sigurnosne kopije u oblaku odaberi svoju uslugu (npr. Google Drive) kao mjesto spremanja u dijalogu datoteka. Signum se sam ne prijavljuje ni na jednu uslugu.</string>
     <string name="next">Sljedeće</string>
@@ -961,14 +961,14 @@
     <string name="quick_new_pdf">Novi PDF</string>
     <string name="quick_gallery">Iz galerije</string>
     <string name="quick_merge">Spoji PDF dokumente</string>
-    <string name="quick_convert">Pretvori datoteku</string>
-    <string name="home_discard_draft">Odbaciti ove nespremljene izmjene?</string>
+    <string name="quick_convert">Pretvori fajl</string>
+    <string name="home_discard_draft">Odbaciti ove nesačuvane izmjene?</string>
     <string name="cat_create_scan">Kreiranje i skeniranje</string>
     <string name="cat_pages_organise">Stranice i organizacija</string>
     <string name="cat_read_translate">Čitanje i prevođenje</string>
     <string name="cat_document_management">Upravljanje dokumentom</string>
     <string name="document_tools_header">Alati za dokument</string>
-    <string name="files_all_tabs">Sve datoteke</string>
+    <string name="files_all_tabs">Svi fajlovi</string>
     <string name="files_folders_tab">Mape</string>
     <string name="scan_rescan">Skeniraj ponovo</string>
     <string name="scan_cancel_keep">Nastavi skeniranje</string>
@@ -1018,7 +1018,7 @@
     <string name="recents_clear">Očisti</string>
     <string name="recents_clear_all">Očisti sve</string>
     <string name="recents_clear_title">Očistiti nedavne dokumente?</string>
-    <string name="recents_clear_body">Tvoje datoteke ostat će sačuvane. Briše se samo historija nedavnih dokumenata.</string>
+    <string name="recents_clear_body">Tvoji fajlovi ostat će sačuvani. Briše se samo historija nedavnih dokumenata.</string>
     <string name="text_size_value">Veličina: %1$s pt</string>
     <string name="text_size_input">Tačna veličina (pt)</string>
     <string name="text_size_range">Unesi veličinu od 6 do 48 pt.</string>
@@ -1073,7 +1073,7 @@
     <string name="target_measure">Provjeri veličinu nakon kompresije</string>
     <string name="target_result">Rezultat: %1$d bajtova / granica: %2$d bajtova</string>
     <string name="target_missed">Ciljna veličina nije dostignuta</string>
-    <string name="target_already">Veličina datoteke već je unutar ograničenja</string>
+    <string name="target_already">Veličina fajla već je unutar ograničenja</string>
     <string name="scan_session_mode">Režim skeniranja</string>
     <string name="scan_single_mode">Pojedinačno skeniranje</string>
     <string name="scan_single_mode_sub">Skeniraj jednu stranicu i otvori pregled.</string>
@@ -1154,7 +1154,7 @@
     <string name="flip_horizontal">Obrni vodoravno</string>
     <string name="flip_vertical">Obrni okomito</string>
     <string name="default_pdf_title">Zadana aplikacija za PDF</string>
-    <string name="default_pdf_help">Da se PDF-ovi iz drugih aplikacija otvaraju direktno u SIGNUM-u, odaberi ga u postavkama Androida. Android traži tvoju potvrdu; SIGNUM to nikad ne mijenja sam. Ako tamo nema stavke za PDF, otvori bilo koji PDF iz upravitelja datoteka, odaberi SIGNUM i dodirni Uvijek.</string>
+    <string name="default_pdf_help">Da se PDF-ovi iz drugih aplikacija otvaraju direktno u SIGNUM-u, odaberi ga u postavkama Androida. Android traži tvoju potvrdu; SIGNUM to nikad ne mijenja sam. Ako tamo nema stavke za PDF, otvori bilo koji PDF iz upravitelja fajlova, odaberi SIGNUM i dodirni Uvijek.</string>
     <string name="default_pdf_open">Otvori postavke Androida</string>
     <string name="opacity">Neprozirnost</string>
     <string name="sf_as_text">Upiši kao tekst na stranicu (polje obrasca ostaje prazno)</string>
@@ -1357,7 +1357,7 @@
     <string name="sig_scan_title">Skeniraj potpis</string>
     <string name="sig_extract_title">Potpis iz dokumenta</string>
     <string name="sig_scan_hint">Fotografišite potpis na papiru ili izaberite fotografiju. Koristi se samo dio koji izaberete.</string>
-    <string name="sig_extract_hint">Koristite fotografiju, sliku ili stranicu PDF-a sa vašim potpisom ili potpisom koji smijete koristiti. Izvorna datoteka se ne mijenja.</string>
+    <string name="sig_extract_hint">Koristite fotografiju, sliku ili stranicu PDF-a sa vašim potpisom ili potpisom koji smijete koristiti. Izvorni fajl se ne mijenja.</string>
     <string name="sig_pdf_page">Stranica %1$d od %2$d</string>
     <string name="sig_extract_privacy">Sve ostaje na ovom telefonu. Cijeli dokument se ne čuva, samo potpis koji sačuvate.</string>
     <string name="sig_region_title">Izaberite potpis</string>
@@ -1560,11 +1560,11 @@
     <string name="reader_navigation">Listanje stranica</string>
     <string name="reader_pager_fits">Listanje i prikaz knjige prikazuju cijelu stranicu. Odabrana veličina vrijedi pri pomicanju.</string>
     <string name="scan_recipes_compatible">Kompatibilne stranice: %1$d od %2$d</string>
-    <string name="clear_temp_scope">Obrisati privremene datoteke skeniranja, ispisa i izvoza? Sačuvani dokumenti i nacrti ostaju.</string>
+    <string name="clear_temp_scope">Obrisati privremene fajlove skeniranja, ispisa i izvoza? Sačuvani dokumenti i nacrti ostaju.</string>
     <string name="privacy_connections">SIGNUM provjerava ažuriranja preko interneta kada je ta opcija uključena. Preuzimanje jezika i opcionalna AI obrada u oblaku koriste internet. Skeniranje, prepoznavanje i dijagnostika rade lokalno. Dijagnostiku dijeliš samo kad to odabereš.</string>
     <string name="about_technical">Tehnički podaci</string>
     <string name="backup_encrypted">Šifrirana sigurnosna kopija</string>
-    <string name="backup_excludes_files">PDF-ovi, druge datoteke i nesačuvani nacrti nisu uključeni.</string>
+    <string name="backup_excludes_files">PDF-ovi, drugi fajlovi i nesačuvani nacrti nisu uključeni.</string>
     <string name="scan_id_a4" formatted="false">A4 pregled</string>
     <string name="scan_id_front" formatted="false">Prednja</string>
     <string name="scan_id_rear" formatted="false">Zadnja</string>
@@ -1622,7 +1622,7 @@
     <string name="split_n_label">Stranica po fajlu</string>
     <string name="split_you_get">Dobićeš:</string>
     <string name="images_pick_title">Izvoz slika</string>
-    <string name="images_save_png">Spremi PNG (%d)</string>
+    <string name="images_save_png">Sačuvaj PNG (%d)</string>
     <string name="images_none">Ovaj PDF nema slika</string>
     <string name="home_open_sub">PDF s telefona</string>
     <string name="home_scan_sub">Kamera u PDF</string>
@@ -1654,7 +1654,7 @@
     <string name="settings_group_sign">Potpisi i sigurnost</string>
     <string name="settings_group_data">Podaci</string>
     <string name="img_no_background">Bez pozadine</string>
-    <string name="img_save_png">Spremi PNG</string>
+    <string name="img_save_png">Sačuvaj PNG</string>
     <string name="img_to_front">Naprijed</string>
     <string name="img_to_back">Nazad</string>
     <string name="img_duplicate">Dupliraj</string>
@@ -1672,7 +1672,7 @@
     <string name="bk_people">Unosi u Mojim podacima</string>
     <string name="bk_certs">Certifikati</string>
     <string name="bk_settings">Postavke i alatna traka</string>
-    <string name="bk_not">Nije uključeno: PDF datoteke, zaključavanje / PIN i nespremljeni nacrti.</string>
+    <string name="bk_not">Nije uključeno: PDF fajlovi, zaključavanje / PIN i nesačuvani nacrti.</string>
     <string name="pset_paper">Zadani papir</string>
     <string name="pset_colour_title">Boja</string>
     <string name="pset_colour">U boji</string>
@@ -1741,7 +1741,7 @@
     <string name="stamp_shape_rect">Pravougaonik</string>
     <string name="stamp_shape_round">Okrugli pečat</string>
     <string name="stamp_center_text">Tekst u sredini (nije obavezno)</string>
-    <string name="stamp_saved">Spremljeni pečati</string>
+    <string name="stamp_saved">Sačuvani pečati</string>
     <string name="certs_manage">Uvezi ili napravi certifikat</string>
     <string name="wm_own_image">Vlastita slika</string>
     <string name="wm_choose_image">Izaberi sliku (logo)</string>
@@ -1774,7 +1774,7 @@
     <string name="ed_save_ask">Pitaj</string>
     <string name="ed_save_same_sub">Izmjene se upisuju u otvoreni fajl</string>
     <string name="ed_save_copy_sub">Original se nikad ne gubi</string>
-    <string name="ed_save_ask_sub">Signum pita svaki put kad spremaš</string>
+    <string name="ed_save_ask_sub">Signum pita svaki put kad čuvaš</string>
     <string name="ed_fonts_title">Fontovi</string>
     <string name="ed_find_font">Traži font</string>
     <string name="ed_recent_fonts">Zadnji korišteni</string>
@@ -1904,7 +1904,7 @@
     <string name="press_no_image">Ovdje nema slike.</string>
     <string name="fmt_group_docs">Dokument</string>
     <string name="fmt_group_images">Slike</string>
-    <string name="fmt_save_as">Spremi kao %1$s</string>
+    <string name="fmt_save_as">Sačuvaj kao %1$s</string>
     <string name="fmtt_word">Word</string>
     <string name="fmtt_word_sub">tekst za uređivanje</string>
     <string name="fmtt_word_look">Word izgled</string>
@@ -2000,8 +2000,8 @@
     <string name="split_every_sub">npr. po 3 u svakom PDF-u</string>
     <string name="split_custom">Gdje ja kažem</string>
     <string name="split_custom_sub">npr. 1–2 i 3–6</string>
-    <string name="split_you_get_v2">Dobićeš %1$d PDF datoteka</string>
-    <string name="split_folder_note">Android jednom pita u koji folder idu nove datoteke. Original ostaje isti.</string>
+    <string name="split_you_get_v2">Dobićeš PDF fajlova: %1$d</string>
+    <string name="split_folder_note">Android jednom pita u koji folder idu novi fajlovi. Original ostaje isti.</string>
     <string name="split_go">Razdvoji u %1$d PDF-a</string>
     <string name="extract_tap">Dodirni stranice koje želiš</string>
     <string name="extract_n_chosen">%1$d odabrano</string>
@@ -2022,7 +2022,7 @@
     <string name="cmp_done">PDF je smanjen</string>
     <string name="cmp_before">Prije</string>
     <string name="cmp_now">Sada</string>
-    <string name="cmp_original_kept">Originalna datoteka ostaje ista – manja je nova kopija.</string>
+    <string name="cmp_original_kept">Originalni fajl ostaje isti – manja je nova kopija.</string>
     <string name="cmp_not_enough">Nije dovoljno malo? Vrati se i izaberi „Najmanje”.</string>
     <string name="cmp_how">Koliko smanjiti</string>
     <string name="cmp_lossless">Bez gubitka</string>
@@ -2100,8 +2100,8 @@
     <string name="ocr2_searchable_sub">Izgleda isto, tekst se može tražiti i kopirati</string>
     <string name="ocr2_reconstruct">Novi PDF za uređivanje</string>
     <string name="ocr2_reconstruct_sub">Samo tekst, bez slike skena; original ostaje</string>
-    <string name="ocr2_text">Tekstualna datoteka</string>
-    <string name="ocr2_text_sub">Samo riječi, spremljene kao .txt</string>
+    <string name="ocr2_text">Tekstualni fajl</string>
+    <string name="ocr2_text_sub">Samo riječi, sačuvane kao .txt</string>
     <string name="ocr2_best">preporuka</string>
     <string name="ocr2_go">Prepoznaj tekst na %d str.</string>
     <string name="bg_time_left">Još oko %s</string>
@@ -2119,7 +2119,7 @@
     <string name="tr2_go">Prevedi na %s</string>
     <string name="tr2_original">Prikaži original</string>
     <string name="tr2_note">Mašinski prijevod — važne dijelove provjeri.</string>
-    <string name="tr2_save_pdf">Spremi PDF</string>
+    <string name="tr2_save_pdf">Sačuvaj PDF</string>
     <string name="sr_look">Izgled</string>
     <string name="sr_hide">Sakrij</string>
     <string name="sr_night">Noć</string>
@@ -2128,15 +2128,15 @@
     <string name="sr_page_of">Str. %1$d od %2$d</string>
     <string name="b2_step1">Dodaj PDF-ove</string>
     <string name="b2_step2">Šta uraditi</string>
-    <string name="b2_step3">Gdje spremiti</string>
-    <string name="b2_d_compress">Manje datoteke, isti izgled</string>
+    <string name="b2_step3">Gdje sačuvati</string>
+    <string name="b2_d_compress">Manji fajlovi, isti izgled</string>
     <string name="b2_d_protect">Ista lozinka na svakom PDF-u</string>
     <string name="b2_d_ocr">Skenovi postaju tekst za pretragu</string>
     <string name="b2_d_numbers">Broj dolje u sredini svake stranice</string>
     <string name="b2_d_watermark">Isti tekst preko svake stranice</string>
     <string name="b2_d_clean">Uklanja skrivene podatke i skripte</string>
     <string name="b2_folder">Odaberi folder</string>
-    <string name="b2_folder_note">Nove datoteke idu u folder koji izabereš. Originali ostaju nepromijenjeni.</string>
+    <string name="b2_folder_note">Novi fajlovi idu u folder koji izabereš. Originali ostaju nepromijenjeni.</string>
     <string name="b2_go">%1$s · %2$d PDF</string>
     <string name="b2_done_n">Gotovo: %d</string>
     <string name="b2_failed_n">Greška: %d</string>
@@ -2182,7 +2182,7 @@
     <string name="b144_kbd_hide">Sakrij tastaturu</string>
     <string name="b144_kbd_show">Prikaži tastaturu</string>
     <string name="b144_paste_text">Zalijepi kao tekst</string>
-    <string name="b144_save_as">Spremi kao</string>
+    <string name="b144_save_as">Sačuvaj kao</string>
     <string name="b144_discard_changes">Odbaci promjene</string>
     <string name="b144_smart_editing">Pametno uređivanje</string>
     <string name="b144_snap">Prianjanje</string>
@@ -2192,7 +2192,7 @@
     <string name="b144_feedback">Potvrda poravnanja</string>
     <string name="b144_feedback_sub">Prikaži kratko \"Poravnato\" kad se objekat poravna</string>
     <string name="b144_doc_protection">Zaštita dokumenta</string>
-    <string name="b144_unsaved_warn">Upozori na nespremljene promjene</string>
+    <string name="b144_unsaved_warn">Upozori na nesačuvane promjene</string>
     <string name="b144_unsaved_warn_sub">Pitaj prije zatvaranja dokumenta s promjenama</string>
     <string name="b144_auto_recovery">Automatski oporavak</string>
     <string name="b144_auto_recovery_sub">Čuva privatnu kopiju tvog rada na ovom uređaju ako se aplikacija zatvori</string>
@@ -2207,19 +2207,19 @@
     <string name="s145_signum_scanner">SIGNUM SKENER</string>
     <string name="s145_signum_scanner_sub">Radi potpuno offline, s pametnim obrezivanjem, čistim filterima i posebnim načinom za lične karte.</string>
     <string name="s145_google_scanner">GOOGLE SKENER</string>
-    <string name="s145_google_scanner_sub">Koristi Googleov skener dokumenata na ovom telefonu; SIGNUM prima stranice i sprema ih.</string>
+    <string name="s145_google_scanner_sub">Koristi Googleov skener dokumenata na ovom telefonu; SIGNUM prima stranice i čuva ih.</string>
     <string name="s145_google_unavailable">Google usluge nisu dostupne na ovom telefonu, pa se ovaj skener ne može koristiti.</string>
     <string name="f145_pick_hint">Odaberi format, pa tapni dugme ispod.</string>
     <string name="f145_scroll">listaj</string>
     <string name="f145_chosen">Odabrano:</string>
     <string name="f145_group_other">Prezentacija i ostalo</string>
-    <string name="s145_unsaved">Ima nespremljenih izmjena</string>
-    <string name="s145_all_saved">Sve je spremljeno</string>
+    <string name="s145_unsaved">Ima nesačuvanih izmjena</string>
+    <string name="s145_all_saved">Sve je sačuvano</string>
     <string name="s145_save_sub">izmjene u ovaj dokument</string>
     <string name="s145_save_as_sub">nova kopija</string>
     <string name="s145_convert_sub">Word, Excel, slike…</string>
     <string name="s145_export_sub">slike, ZIP, tekst</string>
-    <string name="s145_save_locked">Spremi zaključano</string>
+    <string name="s145_save_locked">Sačuvaj zaključano</string>
     <string name="s145_save_locked_sub">kopija koja se više ne uređuje</string>
     <string name="s145_last_used">Zadnje korišteno</string>
     <string name="s145_locked_suffix">zaključano</string>
@@ -2235,7 +2235,7 @@
     <string name="c145_hex_bad">Upiši 3 ili 6 znakova, npr. #FF0 ili #FFFF00</string>
     <string name="c145_opacity">Prozirnost</string>
     <string name="c145_preview_text">Pregled markera</string>
-    <string name="u145_text">„%1$s“ ima izmjene koje još nisu spremljene.</string>
+    <string name="u145_text">„%1$s“ ima izmjene koje još nisu sačuvane.</string>
     <string name="u145_discard_sub">izmjene se trajno gube</string>
     <string name="u145_continue">Nastavi uređivanje</string>
     <string name="g145_go">Idi</string>
@@ -2335,7 +2335,7 @@
     <string name="s146_atlas_sub">Brže pronađu papir i preciznije ga obrežu. Kad nisu sigurni, preuzimaju dosadašnji detektori. Lične karte se ne mijenjaju.</string>
     <string name="i146_open_system_files">Otvori u Androidovim Fajlovima</string>
     <string name="i146_no_location">%1$s ne otkriva gdje se ovaj fajl nalazi — to je privremena kopija bez stalne lokacije.</string>
-    <string name="s146_saved_home">✓ Spremljeno: %1$s</string>
+    <string name="s146_saved_home">✓ Sačuvano: %1$s</string>
     <string name="r146_found">Označen je samo ovaj dio</string>
     <string name="r146_edit_text">Uredi tekst</string>
     <string name="r146_edit_text_sub">čita samo ovaj dio</string>
@@ -2386,9 +2386,9 @@
     <string name="d149_insert_text">Ubaci tekst</string>
     <string name="d149_new_signature">Novi</string>
     <string name="d149_no_blank">Nema praznih stranica.</string>
-    <string name="d149_no_signatures">Još nema spremljenih potpisa — tapni Novi.</string>
+    <string name="d149_no_signatures">Još nema sačuvanih potpisa — tapni Novi.</string>
     <string name="d149_ocr_off">Prepoznavanje teksta je isključeno.</string>
-    <string name="d149_ocr_on">Tekst će biti prepoznat kad spremiš kao PDF.</string>
+    <string name="d149_ocr_on">Tekst će biti prepoznat kad sačuvaš kao PDF.</string>
     <string name="d149_original_hint">Original · pusti za filter</string>
     <string name="d149_page_removed">Stranica %1$d uklonjena</string>
     <string name="d149_pick_n">Primijeni na %1$d</string>
@@ -2584,7 +2584,7 @@
     <string name="d159_paper">Boja</string>
     <string name="d159_no_text">Na ovoj stranici nema teksta za čitanje. Vidiš samu stranicu, uvećanu.</string>
     <string name="d159_touch">Dodirni broj ili datum</string>
-    <string name="d159_touch_sub">Telefon, e-mail, datum, adresa i IBAN dobiju tanku zlatnu liniju. Dodirneš ih i zoveš, pišeš ili spremiš.</string>
+    <string name="d159_touch_sub">Telefon, e-mail, datum, adresa i IBAN dobiju tanku zlatnu liniju. Dodirneš ih i zoveš, pišeš ili sačuvaš.</string>
     <string name="d159_phone">Broj telefona</string>
     <string name="d159_mail">E-mail adresa</string>
     <string name="d159_web">Internet stranica</string>
@@ -2626,9 +2626,9 @@
     <string name="d159_missing_sub">Dodirni ovdje da je slikaš</string>
     <string name="d159_take_n">Slikaj %1$d</string>
     <string name="d159_page">Stranica %1$d</string>
-    <string name="d159_where">Gdje da spremim?</string>
+    <string name="d159_where">Gdje da sačuvam?</string>
     <string name="d159_new_doc">Novi dokument</string>
-    <string name="d159_new_doc_sub">Spremi kao poseban PDF.</string>
+    <string name="d159_new_doc_sub">Sačuvaj kao poseban PDF.</string>
     <string name="d159_add_sub">Dodaj u ovaj dokument. Stranica sada: %1$d.</string>
     <string name="d159_add_sub0">Dodaj u ovaj dokument.</string>
     <string name="d159_other_doc">Drugi dokument</string>
@@ -2824,7 +2824,7 @@
     <string name="s170_system">Sistem</string>
     <string name="s170_data">Podaci</string>
     <string name="s170_signatures">Potpisi</string>
-    <string name="s170_saving">Spremanje</string>
+    <string name="s170_saving">Čuvanje</string>
     <string name="s170_summary">Sažetak</string>
     <string name="s170_printing">Štampa</string>
     <string name="s170_default">Zadana</string>

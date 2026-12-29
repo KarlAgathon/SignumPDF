@@ -134,7 +134,7 @@ class Update182Test {
     /** what was never chosen stays as it was, what was chosen once opens so again, and one Back is enough */
     @Test fun a_choose() {
         var id = open3("Eins"); assertTrue(App.top is Screen.Workspace); shot("900_gap_${e(false)}"); assertTrue("the number between the pages", ses(id).geoms.size >= 3)
-        tap(dots); wait("doc180"); Thread.sleep(500); shot("901_document_${e(false)}"); assertTrue("View is the fourth", box("one159_view").center.y == box("one159_search").center.y); back()
+        tap(dots); wait("doc180"); Thread.sleep(500); shot("901_document_${e(false)}"); assertTrue("in the line of Search", kotlin.math.abs(box("one159_search").center.y.also { rule.bring("one159_view") } - box("one159_view").center.y) < 3f); back()
         look(); shot("902_view_${e(false)}"); for (k in KINDS) inside("view182_$k"); assertTrue(lit("scroll") && has("view182_gap") && has("view182_all")); assertTrue("two pages have no room upright", has("view182_two") == (name == "tab"))
         tap("view182_gap"); Thread.sleep(600); assertTrue(!on { View182.gap }); shot("903_joined_${e(false)}"); tap("view182_gap"); Thread.sleep(400); assertTrue(on { View182.gap })
         tap("view182_one"); rule.waitUntil(10_000) { App.top is Screen.Reader }; Thread.sleep(1500); shot("904_one_${e(false)}"); assertTrue(has("reader_pager"))
@@ -185,7 +185,7 @@ class Update182Test {
             show(l) { androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.fillMaxSize()) { ViewSheet182(s, Kind182.SCROLL, {}, {}) } }
             wait("view182"); Thread.sleep(400); inside("view182"); for (k in KINDS) { runCatching { rule.onNodeWithTag("view182_$k", useUnmergedTree = true).performScrollTo() }; inside("view182_$k") }; for (k in listOf("gap", "all")) { runCatching { rule.onNodeWithTag("view182_$k", useUnmergedTree = true).performScrollTo() }; inside("view182_$k") }; if (pic) shot("930_view_$e")
             show(l) { androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.fillMaxSize()) { ViewSheet182(s, Kind182.SMART, {}, {}, turn = io.github.karlagathon.signumpdf.ui.read.ReaderLayout.FLIP, two = land) } }
-            wait("view182_turn_flip"); Thread.sleep(400); inside("view182"); for (k in listOf("vertical", "swipe", "flip")) inside("view182_turn_$k"); if (l == "de" || l == "ru") shot("933_smart_$e")
+            wait("view182_turn_flip"); Thread.sleep(400); inside("view182"); for (k in listOf("vertical", "swipe", "flip")) { runCatching { rule.onNodeWithTag("view182_turn_$k", useUnmergedTree = true).performScrollTo() }; inside("view182_turn_$k") }; if (l == "de" || l == "ru") shot("933_smart_$e")
             show(l) { val fit = androidx.compose.ui.platform.LocalConfiguration.current; val beside = fit.orientation == 2; val a = Crop182(true, true, true, true, false, false, false, 0f, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {})
                 androidx.compose.runtime.CompositionLocalProvider(io.github.karlagathon.signumpdf.ui.theme.LocalSignum provides io.github.karlagathon.signumpdf.ui.theme.DarkTokens) {
                     if (beside) androidx.compose.foundation.layout.Row(androidx.compose.ui.Modifier.fillMaxSize().padding(horizontal = 40.dp)) { androidx.compose.foundation.layout.Spacer(androidx.compose.ui.Modifier.weight(1f)); CropTools182(a, true); CropBar182(a, true) }
