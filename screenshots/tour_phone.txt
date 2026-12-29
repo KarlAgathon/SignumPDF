@@ -1,0 +1,16 @@
+SMALL s_Settings_phone 379x37 touch 379x61 Default PDF app  #settings_section_2131755897
+SMALL s_Signatures_phone 52x32 touch 52x48 #
+SMALL s_Create_phone 170x38 touch 170x48 Landscape  #create_landscape
+SMALL s_MyData_phone 160x25 touch 160x48 First name #pd_first_name
+SMALL s_MyData_phone 161x25 touch 161x48 Last name #pd_last_name
+SMALL s_MyData_phone 160x25 touch 160x48 Date of birth #pd_birth_date
+SMALL s_MyData_phone 161x25 touch 161x48 Place of birth #pd_birth_place
+SMALL s_MyData_phone 208x25 touch 208x48 Street #pd_street
+SMALL s_MyData_phone 113x25 touch 113x48 House number #pd_house_number
+SMALL s_MyData_phone 113x25 touch 113x48 Postal code #pd_postal_code
+SMALL s_MyData_phone 208x25 touch 208x48 City #pd_city
+SMALL s_MyData_phone 351x25 touch 351x48 Country #pd_country
+SMALL s_MyData_phone 351x25 touch 351x48 Phone #pd_phone
+SMALL s_MyData_phone 351x25 touch 351x48 Email #pd_email
+SMALL s_Report_phone 379x10 touch 379x34 Scanner 1  #report162_part_8
+SMALL s_Backup_phone 52x32 touch 52x48 #

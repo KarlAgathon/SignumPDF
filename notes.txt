@@ -1,0 +1,60 @@
+12-29 06:44:46.356 I/S154    ( 4901): SMALL m_read_phone 88x29 touch 88x53 Page  #one159_goto
+12-29 06:44:46.356 I/S154    ( 4901): SMALL m_read_phone 88x29 touch 88x53 Arrange  #one159_pages
+12-29 06:44:46.357 I/S154    ( 4901): SMALL m_read_phone 88x29 touch 88x53 View  #one159_view
+12-29 06:44:46.358 I/S154    ( 4901): SMALL m_read_phone 33x25 touch 48x48 #doc180_before_read
+12-29 06:44:46.358 I/S154    ( 4901): SMALL m_read_phone 33x25 touch 48x48 #doc180_next_read
+12-29 06:44:49.919 I/S154    ( 4901): DOC [aloud] -> screen SmartRead
+12-29 06:44:51.019 I/S154    ( 4901): shot m_aloud_phone
+12-29 06:44:52.086 I/S154    ( 4901): SMALL m_aloud_phone 38x29 touch 48x48 Page 1 ›  #
+12-29 06:44:55.197 I/S154    ( 4901): DOC [night] -> menu doc
+12-29 06:44:55.902 I/S154    ( 4901): shot m_night_phone
+12-29 06:44:56.970 I/S154    ( 4901): SMALL m_night_phone 64x33 touch 64x48 Hide  #doc180_hide
+12-29 06:44:56.971 I/S154    ( 4901): SMALL m_night_phone 88x29 touch 88x53 Search  #one159_search
+12-29 06:44:56.972 I/S154    ( 4901): SMALL m_night_phone 88x29 touch 88x53 Page  #one159_goto
+12-29 06:44:56.973 I/S154    ( 4901): SMALL m_night_phone 88x29 touch 88x53 Arrange  #one159_pages
+12-29 06:44:56.973 I/S154    ( 4901): SMALL m_night_phone 88x29 touch 88x53 View  #one159_view
+12-29 06:44:56.974 I/S154    ( 4901): SMALL m_night_phone 33x25 touch 48x48 #doc180_before_read
+12-29 06:44:56.975 I/S154    ( 4901): SMALL m_night_phone 33x25 touch 48x48 #doc180_next_read
+12-29 06:45:00.458 I/S154    ( 4901): DOC [lens] -> seen on the page
+12-29 06:45:01.203 I/S154    ( 4901): shot m_lens_phone
+12-29 06:45:06.496 I/S154    ( 4901): DOC [smart] -> screen SmartRead
+12-29 06:45:07.235 I/S154    ( 4901): shot m_smart_phone
+12-29 06:45:08.303 I/S154    ( 4901): SMALL m_smart_phone 38x29 touch 48x48 Page 1 ›  #
+12-29 06:45:18.502 I/S154    ( 6314): shot s_Home_phone
+12-29 06:45:21.852 I/S154    ( 6314): shot s_Tools_phone
+12-29 06:45:25.069 I/S154    ( 6314): shot s_Settings_phone
+12-29 06:45:26.123 I/S154    ( 6314): SMALL s_Settings_phone 379x37 touch 379x61 Default PDF app  #settings_section_2131755897
+12-29 06:45:28.169 I/S154    ( 6314): shot s_Signatures_phone
+12-29 06:45:29.238 I/S154    ( 6314): SMALL s_Signatures_phone 52x32 touch 52x48 #
+12-29 06:45:31.285 I/S154    ( 6314): shot s_Create_phone
+12-29 06:45:32.338 I/S154    ( 6314): SMALL s_Create_phone 170x38 touch 170x48 Landscape  #create_landscape
+12-29 06:45:34.419 I/S154    ( 6314): shot s_Convert_phone
+12-29 06:45:37.552 I/S154    ( 6314): shot s_ImagesToPdf_phone
+12-29 06:45:40.669 I/S154    ( 6314): shot s_Batch_phone
+12-29 06:45:43.752 I/S154    ( 6314): shot s_Profile_phone
+12-29 06:45:46.919 I/S154    ( 6314): shot s_MyData_phone
+12-29 06:45:47.955 I/S154    ( 6314): SMALL s_MyData_phone 160x25 touch 160x48 First name #pd_first_name
+12-29 06:45:47.956 I/S154    ( 6314): SMALL s_MyData_phone 161x25 touch 161x48 Last name #pd_last_name
+12-29 06:45:47.957 I/S154    ( 6314): SMALL s_MyData_phone 160x25 touch 160x48 Date of birth #pd_birth_date
+12-29 06:45:47.958 I/S154    ( 6314): SMALL s_MyData_phone 161x25 touch 161x48 Place of birth #pd_birth_place
+12-29 06:45:47.959 I/S154    ( 6314): SMALL s_MyData_phone 208x25 touch 208x48 Street #pd_street
+12-29 06:45:47.960 I/S154    ( 6314): SMALL s_MyData_phone 113x25 touch 113x48 House number #pd_house_number
+12-29 06:45:47.960 I/S154    ( 6314): SMALL s_MyData_phone 113x25 touch 113x48 Postal code #pd_postal_code
+12-29 06:45:47.961 I/S154    ( 6314): SMALL s_MyData_phone 208x25 touch 208x48 City #pd_city
+12-29 06:45:47.962 I/S154    ( 6314): SMALL s_MyData_phone 351x25 touch 351x48 Country #pd_country
+12-29 06:45:47.963 I/S154    ( 6314): SMALL s_MyData_phone 351x25 touch 351x48 Phone #pd_phone
+12-29 06:45:47.964 I/S154    ( 6314): SMALL s_MyData_phone 351x25 touch 351x48 Email #pd_email
+12-29 06:45:50.002 I/S154    ( 6314): shot s_Saved_phone
+12-29 06:45:53.235 I/S154    ( 6314): shot s_Report_phone
+12-29 06:45:54.272 I/S154    ( 6314): SMALL s_Report_phone 379x10 touch 379x34 Scanner 1  #report162_part_8
+12-29 06:45:56.269 I/S154    ( 6314): shot s_Certs_phone
+12-29 06:45:59.302 I/S154    ( 6314): shot s_Backup_phone
+12-29 06:46:00.337 I/S154    ( 6314): SMALL s_Backup_phone 52x32 touch 52x48 #
+12-29 06:46:02.336 I/S154    ( 6314): shot s_Tool_MERGE_phone
+12-29 06:46:05.352 I/S154    ( 6314): shot s_Tool_COMPARE_phone
+12-29 06:46:08.452 I/S154    ( 6314): shot s_Tool_PROTECT_phone
+12-29 06:46:11.435 I/S154    ( 6314): shot s_Tool_UNLOCK_phone
+12-29 06:46:14.436 I/S154    ( 6314): shot s_Tool_COMPRESS_phone
+12-29 06:46:17.435 I/S154    ( 6314): shot s_Tool_EXTRACT_PAGES_phone
+12-29 06:46:20.435 I/S154    ( 6314): shot s_Tool_SPLIT_phone
+12-29 06:46:23.436 I/S154    ( 6314): shot s_Tool_SANITIZE_phone

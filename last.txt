@@ -1,0 +1,40 @@
+12-29 06:46:25.674 I/ImeTracker(  546): io.github.karlagathon.signumpdf.debug:14dcc801: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-29 06:46:25.674 V/WindowManagerShell(  903): Track 0 became idle
+12-29 06:46:25.674 V/WindowManagerShell(  903): All active transition animations finished
+12-29 06:46:25.674 W/Looper  (  903): Slow dispatch took 75ms wmshell.main h=android.os.Handler c=com.android.wm.shell.transition.RemoteTransitionHandler$1$$ExternalSyntheticLambda0@c8ca57c m=0
+12-29 06:46:25.682 I/ImeTracker(  546): com.google.android.apps.nexuslauncher:ecb7c034: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+12-29 06:46:25.682 I/ImeTracker(  546): com.google.android.apps.nexuslauncher:ecb7c034: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-29 06:46:25.684 I/GoogleInputMethodService( 1635): GoogleInputMethodService.onFinishInput():3227 
+12-29 06:46:25.686 I/GoogleInputMethodService( 1635): GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 0, unlocked = true
+12-29 06:46:25.686 I/GoogleInputMethodService( 1635): GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.google.android.apps.nexuslauncher fieldId=0 fieldName=null extras=null}, false)
+12-29 06:46:25.686 I/GoogleInputMethodService( 1635): GoogleInputMethodService.shouldHideHeaderOnInitialState():4008 ShouldHideHeaderOnInitialState = false
+12-29 06:46:25.686 I/GoogleInputMethodService( 1635): GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 2, unlocked = true
+12-29 06:46:25.694 I/A       ( 1919): group apa_head_suggest present without account in *
+12-29 06:46:25.696 I/A       ( 1919): incrementApaDataDownloadStoreStatus(latency = PT0.063S, appVersion = 13.17.16.23, status = OK, locale = *, fileGroupnames = apa_head_suggest, accountScoped = false, localGroupsAvailable = false, timeSinceSearchBoot = Optional[PT3M22.396S] (ONE_TO_FIVE_MINUTES), timeSinceDataDownloadInit = PT1M15.687S (ONE_TO_FIVE_MINUTES))
+12-29 06:46:25.702 D/CompatibilityChangeReporter(  546): Compat change id reported: 161252188; UID 10192; state: DISABLED
+12-29 06:46:25.711 I/Icing   ( 5636): Usage reports ok 1, Failed Usage reports 0, indexed 0, rejected 0
+12-29 06:46:25.758 W/Looper  (  903): Drained
+12-29 06:46:25.758 I/PBSessionCacheImpl( 1919): Deleted sessionId[8441649781394902] from persistence.
+12-29 06:46:25.763 W/ActivityManager(  546): setHasOverlayUi called on unknown pid: 6314
+12-29 06:46:25.799 I/A       ( 1919): Using proto config with mendel
+12-29 06:46:25.847 I/ndroid.systemui(  903): NativeAlloc concurrent copying GC freed 268268(11MB) AllocSpace objects, 17(340KB) LOS objects, 49% free, 17MB/35MB, paused 63us,28us total 316.005ms
+12-29 06:46:25.851 W/WindowOnBackDispatcher(  903): sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@c3ee9a2
+12-29 06:46:25.857 D/CoreBackPreview(  546): Window{e9b8117 u0 Splash Screen io.github.karlagathon.signumpdf.debug.test}: Setting back callback null
+12-29 06:46:25.858 W/InputManager-JNI(  546): Input channel object 'e9b8117 Splash Screen io.github.karlagathon.signumpdf.debug.test (client)' was disposed without first being removed with the input manager!
+12-29 06:46:25.868 I/Icing   ( 5636): IndexChimeraService.getServiceInterface callingPackage=com.google.android.gms componentName=null serviceId=30
+12-29 06:46:25.871 I/Zygote  (  360): Process 6314 exited due to signal 9 (Killed)
+12-29 06:46:25.907 I/DropBoxManagerService(  546): add tag=system_app_strictmode isTagEnabled=true flags=0x2
+12-29 06:46:25.915 I/A       ( 1919): Using proto config with mendel
+12-29 06:46:25.949 I/NgaEntryPointEventSendr( 1795): State changed: Ready => Disconnected (onOpaDisconnected)
+12-29 06:46:25.949 W/ActivityManager(  546): Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+12-29 06:46:25.950 I/MicroDetectionState( 1919): Should stop hotword detection immediately - true
+12-29 06:46:25.950 I/A       ( 1919): Using proto config with mendel
+12-29 06:46:25.950 I/A       ( 1919): Using proto config with mendel
+12-29 06:46:25.951 W/A       ( 1919): UiCallbackStub-onGenericEvent[ServiceEvent = 241] task was not run. Callback from Service received after client was disposed.
+12-29 06:46:25.951 W/A       ( 1919): UiCallbackStub-onGenericEvent[ServiceEvent = 241] task was not run. Callback from Service received after client was disposed.
+12-29 06:46:25.953 W/A       ( 1919): UiCallbackStub-onGenericEvent[ServiceEvent = 60] task was not run. Callback from Service received after client was disposed.
+12-29 06:46:25.969 I/PBSessionCacheImpl( 1919): Deleted sessionId[8441649781394905] from persistence.
+12-29 06:46:25.983 I/Icing   ( 5636): Usage reports ok 0, Failed Usage reports 0, indexed 0, rejected 0
+12-29 06:46:25.985 I/A       ( 1919): Using proto config with mendel
+12-29 06:46:25.995 I/A       ( 1919): Using proto config with mendel
+12-29 06:46:26.061 D/EGL_emulation(  903): app_time_stats: avg=1006.42ms min=1006.42ms max=1006.42ms count=1
