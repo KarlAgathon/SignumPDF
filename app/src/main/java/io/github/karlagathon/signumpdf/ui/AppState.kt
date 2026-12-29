@@ -234,7 +234,7 @@ object App {
             if (io.github.karlagathon.signumpdf.ui.read.View182.opens(w) is Screen.SmartRead) Sessions.get(w.sessionId) else null }
         // Smart Read follows: there it is one line from the beginning to the end
         if (smart != null) smart.lead183 = p.part
-        else { p.finish(); kotlinx.coroutines.delay(if (p.kind == io.github.karlagathon.signumpdf.data.Kind183.OPEN) 300L else 750L) }
+        else { p.finish(); kotlinx.coroutines.delay(if (p.kind == io.github.karlagathon.signumpdf.data.Kind183.OPEN) 120L else 750L) }
     }
 
     /** 1.15: like [launchBusy], but the app stays usable; progress in a small pill that can be tucked to the edge */

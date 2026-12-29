@@ -762,9 +762,14 @@ object PdfEngine {
      * page again — only when the drawn part is still exactly where Signum put it (marked block with the same id) —
      * and returns them as live objects. Anything that does not match stays normal page content. Never on signed PDFs.
      */
-    fun liftSignumObjects(src: File, out: File, imageDir: File, signatureKnown: (String) -> Boolean): List<Overlay> = withDoc(src) { d ->
+    /** is there anything in it that Signum added and can make movable again? */
+    fun hasSignumObjects(d: PDDocument): Boolean = d.pages.any { it.cosObject.getDictionaryObject(SIGNUM_OBJECTS) != null }
+
+    fun liftSignumObjects(src: File, out: File, imageDir: File, signatureKnown: (String) -> Boolean): List<Overlay> = withDoc(src) { liftSignumObjects(it, out, imageDir, signatureKnown) }
+
+    fun liftSignumObjects(d: PDDocument, out: File, imageDir: File, signatureKnown: (String) -> Boolean): List<Overlay> {
         val found = ArrayList<Overlay>()
-        if (d.documentCatalog.acroForm?.fieldTree?.any { it is PDSignatureField && it.cosObject.getDictionaryObject(COSName.V) != null } == true) return@withDoc found
+        if (d.documentCatalog.acroForm?.fieldTree?.any { it is PDSignatureField && it.cosObject.getDictionaryObject(COSName.V) != null } == true) return found
         var changed = false
         d.pages.forEachIndexed { pi, page ->
             val arr = page.cosObject.getDictionaryObject(SIGNUM_OBJECTS) as? com.tom_roush.pdfbox.cos.COSArray ?: return@forEachIndexed
@@ -832,7 +837,7 @@ object PdfEngine {
             }
         }
         if (changed) d.save(out)
-        found
+        return found
     }
 
     fun export(

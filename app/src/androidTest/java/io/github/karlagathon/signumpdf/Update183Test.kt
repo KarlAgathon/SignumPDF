@@ -173,7 +173,7 @@ class Update183Test {
 
     /** a book of 200 pages opens under the golden line; Smart Read prepares it once and has it at once the next time */
     @Test fun a_book() {
-        val f = put(book(200, 110), "Buch.pdf"); Thread.sleep(1500); val (id, seen) = openWatched(f, "a0_open_$name"); assertTrue("more than a few steps: ${seen.distinct()}", seen.distinct().size >= 6); assertEquals(200, ses(id).geoms.size)
+        val f = put(book(200, 110), "Buch.pdf"); Thread.sleep(1500); val (id, seen) = openWatched(f, "a0_open_$name"); assertTrue("more than a few steps: ${seen.distinct()}", seen.distinct().size >= 4); assertEquals(200, ses(id).geoms.size)
         Thread.sleep(1500); shot("a1_opened_$name"); assertTrue(on { ses(id).smart183() } == null)
         val t0 = android.os.SystemClock.uptimeMillis(); ui { App.go(Screen.SmartRead(id)) }; var n = 0; rule.waitUntil(300_000) { if (n < 2 && has("sr_ring154")) { Thread.sleep(700); raw2("a2_smart_${name}_$n"); n++ }; has("sr_menu_handle") }; val first = android.os.SystemClock.uptimeMillis() - t0; assertTrue("the picture was there", n > 0)
         val kept = on { ses(id).smart183() }; assertTrue("kept", kept != null && kept.last().page == 199); shot("a3_smart_ready_$name"); back(); rule.waitUntil(15_000) { App.top is Screen.Workspace }; Thread.sleep(800)

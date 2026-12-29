@@ -207,7 +207,7 @@ internal fun Opening183(name: String, part: Float, lines: List<String>, first: B
 @Composable
 internal fun Wait183(p: Progress183, text: String, subject: String?, pages: Int?, first: Bitmap?, onCancel: (() -> Unit)?) {
     var shown by remember(p) { mutableStateOf(false) }
-    LaunchedEffect(p) { kotlinx.coroutines.delay(if (p.kind == Kind183.OPEN) 400 else 600); p.shown = true; shown = true }
+    LaunchedEffect(p) { kotlinx.coroutines.delay(if (p.kind == Kind183.OPEN) 500 else 600); p.shown = true; shown = true }
     if (!shown) return
     val stop = onCancel.takeIf { !p.done }
     Dialog(onDismissRequest = { stop?.invoke() }, properties = DialogProperties(dismissOnClickOutside = false, usePlatformDefaultWidth = false, decorFitsSystemWindows = p.kind != Kind183.OPEN)) {

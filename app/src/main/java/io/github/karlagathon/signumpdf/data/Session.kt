@@ -149,11 +149,17 @@ class DocumentSession(
 
     /** only while a document opens; the same step inside a saving job says nothing about it */
     private fun step183(v: Float) { Progress183.here?.takeIf { it.kind == Kind183.OPEN }?.reach(v) }
-    /** [known]: pages and facts of exactly this file when it was read a moment ago */
-    suspend fun reload(file: File, known: Pair<List<PageGeom>, DocInfo>? = null) = withContext(Dispatchers.IO) {
-        val g = known?.first ?: PdfEngine.geoms(file); step183(.91f)
-        val inf = known?.second ?: runCatching { PdfEngine.info(file) }.getOrNull(); step183(.98f)
-        val r = PageRenderer(file)
+    /** what is known of one file after it was read once; [view] = the copy that is only drawn, or null when none is needed */
+    internal class Read185(val pages: List<PageGeom>, val facts: DocInfo?, val view: File?)
+    /** 1.8.5: everything the screen needs in one go; each of these questions read the whole file for itself before */
+    private fun readOnce185(file: File): Read185 = PdfEngine.withDoc(file) { d ->
+        val g = PdfEngine.geoms(d); step183(.88f); val i = runCatching { PdfEngine.info(d) }.getOrNull(); step183(.91f)
+        // it changes what was read, so it comes last
+        Read185(g, i, runCatching { io.github.karlagathon.signumpdf.pdf.PdfTools.displayCopy(d, file) }.getOrNull()) }
+    /** [known]: exactly this file, read a moment ago */
+    internal suspend fun reload(file: File, known: Read185? = null) = withContext(Dispatchers.IO) {
+        val k = known ?: readOnce185(file); val g = k.pages; val inf = k.facts; step183(.98f)
+        val r = PageRenderer(file) { k.view }
         val old = renderer
         withContext(Dispatchers.Main) { geoms = g; info = originalInfo?.let { policy -> inf?.copy(encrypted = policy.encrypted, canModify = policy.canModify, canCopy = policy.canCopy, canAnnotate = policy.canAnnotate, canFill = policy.canFill, canPrint = policy.canPrint, owner = policy.owner) ?: policy } ?: inf; renderer = r }
         old?.close()
@@ -450,9 +456,6 @@ object Sessions {
     fun get(id: String) = map[id]
     private fun root(ctx: Context) = File(ctx.filesDir, "drafts").apply { mkdirs() }
 
-    /** does it ask for a password? null = it cannot be read at all (half downloaded): then the plain message, not an error of the engine */
-    private fun locked185(src: File): Boolean? = try { PdfEngine.needsPassword(src) } catch (e: Exception) { null }
-
     suspend fun open(ctx: Context, uri: Uri): OpenResult = withContext(Dispatchers.IO) {
         val m = FileIO.meta(ctx, uri)
         val id = UUID.randomUUID().toString().take(12)
@@ -482,10 +485,11 @@ object Sessions {
         val recentName = Prefs.recents.firstOrNull { it.uri == uri.toString() }?.name
         if (recoveredWrite) File(dir, "restored-write").createNewFile()
         val pending = PendingOpen(dir, uri, (if (fromCopy && recentName != null) recentName else m.name).let { if (it.endsWith(".pdf", true)) it else "$it.pdf" }, m.writable && !fromCopy, src, fromCopy)
-        if (locked185(src) ?: run { dir.deleteRecursively(); return@withContext OpenResult.Error("damaged") }) return@withContext OpenResult.NeedPassword(pending)
         Progress183.at(.47f)
-        Prefs.addRecent(RecentDoc(uri.toString(), pending.name, m.size, "application/pdf", System.currentTimeMillis(), FileIO.realPath(ctx, uri) ?: knownPath))
-        finish(pending, null)
+        // it says itself when it asks for a password: no reading before the reading
+        val result = try { finish(pending, null) } catch (e: PdfPasswordException) { return@withContext OpenResult.NeedPassword(pending) }
+        if (result is OpenResult.Ok) Prefs.addRecent(RecentDoc(uri.toString(), pending.name, m.size, "application/pdf", System.currentTimeMillis(), FileIO.realPath(ctx, uri) ?: knownPath))
+        result
     }
 
     suspend fun openFile(ctx: Context, file: File, name: String): OpenResult = withContext(Dispatchers.IO) {
@@ -494,8 +498,7 @@ object Sessions {
         val src = File(dir, "source.pdf"); file.copyTo(src, overwrite = true)
         OpenPreview152.look(src)
         val p = PendingOpen(dir, null, name, false, src)
-        if (locked185(src) ?: run { dir.deleteRecursively(); return@withContext OpenResult.Error("damaged") }) return@withContext OpenResult.NeedPassword(p)
-        finish(p, null)
+        try { finish(p, null) } catch (e: PdfPasswordException) { OpenResult.NeedPassword(p) }
     }
 
     suspend fun unlock(p: PendingOpen, password: String): OpenResult = withContext(Dispatchers.IO) {
@@ -503,12 +506,14 @@ object Sessions {
     }
 
     private suspend fun finish(p: PendingOpen, password: String?): OpenResult {
-        val rev0 = File(p.dir, "rev_0.pdf"); var marks: List<Int>? = null; var pages: List<PageGeom>? = null; val facts: DocInfo
+        val rev0 = File(p.dir, "rev_0.pdf"); var marks: List<Int>? = null; var ready: DocumentSession.Read185? = null; var lift = true; val facts: DocInfo; val t0 = android.os.SystemClock.elapsedRealtime()
         try {
-            // 1.8.5 (owner 29.12.2026: opening became slower): everything that is asked is read in one go. The whole file was read nine times before, a long document waited for each of them
+            // 1.8.5 (owner 29.12.2026: opening became slower): everything that is asked is read in one go. The whole file was read ten times before, a long document waited for each of them
             facts = PdfEngine.withDoc(p.source, password) { d -> val i = PdfEngine.info(d)
                 // the pages also prove that the engine can read it
-                if (!i.encrypted) { require(i.pageCount > 0); marks = runCatching { PdfExtra.marks(d) }.getOrDefault(emptyList()); pages = runCatching { PdfEngine.geoms(d) }.getOrNull() }; i }
+                if (!i.encrypted) { require(i.pageCount > 0); marks = runCatching { PdfExtra.marks(d) }.getOrDefault(emptyList()); val pages = runCatching { PdfEngine.geoms(d) }.getOrNull(); lift = PdfEngine.hasSignumObjects(d); Progress183.at(.54f)
+                    // nothing of Signum is in it: what is read now is what is shown. The copy for the screen changes [d], so it comes last
+                    if (!lift && pages != null) ready = DocumentSession.Read185(pages, i, runCatching { io.github.karlagathon.signumpdf.pdf.PdfTools.displayCopy(d, rev0) }.getOrNull()) }; i }
             val locked = facts.encrypted; Progress183.at(.54f)
             if (locked) PdfEngine.decryptTo(p.source, password.orEmpty(), rev0) else {
                 Progress183.at(.61f)
@@ -525,19 +530,22 @@ object Sessions {
         s.openedFromCopy = p.fromCopy
         s.interruptedWriteRecovered = File(p.dir, "restored-write").isFile
         // 1.4.2 (owner 16.12.2026): objects Signum added earlier come back as live, editable objects (not "unsaved")
-        var changed = false
-        val lifted = if (if (facts.encrypted) PdfEngine.info(rev0).hasSignatures else facts.hasSignatures) emptyList() else runCatching {
+        val t1 = android.os.SystemClock.elapsedRealtime()
+        val lifted = if (!lift || if (facts.encrypted) PdfEngine.info(rev0).hasSignatures else facts.hasSignatures) emptyList() else runCatching {
             val clean = File(p.dir, "rev_0_live.pdf")
             PdfEngine.liftSignumObjects(rev0, clean, File(p.dir, "lifted")) { id -> runCatching { io.github.karlagathon.signumpdf.sign.SignatureVault.loadBitmap(id) != null }.getOrDefault(false) }
-                .also { if (it.isNotEmpty()) { changed = true; clean.copyTo(rev0, overwrite = true) }; clean.delete() }
+                .also { if (it.isNotEmpty()) clean.copyTo(rev0, overwrite = true); clean.delete() }
         }.getOrDefault(emptyList())
         Progress183.at(.84f)
         s.history.add(HistEntry(rev0, lifted)); s.readMarks185(rev0, marks)
-        try { s.reload(rev0, pages?.takeIf { !changed && !facts.encrypted }?.let { it to facts }) } catch (e: Throwable) { p.dir.deleteRecursively(); return OpenResult.Error("render") }
+        val t2 = android.os.SystemClock.elapsedRealtime()
+        try { s.reload(rev0, ready) } catch (e: Throwable) { p.dir.deleteRecursively(); return OpenResult.Error("render") }
         // next update: Recents resume — reopen on the page the document was left on
         p.uri?.let { u -> s.lastPage = Prefs.pagePosition(u.toString()).coerceIn(0, (s.geoms.size - 1).coerceAtLeast(0)) }
         s.persistDraft()
         map[s.id] = s
+        // times only: where a slow phone or a slow document loses them
+        io.github.karlagathon.signumpdf.diagnostics.Diagnostics.mark("OPEN_READ${t1 - t0}_LIFT${t2 - t1}_SHOW${android.os.SystemClock.elapsedRealtime() - t2}_PAGES${s.geoms.size}")
         return OpenResult.Ok(s)
     }
 

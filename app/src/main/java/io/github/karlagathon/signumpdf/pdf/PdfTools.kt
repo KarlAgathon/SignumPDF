@@ -1331,7 +1331,10 @@ object PdfTools {
      * Returns a view-only copy of [src] in which every visible annotation (markup, notes, stamps, ink, form
      * widgets with their current values) is painted into the page, or null when the file has none.
      */
-    fun displayCopy(src: File): File? = PdfEngine.withDoc(src) { d ->
+    fun displayCopy(src: File): File? = PdfEngine.withDoc(src) { displayCopy(it, src) }
+
+    /** the same out of a document that is open already; [d] is changed by it and must not be used for anything else afterwards */
+    fun displayCopy(d: PDDocument, src: File): File? {
         var any = missingAppearances(d) > 0
         for (page in d.pages) {
             val annots = runCatching { page.annotations }.getOrDefault(emptyList())
@@ -1344,11 +1347,11 @@ object PdfTools {
         }
         // P0 Unicode: not-embedded fonts get a full Unicode substitute so č, ć, đ, Cyrillic … are not dropped
         if (FontFallback.substitute(d) > 0) any = true
-        if (!any) return@withDoc null
+        if (!any) return null
         if (d.isEncrypted) d.isAllSecurityToBeRemoved = true
         val out = File(src.parentFile, src.nameWithoutExtension + ".view" + System.nanoTime() + ".pdf")
         d.save(out)
-        out
+        return out
     }
 
     /**

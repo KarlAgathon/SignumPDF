@@ -92,10 +92,12 @@ class Open185Test {
     private val ctx get() = InstrumentationRegistry.getInstrumentation().targetContext
     private fun say(t: String) { android.util.Log.i("SIGNUMTEST", t); File(File(ctx.filesDir, "screens").apply { mkdirs() }, "opens185.txt").appendText("$t\n") }
     private inline fun <T> ms(run: () -> T): Pair<T, Long> { val t = android.os.SystemClock.elapsedRealtime(); val r = run(); return r to android.os.SystemClock.elapsedRealtime() - t }
+    /** 154 pages like the manual of a computer: six fonts of its own, links, pictures, packed the way large programs pack it */
+    private fun manual(dir: File) = File(dir, "Handbuch 154.pdf").also { f -> InstrumentationRegistry.getInstrumentation().context.assets.open("manual154.pdf").use { i -> f.outputStream().use { i.copyTo(it) } } }
     private fun size(f: File) = if (f.length() > 1_000_000) "%.1f MB".format(java.util.Locale.US, f.length() / 1048576f) else "${f.length() / 1024} KB"
 
     @Test fun a_kinds() { com.tom_roush.pdfbox.android.PDFBoxResourceLoader.init(ctx); val dir = File(ctx.filesDir, "documents/Kinds").apply { deleteRecursively(); mkdirs() }; val bad = ArrayList<String>(); var good = 0
-        try { for ((label, make) in Kinds185(dir).all) { var f: File? = null
+        try { for ((label, make) in Kinds185(dir).all + ("Handbuch" to { manual(dir) })) { var f: File? = null
             try { f = make(); val uri = android.net.Uri.fromFile(f); val name = label.trimStart('!', '#'); val was = f.readBytes().contentHashCode()
                 var (r, t) = ms { runBlocking { Sessions.open(ctx, uri) } }
                 if (label.startsWith("!")) { assertTrue("refused calmly: $r", r is OpenResult.Error); say("$name: ${size(f)}, refused with a message"); good++; continue }
@@ -117,9 +119,9 @@ class Open185Test {
 
     /** the reads that 1.8.4 did, one after the other, against the opening of now; the middle of five */
     @Test fun b_faster() { com.tom_roush.pdfbox.android.PDFBoxResourceLoader.init(ctx); val dir = File(ctx.filesDir, "documents/Kinds2").apply { mkdirs() }; val k = Kinds185(dir)
-        try { for (f in listOf(k.make("ein Blatt"), k.big(), k.book(200, "Buch 200"), k.book(600, "Buch 600"))) { val uri = android.net.Uri.fromFile(f); fun mid(l: List<Long>) = l.sorted()[l.size / 2]
-            fun old() { PdfEngine.needsPassword(f); PdfEngine.info(f); PdfEngine.withDoc(f) { it.numberOfPages }; PdfEngine.info(f); PdfEngine.info(f); PdfEngine.liftSignumObjects(f, File(dir, "x.pdf"), File(dir, "x")) { false }; PdfEngine.geoms(f); PdfEngine.info(f) }
-            fun now() { PdfEngine.needsPassword(f); PdfEngine.withDoc(f) { d -> PdfEngine.info(d); PdfExtra.marks(d); PdfEngine.geoms(d) }; PdfEngine.liftSignumObjects(f, File(dir, "x.pdf"), File(dir, "x")) { false } }
+        try { for (f in listOf(k.make("ein Blatt"), k.big(), k.book(200, "Buch 200"), k.book(600, "Buch 600"), manual(dir))) { val uri = android.net.Uri.fromFile(f); fun mid(l: List<Long>) = l.sorted()[l.size / 2]
+            fun old() { PdfEngine.needsPassword(f); PdfEngine.info(f); PdfEngine.withDoc(f) { it.numberOfPages }; PdfEngine.info(f); PdfEngine.info(f); PdfEngine.liftSignumObjects(f, File(dir, "x.pdf"), File(dir, "x")) { false }; PdfEngine.geoms(f); PdfEngine.info(f); PdfTools.displayCopy(f)?.delete() }
+            fun now() { PdfEngine.withDoc(f) { d -> PdfEngine.info(d); PdfExtra.marks(d); PdfEngine.geoms(d); PdfEngine.hasSignumObjects(d); PdfTools.displayCopy(d, f)?.delete() } }
             old(); now(); val a = mid(List(5) { ms { old() }.second }); val b = mid(List(5) { ms { now() }.second }); val c = mid(List(5) { ms { (runBlocking { Sessions.open(ctx, uri) } as OpenResult.Ok).session.let { Sessions.close(it.id) } }.second })
-            say("reading ${f.name} ${size(f)}: as in 1.8.4 $a ms, now $b ms, whole opening now $c ms"); if (a > 200) assertTrue("${f.name} is read faster: $a $b", b < a * .75f); Prefs.removeRecent(uri.toString()) } } finally { dir.deleteRecursively() } }
+            say("reading ${f.name} ${size(f)}: as in 1.8.4 $a ms, now $b ms, whole opening now $c ms"); if (a > 200) assertTrue("${f.name} is read faster: $a $b", b < a * .5f); Prefs.removeRecent(uri.toString()) } } finally { dir.deleteRecursively() } }
 }

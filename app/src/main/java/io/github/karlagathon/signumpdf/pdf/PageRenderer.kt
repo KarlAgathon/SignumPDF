@@ -16,13 +16,14 @@ import java.io.File
  * Renders pages of one revision file with the platform PDF renderer (PDFium). Bitmaps are derived data only;
  * the PDF file is the canonical document. Memory is bounded by an LRU cache sized in bytes.
  */
-class PageRenderer(val file: File) : Closeable {
+/** [prepared]: the view-only copy when it was made a moment ago while the document was read (it may say that none is needed) */
+class PageRenderer(val file: File, prepared: (() -> File?)? = null) : Closeable {
     /**
      * Android's PdfRenderer does not draw annotations or form-field appearances. When the file has any, a
      * view-only copy with their appearance streams painted into the page is rendered instead. The document
      * itself is never changed by this.
      */
-    private val viewFile: File? = runCatching { PdfTools.displayCopy(file) }.getOrNull()
+    private val viewFile: File? = if (prepared != null) prepared() else runCatching { PdfTools.displayCopy(file) }.getOrNull()
     private val pfd = ParcelFileDescriptor.open(viewFile ?: file, ParcelFileDescriptor.MODE_READ_ONLY)
     private val renderer = PdfRenderer(pfd)
     private val lock = Mutex()

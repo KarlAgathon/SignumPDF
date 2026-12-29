@@ -66,17 +66,21 @@ object FontFallback {
      */
     fun substitute(d: PDDocument): Int {
         val seen: MutableSet<COSDictionary> = Collections.newSetFromMap(IdentityHashMap())
+        val looked: MutableSet<COSDictionary> = Collections.newSetFromMap(IdentityHashMap())
         val embedded = HashMap<String, COSStream>()
         var count = 0
         fun visit(res: PDResources?, depth: Int) {
-            if (res == null || depth > 8) return
+            if (res == null || depth > 8 || !looked.add(res.cosObject)) return
             val fonts = res.cosObject.getCOSDictionary(COSName.FONT)
             if (fonts != null) for (key in fonts.keySet()) {
                 val f = fonts.getDictionaryObject(key) as? COSDictionary ?: continue
                 if (!seen.add(f)) continue
                 if (runCatching { fix(d, f, embedded) }.getOrDefault(false)) count++
             }
+            // 1.8.5: pictures are not made ready here, only drawings that can hold text; what many pages share is looked at once
+            val objects = res.cosObject.getCOSDictionary(COSName.XOBJECT) ?: return
             for (x in runCatching { res.xObjectNames.toList() }.getOrDefault(emptyList())) {
+                if ((objects.getDictionaryObject(x) as? COSDictionary)?.getCOSName(COSName.SUBTYPE) != COSName.FORM) continue
                 val xo = runCatching { res.getXObject(x) }.getOrNull()
                 if (xo is PDFormXObject) visit(xo.resources, depth + 1)
             }
@@ -88,7 +92,8 @@ object FontFallback {
     private fun fontStream(d: PDDocument, asset: String, cache: HashMap<String, COSStream>): COSStream = cache.getOrPut(asset) {
         val bytes = program(asset).bytes
         d.document.createCOSStream().also { s ->
-            s.createOutputStream(COSName.FLATE_DECODE).use { it.write(bytes) }
+            // not packed: this copy is only for the screen of this phone, packing a font took longer than reading the document
+            s.createOutputStream().use { it.write(bytes) }
             s.setInt(COSName.LENGTH1, bytes.size)
         }
     }
@@ -109,10 +114,25 @@ object FontFallback {
 
     private fun fix(d: PDDocument, f: COSDictionary, cache: HashMap<String, COSStream>): Boolean {
         return when (f.getCOSName(COSName.SUBTYPE)?.name) {
-            "Type1", "MMType1", "TrueType" -> simple(d, f, cache)
-            "Type0" -> composite(d, f, cache)
+            "Type1", "MMType1", "TrueType" -> !carried(f.getCOSDictionary(COSName.FONT_DESC)) && simple(d, f, cache)
+            "Type0" -> !carried(((f.getDictionaryObject(COSName.DESCENDANT_FONTS) as? COSArray)?.takeIf { it.size() > 0 }?.getObject(0) as? COSDictionary)?.getCOSDictionary(COSName.FONT_DESC)) && composite(d, f, cache)
             else -> false // Type 3 fonts draw their own glyphs
         }
+    }
+
+    /**
+     * 1.8.5: does the document carry this font itself? Its first bytes say so. Reading every font whole at every opening took a
+     * long time in a real manual. Anything that does not look like a font goes on to the full check as before.
+     */
+    private fun carried(fd: COSDictionary?): Boolean {
+        if (fd == null) return false
+        for (key in listOf(COSName.FONT_FILE, COSName.FONT_FILE2, COSName.FONT_FILE3)) { val s = fd.getDictionaryObject(key) as? COSStream ?: continue
+            val b = ByteArray(4); var n = 0
+            runCatching { s.createInputStream().use { while (n < 4) { val r = it.read(b, n, 4 - n); if (r < 0) break; n += r } } }
+            if (n < 4) return false
+            val head = String(b, Charsets.ISO_8859_1)
+            return head == "true" || head == "OTTO" || head.startsWith("%!") || b[0] == 0x80.toByte() || (b[0].toInt() == 0 && b[1].toInt() == 1 && b[2].toInt() == 0) || (b[0].toInt() == 1 && key == COSName.FONT_FILE3) }
+        return false
     }
 
     private fun simple(d: PDDocument, f: COSDictionary, cache: HashMap<String, COSStream>): Boolean {
