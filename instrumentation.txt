@@ -1,0 +1,24 @@
+== Update182Test#e_languages
+
+io.github.karlagathon.signumpdf.Update182Test:s_glBindAttribLocation: bind attrib 0 name position
+s_glBindAttribLocation: bind attrib 1 name color
+s_glBindAttribLocation: bind attrib 2 name localCoord
+.
+
+Time: 278.764
+
+OK (1 test)
+
+
+== Update182Test#f_density
+
+io.github.karlagathon.signumpdf.Update182Test:s_glBindAttribLocation: bind attrib 0 name position
+s_glBindAttribLocation: bind attrib 1 name color
+s_glBindAttribLocation: bind attrib 2 name localCoord
+.
+
+Time: 828.515
+
+OK (1 test)
+
+
