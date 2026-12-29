@@ -128,11 +128,18 @@ object Place180 {
         val upper = from != null && to != null && (from + to) / 2 > room / 2
         val self = if (upper) 0 else low
         if (saved.isNaN()) return self
-        val hand = (saved * low).roundToInt().coerceIn(0, low)
-        if (from == null || to == null || hand + h <= from || hand >= to) return hand
-        // it would lie on the work: to the other side, and back again as soon as that is over
-        return self
+        // 1.8.5 (owner 29.12.2026: "the menu jumps back up"): it stays where the finger left it; what it covers is shown by moving the page ([aside])
+        return (saved * low).roundToInt().coerceIn(0, low)
     }
+    /** how far the page has to be moved (up = positive) so that [from]..[to] is seen beside a menu that stands at [y] and is [h] high; 0 = nothing is covered */
+    fun aside(room: Int, y: Int, h: Int, from: Int, to: Int): Int {
+        if (h <= 0 || y + h <= from || y >= to) return 0
+        val up = to - y; val down = y + h - from
+        val above = y >= to - from; val below = room - (y + h) >= to - from
+        return when { above && (!below || up <= down) -> up; below -> -down; y >= room - (y + h) -> up.coerceAtMost(from.coerceAtLeast(0)); else -> -down.coerceAtMost((room - to).coerceAtLeast(0)) }
+    }
+    /** 1.8.5 (owner 29.12.2026: "never more than half of the screen"): the most a menu of icons may take; [row] = one row with its name, [head] = its head */
+    fun most(room: Int, row: Int, head: Int, foot: Int): Int = maxOf(minOf(room, head + row + foot), minOf(room / 2, head + row * 3 + foot))
     /** how many icons stand beside each other; a row that has more is moved sideways and the next one looks in */
     fun columns(widthDp: Float): Int = (widthDp / 84f).toInt().coerceIn(4, 9)
     /** groups that have only a few icons share one row: never an empty black place */
@@ -173,7 +180,9 @@ fun BoxScope.Sheet180(id: String, bar: BarSpot157, title: String, icon: ImageVec
                       work: Pair<Float, Float>? = null, still: Boolean = false, head: @Composable RowScope.() -> Unit = {}, top: (@Composable () -> Unit)? = null, foot: (@Composable () -> Unit)? = null,
                       itemTag: (String) -> String = { "${id}_$it" },
                       /** an entry of the menu itself opens the order; [sortable] = everything that can be ordered there */
-                      sort: androidx.compose.runtime.MutableState<Boolean>? = null, sortable: List<Group180> = groups) {
+                      sort: androidx.compose.runtime.MutableState<Boolean>? = null, sortable: List<Group180> = groups,
+                      /** 1.8.5: moves the page by so many pixels when the menu lies on what is being edited */
+                      aside: (suspend (Float) -> Unit)? = null) {
     var areaH by remember { mutableIntStateOf(0) }; var areaW by remember { mutableIntStateOf(0) }; var areaTop by remember { mutableFloatStateOf(0f) }
     var ownH by remember { mutableIntStateOf(0) }; var ownW by remember { mutableIntStateOf(0) }
     val density = LocalDensity.current; val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
@@ -219,11 +228,19 @@ fun BoxScope.Sheet180(id: String, bar: BarSpot157, title: String, icon: ImageVec
         if (ghostAt != null && ownH > 0) Box(Modifier.offset { IntOffset(ghostAt.x - 5.dp.roundToPx(), ghostAt.y - 5.dp.roundToPx()) }.size(w + 10.dp, with(density) { ownH.toDp() } + 10.dp).testTag("sheet180_ghost")
             .drawBehind { drawRoundRect(Blue180, cornerRadius = CornerRadius(26.dp.toPx()), style = Stroke(2.5.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(9.dp.toPx(), 6.dp.toPx())))) })
 
+        // it was put here by hand and lies on the work: the page makes room, the menu stays
+        val away by rememberUpdatedState(aside)
+        LaunchedEffect(own, hand, ownH, room, drag != null) {
+            if (own == null || hand.second.isNaN() || drag != null || ownH == 0) return@LaunchedEffect
+            delay(140)
+            val by = Place180.aside(room, y, ownH, (own.first - areaTop).roundToInt(), (own.second - areaTop).roundToInt())
+            if (by != 0) away?.invoke(by.toFloat())
+        }
         val now by rememberUpdatedState(at); val free by rememberUpdatedState(room - ownH); val roomNow by rememberUpdatedState(roomX)
         val shape = RoundedCornerShape(22.dp)
         // owner 27.12.2026: "that it does not cover the whole document": two rows are seen, the others are reached with the finger
         val slim = top == null && groups.all { it.body == null && it.grid == 0 }; val tile = if (lying && phone.not() && with(density) { areaH.toDp() } < 480.dp) 50.dp else 60.dp
-        val cap = with(density) { if (slim) minOf(room, (46.dp + (tile + 27.dp) * 2 + 14.dp).roundToPx()) else if (lying && held != null && keys == 0) (room * .62f).roundToInt() else room }
+        val cap = with(density) { if (slim) Place180.most(room, (tile + 27.dp).roundToPx(), 46.dp.roundToPx(), 14.dp.roundToPx()) else if (lying && held != null && keys == 0) (room * .62f).roundToInt() else room }
         Column(Modifier.offset { if (ownH == 0) IntOffset(areaW * 2, 0) else at }.width(w).heightIn(max = with(density) { cap.toDp() })
             .onGloballyPositioned { val p = it.positionInWindow(); if (ownH > 0) { bar.top159 = p.y; bar.bottom179 = p.y + it.size.height } }
             .onSizeChanged { ownH = it.height; ownW = it.width }.shadow(12.dp, shape).clip(shape).background(Ground180).border(1.dp, Color(0xFFA88F5B), shape)

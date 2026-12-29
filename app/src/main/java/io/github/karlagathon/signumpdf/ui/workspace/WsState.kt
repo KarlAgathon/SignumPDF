@@ -395,6 +395,13 @@ class WsState(val s: DocumentSession, initialMode: WsMode) {
     var tab180 by mutableIntStateOf(0)
     /** 1.8.0: upper and lower edge in the window of what was being worked on when a menu was called */
     var work180 by mutableStateOf<Pair<Float, Float>?>(null)
+    /** 1.8.5: scrolls the pages by so many pixels and says how far they really went (set by the workspace) */
+    var move185: (suspend (Float) -> Float)? = null
+    /** a menu that was put somewhere by hand lies on what is chosen: the page steps aside, the menu stays */
+    suspend fun aside185(by: Float) {
+        val went = move185?.invoke(by) ?: return
+        if (went != 0f) oneBar159.clear159 = oneBar159.clear159?.let { it.first - went to it.second - went }
+    }
     fun startEditing153(quick: Boolean = false): Boolean {
         if (s.info?.canModify != true) { dialog = Dlg.Restricted; return false }
         closeMenus144(); dock144 = null; sub153 = null; note153 = null; marking154 = false; markTool154 = null

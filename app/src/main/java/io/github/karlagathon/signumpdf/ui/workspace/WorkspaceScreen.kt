@@ -444,6 +444,7 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
     }
     // 1.8.0 (owner 27.12.2026: "the page may come 20-30 % nearer"): a menu that was called brings the chosen thing a little
     // nearer and the old view comes back afterwards; not when the user had zoomed himself. The joystick comes by itself, it never moves the page
+    androidx.compose.runtime.DisposableEffect(listState) { st.move185 = { by -> listState.animateScrollBy(by) }; onDispose { st.move185 = null } }
     val menu180 = st.editing153 && st.bar179 && st.newTextDraft == null && st.nativeEdit == null
     LaunchedEffect(menu180) {
         if (menu180) {

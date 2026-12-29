@@ -22,12 +22,25 @@ import org.robolectric.RobolectricTestRunner
 class Menus180Test {
     private val none = Float.NaN
 
+    @Test fun thePageStepsAsideAndTheMenuStays() {
+        assertEquals("nothing covered", 0, Place180.aside(1000, 700, 300, 100, 160))
+        assertEquals("the page goes up", 160, Place180.aside(1000, 700, 300, 800, 860))
+        assertEquals("the page goes down", -200, Place180.aside(1000, 0, 300, 100, 160))
+        for (y in 0..700 step 50) for (f in 0..940 step 20) { val by = Place180.aside(1000, y, 300, f, f + 60); val a = f - by; assertTrue("$y $f $by", a + 60 <= y || a >= y + 300) }
+    }
+
+    @Test fun aMenuNeverTakesMoreThanHalf() {
+        assertEquals("a large phone: three rows", 46 + 87 * 3 + 14, Place180.most(1900, 87, 46, 14))
+        assertEquals("a small phone: half", 270, Place180.most(540, 87, 46, 14))
+        assertEquals("with the keyboard: one row is always there", 147, Place180.most(200, 87, 46, 14))
+    }
+
     @Test fun aMenuOpensOnTheOtherSideOfTheWork() {
         assertEquals("nothing touched: at the bottom", 700, Place180.y(1000, 300, none, null, null))
         assertEquals("work above: at the bottom", 700, Place180.y(1000, 300, none, 100, 160))
         assertEquals("work below: at the top", 0, Place180.y(1000, 300, none, 800, 860))
         assertEquals("the own place is kept", 350, Place180.y(1000, 300, .5f, null, null))
-        assertEquals("but not on the work", 0, Place180.y(1000, 300, 1f, 800, 860))
+        assertEquals("1.8.5: also on the work, it never jumps back", 700, Place180.y(1000, 300, 1f, 800, 860))
         for (h in 100..1400 step 100) for (s in listOf(none, 0f, .3f, 1f)) assertTrue(Place180.y(1000, h, s, 400, 500) in 0..1000)
     }
 

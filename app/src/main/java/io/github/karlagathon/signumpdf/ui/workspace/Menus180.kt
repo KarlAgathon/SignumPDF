@@ -127,7 +127,7 @@ internal fun BoxScope.DocMenu180(st: WsState, actions: DocActions) {
                 Group180("add", stringResource(R.string.m180_add), Where180.pick(Where180.ADD, all) { it.key }), Group180("sign", stringResource(R.string.m180_sign_fill), Where180.pick(Where180.SIGN, all) { it.key })), hide, work = st.work180, itemTag = tag)
         }
         "date", "time" -> Sheet180(id, st.oneBar159, stringResource(if (row == "date") R.string.b144_date else R.string.b144_time), null, listOf(Group180(row, null, timeItems159(st, row).map { i ->
-            BarItem157(i.key, if (row == "date") Icons.Outlined.Event else Icons.Outlined.Schedule, i.label) { into { i.onClick() } } }, grid = 3)), hide, back, order = false, work = st.work180, itemTag = tag)
+            BarItem157(i.key, if (row == "date") Icons.Outlined.Event else Icons.Outlined.Schedule, i.label) { into { i.onClick() } } }, grid = 3)), hide, back, order = false, aside = st::aside185, work = st.work180, itemTag = tag)
         "save" -> Sheet180(id, st.oneBar159, stringResource(R.string.save), null, listOf(Group180("save", null, emptyList(), body = { SaveChoice180(st, actions) { st.one159 = it } })), hide, back, order = false, itemTag = tag)
         "format" -> {
             fun f(key: String, ext: String, color: Long, name: Int, sub: String?, run: () -> Unit = {}) = BarItem157(key, null, App.str(name), draw = { Ext180(ext, color) }, group = sub != null) { if (sub != null) st.one159 = sub else close(run) }
@@ -234,7 +234,7 @@ internal fun BoxScope.EditMenu180(st: WsState, actions: DocActions, h: BarHooks,
         if (path != null && sub != null) {
             val name = when (path) { "text/fonts" -> R.string.d153_font; "text/size" -> R.string.sort_size; "text/case" -> R.string.d159_bar_case; "colour/mark" -> R.string.highlight; "align" -> R.string.a145_alignment; "list" -> R.string.l145_list
                 "arrange" -> R.string.n165_layers; "copy" -> R.string.sel_copy_short; "picture/strength" -> R.string.w161_strength; "picture/fill" -> R.string.vec_fill; "picture/line" -> R.string.vec_line; "colour" -> R.string.sel_colour; else -> all.title }
-            Sheet180(id, st.oneBar159, stringResource(name), null, listOf(Group180(path, null, sub.items, grid = if (sub.items.size == 5) 5 else 4)), hide, { st.group161 = null }, order = false, work = work, still = still, itemTag = tag)
+            Sheet180(id, st.oneBar159, stringResource(name), null, listOf(Group180(path, null, sub.items, grid = if (sub.items.size == 5) 5 else 4)), hide, { st.group161 = null }, order = false, aside = st::aside185, work = work, still = still, itemTag = tag)
             return@Box
         }
         fun items(row: String) = all.rows[row]?.invoke().orEmpty()
@@ -249,7 +249,7 @@ internal fun BoxScope.EditMenu180(st: WsState, actions: DocActions, h: BarHooks,
         if (!all.isText) {
             val look = if (all.picture) items("picture") else items("shape")
             Sheet180(id, st.oneBar159, stringResource(all.title), null, listOfNotNull(if (look.isEmpty()) null else Group180("look", stringResource(R.string.sr_look), look),
-                if (colours.isEmpty()) null else Group180("colours", stringResource(R.string.m180_colours), colours, grid = 6), strength) + rest, hide, work = work, still = still, itemTag = tag)
+                if (colours.isEmpty()) null else Group180("colours", stringResource(R.string.m180_colours), colours, grid = 6), strength) + rest, hide, aside = st::aside185, work = work, still = still, itemTag = tag)
             return@Box
         }
         val open = WindowInsets.ime.getBottom(LocalDensity.current) > 0
@@ -263,7 +263,7 @@ internal fun BoxScope.EditMenu180(st: WsState, actions: DocActions, h: BarHooks,
             // above the keyboard there is room for what is used while writing
             else -> listOf(Group180("font", stringResource(R.string.d153_font), emptyList(), body = { Font180(all, t["font"], t["size"]) })) + if (open) words.take(1) else words
         }
-        Sheet180(id, st.oneBar159, "", null, groups, hide, order = false, work = work, still = still, itemTag = tag, top = { Tabs180(st, keyboard) { d.leave() } }, sort = sort, sortable = words + rest)
+        Sheet180(id, st.oneBar159, "", null, groups, hide, order = false, aside = st::aside185, work = work, still = still, itemTag = tag, top = { Tabs180(st, keyboard) { d.leave() } }, sort = sort, sortable = words + rest)
     }
 }
 
@@ -348,7 +348,7 @@ internal fun BoxScope.NativeMenu180(st: WsState, actions: DocActions, keyboard: 
         val body: @Composable () -> Unit = { FontList(e.family, allowOriginal = true) { f -> sub = null
             change { if (f == null) it.copy(family = null, size = null, bold = false, italic = false) else customFont153(it).copy(family = f) } } }
         val sizes = Path161.SIZES.map { v -> BarItem157("size_${v.toInt()}", null, formatPt(v), kotlin.math.abs(size - v) < .05f, draw = { Letters161(formatPt(v)) }) { change { customFont153(it).copy(size = v) } } }
-        Sheet180("text180", st.oneBar159, if (sub == "size") nSize else nFont, null, listOf(if (sub == "size") Group180("size", null, sizes, grid = 4) else Group180("fonts", null, emptyList(), body = body)), hide, { sub = null }, order = false, work = work, itemTag = tag)
+        Sheet180("text180", st.oneBar159, if (sub == "size") nSize else nFont, null, listOf(if (sub == "size") Group180("size", null, sizes, grid = 4) else Group180("fonts", null, emptyList(), body = body)), hide, { sub = null }, order = false, aside = st::aside185, work = work, itemTag = tag)
         return
     }
     val all = All180().apply { isText = true; look = Look161(e.text, e.family.orEmpty(), size, e.bold, e.italic, false, false, e.color ?: 0, 0, 0)
@@ -365,5 +365,5 @@ internal fun BoxScope.NativeMenu180(st: WsState, actions: DocActions, keyboard: 
                     BarItem157("italic", Icons.Outlined.FormatItalic, nItalic, e.italic && e.family != null) { change { val n = customFont153(it); n.copy(italic = !n.italic) } },
                     BarItem157("original", Icons.Outlined.History, nOriginal, e.family == null) { change { it.copy(family = null, size = null, bold = false, italic = false) } })))
         }
-    Sheet180("text180", st.oneBar159, "", null, groups, hide, order = false, work = work, itemTag = tag, top = { Tabs180(st, keyboard, may, done) })
+    Sheet180("text180", st.oneBar159, "", null, groups, hide, order = false, aside = st::aside185, work = work, itemTag = tag, top = { Tabs180(st, keyboard, may, done) })
 }
