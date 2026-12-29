@@ -23,4 +23,8 @@
     <string name="x185_d_small">نسخة أصغر للبريد الإلكتروني</string>
     <string name="x185_d_night">صفحات داكنة للمساء</string>
     <string name="x185_d_info">الحجم والصفحات والحماية</string>
+    <string name="x185_marks_stay">هذا المستند موقّع أو مقفل. تبقى الإشارة على هذا الهاتف ولا يتغير ملف PDF.</string>
+    <string name="x185_mark_on">تم التعليم</string>
+    <string name="x185_mark_off">أزيلت العلامة</string>
+    <string name="x185_new_note">ملاحظة جديدة</string>
 </resources>

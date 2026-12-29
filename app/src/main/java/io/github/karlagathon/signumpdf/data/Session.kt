@@ -65,6 +65,24 @@ class DocumentSession(
     internal var originalInfo: DocInfo? = null
     val pendingRedaction get() = current.overlays.any { it.kind == OverlayKind.REDACT }
     var partialHistory by mutableStateOf(false)
+    // ---- 1.8.5: bookmarks. They live on the phone at once and are written into the PDF with the next Save, Share or Print
+    private var inPdf185 by mutableStateOf<List<Int>>(emptyList())
+    private var loose185 by mutableStateOf<List<Int>?>(null)
+    /** the marks of every revision whose pages were moved: Undo brings them back too */
+    private val moved185 = HashMap<String, List<Int>>()
+    val marks185: List<Int> get() = ((if (sourceUri != null) Prefs.marks185(sourceUri.toString()) else loose185) ?: inPdf185).let { l -> if (geoms.isEmpty()) l else l.filter { it < geoms.size } }
+    /** a certificate signature must not be broken: there the bookmarks stay on the phone */
+    val marksStay185: Boolean get() = (originalInfo ?: info)?.let { it.hasSignatures || !it.canModify } ?: true
+    val marksChanged185: Boolean get() = !marksStay185 && marks185 != inPdf185
+    fun setMarks185(l: List<Int>) { if (sourceUri != null) Prefs.putBookmarks180(sourceUri.toString(), l) else loose185 = l }
+    internal fun readMarks185(rev: File) { inPdf185 = runCatching { io.github.karlagathon.signumpdf.pdf.PdfExtra.marks(rev) }.getOrDefault(emptyList()) }
+    /** [src] with the bookmarks as they are now, or null when they are in it already */
+    private fun withMarks185(src: File): File? {
+        if (marksStay185 || (marks185.isEmpty() && inPdf185.isEmpty())) return null
+        val out = File(src.parentFile, "marks_${System.nanoTime()}.pdf")
+        return try { if (io.github.karlagathon.signumpdf.pdf.PdfExtra.marks(src) == marks185) null else { val ctx = io.github.karlagathon.signumpdf.ui.App
+            io.github.karlagathon.signumpdf.pdf.PdfExtra.writeMarks(src, out, marks185, ctx.str(R.string.outline)) { n -> ctx.str(R.string.page_n, n) }; out } } catch (e: Exception) { out.delete(); null }
+    }
     val originalRevision get() = current.rev.name == "rev_0.pdf" && current.overlays.isEmpty()
 
     fun requireAccess(access: DocumentAccess) {
@@ -187,9 +205,14 @@ class DocumentSession(
             } finally { source.delete() }
         }
         // 1.4.6 item 2: page operations no longer swallow the placed objects — they come back as live objects
+        val before = current.rev.name; val had = marks185
         val lifted = withContext(Dispatchers.IO) { liftLive(out) }
+        val now = if (had.isEmpty() || marksStay185) had else withContext(Dispatchers.IO) { runCatching { io.github.karlagathon.signumpdf.pdf.PdfExtra.marks(out) }.getOrDefault(had) }
         push(HistEntry(out, lifted))
+        // a bookmark goes along with its page, also back again with Undo
+        if (now != had) { moved185[before] = had; moved185[out.name] = now }
         reload(out)
+        if (now != had) setMarks185(now)
     }
 
     fun setOverlays(list: List<Overlay>) {
@@ -237,11 +260,12 @@ class DocumentSession(
             val next = history[target].rev
             if (next != current.rev) reload(next)
             pointer = target
+            moved185[next.name]?.let { if (it != marks185) setMarks185(it) }
             persistDraft()
         }
     }
 
-    fun markSaved() { savedPointer = pointer; persistDraft() }
+    fun markSaved() { savedPointer = pointer; if (!marksStay185) inPdf185 = marks185; persistDraft() }
 
     var draftWriteFailed by mutableStateOf(false)
         private set
@@ -299,7 +323,7 @@ class DocumentSession(
             withContext(Dispatchers.IO) {
                 val out = File.createTempFile("protected_", ".pdf", ctx.cacheDir)
                 try {
-                    if (originalRevision) originalFile.copyTo(out, overwrite = true) else {
+                    if (originalRevision && !marksChanged185) originalFile.copyTo(out, overwrite = true) else {
                         val clear = renderRevision(ctx, current, stamp, null, keep = !lockedExport)
                         try {
                             io.github.karlagathon.signumpdf.pdf.ProtectedOutput.write(originalFile, clear, out, password)
@@ -329,7 +353,7 @@ class DocumentSession(
     suspend fun readerSnapshot(ctx: Context): Pair<HistEntry, File>? = mutex.withLock {
         val e = current
         if (e.overlays.none { it.kind != OverlayKind.REDACT }) return@withLock null
-        e to renderRevision(ctx, HistEntry(e.rev, e.overlays.filter { it.kind != OverlayKind.REDACT }), true, null)
+        e to renderRevision(ctx, HistEntry(e.rev, e.overlays.filter { it.kind != OverlayKind.REDACT }), true, null, marks = false)
     }
 
     suspend fun authorizedWorkingCopy(ctx: Context, access: DocumentAccess, stamp: Boolean = false): File = mutex.withLock {
@@ -345,7 +369,7 @@ class DocumentSession(
         val entry = current
         val marks = entry.overlays.filter { it.kind == OverlayKind.REDACT }
         require(marks.isNotEmpty())
-        val source = renderRevision(ctx, HistEntry(entry.rev, entry.overlays - marks.toSet()), false, null, keep = false)
+        val source = renderRevision(ctx, HistEntry(entry.rev, entry.overlays - marks.toSet()), false, null, keep = false, marks = false)
         withContext(Dispatchers.IO) {
             val output = File.createTempFile("redacted_", ".pdf", source.parentFile)
             try {
@@ -372,18 +396,20 @@ class DocumentSession(
      * into the page with no way back. Only "Save locked" (lockedExport) and applying redactions write flat pages.
      */
     private suspend fun renderRevision(ctx: Context, e: HistEntry, stampSignatures: Boolean, encryptWith: String?,
-                                       keep: Boolean = !lockedExport): File =
+                                       keep: Boolean = !lockedExport, marks: Boolean = true): File =
 
         withContext(Dispatchers.IO) {
             Progress183.at(.04f)
             val dirOut = File(ctx.cacheDir, "export").apply { mkdirs() }
             val out = File(dirOut, "${id}_${System.nanoTime()}.pdf")
 
+            val marked = if (marks) withMarks185(e.rev) else null; val from = marked ?: e.rev
+            try {
             if (e.overlays.isEmpty() && encryptWith == null) {
-                e.rev.copyTo(out, overwrite = true)
+                from.copyTo(out, overwrite = true)
             } else {
 
-                PdfEngine.export(e.rev, out, e.overlays, { o ->
+                PdfEngine.export(from, out, e.overlays, { o ->
                     when (o.kind) {
                             OverlayKind.SIGNATURE -> SignatureVault.loadBitmap(o.ref)
                             // 1.6.1: a picture taken out of the page keeps every pixel it had
@@ -392,6 +418,7 @@ class DocumentSession(
                     }
                 }, stampSignatures, encryptWith = encryptWith, keepEditable = keep && encryptWith == null)
             }
+            } finally { marked?.delete() }
             Progress183.at(.34f); Progress183.picture(out)
             out
         }
@@ -496,7 +523,7 @@ object Sessions {
                 .also { if (it.isNotEmpty()) clean.copyTo(rev0, overwrite = true); clean.delete() }
         }.getOrDefault(emptyList())
         Progress183.at(.84f)
-        s.history.add(HistEntry(rev0, lifted))
+        s.history.add(HistEntry(rev0, lifted)); s.readMarks185(rev0)
         try { s.reload(rev0) } catch (e: Throwable) { p.dir.deleteRecursively(); return OpenResult.Error("render") }
         // next update: Recents resume — reopen on the page the document was left on
         p.uri?.let { u -> s.lastPage = Prefs.pagePosition(u.toString()).coerceIn(0, (s.geoms.size - 1).coerceAtLeast(0)) }

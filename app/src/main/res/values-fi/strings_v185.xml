@@ -23,4 +23,8 @@
     <string name="x185_d_small">Pienempi kopio sähköpostiin</string>
     <string name="x185_d_night">Tummat sivut iltaan</string>
     <string name="x185_d_info">Koko, sivut, suojaus</string>
+    <string name="x185_marks_stay">Asiakirja on allekirjoitettu tai lukittu. Kirjanmerkki jää puhelimeen, PDF ei muutu.</string>
+    <string name="x185_mark_on">merkitty</string>
+    <string name="x185_mark_off">merkintä poistettu</string>
+    <string name="x185_new_note">Uusi muistiinpano</string>
 </resources>

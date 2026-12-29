@@ -228,7 +228,7 @@ fun ActionsSheet(st: WsState, a: DocActions) {
                             Triple(Icons.Outlined.LayersClear, R.string.flatten_annotations) { a.flattenAnnotations() },
                             Triple(Icons.Outlined.Crop, R.string.x185_crop_page) { if (a.redactionGate()) st.dialog = Dlg.PageCrop(s.lastPage.coerceIn(0, s.geoms.size - 1)) },
                             Triple(Icons.Outlined.GridView, R.string.page_thumbs) { st.dialog = Dlg.Thumbs },
-                            Triple(Icons.Outlined.BookmarkAdd, R.string.bookmark_add) { st.dialog = Dlg.Bookmark(s.lastPage.coerceIn(0, s.geoms.size - 1)) },
+                            Triple(Icons.Outlined.BookmarkAdd, R.string.bookmark_add) { mark185(s) },
                             Triple(Icons.Outlined.FormatListNumbered, R.string.t_page_numbers) { st.dialog = Dlg.PageNumbers },
                             Triple(Icons.Outlined.Approval, R.string.t_stamps) { st.dialog = Dlg.Stamp },
                             Triple(Icons.Outlined.EventRepeat, R.string.t_repeat_month) { st.dialog = Dlg.RepeatMonth },
@@ -331,6 +331,10 @@ internal object Back185 {
     /** the group to go back to, or null */
     fun take(s: io.github.karlagathon.signumpdf.data.DocumentSession): Int? { val g = group.takeIf { session == s.id && at === s.current && it >= -1 && session != null }; clear(); return g }
 }
+
+/** the bookmark of the page that is being read: the same ribbon as beside the page number */
+internal fun mark185(s: io.github.karlagathon.signumpdf.data.DocumentSession) { val p = s.lastPage.coerceIn(0, (s.geoms.size - 1).coerceAtLeast(0)); io.github.karlagathon.signumpdf.ui.read.toggleMark185(s, p)
+    if (!s.marksStay185) App.toast(App.str(R.string.page_n, p + 1) + ": " + App.str(if (p in s.marks185) R.string.x185_mark_on else R.string.x185_mark_off)) }
 
 /** a window of a tool was left without doing anything */
 internal fun WsState.left185() { val g = Back185.take(s) ?: return; category185 = g; sheet = true }
@@ -1481,26 +1485,6 @@ fun WorkspaceDialogs(st: WsState, a: DocActions, list: LazyListState, scope: Cor
             }
         }
 
-        Dlg.Toolbar -> SignumDialog(stringResource(R.string.bar_edit), dismiss, stringResource(R.string.done), dismiss,
-            extraLabel = stringResource(R.string.bar_reset), onExtra = { Prefs.putToolbar(io.github.karlagathon.signumpdf.data.BarItem.entries.map { it to (it !in setOf(io.github.karlagathon.signumpdf.data.BarItem.PRINT, io.github.karlagathon.signumpdf.data.BarItem.SHARE, io.github.karlagathon.signumpdf.data.BarItem.SAVE)) }) }) {
-            Text(stringResource(R.string.bar_hint), color = c.text2, style = androidx.compose.material3.MaterialTheme.typography.bodySmall)
-            val list = Prefs.toolbar
-            Column(Modifier.heightIn(max = 460.dp).verticalScroll(rememberScrollState())) {
-                list.forEachIndexed { i, (item, on) ->
-                    Row(Modifier.fillMaxWidth().padding(vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
-                        androidx.compose.material3.Checkbox(on, { v -> Prefs.putToolbar(list.toMutableList().also { it[i] = item to v }) })
-                        Text(stringResource(barLabel(item)), color = c.text, modifier = Modifier.weight(1f))
-                        IconButton(onClick = { if (i > 0) Prefs.putToolbar(list.toMutableList().also { val t = it[i - 1]; it[i - 1] = it[i]; it[i] = t }) }, enabled = i > 0) {
-                            Icon(Icons.Outlined.KeyboardArrowUp, stringResource(R.string.move_up), tint = if (i > 0) c.text else c.muted)
-                        }
-                        IconButton(onClick = { if (i < list.size - 1) Prefs.putToolbar(list.toMutableList().also { val t = it[i + 1]; it[i + 1] = it[i]; it[i] = t }) }, enabled = i < list.size - 1) {
-                            Icon(Icons.Outlined.KeyboardArrowDown, stringResource(R.string.move_down), tint = if (i < list.size - 1) c.text else c.muted)
-                        }
-                    }
-                }
-            }
-        }
-
         Dlg.Restricted -> SignumDialog(stringResource(R.string.notice), dismiss, stringResource(R.string.ok), dismiss) {
             Text(stringResource(R.string.restricted_text), color = c.text)
         }
@@ -1689,23 +1673,6 @@ private fun FormsDialog(st: WsState, a: DocActions, dismiss: () -> Unit) {
     }
 }
 
-
-private fun barLabel(b: io.github.karlagathon.signumpdf.data.BarItem): Int = when (b) {
-    io.github.karlagathon.signumpdf.data.BarItem.SIGNATURE -> R.string.signature
-    io.github.karlagathon.signumpdf.data.BarItem.TEXT -> R.string.text
-    io.github.karlagathon.signumpdf.data.BarItem.DRAW -> R.string.draw
-    io.github.karlagathon.signumpdf.data.BarItem.SHAPE -> R.string.shape
-    io.github.karlagathon.signumpdf.data.BarItem.NOTE -> R.string.note
-    io.github.karlagathon.signumpdf.data.BarItem.IMAGE -> R.string.image
-    io.github.karlagathon.signumpdf.data.BarItem.DATE -> R.string.date
-    io.github.karlagathon.signumpdf.data.BarItem.ERASER -> R.string.eraser
-    io.github.karlagathon.signumpdf.data.BarItem.FORMS -> R.string.t_forms
-    io.github.karlagathon.signumpdf.data.BarItem.SEARCH -> R.string.search
-    io.github.karlagathon.signumpdf.data.BarItem.SMART_READ -> R.string.t_smart_read
-    io.github.karlagathon.signumpdf.data.BarItem.PRINT -> R.string.t_print
-    io.github.karlagathon.signumpdf.data.BarItem.SHARE -> R.string.share
-    io.github.karlagathon.signumpdf.data.BarItem.SAVE -> R.string.save
-}
 
 /** Date patterns offered when inserting a date (the month and day names follow the app language). */
 val DATE_PATTERNS = listOf("dd.MM.yyyy", "d.M.yyyy", "dd/MM/yyyy", "MM/dd/yyyy", "yyyy-MM-dd", "d. MMMM yyyy", "EEEE, d. MMMM yyyy", "d MMM yyyy", "MMMM yyyy", "dd.MM.yy")

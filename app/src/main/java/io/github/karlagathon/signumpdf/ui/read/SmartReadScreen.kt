@@ -901,6 +901,7 @@ fun SmartReadScreen(sessionId: String, autoPlay: Boolean = false) {
                 else -> { s.lastPage = p; s.sourceUri?.let { Prefs.setPagePosition(it.toString(), p) }; View182.go(s, io.github.karlagathon.signumpdf.ui.Screen.Reader(s.id)) } } }, { viewing = false }, turn = wayNow, two = twoFit, onTurn = { way = it; ReaderPrefs.setSmart(it, lying157) })
         if (dots && !options && !viewing && openMark == null && chosen == null) Row(Modifier.align(Alignment.BottomEnd).windowInsetsPadding(WindowInsets.displayCutout).padding(end = 10.dp, bottom = 12.dp),
             verticalAlignment = Alignment.CenterVertically) {
+            if (!speaking && !sheetOpen && !marking && !searching) PageNo185(s, pageNow(), s.geoms.size, Modifier.padding(end = 8.dp)) { goTo = true }
             if (speaking) Box(Modifier.size(56.dp).clip(CircleShape).clickable(role = Role.Button) { toggleSpeech() }.testTag("sr_pause154"), contentAlignment = Alignment.Center) {
                 Box(Modifier.size(44.dp).clip(CircleShape).champagne(), contentAlignment = Alignment.Center) {
                     Icon(Icons.Outlined.Pause, stringResource(R.string.read_aloud), tint = Champagne.Ink, modifier = Modifier.size(26.dp)) }
@@ -914,7 +915,7 @@ fun SmartReadScreen(sessionId: String, autoPlay: Boolean = false) {
             faint = choosing) { k ->
             if (k == "colour") { bar.side = 0; bar.styling = if (bar.styling == 0) 1 else 0 }
             else { val t = MarkTool154.entries.first { "mark_" + it.name == k }; bar.styling = 0; if (marking && tool == t) closeMarking() else { bar.side = 0; marking = true; tool = t } } }
-        PageTag180(pageNow(), s.geoms.size.coerceAtLeast(1), s.sourceUri?.toString(), !dots && !sheetOpen && !marking && !searching && chosen == null, list.isScrollInProgress || listR.isScrollInProgress) { goTo = true }
+        PageTag180(pageNow(), s.geoms.size.coerceAtLeast(1), s, !dots && !sheetOpen && !marking && !searching && chosen == null, list.isScrollInProgress || listR.isScrollInProgress) { goTo = true }
         openMark?.let { m -> MarkPanel154(m.hit?.contents.orEmpty(), mayMark && m.hit != null, { removeMark(m) }, m.type, MarkStyle156(m.argb, m.width, m.opacity), restyle, { restyle = it }, { applyRestyle(m) }) { openMark = null } }
         if (options) {
             fun opt(key: String, icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, run: () -> Unit) = Option154(key, icon, label) { options = false; run() }

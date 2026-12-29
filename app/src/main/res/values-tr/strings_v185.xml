@@ -23,4 +23,8 @@
     <string name="x185_d_small">E-posta için daha küçük kopya</string>
     <string name="x185_d_night">Akşam için koyu sayfalar</string>
     <string name="x185_d_info">Boyut, sayfalar, koruma</string>
+    <string name="x185_marks_stay">Bu belge imzalı veya kilitli. Yer imi telefonda kalır, PDF değişmez.</string>
+    <string name="x185_mark_on">işaretlendi</string>
+    <string name="x185_mark_off">işaret kaldırıldı</string>
+    <string name="x185_new_note">Yeni not</string>
 </resources>

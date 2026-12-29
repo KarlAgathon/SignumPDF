@@ -1017,6 +1017,7 @@ object PdfTools {
         val out = ArrayList<OutlineEntry>()
         fun walk(node: PDOutlineNode, level: Int) {
             for (item: PDOutlineItem in node.children()) {
+                if (PdfExtra.isMark(item)) continue   // the user's own marks stand in "Notes and bookmarks", not among the chapters
                 val page = runCatching { item.findDestinationPage(d)?.let { d.pages.indexOf(it) } }.getOrNull() ?: -1
                 out += OutlineEntry(item.title ?: "", page, level)
                 if (level < 6) walk(item, level + 1)

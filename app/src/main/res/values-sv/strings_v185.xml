@@ -23,4 +23,8 @@
     <string name="x185_d_small">En mindre kopia för e-post</string>
     <string name="x185_d_night">Mörka sidor för kvällen</string>
     <string name="x185_d_info">Storlek, sidor, skydd</string>
+    <string name="x185_marks_stay">Dokumentet är signerat eller låst. Bokmärket stannar i telefonen, PDF-filen ändras inte.</string>
+    <string name="x185_mark_on">markerad</string>
+    <string name="x185_mark_off">markering borttagen</string>
+    <string name="x185_new_note">Ny anteckning</string>
 </resources>

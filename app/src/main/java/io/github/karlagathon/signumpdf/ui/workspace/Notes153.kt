@@ -1,5 +1,6 @@
 package io.github.karlagathon.signumpdf.ui.workspace
 
+import androidx.compose.material.icons.filled.Bookmark
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -210,7 +211,7 @@ internal fun NotesSheet154(s: io.github.karlagathon.signumpdf.data.DocumentSessi
         catch (error: Exception) { onDismiss(); App.fail(error) }
     }
     // 1.8.0 (owner: "bookmarks, notes, marks, how is that organised?"): everything the user left in this document stands in one list
-    val pages = s.sourceUri?.toString()?.let { io.github.karlagathon.signumpdf.data.Prefs.bookmarks180(it) }.orEmpty()
+    val pages = s.marks185
     val all = remember(native, under, revision, pages) { native?.let { l -> (pages.map { Note153(it, NoteKind153.BOOKMARK, RectF2(0f, 0f, 0f, 0f), "", null, null, null) } + Notes153.list(l, revision.overlays, under)).sortedBy { it.page } } }
     var tab by remember { mutableStateOf<NoteKind153?>(null) }
     var searching by remember { mutableStateOf(false) }
@@ -232,7 +233,7 @@ internal fun NotesSheet154(s: io.github.karlagathon.signumpdf.data.DocumentSessi
                 }
                 when {
                     all == null -> Text(stringResource(R.string.loading), color = Grey153, fontSize = 16.sp, modifier = Modifier.padding(vertical = 40.dp).align(Alignment.CenterHorizontally))
-                    all.isEmpty() -> Empty153(canAdd = s.info?.canAnnotate == true) { onDismiss(); onAdd() }
+                    all.isEmpty() -> Empty153(canAdd = false) { }
                     else -> {
                         if (searching) BasicTextField(query, { query = it }, Modifier.fillMaxWidth().padding(vertical = 8.dp).clip(RoundedCornerShape(14.dp)).background(Champagne.Card)
                             .border(1.dp, Champagne.Line, RoundedCornerShape(14.dp)).padding(horizontal = 14.dp, vertical = 14.dp).testTag("notes_query153"),
@@ -268,6 +269,14 @@ internal fun NotesSheet154(s: io.github.karlagathon.signumpdf.data.DocumentSessi
                         }
                     }
                 }
+                if (all != null) { val p = s.lastPage.coerceIn(0, (s.geoms.size - 1).coerceAtLeast(0)); val on = p in s.marks185; val shape = RoundedCornerShape(18.dp)
+                    Row(Modifier.fillMaxWidth().padding(top = 12.dp, bottom = 4.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        @Composable fun one(icon: ImageVector, label: String, tag: String, gold: Boolean, run: () -> Unit) = Row(Modifier.weight(1f).heightIn(min = 58.dp).clip(shape).then(if (gold) Modifier.background(Champagne.Fill) else Modifier.border(1.dp, Champagne.Line, shape)).clickable(role = Role.Button, onClick = run).testTag(tag).padding(horizontal = 10.dp, vertical = 6.dp),
+                            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) { Icon(icon, null, tint = if (gold) Champagne.Ink else Champagne.Soft, modifier = Modifier.size(25.dp))
+                            io.github.karlagathon.signumpdf.ui.components.AdaptiveLabel(label, if (gold) Champagne.Ink else Champagne.Soft, Modifier.weight(1f, fill = false).padding(start = 8.dp), maxSp = 17f, minSp = 12f, lines = 2) }
+                        one(if (on) Icons.Filled.Bookmark else Icons.Outlined.BookmarkBorder, stringResource(R.string.this_page), "notes_page185", false) { io.github.karlagathon.signumpdf.ui.read.toggleMark185(s, p) }
+                        if (s.info?.canAnnotate == true) one(Icons153.Note, stringResource(R.string.x185_new_note), "notes_add153", true) { onDismiss(); onAdd() }
+                    } }
             }
         }
     }

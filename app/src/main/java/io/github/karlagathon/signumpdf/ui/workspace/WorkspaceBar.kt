@@ -520,5 +520,4 @@ internal fun EditTools(st: WsState, actions: DocActions, listState: LazyListStat
             // item 20: explicit alternative to long press – a tap then selects added objects instead of editing them
             ToolButton(Icons.Outlined.HighlightAlt, stringResource(R.string.w160_object), { st.selectObjects = !st.selectObjects },
                 selected = st.selectObjects, modifier = Modifier.testTag("select_object_tool"))
-            ToolButton(Icons.Outlined.Tune, stringResource(R.string.bar_edit), { st.dialog = Dlg.Toolbar })
 }

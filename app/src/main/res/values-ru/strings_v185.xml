@@ -23,4 +23,8 @@
     <string name="x185_d_small">Уменьшенная копия для почты</string>
     <string name="x185_d_night">Тёмные страницы для вечера</string>
     <string name="x185_d_info">Размер, страницы, защита</string>
+    <string name="x185_marks_stay">Документ подписан или защищён. Закладка остаётся в телефоне, PDF не меняется.</string>
+    <string name="x185_mark_on">отмечена</string>
+    <string name="x185_mark_off">отметка снята</string>
+    <string name="x185_new_note">Новая заметка</string>
 </resources>

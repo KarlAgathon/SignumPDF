@@ -23,4 +23,8 @@
     <string name="x185_d_small">Мања копија за е-пошту</string>
     <string name="x185_d_night">Тамне странице за вече</string>
     <string name="x185_d_info">Величина, странице, заштита</string>
+    <string name="x185_marks_stay">Овај документ је потписан или закључан. Ознака остаје на телефону, PDF се не мијења.</string>
+    <string name="x185_mark_on">означена</string>
+    <string name="x185_mark_off">ознака скинута</string>
+    <string name="x185_new_note">Нова биљешка</string>
 </resources>

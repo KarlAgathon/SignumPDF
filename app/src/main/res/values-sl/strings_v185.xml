@@ -23,4 +23,8 @@
     <string name="x185_d_small">Manjša kopija za e-pošto</string>
     <string name="x185_d_night">Temne strani za večer</string>
     <string name="x185_d_info">Velikost, strani, zaščita</string>
+    <string name="x185_marks_stay">Dokument je podpisan ali zaklenjen. Zaznamek ostane v telefonu, PDF se ne spremeni.</string>
+    <string name="x185_mark_on">označena</string>
+    <string name="x185_mark_off">oznaka odstranjena</string>
+    <string name="x185_new_note">Nova opomba</string>
 </resources>

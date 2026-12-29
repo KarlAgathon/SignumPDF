@@ -91,7 +91,7 @@ internal object Marks180 {
  * three seconds after the page stands still they are gone. The number opens "Go to page".
  */
 @Composable
-internal fun BoxScope.PageTag180(page: Int, pages: Int, key: String?, clean: Boolean, moving: Boolean, onGo: () -> Unit) {
+internal fun BoxScope.PageTag180(page: Int, pages: Int, s: io.github.karlagathon.signumpdf.data.DocumentSession, clean: Boolean, moving: Boolean, onGo: () -> Unit) {
     if (pages <= 1) return
     var seen by remember { mutableStateOf(false) }; var last by remember { mutableIntStateOf(page) }; var touched by remember { mutableIntStateOf(0) }
     LaunchedEffect(page, moving, clean, touched) {
@@ -101,16 +101,28 @@ internal fun BoxScope.PageTag180(page: Int, pages: Int, key: String?, clean: Boo
     }
     val a by animateFloatAsState(if (seen && clean) 1f else 0f, tween(if (seen) 120 else 450), label = "page180")
     if (a < .02f) return
-    val marked = key != null && page in Prefs.bookmarks180(key)
-    val go = stringResource(R.string.go_to_page); val mark = stringResource(if (marked) R.string.m180_unmark else R.string.bookmark_add); val edge = Color(0xFFA88F5B); val ground = Color(0xF2222120)
-    Row(Modifier.align(Alignment.TopEnd).windowInsetsPadding(WindowInsets.displayCutout).padding(top = 6.dp, end = 10.dp).alpha(a).testTag("page180"), horizontalArrangement = Arrangement.spacedBy(3.dp), verticalAlignment = Alignment.CenterVertically) {
-        if (key != null) Box(Modifier.size(46.dp).clickable(remember { MutableInteractionSource() }, null, role = Role.Switch, onClickLabel = mark) { Prefs.putBookmarks180(key, Marks180.toggle(Prefs.bookmarks180(key), page)); touched++ }
-            .semantics { contentDescription = mark; selected = marked }.testTag("page180_mark"), contentAlignment = Alignment.Center) {
-            Box(Modifier.size(36.dp).clip(CircleShape).background(ground).border(1.dp, edge, CircleShape), contentAlignment = Alignment.Center) { Icon(if (marked) Icons.Filled.Bookmark else Icons.Outlined.BookmarkBorder, null, tint = Champagne.Soft, modifier = Modifier.size(21.dp)) } }
-        Box(Modifier.heightIn(min = 46.dp).clickable(remember { MutableInteractionSource() }, null, role = Role.Button, onClickLabel = go, onClick = onGo).testTag("page180_go"), contentAlignment = Alignment.Center) {
+    PageNo185(s, page, pages, Modifier.align(Alignment.TopEnd).windowInsetsPadding(WindowInsets.displayCutout).padding(top = 6.dp, end = 10.dp).alpha(a), "page180", { touched++ }, onGo)
+}
+
+/** 1.8.5 (owner 29.12.2026): the ribbon always stands beside the page number, in every way of reading; gold = this page is marked, one touch sets it and takes it away */
+@Composable
+internal fun PageNo185(s: io.github.karlagathon.signumpdf.data.DocumentSession, page: Int, pages: Int, modifier: Modifier, tag: String = "page185", onTouch: () -> Unit = {}, onGo: () -> Unit) {
+    if (pages <= 1) return
+    val marked = page in s.marks185; val go = stringResource(R.string.go_to_page); val mark = stringResource(if (marked) R.string.m180_unmark else R.string.bookmark_add); val edge = Color(0xFFA88F5B); val ground = Color(0xF2222120)
+    Row(modifier.testTag(tag), horizontalArrangement = Arrangement.spacedBy(3.dp), verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.size(48.dp).clickable(remember { MutableInteractionSource() }, null, role = Role.Switch, onClickLabel = mark) { toggleMark185(s, page); onTouch() }
+            .semantics { contentDescription = mark; selected = marked }.testTag("${tag}_mark"), contentAlignment = Alignment.Center) {
+            Box(Modifier.size(38.dp).clip(CircleShape).then(if (marked) Modifier.background(Champagne.Fill) else Modifier.background(ground).border(1.dp, edge, CircleShape)), contentAlignment = Alignment.Center) { Icon(if (marked) Icons.Filled.Bookmark else Icons.Outlined.BookmarkBorder, null, tint = if (marked) Champagne.Ink else Champagne.Soft, modifier = Modifier.size(22.dp)) } }
+        Box(Modifier.heightIn(min = 48.dp).clickable(remember { MutableInteractionSource() }, null, role = Role.Button, onClickLabel = go, onClick = onGo).testTag("${tag}_go"), contentAlignment = Alignment.Center) {
             Text("${page + 1} / $pages", color = Color.White, fontSize = with(LocalDensity.current) { 15.dp.toSp() }, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false,
-                modifier = Modifier.clip(RoundedCornerShape(18.dp)).background(ground).border(1.dp, edge, RoundedCornerShape(18.dp)).padding(horizontal = 14.dp, vertical = 8.dp)) }
+                modifier = Modifier.clip(RoundedCornerShape(18.dp)).background(ground).border(1.dp, edge, RoundedCornerShape(18.dp)).padding(horizontal = 13.dp, vertical = 8.dp)) }
     }
+}
+
+/** sets or takes away the bookmark of a page; in a signed document it is said once that the PDF itself is not touched */
+internal fun toggleMark185(s: io.github.karlagathon.signumpdf.data.DocumentSession, page: Int) {
+    val on = page !in s.marks185; s.setMarks185(Marks180.toggle(s.marks185, page))
+    if (on && s.marksStay185 && Prefs.showHint("marks185", 3)) { Prefs.bumpHint("marks185"); io.github.karlagathon.signumpdf.ui.App.toast(io.github.karlagathon.signumpdf.ui.App.str(R.string.x185_marks_stay)) }
 }
 
 /** Pure (tested): below the chosen words, above them when there is no room, else in the middle; never out of the screen */

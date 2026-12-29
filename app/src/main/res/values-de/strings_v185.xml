@@ -23,4 +23,8 @@
     <string name="x185_d_small">Kleinere Kopie für E-Mail</string>
     <string name="x185_d_night">Dunkle Seiten für den Abend</string>
     <string name="x185_d_info">Größe, Seiten, Schutz</string>
+    <string name="x185_marks_stay">Dieses Dokument ist signiert oder gesperrt. Das Lesezeichen bleibt auf dem Handy, die PDF wird nicht geändert.</string>
+    <string name="x185_mark_on">gemerkt</string>
+    <string name="x185_mark_off">Markierung entfernt</string>
+    <string name="x185_new_note">Neue Notiz</string>
 </resources>

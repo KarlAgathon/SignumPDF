@@ -77,7 +77,7 @@ class DocActions(val st: WsState, val ctx: Context) {
         if (closeAfterSave && (!s.sourceWritable || s.sourceUri == null)) { saveAs(); return }
         warnSignedEdit()
         // 1.8.0: always asked (the setting "same file without asking" is gone); from "unsaved changes" the user has just answered
-        if (s.dirty && s.sourceUri != null && s.sourceWritable) { if (closeAfterSave) replaceOriginal180() else st.dialog = Dlg.Save }
+        if ((s.dirty || s.marksChanged185) && s.sourceUri != null && s.sourceWritable) { if (closeAfterSave) replaceOriginal180() else st.dialog = Dlg.Save }
         else st.dialog = Dlg.SaveFormat
     }
 
@@ -1284,13 +1284,6 @@ class DocActions(val st: WsState, val ctx: Context) {
         App.launchBusy(App.str(R.string.applying)) {
             s.commitNative { a, b -> io.github.karlagathon.signumpdf.pdf.PdfExtra.addPageNumbers(a, b, format, position, start, skipFirst, header, footer, size, App.str(R.string.pn_page), App.str(R.string.pn_of), only = only) }
             App.toast(App.str(R.string.done))
-        }
-    }
-
-    fun addBookmark(page: Int, title: String) {
-        App.launchBusy(App.str(R.string.applying)) {
-            s.commitNative { a, b -> io.github.karlagathon.signumpdf.pdf.PdfExtra.addBookmark(a, b, page, title) }
-            App.toast(App.str(R.string.bookmark_added))
         }
     }
 

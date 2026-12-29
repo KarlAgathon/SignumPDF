@@ -23,4 +23,8 @@
     <string name="x185_d_small">A smaller copy for e-mail</string>
     <string name="x185_d_night">Dark pages for the evening</string>
     <string name="x185_d_info">Size, pages, protection</string>
+    <string name="x185_marks_stay">This document is signed or locked. The bookmark stays on this phone, the PDF is not changed.</string>
+    <string name="x185_mark_on">marked</string>
+    <string name="x185_mark_off">mark removed</string>
+    <string name="x185_new_note">New note</string>
 </resources>

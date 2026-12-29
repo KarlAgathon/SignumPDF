@@ -23,4 +23,8 @@
     <string name="x185_d_small">O copie mai mică pentru e-mail</string>
     <string name="x185_d_night">Pagini întunecate pentru seară</string>
     <string name="x185_d_info">Mărime, pagini, protecție</string>
+    <string name="x185_marks_stay">Documentul este semnat sau blocat. Semnul de carte rămâne pe telefon, PDF-ul nu se schimbă.</string>
+    <string name="x185_mark_on">marcată</string>
+    <string name="x185_mark_off">marcaj eliminat</string>
+    <string name="x185_new_note">Notă nouă</string>
 </resources>

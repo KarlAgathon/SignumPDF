@@ -80,6 +80,31 @@ object PdfExtra {
 
     // ------------------------------------------------------------------ bookmarks
 
+    // 1.8.5 (owner 29.12.2026: "bookmarks must be in the PDF, seen on the laptop"): the user's own marks are ordinary bookmarks of the PDF,
+    // with a sign of Signum on them so that they are not taken for chapters
+    private val MARK185 = COSName.getPDFName("SignumMark")
+    internal fun isMark(item: PDOutlineItem): Boolean = item.cosObject.containsKey(MARK185)
+
+    /** the marked pages, from 0, in the order of the pages */
+    fun marks(src: File, password: String? = null): List<Int> = PdfEngine.withDoc(src, password) { d ->
+        val top = d.documentCatalog.documentOutline ?: return@withDoc emptyList<Int>()
+        generateSequence(top.firstChild) { it.nextSibling }.take(20_000).filter(::isMark).flatMap { m -> sequenceOf(m) + generateSequence(m.firstChild) { it.nextSibling }.take(20_000) }
+            .mapNotNull { o -> runCatching { o.findDestinationPage(d)?.let { d.pages.indexOf(it) } }.getOrNull() }.filter { it >= 0 }.distinct().sorted().toList()
+    }
+
+    /** exactly [pages] are marked afterwards; chapters stay as they are. With chapters the marks stand together under [group], at the end. */
+    fun writeMarks(src: File, out: File, pages: List<Int>, group: String, title: (Int) -> String) = PdfEngine.withDoc(src, null) { d ->
+        val old = d.documentCatalog.documentOutline; val top = old?.let { o -> generateSequence(o.firstChild) { it.nextSibling }.take(20_000).toList() }.orEmpty(); val keep = top.filterNot(::isMark)
+        val wanted = pages.filter { it in 0 until d.numberOfPages }.distinct().sorted()
+        val outline = if (old != null && keep.size == top.size) old else PDDocumentOutline().also { fresh -> keep.forEach { k -> listOf(COSName.PREV, COSName.NEXT, COSName.PARENT).forEach { n -> k.cosObject.removeItem(n) }; fresh.addLast(k) } }
+        fun item(name: String) = PDOutlineItem().apply { this.title = name.take(200); cosObject.setBoolean(MARK185, true) }
+        val made = wanted.map { p -> item(title(p + 1)).apply { destination = com.tom_roush.pdfbox.pdmodel.interactive.documentnavigation.destination.PDPageFitWidthDestination().apply { page = d.getPage(p) } } }
+        if (made.isNotEmpty()) { if (keep.isEmpty()) made.forEach { outline.addLast(it) } else { val parent = item(group).apply { destination = com.tom_roush.pdfbox.pdmodel.interactive.documentnavigation.destination.PDPageFitWidthDestination().apply { page = d.getPage(wanted.first()) } }; made.forEach { parent.addLast(it) }; outline.addLast(parent) } }
+        d.documentCatalog.documentOutline = if (keep.isEmpty() && made.isEmpty()) null else outline
+        if (made.isNotEmpty()) outline.openNode()
+        PdfEngine.saveVerified(d, out)
+    }
+
     fun addBookmark(src: File, out: File, pageIndex: Int, title: String, password: String? = null) = PdfEngine.withDoc(src, password) { d ->
         val outline = d.documentCatalog.documentOutline ?: PDDocumentOutline().also { d.documentCatalog.documentOutline = it }
         val item = PDOutlineItem().apply { this.title = title.take(200); destination = com.tom_roush.pdfbox.pdmodel.interactive.documentnavigation.destination.PDPageFitWidthDestination().apply { page = d.getPage(pageIndex); top = PdfEngine.geom(d.getPage(pageIndex)).ury.toInt() } }

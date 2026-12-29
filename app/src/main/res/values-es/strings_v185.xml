@@ -23,4 +23,8 @@
     <string name="x185_d_small">Una copia más pequeña para correo</string>
     <string name="x185_d_night">Páginas oscuras para la noche</string>
     <string name="x185_d_info">Tamaño, páginas, protección</string>
+    <string name="x185_marks_stay">Este documento está firmado o bloqueado. El marcador se queda en el teléfono, el PDF no cambia.</string>
+    <string name="x185_mark_on">marcada</string>
+    <string name="x185_mark_off">marca quitada</string>
+    <string name="x185_new_note">Nota nueva</string>
 </resources>

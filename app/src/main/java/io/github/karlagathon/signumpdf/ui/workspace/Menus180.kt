@@ -216,7 +216,7 @@ internal fun Line180(icon: ImageVector, title: String, sub: String, tag: String,
 /** 1.8.0 (owner: "always ask, one hundred percent"): the copy is the golden one, so a quick tap never writes over the original */
 @Composable
 internal fun SaveChoice180(st: WsState, actions: DocActions, go: (String?) -> Unit) {
-    val s = st.s; val changed = s.dirty || s.current.overlays.isNotEmpty()
+    val s = st.s; val changed = s.dirty || s.current.overlays.isNotEmpty() || s.marksChanged185
     Column(Modifier.testTag("save180")) {
         Line180(Icons.Outlined.SaveAs, stringResource(R.string.m180_copy), stringResource(R.string.m180_copy_sub), "one159_save_as", Look180.GOLD) { go(null); actions.checkFields { actions.saveAs() } }
         if (s.sourceUri != null && s.sourceWritable) Line180(Icons.Outlined.Save, stringResource(R.string.m180_replace), stringResource(if (changed) R.string.m180_replace_sub else R.string.b144_no_changes), "one159_save_replace", Look180.WARN, enabled = changed) { go(null); actions.checkFields { actions.replaceOriginal180() } }

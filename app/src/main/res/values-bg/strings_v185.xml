@@ -23,4 +23,8 @@
     <string name="x185_d_small">По-малко копие за имейл</string>
     <string name="x185_d_night">Тъмни страници за вечерта</string>
     <string name="x185_d_info">Размер, страници, защита</string>
+    <string name="x185_marks_stay">Документът е подписан или заключен. Отметката остава в телефона, PDF не се променя.</string>
+    <string name="x185_mark_on">отбелязана</string>
+    <string name="x185_mark_off">отметката е премахната</string>
+    <string name="x185_new_note">Нова бележка</string>
 </resources>

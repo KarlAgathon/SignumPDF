@@ -23,4 +23,8 @@
     <string name="x185_d_small">Mniejsza kopia do e-maila</string>
     <string name="x185_d_night">Ciemne strony na wieczór</string>
     <string name="x185_d_info">Rozmiar, strony, ochrona</string>
+    <string name="x185_marks_stay">Dokument jest podpisany lub zablokowany. Zakładka zostaje w telefonie, PDF się nie zmienia.</string>
+    <string name="x185_mark_on">zaznaczona</string>
+    <string name="x185_mark_off">usunięto zaznaczenie</string>
+    <string name="x185_new_note">Nowa notatka</string>
 </resources>

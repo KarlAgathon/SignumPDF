@@ -142,7 +142,6 @@ sealed interface Dlg {
     data object SigChooser : Dlg
     data class SignatureSpot(val page: Int, val bounds: io.github.karlagathon.signumpdf.pdf.RectF2, val picking: Boolean = false) : Dlg
     data object Restricted : Dlg
-    data object Toolbar : Dlg
     data object SaveFormat : Dlg
     data object SaveLocal : Dlg
     data object DateTime : Dlg
@@ -156,7 +155,6 @@ sealed interface Dlg {
     data object RepeatMonth : Dlg
     data object PageNumbers : Dlg
     data object Thumbs : Dlg
-    data class Bookmark(val page: Int) : Dlg
     data object CloudConfirm : Dlg
     data object NanoDownload : Dlg
     data class Summary(val text: String, val mode: Int) : Dlg

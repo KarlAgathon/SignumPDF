@@ -1803,13 +1803,13 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
                 }
                 // 1.6.1: the page number also while reading, beside the three dots; above the bar while that is open
                 if (dots153 && chosen == null && st.region146 == null && st.note153 == null && st.tool == Tool.SELECT && !st.marking154 && st.dialog == null && !st.search156.open && !looking157 && !panel179(st))
-                    PageNo161(pageNo161(listState), s.geoms.size, if (st.one159 == null || st.oneBar159.side != 0) Modifier.align(Alignment.BottomEnd).padding(end = 72.dp, bottom = 18.dp) else Modifier.align(Alignment.TopEnd).padding(horizontal = 10.dp, vertical = 4.dp)) { st.dialog = Dlg.GoTo }
+                    io.github.karlagathon.signumpdf.ui.read.PageNo185(s, (pageNo161(listState) - 1).coerceAtLeast(0), s.geoms.size, if (st.one159 == null || st.oneBar159.side != 0) Modifier.align(Alignment.BottomEnd).padding(end = 74.dp, bottom = 14.dp) else Modifier.align(Alignment.TopEnd).padding(horizontal = 10.dp, vertical = 4.dp)) { st.dialog = Dlg.GoTo }
                 if (flat157 && chosen == null) {
                     if (looking157) PageLook157(st, lookBar157, zoomGeo, docSize157) { looking157 = false; lookBar157.open = null }
                 }
                 if (quiet && chosen == null && !st.marking154 && st.dialog == null) DocMenu180(st, actions)
                 if (st.marking154 && !beside180 && st.dialog == null && quiet) MarkLayer154(st, actions)
-                PageTag180((pageNo161(listState) - 1).coerceAtLeast(0), s.geoms.size, s.sourceUri?.toString(), !dots153 && chosen == null && st.dialog == null && !st.search156.open && st.one159 == null, listState.isScrollInProgress) { st.dialog = Dlg.GoTo }
+                PageTag180((pageNo161(listState) - 1).coerceAtLeast(0), s.geoms.size, s, !dots153 && chosen == null && st.dialog == null && !st.search156.open && st.one159 == null, listState.isScrollInProgress) { st.dialog = Dlg.GoTo }
             } else if (!fullScreen && !st.search156.open) PageNo161(pageNo161(listState), s.geoms.size, Modifier.align(Alignment.TopEnd).padding(horizontal = 10.dp, vertical = 4.dp)) { st.dialog = Dlg.GoTo }
             Insert159(st); Lifted159(st)
             if (st.mode == WsMode.REDACT && st.dialog == null && !st.sheet && App.busy == null) Redact185(st)

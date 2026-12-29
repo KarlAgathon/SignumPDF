@@ -616,7 +616,9 @@ object Prefs {
     fun putSheet180(key: String, lying: Boolean, x: Float, y: Float) { sp.edit().putFloat("sheet180_${key}_${lying}_x", x).putFloat("sheet180_${key}_${lying}_y", y).apply() }
     /** 1.8.0: pages the user marked himself; kept on the phone, the PDF is not changed */
     fun bookmarks180(doc: String): List<Int> { markRevision180; return io.github.karlagathon.signumpdf.ui.read.Marks180.read(sp.getString("marks180_$doc", null)) }
-    fun putBookmarks180(doc: String, l: List<Int>) { sp.edit().apply { if (l.isEmpty()) remove("marks180_$doc") else putString("marks180_$doc", l.joinToString(",")) }.apply(); markRevision180++ }
+    /** 1.8.5: null = nothing was ever marked here, then the marks of the PDF itself count; "-" = all were taken away */
+    fun marks185(doc: String): List<Int>? { markRevision180; return sp.getString("marks180_$doc", null)?.let { io.github.karlagathon.signumpdf.ui.read.Marks180.read(it) } }
+    fun putBookmarks180(doc: String, l: List<Int>) { sp.edit().apply { if (l.isEmpty()) putString("marks180_$doc", "-") else putString("marks180_$doc", l.joinToString(",")) }.apply(); markRevision180++ }
     private var markRevision180 by mutableStateOf(0)
     /** 1.8.0: order and hidden icons of one group of a menu; null = as it came */
     fun order180(key: String): List<Pair<String, Boolean>>? { orderRevision180; return sp.getString("order180_$key", null)?.split(',')?.mapNotNull { e -> e.split(':').takeIf { it.size == 2 }?.let { it[0] to (it[1] == "1") } } }

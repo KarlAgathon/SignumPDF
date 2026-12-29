@@ -354,7 +354,7 @@ fun ExtraDialogs(st: WsState, a: DocActions, list: LazyListState, scope: Corouti
         }
 
         Dlg.Thumbs -> SignumDialog(stringResource(R.string.page_thumbs), dismiss, dismissLabel = stringResource(R.string.close),
-            extraLabel = stringResource(R.string.bookmark_add), onExtra = { st.dialog = Dlg.Bookmark(s.lastPage.coerceIn(0, s.geoms.size - 1)) }) {
+            extraLabel = stringResource(R.string.bookmark_add), onExtra = { mark185(s) }) {
             LazyVerticalGrid(GridCells.Adaptive(96.dp), Modifier.fillMaxWidth().heightIn(max = 460.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 itemsIndexed(s.geoms) { i, g ->
                     Column(Modifier.clickable { st.dialog = null; scope.launch { list.scrollToItem(i) } }, horizontalAlignment = Alignment.CenterHorizontally) {
@@ -362,16 +362,6 @@ fun ExtraDialogs(st: WsState, a: DocActions, list: LazyListState, scope: Corouti
                         Text("${i + 1}", color = if (i == s.lastPage) c.accent else c.text2, style = MaterialTheme.typography.bodySmall)
                     }
                 }
-            }
-        }
-
-        is Dlg.Bookmark -> {
-            var title by remember(d) { mutableStateOf(App.str(R.string.page_n, d.page + 1)) }
-            SignumDialog(stringResource(R.string.bookmark_add), dismiss, stringResource(R.string.save), {
-                st.dialog = null; a.addBookmark(d.page, title.trim())
-            }, confirmEnabled = title.isNotBlank()) {
-                STextField(title, { title = it }, stringResource(R.string.bookmark_title))
-                Hint(stringResource(R.string.bookmark_hint, d.page + 1))
             }
         }
 

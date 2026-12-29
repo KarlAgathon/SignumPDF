@@ -487,6 +487,7 @@ fun ReaderScreen(sessionId: String) {
         }
         if (dots && !options && !panel && !viewing && picked == null) Box(Modifier.align(Alignment.BottomEnd).windowInsetsPadding(WindowInsets.displayCutout).padding(end = 10.dp, bottom = 12.dp)) {
             Dots154(if (count <= 1) 1f else (page + 1f) / count, { options = true }) }
+        if (dots && !options && !panel && !viewing && picked == null && !find.open && !contents && !notes && !goto151) PageNo185(s, page, count, Modifier.align(Alignment.BottomEnd).windowInsetsPadding(WindowInsets.displayCutout).padding(end = 74.dp, bottom = 14.dp)) { goto151 = true }
         // 1.8.0: the same four icons as in the document, in every way of reading; afterwards the user is back on this page
         fun back180() { io.github.karlagathon.signumpdf.ui.read.Back180.next = s.id to io.github.karlagathon.signumpdf.ui.Screen.Reader(s.id) }
         fun hand(action: io.github.karlagathon.signumpdf.ui.StartAction, back: io.github.karlagathon.signumpdf.ui.Screen?) {
@@ -506,7 +507,7 @@ fun ReaderScreen(sessionId: String) {
             when (k) { Kind182.SCROLL -> { View182.opened(s, null); leave(io.github.karlagathon.signumpdf.ui.StartAction.NONE) }
                 Kind182.SMART -> View182.go(s, io.github.karlagathon.signumpdf.ui.Screen.SmartRead(s.id))
                 else -> { View182.opened(s, io.github.karlagathon.signumpdf.ui.Screen.Reader(s.id)); layout = View182.layout(Pick182(k, landscape151), landscape151, phone158) ?: layout } } }, { viewing = false })
-        PageTag180(page, count, key, !dots && !options && !panel && !viewing && picked == null && !find.open && !contents && !notes, moving180) { goto151 = true }
+        PageTag180(page, count, s, !dots && !options && !panel && !viewing && picked == null && !find.open && !contents && !notes, moving180) { goto151 = true }
         if (options) {
             fun opt(key: String, icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, run: () -> Unit) = Option154(key, icon, label) { options = false; run() }
             OptionsRow154(s, listOf(

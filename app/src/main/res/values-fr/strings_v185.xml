@@ -23,4 +23,8 @@
     <string name="x185_d_small">Une copie plus légère pour l’e-mail</string>
     <string name="x185_d_night">Pages sombres pour le soir</string>
     <string name="x185_d_info">Taille, pages, protection</string>
+    <string name="x185_marks_stay">Ce document est signé ou verrouillé. Le signet reste sur le téléphone, le PDF n’est pas modifié.</string>
+    <string name="x185_mark_on">marquée</string>
+    <string name="x185_mark_off">marque retirée</string>
+    <string name="x185_new_note">Nouvelle note</string>
 </resources>

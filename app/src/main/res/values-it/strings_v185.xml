@@ -23,4 +23,8 @@
     <string name="x185_d_small">Una copia più piccola per l’e-mail</string>
     <string name="x185_d_night">Pagine scure per la sera</string>
     <string name="x185_d_info">Dimensione, pagine, protezione</string>
+    <string name="x185_marks_stay">Il documento è firmato o bloccato. Il segnalibro resta sul telefono, il PDF non cambia.</string>
+    <string name="x185_mark_on">segnata</string>
+    <string name="x185_mark_off">segno rimosso</string>
+    <string name="x185_new_note">Nuova nota</string>
 </resources>
