@@ -776,6 +776,7 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
             StartAction.SAVE_FORMAT -> st.dialog = Dlg.SaveFormat
             StartAction.TRANSLATE -> App.launchBusy(App.str(R.string.loading)) { actions.pageTexts().let { t -> st.dialog = Dlg.TranslatePick(t.joinToString("\n\n").take(20000), t) } }
             StartAction.EDIT -> if (st.startEditing153(quick = back180 != null)) { fullScreen = false; st.one159 = null; val move = io.github.karlagathon.signumpdf.ui.read.Hand180.take()
+                io.github.karlagathon.signumpdf.ui.read.Hand185.take(s.id)?.let { id -> if (st.overlays.any { it.id == id }) st.selected = id }
                 if (jump != null && jump.chosen) loadScan(jump.page) { choose(it, jump.page, jump); if (back180 != null) { val ts = st.textSel; if (move && ts != null) { st.wantMove179 = true; actions.liftSelection(ts) } else st.bar179 = true } } }
             StartAction.MARK -> { cleanPage153(); if (s.info?.canAnnotate == true) { st.markBar154.side = 0; st.marking154 = true; st.markTool154 = io.github.karlagathon.signumpdf.ui.components.MarkTool154.HIGHLIGHT } else st.dialog = Dlg.Restricted }
             StartAction.TOOLS -> { fullScreen = false; bars153 = true }

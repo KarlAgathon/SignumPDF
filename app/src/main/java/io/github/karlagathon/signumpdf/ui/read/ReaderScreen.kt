@@ -240,7 +240,11 @@ fun ReaderScreen(sessionId: String) {
     fun loadScan(i: Int) { if (scans[i] == null) scope168.launch {
         kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { runCatching { io.github.karlagathon.signumpdf.pdf.PdfEngine.scanPage(revision.rev, i) }.getOrNull() }?.let { scans[i] = it } } }
     val over168: @Composable (Int, PageGeom, FloatArray?) -> Unit = { i, g, crop ->
-        io.github.karlagathon.signumpdf.ui.components.LeftToRight180 { Box(Modifier.fillMaxSize()) { Pick168(i, g, crop, scans[i], picked, { loadScan(i) }, { picked = it; options = false }, { picking = it }, { place180 = it }) { App.toast(App.str(R.string.d159_no_text)) } } }
+        io.github.karlagathon.signumpdf.ui.components.LeftToRight180 { Box(Modifier.fillMaxSize()) { Pick168(i, g, crop, scans[i], picked, { loadScan(i) }, { picked = it; options = false }, { picking = it }, { place180 = it },
+            added = { x, y -> if (s.info?.canModify != true || picked != null) null else s.current.overlays.lastOrNull { it.page == i && it.kind != io.github.karlagathon.signumpdf.pdf.OverlayKind.REDACT && (io.github.karlagathon.signumpdf.ui.workspace.hitOverlay(it, x, y) || io.github.karlagathon.signumpdf.ui.workspace.hitInk159(it, x, y)) }?.id },
+            onAdded = { id -> page = i; Hand185.give(s.id, id); Back180.next = s.id to io.github.karlagathon.signumpdf.ui.Screen.Reader(s.id)
+                s.current.overlays.firstOrNull { it.id == id }?.let { o -> Hand168.next = Jump168(s.id, i, o.cx, o.cy) }
+                s.lastPage = i; Prefs.setPagePosition(key, i); leaveTo151(s.id, io.github.karlagathon.signumpdf.ui.StartAction.EDIT) }) { App.toast(App.str(R.string.d159_no_text)) } } }
     }
     fun leave(action: io.github.karlagathon.signumpdf.ui.StartAction) { s.lastPage = page; Prefs.setPagePosition(key, page); leaveTo151(s.id, action) }
     BackHandler {

@@ -1,5 +1,8 @@
 package io.github.karlagathon.signumpdf.ui.read
 
+import androidx.compose.foundation.gestures.waitForUpOrCancellation
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.runtime.setValue
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -47,6 +50,11 @@ import kotlin.math.roundToInt
  */
 internal class Jump168(val sessionId: String, val page: Int, val x: Float, val y: Float, val x2: Float = x, val y2: Float = y, val chosen: Boolean = false, val back: Screen? = null)
 
+/** 1.8.5: a signature, picture or text that was added in Signum was touched while reading: it is chosen as soon as the document is there */
+internal object Hand185 { private var next: Pair<String, String>? = null
+    fun give(session: String, id: String) { next = session to id }
+    fun take(session: String): String? = next?.takeIf { it.first == session }?.second.also { next = null } }
+
 internal object Hand168 {
     var next: Jump168? = null
     fun take(sessionId: String): Jump168? = next?.takeIf { it.sessionId == sessionId }.also { next = null }
@@ -57,7 +65,8 @@ internal object Hand168 {
  * part of the page ([crop] as fractions, null = all of it). Nothing in the document is changed here.
  */
 @Composable
-internal fun BoxScope.Pick168(page: Int, geom: PageGeom, crop: FloatArray?, scan: PageScan?, sel: TextSel?, load: () -> Unit, onPick: (TextSel?) -> Unit, onBusy: (Boolean) -> Unit, onPlace: (androidx.compose.ui.geometry.Rect?) -> Unit = {}, onNoText: () -> Unit) {
+internal fun BoxScope.Pick168(page: Int, geom: PageGeom, crop: FloatArray?, scan: PageScan?, sel: TextSel?, load: () -> Unit, onPick: (TextSel?) -> Unit, onBusy: (Boolean) -> Unit, onPlace: (androidx.compose.ui.geometry.Rect?) -> Unit = {}, added: (Float, Float) -> String? = { _, _ -> null }, onAdded: (String) -> Unit = {}, onNoText: () -> Unit) {
+    val hitAdded by rememberUpdatedState(added); val openAdded by rememberUpdatedState(onAdded)
     LaunchedEffect(page, scan == null) { if (scan == null) load() }
     val view = LocalView.current
     val sc by rememberUpdatedState(scan); val chosen by rememberUpdatedState(sel); val part by rememberUpdatedState(crop)
@@ -72,10 +81,20 @@ internal fun BoxScope.Pick168(page: Int, geom: PageGeom, crop: FloatArray?, scan
         return if (p.x > b.left - far && p.x < b.right + far && p.y > b.top - far && p.y < b.bottom + far) wordAt(s, i) else null
     }
     Box(Modifier.fillMaxSize().pointerInput(page) {
+        // 1.8.5 (owner 29.12.2026): a quick touch on something added picks it, in every way of reading; everything else goes on to the page
+        awaitEachGesture {
+            val down = awaitFirstDown(requireUnconsumed = false); val p = at(down.position, size.width.toFloat(), size.height.toFloat())
+            val id = hitAdded(p.x, p.y) ?: return@awaitEachGesture
+            val up = withTimeoutOrNull(viewConfiguration.longPressTimeoutMillis - 20) { waitForUpOrCancellation() } ?: return@awaitEachGesture
+            up.consume(); openAdded(id)
+        }
+    }.pointerInput(page) {
         var first: Pair<Int, Int>? = null
         detectDragGesturesAfterLongPress(
             onDragStart = { p ->
-                first = word(at(p, size.width.toFloat(), size.height.toFloat()), 14f)
+                val o = at(p, size.width.toFloat(), size.height.toFloat()); val id = hitAdded(o.x, o.y)
+                if (id != null) { first = null; view.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS); openAdded(id); return@detectDragGesturesAfterLongPress }
+                first = word(o, 14f)
                 val w = first
                 if (w != null) { busy(true); view.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS); pick(TextSel(page, w.first, w.second)) }
                 else if (sc?.chars?.isEmpty() == true) none()

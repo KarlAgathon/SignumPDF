@@ -56,7 +56,7 @@ internal class Answer162(val icon: ImageVector, val title: String, val sub: Stri
  * frame, picture and name: the main one gold, the one that deletes thin red and last. Lying down the question stands beside the answers.
  */
 @Composable
-internal fun Question162(icon: ImageVector, title: String, sub: String, answers: List<Answer162>, tag: String, long: Boolean = false, onDismiss: () -> Unit) {
+internal fun Question162(icon: ImageVector, title: String, sub: String, answers: List<Answer162>, tag: String, onDismiss: () -> Unit, long: Boolean = false) {
     Dialog(onDismiss, DialogProperties(usePlatformDefaultWidth = false)) {
         val c = LocalSignum.current; val lying = fit157().lying; val shape = RoundedCornerShape(28.dp)
         val head: @Composable (Modifier) -> Unit = { m ->

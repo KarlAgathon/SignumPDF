@@ -75,7 +75,7 @@ class Release144Test {
         order("Item144(\"text\"", "Item144(\"erase\"", "Item144(\"cover\"", "Item144(\"remove\"", "Item144(\"highlight\"",
             "Item144(\"underline\"", "Item144(\"strike\"", "Item144(\"comment\"")
         val menu = src("Dock144.kt")
-        val ids = listOf("ctx144_copy", "ctx144_cut", "ctx144_duplicate", "ctx144_rotate", "ctx144_arrange", "ctx144_print", "ctx144_delete").map { menu.indexOf("\"$it\"") }
+        val ids = listOf("ctx144_copy", "ctx144_cut", "ctx144_paste", "ctx144_duplicate", "ctx144_delete")   /* 1.8.5: look A, approved 29.12.2026 */.map { menu.indexOf("\"$it\"") }
         assertTrue("context menu tags $ids", ids.all { it >= 0 })
         assertEquals("context menu order", ids.sorted(), ids)
     }
