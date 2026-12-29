@@ -1,0 +1,60 @@
+12-29 06:45:46.955 I/S154    ( 4884): shot d_Stamp_big
+12-29 06:45:48.041 I/S154    ( 4884): SMALL d_Stamp_big 31x14 touch 48x46 #
+12-29 06:45:48.042 I/S154    ( 4884): SMALL d_Stamp_big 31x14 touch 48x46 #
+12-29 06:45:48.044 I/S154    ( 4884): SMALL d_Stamp_big 31x14 touch 48x46 #
+12-29 06:45:48.045 I/S154    ( 4884): SMALL d_Stamp_big 31x14 touch 48x46 #
+12-29 06:45:48.047 I/S154    ( 4884): SMALL d_Stamp_big 31x14 touch 48x46 #
+12-29 06:45:50.204 I/S154    ( 4884): shot d_RepeatMonth_big
+12-29 06:45:53.621 I/S154    ( 4884): shot d_PageNumbers_big
+12-29 06:45:54.808 I/S154    ( 4884): SMALL d_PageNumbers_big 24x24 touch 48x48 #pn_pos_0
+12-29 06:45:54.811 I/S154    ( 4884): SMALL d_PageNumbers_big 24x24 touch 48x48 #pn_pos_1
+12-29 06:45:54.814 I/S154    ( 4884): SMALL d_PageNumbers_big 24x24 touch 48x48 #pn_pos_2
+12-29 06:45:54.819 I/S154    ( 4884): SMALL d_PageNumbers_big 24x24 touch 48x48 #pn_pos_3
+12-29 06:45:54.828 I/S154    ( 4884): SMALL d_PageNumbers_big 20x19 touch 48x48 1  #pn_pos_4
+12-29 06:45:54.831 I/S154    ( 4884): SMALL d_PageNumbers_big 24x24 touch 48x48 #pn_pos_5
+12-29 06:45:54.846 I/S154    ( 4884): SMALL d_PageNumbers_big 342x3 touch 342x27 More options  #pn_more
+12-29 06:45:57.154 I/S154    ( 4884): shot d_Thumbs_big
+12-29 06:46:00.438 I/S154    ( 4884): shot d_Bookmark_big
+12-29 06:46:03.854 I/S154    ( 4884): shot d_CloudConfirm_big
+12-29 06:46:07.173 I/S154    ( 4884): shot d_SummaryStart_big
+12-29 06:46:10.605 I/S154    ( 4884): shot d_Translated_big
+12-29 06:46:11.706 I/S154    ( 4884): SMALL d_Translated_big 52x32 touch 52x48 #
+12-29 06:46:14.071 I/S154    ( 4884): shot d_TranslatePick_big
+12-29 06:46:17.022 I/S154    ( 4884): shot d_FormData_big
+12-29 06:46:19.921 I/S154    ( 4884): shot d_MyDataPick_big
+12-29 06:46:23.223 I/S154    ( 4884): shot d_Link_big
+12-29 06:46:24.472 I/S154    ( 4884): windows done
+12-29 06:46:35.705 I/S154    ( 6461): shot s_Home_big
+12-29 06:46:39.121 I/S154    ( 6461): shot s_Tools_big
+12-29 06:46:42.421 I/S154    ( 6461): shot s_Settings_big
+12-29 06:46:43.492 I/S154    ( 6461): SMALL s_Settings_big 379x19 touch 379x43 Default PDF app  #settings_section_2131755897
+12-29 06:46:45.571 I/S154    ( 6461): shot s_Signatures_big
+12-29 06:46:46.675 I/S154    ( 6461): SMALL s_Signatures_big 52x32 touch 52x48 #
+12-29 06:46:48.721 I/S154    ( 6461): shot s_Create_big
+12-29 06:46:51.888 I/S154    ( 6461): shot s_Convert_big
+12-29 06:46:55.055 I/S154    ( 6461): shot s_ImagesToPdf_big
+12-29 06:46:58.205 I/S154    ( 6461): shot s_Batch_big
+12-29 06:47:01.355 I/S154    ( 6461): shot s_Profile_big
+12-29 06:47:04.588 I/S154    ( 6461): shot s_MyData_big
+12-29 06:47:05.641 I/S154    ( 6461): SMALL s_MyData_big 351x25 touch 351x48 First name #pd_first_name
+12-29 06:47:05.643 I/S154    ( 6461): SMALL s_MyData_big 351x25 touch 351x48 Last name #pd_last_name
+12-29 06:47:05.645 I/S154    ( 6461): SMALL s_MyData_big 351x25 touch 351x48 Date of birth #pd_birth_date
+12-29 06:47:05.646 I/S154    ( 6461): SMALL s_MyData_big 351x25 touch 351x48 Place of birth #pd_birth_place
+12-29 06:47:05.648 I/S154    ( 6461): SMALL s_MyData_big 351x25 touch 351x48 Street #pd_street
+12-29 06:47:05.650 I/S154    ( 6461): SMALL s_MyData_big 351x25 touch 351x48 House number #pd_house_number
+12-29 06:47:05.652 I/S154    ( 6461): SMALL s_MyData_big 351x25 touch 351x48 Postal code #pd_postal_code
+12-29 06:47:05.654 I/S154    ( 6461): SMALL s_MyData_big 379x12 touch 379x36 City  #
+12-29 06:47:07.722 I/S154    ( 6461): shot s_Saved_big
+12-29 06:47:11.038 I/S154    ( 6461): shot s_Report_big
+12-29 06:47:12.108 I/S154    ( 6461): SMALL s_Report_big 379x32 touch 379x56 Battery 100 % → 100 % 4  #report162_part_6
+12-29 06:47:14.105 I/S154    ( 6461): shot s_Certs_big
+12-29 06:47:17.171 I/S154    ( 6461): shot s_Backup_big
+12-29 06:47:18.224 I/S154    ( 6461): SMALL s_Backup_big 52x32 touch 52x48 #
+12-29 06:47:20.221 I/S154    ( 6461): shot s_Tool_MERGE_big
+12-29 06:47:23.271 I/S154    ( 6461): shot s_Tool_COMPARE_big
+12-29 06:47:26.405 I/S154    ( 6461): shot s_Tool_PROTECT_big
+12-29 06:47:29.439 I/S154    ( 6461): shot s_Tool_UNLOCK_big
+12-29 06:47:32.488 I/S154    ( 6461): shot s_Tool_COMPRESS_big
+12-29 06:47:35.521 I/S154    ( 6461): shot s_Tool_EXTRACT_PAGES_big
+12-29 06:47:38.571 I/S154    ( 6461): shot s_Tool_SPLIT_big
+12-29 06:47:41.605 I/S154    ( 6461): shot s_Tool_SANITIZE_big

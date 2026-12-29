@@ -1,0 +1,40 @@
+12-29 06:47:44.578 W/CorpusConfigHelper( 1900): 	at com.google.android.libraries.i.k.run(PG:2)
+12-29 06:47:44.578 W/CorpusConfigHelper( 1900): 	at com.google.android.libraries.i.p.run(PG:4)
+12-29 06:47:44.578 W/CorpusConfigHelper( 1900): 	at java.lang.Thread.run(Thread.java:1012)
+12-29 06:47:44.608 D/EGL_emulation(  901): app_time_stats: avg=484.27ms min=12.17ms max=775.22ms count=3
+12-29 06:47:44.610 W/WindowManager(  543): Failed looking up window session=Session{443975f 901:u0a10168} callers=com.android.server.wm.WindowManagerService.windowForClientLocked:6034 com.android.server.wm.WindowManagerService.relayoutWindow:2190 com.android.server.wm.Session.relayout:249 
+12-29 06:47:44.614 W/WindowOnBackDispatcher(  901): sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@99a3a98
+12-29 06:47:44.615 W/WindowManager(  543): Failed looking up window session=Session{443975f 901:u0a10168} callers=com.android.server.wm.WindowManagerService.windowForClientLocked:6034 com.android.server.wm.WindowManagerService.removeWindow:1974 com.android.server.wm.Session.remove:231 
+12-29 06:47:44.615 W/WindowManager(  543): Failed looking up window session=Session{443975f 901:u0a10168} callers=com.android.server.wm.WindowManagerService.windowForClientLocked:6034 com.android.server.wm.Session.setOnBackInvokedCallbackInfo:944 android.view.IWindowSession$Stub.onTransact:1145 
+12-29 06:47:44.615 I/WindowManager(  543): setOnBackInvokedCallback(): No window state for package:com.android.systemui
+12-29 06:47:44.627 W/SearchServiceCore( 1900): Abort, client has too low priority.
+12-29 06:47:44.627 W/SearchServiceCore( 1900): Abort, client [16] has too low priority against [15].
+12-29 06:47:44.633 W/A       ( 1900): UiCallbackStub-onGenericEvent[ServiceEvent = 241] task was not run. Callback from Service received after client was disposed.
+12-29 06:47:44.633 W/A       ( 1900): UiCallbackStub-onGenericEvent[ServiceEvent = 241] task was not run. Callback from Service received after client was disposed.
+12-29 06:47:44.638 I/NgaEntryPointEventSendr( 1811): State changed: Ready => Disconnected (onOpaDisconnected)
+12-29 06:47:44.643 I/PBSessionCacheImpl( 1900): Deleted sessionId[8358086897684784] from persistence.
+12-29 06:47:44.643 W/ActivityManager(  543): Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+12-29 06:47:44.644 W/A       ( 1900): UiCallbackStub-onGenericEvent[ServiceEvent = 60] task was not run. Callback from Service received after client was disposed.
+12-29 06:47:44.644 W/A       ( 1900): UiCallbackStub-onGenericEvent[ServiceEvent = 60] task was not run. Callback from Service received after client was disposed.
+12-29 06:47:44.644 W/A       ( 1900): UiCallbackStub-onGenericEvent[ServiceEvent = 42] task was not run. Callback from Service received after client was disposed.
+12-29 06:47:44.655 D/ActivityManager(  543): sync unfroze 5626 com.google.android.gms for 6
+12-29 06:47:44.658 W/A       ( 1900): UiCallbackStub-onGenericEvent[ServiceEvent = 67] task was not run. Callback from Service received after client was disposed.
+12-29 06:47:44.659 W/A       ( 1900): UiCallbackStub-onGenericEvent[ServiceEvent = 60] task was not run. Callback from Service received after client was disposed.
+12-29 06:47:44.677 I/A       ( 1900): Creating in-process transport to InProcessServerAddress[com.google.android.googlequicksearchbox/OnDeviceServer[Hash:152174584]]
+12-29 06:47:44.684 I/A       ( 1900): group apa_head_suggest present without account in *
+12-29 06:47:44.685 I/A       ( 1900): incrementApaDataDownloadStoreStatus(latency = PT0.007S, appVersion = 13.17.16.23, status = OK, locale = *, fileGroupnames = apa_head_suggest, accountScoped = false, localGroupsAvailable = false, timeSinceSearchBoot = Optional[PT4M41.26S] (ONE_TO_FIVE_MINUTES), timeSinceDataDownloadInit = PT1M17.895S (ONE_TO_FIVE_MINUTES))
+12-29 06:47:44.690 I/A       ( 1900): Using proto config with mendel
+12-29 06:47:44.715 I/A       ( 1900): Using proto config with mendel
+12-29 06:47:44.716 I/MicroDetectionState( 1900): Should stop hotword detection immediately - true
+12-29 06:47:44.716 I/A       ( 1900): Using proto config with mendel
+12-29 06:47:44.716 I/A       ( 1900): Using proto config with mendel
+12-29 06:47:44.738 I/MicroDetectionState( 1900): Should stop hotword detection immediately - true
+12-29 06:47:44.738 I/A       ( 1900): Using proto config with mendel
+12-29 06:47:44.738 I/A       ( 1900): Using proto config with mendel
+12-29 06:47:44.764 I/Icing   ( 5626): IndexChimeraService.getServiceInterface callingPackage=com.google.android.googlequicksearchbox componentName=null serviceId=36
+12-29 06:47:44.836 D/BoundBrokerSvc( 5626): onBind: Intent { act=com.google.android.gms.feedback.internal.IFeedbackService dat=chimera-action:/... cmp=com.google.android.gms/.chimera.GmsBoundBrokerService }
+12-29 06:47:44.836 D/BoundBrokerSvc( 5626): Loading bound service for intent: Intent { act=com.google.android.gms.feedback.internal.IFeedbackService dat=chimera-action:/... cmp=com.google.android.gms/.chimera.GmsBoundBrokerService }
+12-29 06:47:44.867 D/CompatibilityChangeReporter(  543): Compat change id reported: 161252188; UID 10192; state: DISABLED
+12-29 06:47:44.884 I/Icing   ( 5626): IndexChimeraService.getServiceInterface callingPackage=com.google.android.gms componentName=null serviceId=30
+12-29 06:47:44.899 I/Icing   ( 5626): Usage reports ok 1, Failed Usage reports 0, indexed 0, rejected 0
+12-29 06:47:44.916 I/Icing   ( 5626): Usage reports ok 0, Failed Usage reports 0, indexed 0, rejected 0

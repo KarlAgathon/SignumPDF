@@ -1,0 +1,12 @@
+SMALL s_Settings_big 379x19 touch 379x43 Default PDF app  #settings_section_2131755897
+SMALL s_Signatures_big 52x32 touch 52x48 #
+SMALL s_MyData_big 351x25 touch 351x48 First name #pd_first_name
+SMALL s_MyData_big 351x25 touch 351x48 Last name #pd_last_name
+SMALL s_MyData_big 351x25 touch 351x48 Date of birth #pd_birth_date
+SMALL s_MyData_big 351x25 touch 351x48 Place of birth #pd_birth_place
+SMALL s_MyData_big 351x25 touch 351x48 Street #pd_street
+SMALL s_MyData_big 351x25 touch 351x48 House number #pd_house_number
+SMALL s_MyData_big 351x25 touch 351x48 Postal code #pd_postal_code
+SMALL s_MyData_big 379x12 touch 379x36 City  #
+SMALL s_Report_big 379x32 touch 379x56 Battery 100 % → 100 % 4  #report162_part_6
+SMALL s_Backup_big 52x32 touch 52x48 #
