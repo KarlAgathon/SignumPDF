@@ -134,7 +134,7 @@ class Update182Test {
     /** what was never chosen stays as it was, what was chosen once opens so again, and one Back is enough */
     @Test fun a_choose() {
         var id = open3("Eins"); assertTrue(App.top is Screen.Workspace); shot("900_gap_${e(false)}"); assertTrue("the number between the pages", ses(id).geoms.size >= 3)
-        tap(dots); wait("doc180"); Thread.sleep(500); shot("901_document_${e(false)}"); assertTrue("in the line of Search", kotlin.math.abs(box("one159_search").center.y.also { rule.bring("one159_view") } - box("one159_view").center.y) < 3f); back()
+        tap(dots); wait("doc180"); Thread.sleep(500); shot("901_document_${e(false)}"); rule.bring("one159_view"); rule.waitForIdle(); assertTrue("in the line of Search", nodes("one159_view").first().positionInWindow.y == nodes("one159_search").first().positionInWindow.y); back()
         look(); shot("902_view_${e(false)}"); for (k in KINDS) inside("view182_$k"); assertTrue(lit("scroll") && has("view182_gap") && has("view182_all")); assertTrue("two pages have no room upright", has("view182_two") == (name == "tab"))
         tap("view182_gap"); Thread.sleep(600); assertTrue(!on { View182.gap }); shot("903_joined_${e(false)}"); tap("view182_gap"); Thread.sleep(400); assertTrue(on { View182.gap })
         tap("view182_one"); rule.waitUntil(10_000) { App.top is Screen.Reader }; Thread.sleep(1500); shot("904_one_${e(false)}"); assertTrue(has("reader_pager"))
