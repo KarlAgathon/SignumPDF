@@ -1,0 +1,187 @@
+== Update185Test#a_words
+
+io.github.karlagathon.signumpdf.Update185Test:s_glBindAttribLocation: bind attrib 0 name position
+s_glBindAttribLocation: bind attrib 1 name color
+s_glBindAttribLocation: bind attrib 2 name localCoord
+.
+
+Time: 32.25
+
+OK (1 test)
+
+
+== Update185Test#b_added
+
+io.github.karlagathon.signumpdf.Update185Test:s_glBindAttribLocation: bind attrib 0 name position
+s_glBindAttribLocation: bind attrib 1 name color
+s_glBindAttribLocation: bind attrib 2 name localCoord
+.
+
+Time: 23.284
+
+OK (1 test)
+
+
+== Update185Test#e_frame
+
+io.github.karlagathon.signumpdf.Update185Test:s_glBindAttribLocation: bind attrib 0 name position
+s_glBindAttribLocation: bind attrib 1 name color
+s_glBindAttribLocation: bind attrib 2 name localCoord
+.
+
+Time: 63.639
+
+OK (1 test)
+
+
+== Update185Test#f_reorder
+
+io.github.karlagathon.signumpdf.Update185Test:s_glBindAttribLocation: bind attrib 0 name position
+s_glBindAttribLocation: bind attrib 1 name color
+s_glBindAttribLocation: bind attrib 2 name localCoord
+
+Error in f_reorder(io.github.karlagathon.signumpdf.Update185Test):
+androidx.compose.ui.test.ComposeTimeoutException: Condition still not satisfied after 8000 ms
+	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$AndroidComposeUiTestImpl.waitUntil(ComposeUiTest.android.kt:504)
+	at androidx.compose.ui.test.junit4.AndroidComposeTestRule.waitUntil(AndroidComposeTestRule.android.kt:339)
+	at io.github.karlagathon.signumpdf.Update185Test.order(Update185Test.kt:196)
+	at io.github.karlagathon.signumpdf.Update185Test.f_reorder(Update185Test.kt:191)
+
+
+Time: 39.085
+There was 1 failure:
+1) f_reorder(io.github.karlagathon.signumpdf.Update185Test)
+androidx.compose.ui.test.ComposeTimeoutException: Condition still not satisfied after 8000 ms
+	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$AndroidComposeUiTestImpl.waitUntil(ComposeUiTest.android.kt:504)
+	at androidx.compose.ui.test.junit4.AndroidComposeTestRule.waitUntil(AndroidComposeTestRule.android.kt:339)
+	at io.github.karlagathon.signumpdf.Update185Test.order(Update185Test.kt:196)
+	at io.github.karlagathon.signumpdf.Update185Test.f_reorder(Update185Test.kt:191)
+
+FAILURES!!!
+Tests run: 1,  Failures: 1
+
+
+== Update185Test#i_windows
+
+io.github.karlagathon.signumpdf.Update185Test:s_glBindAttribLocation: bind attrib 0 name position
+s_glBindAttribLocation: bind attrib 1 name color
+s_glBindAttribLocation: bind attrib 2 name localCoord
+.
+
+Time: 100.404
+
+OK (1 test)
+
+
+== Update185Test#j_pageCrop
+
+io.github.karlagathon.signumpdf.Update185Test:s_glBindAttribLocation: bind attrib 0 name position
+s_glBindAttribLocation: bind attrib 1 name color
+s_glBindAttribLocation: bind attrib 2 name localCoord
+.
+
+Time: 33.58
+
+OK (1 test)
+
+
+== Update185Test#k_reader
+
+io.github.karlagathon.signumpdf.Update185Test:s_glBindAttribLocation: bind attrib 0 name position
+s_glBindAttribLocation: bind attrib 1 name color
+s_glBindAttribLocation: bind attrib 2 name localCoord
+
+Error in k_reader(io.github.karlagathon.signumpdf.Update185Test):
+androidx.compose.ui.test.ComposeTimeoutException: Condition still not satisfied after 20000 ms
+	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$AndroidComposeUiTestImpl.waitUntil(ComposeUiTest.android.kt:504)
+	at androidx.compose.ui.test.junit4.AndroidComposeTestRule.waitUntil(AndroidComposeTestRule.android.kt:339)
+	at io.github.karlagathon.signumpdf.Update185Test.k_reader(Update185Test.kt:242)
+
+
+Time: 33.156
+There was 1 failure:
+1) k_reader(io.github.karlagathon.signumpdf.Update185Test)
+androidx.compose.ui.test.ComposeTimeoutException: Condition still not satisfied after 20000 ms
+	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$AndroidComposeUiTestImpl.waitUntil(ComposeUiTest.android.kt:504)
+	at androidx.compose.ui.test.junit4.AndroidComposeTestRule.waitUntil(AndroidComposeTestRule.android.kt:339)
+	at io.github.karlagathon.signumpdf.Update185Test.k_reader(Update185Test.kt:242)
+
+FAILURES!!!
+Tests run: 1,  Failures: 1
+
+
+== Update185Test#a_words
+
+io.github.karlagathon.signumpdf.Update185Test:s_glBindAttribLocation: bind attrib 0 name position
+s_glBindAttribLocation: bind attrib 1 name color
+s_glBindAttribLocation: bind attrib 2 name localCoord
+.
+
+Time: 27.427
+
+OK (1 test)
+
+
+== Update185Test#i_windows
+
+io.github.karlagathon.signumpdf.Update185Test:s_glBindAttribLocation: bind attrib 0 name position
+s_glBindAttribLocation: bind attrib 1 name color
+s_glBindAttribLocation: bind attrib 2 name localCoord
+.
+
+Time: 105.665
+
+OK (1 test)
+
+
+== Update185Test#f_reorder
+
+io.github.karlagathon.signumpdf.Update185Test:s_glBindAttribLocation: bind attrib 0 name position
+s_glBindAttribLocation: bind attrib 1 name color
+s_glBindAttribLocation: bind attrib 2 name localCoord
+
+Error in f_reorder(io.github.karlagathon.signumpdf.Update185Test):
+androidx.compose.ui.test.ComposeTimeoutException: Condition still not satisfied after 8000 ms
+	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$AndroidComposeUiTestImpl.waitUntil(ComposeUiTest.android.kt:504)
+	at androidx.compose.ui.test.junit4.AndroidComposeTestRule.waitUntil(AndroidComposeTestRule.android.kt:339)
+	at io.github.karlagathon.signumpdf.Update185Test.order(Update185Test.kt:196)
+	at io.github.karlagathon.signumpdf.Update185Test.f_reorder(Update185Test.kt:191)
+
+
+Time: 44.474
+There was 1 failure:
+1) f_reorder(io.github.karlagathon.signumpdf.Update185Test)
+androidx.compose.ui.test.ComposeTimeoutException: Condition still not satisfied after 8000 ms
+	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$AndroidComposeUiTestImpl.waitUntil(ComposeUiTest.android.kt:504)
+	at androidx.compose.ui.test.junit4.AndroidComposeTestRule.waitUntil(AndroidComposeTestRule.android.kt:339)
+	at io.github.karlagathon.signumpdf.Update185Test.order(Update185Test.kt:196)
+	at io.github.karlagathon.signumpdf.Update185Test.f_reorder(Update185Test.kt:191)
+
+FAILURES!!!
+Tests run: 1,  Failures: 1
+
+
+== Update185Test#a_words
+
+io.github.karlagathon.signumpdf.Update185Test:s_glBindAttribLocation: bind attrib 0 name position
+s_glBindAttribLocation: bind attrib 1 name color
+s_glBindAttribLocation: bind attrib 2 name localCoord
+.
+
+Time: 26.33
+
+OK (1 test)
+
+
+== Update185Test#i_windows
+
+io.github.karlagathon.signumpdf.Update185Test:s_glBindAttribLocation: bind attrib 0 name position
+s_glBindAttribLocation: bind attrib 1 name color
+s_glBindAttribLocation: bind attrib 2 name localCoord
+.
+
+Time: 105.462
+
+OK (1 test)
+
+
