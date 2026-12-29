@@ -1,5 +1,10 @@
 package io.github.karlagathon.signumpdf.ui.workspace
 
+import androidx.compose.material.icons.outlined.Download
+import androidx.compose.material.icons.outlined.PhoneAndroid
+import androidx.compose.material.icons.outlined.CloudUpload
+import androidx.compose.material.icons.outlined.Check
+import androidx.compose.material.icons.outlined.Block
 import androidx.compose.material.icons.outlined.WorkspacePremium
 import androidx.compose.material.icons.outlined.VerifiedUser
 import androidx.compose.material.icons.outlined.WarningAmber
@@ -204,7 +209,7 @@ fun ExtraDialogs(st: WsState, a: DocActions, list: LazyListState, scope: Corouti
             var pick by remember { mutableStateOf(certs.firstOrNull()?.id) }
             var reason by remember { mutableStateOf("") }
             var loc by remember { mutableStateOf("") }
-            SignumDialog(stringResource(R.string.t_cert_sign), dismiss, dismissLabel = null) {
+            SignumDialog(stringResource(R.string.t_cert_sign), dismiss, dismissLabel = null, titled = false) {
                 io.github.karlagathon.signumpdf.ui.components.V2Header(androidx.compose.material.icons.Icons.Outlined.WorkspacePremium, stringResource(R.string.t_cert_sign), stringResource(R.string.cs_explain), io.github.karlagathon.signumpdf.ui.components.V2.Blue)
                 io.github.karlagathon.signumpdf.ui.components.V2Step(1, stringResource(R.string.cs_step_cert))
                 if (certs.isEmpty()) {
@@ -229,13 +234,10 @@ fun ExtraDialogs(st: WsState, a: DocActions, list: LazyListState, scope: Corouti
             }
         }
 
-        Dlg.RedactPending -> SignumDialog(stringResource(R.string.redact_pending_title), dismiss, stringResource(R.string.redact_apply), {
-            st.dialog = null; a.applyRedaction()
-        }) {
-            Text(stringResource(R.string.redact_pending_text), color = c.text)
-        }
+        Dlg.RedactPending -> io.github.karlagathon.signumpdf.ui.components.Say185(androidx.compose.material.icons.Icons.Outlined.Block, stringResource(R.string.redact_pending_title), stringResource(R.string.redact_pending_text), dismiss, answers = listOf(
+            io.github.karlagathon.signumpdf.ui.components.Answer162(androidx.compose.material.icons.Icons.Outlined.Check, stringResource(R.string.redact_apply), "", "redact_pending185", io.github.karlagathon.signumpdf.ui.components.Kind162.MAIN) { st.dialog = null; a.applyRedaction() }))
 
-        is Dlg.Verify -> SignumDialog(stringResource(R.string.t_verify), dismiss, dismissLabel = stringResource(R.string.close)) {
+        is Dlg.Verify -> SignumDialog(stringResource(R.string.t_verify), dismiss, dismissLabel = stringResource(R.string.close), titled = false) {
             io.github.karlagathon.signumpdf.ui.components.V2Header(androidx.compose.material.icons.Icons.Outlined.VerifiedUser, stringResource(R.string.t_verify), stringResource(R.string.vf_explain), io.github.karlagathon.signumpdf.ui.components.V2.Green)
             if (s.current.overlays.isNotEmpty()) io.github.karlagathon.signumpdf.ui.components.V2Note(stringResource(R.string.signed_doc_changed), androidx.compose.material.icons.Icons.Outlined.WarningAmber, io.github.karlagathon.signumpdf.ui.components.V2.Orange)
             if (d.results.isEmpty()) io.github.karlagathon.signumpdf.ui.components.V2Note(stringResource(R.string.verify_none))
@@ -332,7 +334,7 @@ fun ExtraDialogs(st: WsState, a: DocActions, list: LazyListState, scope: Corouti
             var months by remember { mutableIntStateOf(1) }
             val sample0 = stringResource(R.string.repeat_sample)
             val sample = PdfExtra.shiftDates(sample0, months)
-            SignumDialog(stringResource(R.string.t_repeat_month), dismiss, dismissLabel = null) {
+            SignumDialog(stringResource(R.string.t_repeat_month), dismiss, dismissLabel = null, titled = false) {
                 io.github.karlagathon.signumpdf.ui.components.V2Header(androidx.compose.material.icons.Icons.Outlined.EventRepeat, stringResource(R.string.t_repeat_month), stringResource(R.string.repeat_hint), io.github.karlagathon.signumpdf.ui.components.V2.Purple)
                 io.github.karlagathon.signumpdf.ui.components.V2Step(1, stringResource(R.string.rm_step))
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -367,18 +369,14 @@ fun ExtraDialogs(st: WsState, a: DocActions, list: LazyListState, scope: Corouti
 
         Dlg.CloudConfirm -> {
             val p = CloudAi.Provider.entries[Prefs.aiProvider.coerceIn(0, CloudAi.Provider.entries.size - 1)]
-            SignumDialog(stringResource(R.string.ai_confirm_title), dismiss, stringResource(R.string.ai_send), {
-                st.dialog = null; a.summary(confirmedCloud = true)
-            }, extraLabel = stringResource(R.string.ai_offline_instead), onExtra = { st.dialog = null; val m = Prefs.aiMode; Prefs.aiMode = 0; a.summary(); Prefs.aiMode = m }) {
-                Text(stringResource(R.string.ai_confirm_text, p.label, s.name), color = c.text)
-            }
+            io.github.karlagathon.signumpdf.ui.components.Say185(androidx.compose.material.icons.Icons.Outlined.CloudUpload, stringResource(R.string.ai_confirm_title), stringResource(R.string.ai_confirm_text, p.label, s.name), dismiss, answers = listOf(
+                io.github.karlagathon.signumpdf.ui.components.Answer162(androidx.compose.material.icons.Icons.Outlined.CloudUpload, stringResource(R.string.ai_send), "", "cloud_send185", io.github.karlagathon.signumpdf.ui.components.Kind162.MAIN) { st.dialog = null; a.summary(confirmedCloud = true) },
+                io.github.karlagathon.signumpdf.ui.components.Answer162(androidx.compose.material.icons.Icons.Outlined.PhoneAndroid, stringResource(R.string.ai_offline_instead), "", "cloud_offline185") { st.dialog = null; val m = Prefs.aiMode; Prefs.aiMode = 0; a.summary(); Prefs.aiMode = m }))
         }
 
-        Dlg.NanoDownload -> SignumDialog(stringResource(R.string.ai_nano_dl_title), dismiss, stringResource(R.string.ai_nano_dl_go), {
-            st.dialog = null; a.downloadNanoAndSummarize()
-        }, extraLabel = stringResource(R.string.ai_offline_instead), onExtra = { st.dialog = null; val m = Prefs.aiMode; Prefs.aiMode = 0; a.summary(); Prefs.aiMode = m }) {
-            Text(stringResource(R.string.ai_nano_dl_text), color = c.text)
-        }
+        Dlg.NanoDownload -> io.github.karlagathon.signumpdf.ui.components.Say185(androidx.compose.material.icons.Icons.Outlined.Download, stringResource(R.string.ai_nano_dl_title), stringResource(R.string.ai_nano_dl_text), dismiss, answers = listOf(
+            io.github.karlagathon.signumpdf.ui.components.Answer162(androidx.compose.material.icons.Icons.Outlined.Download, stringResource(R.string.ai_nano_dl_go), "", "nano_go185", io.github.karlagathon.signumpdf.ui.components.Kind162.MAIN) { st.dialog = null; a.downloadNanoAndSummarize() },
+            io.github.karlagathon.signumpdf.ui.components.Answer162(androidx.compose.material.icons.Icons.Outlined.PhoneAndroid, stringResource(R.string.ai_offline_instead), "", "nano_offline185") { st.dialog = null; val m = Prefs.aiMode; Prefs.aiMode = 0; a.summary(); Prefs.aiMode = m }))
 
         Dlg.SummaryStart -> SummaryStartSheet(s.geoms.size, list.firstVisibleItemIndex.coerceIn(0, (s.geoms.size - 1).coerceAtLeast(0)), dismiss) { r, max, nano ->
             st.dialog = null; a.summaryRun(r.first, r.last, max, nano)

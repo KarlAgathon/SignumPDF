@@ -163,7 +163,7 @@ internal fun GoToSheet150(
     }
 
     @Composable fun quicks(m: Modifier, share: Boolean) {
-        Row(m.fillMaxWidth().then(if (share) Modifier else Modifier.horizontalScroll(rememberScrollState())), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        run {
             // 1.5.2: back to the page that was being read before the last jump (stored per document)
             val last = lastRead?.let { GoTo150.lastRead(it, current, total) }
             val list = listOfNotNull(
@@ -172,15 +172,19 @@ internal fun GoToSheet150(
                 Quick150(Icons.Outlined.LastPage, stringResource(R.string.g145_last), "goto_last") { onGo(total) },
                 onOverview?.let { Quick150(Icons.Outlined.GridView, stringResource(R.string.page_thumbs), "goto_overview150", it) },
                 onBookmarks?.let { Quick150(Icons.Outlined.Bookmarks, stringResource(R.string.outline), "goto_bookmarks150", it) })
-            list.forEach { q ->
-                Column((if (share) Modifier.weight(1f) else Modifier.width(84.dp)).clip(RoundedCornerShape(16.dp)).background(T150).border(1.dp, Champagne.Edge, RoundedCornerShape(16.dp))
+            // 1.8.5: with large letters two beside each other, so that no word is broken
+            val large = !share && androidx.compose.ui.platform.LocalDensity.current.fontScale > 1.15f
+            @Composable fun one(q: Quick150, m: Modifier) {
+                Column(m.clip(RoundedCornerShape(16.dp)).background(T150).border(1.dp, Champagne.Edge, RoundedCornerShape(16.dp))
                     .clickable(role = Role.Button, onClick = q.run)
                     .heightIn(min = if (share) 64.dp else 76.dp).padding(6.dp).testTag(q.tag), horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Center) {
                     Icon(q.icon, null, tint = G150, modifier = Modifier.size(24.dp))
-                    Text(q.label, color = Color.White, fontSize = 13.sp, lineHeight = 16.sp, maxLines = 2, textAlign = TextAlign.Center, overflow = TextOverflow.Ellipsis)
+                    Text(q.label, color = Color.White, fontSize = 13.sp, lineHeight = 16.sp, maxLines = if (large) 1 else 2, textAlign = TextAlign.Center, overflow = TextOverflow.Ellipsis)
                 }
             }
+            if (large) Column(m, verticalArrangement = Arrangement.spacedBy(8.dp)) { list.chunked(2).forEach { l -> Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { l.forEach { one(it, Modifier.weight(1f)) }; if (l.size == 1) Spacer(Modifier.weight(1f)) } } }
+            else Row(m.fillMaxWidth().then(if (share) Modifier else Modifier.horizontalScroll(rememberScrollState())), horizontalArrangement = Arrangement.spacedBy(8.dp)) { list.forEach { one(it, if (share) Modifier.weight(1f) else Modifier.width(84.dp)) } }
         }
     }
     @Composable fun slider(m: Modifier) {

@@ -1,5 +1,16 @@
 package io.github.karlagathon.signumpdf.ui.tools
 
+import androidx.compose.ui.platform.testTag
+import androidx.compose.material.icons.outlined.KeyboardArrowRight
+import androidx.compose.material.icons.outlined.PictureAsPdf
+import androidx.compose.material.icons.outlined.FolderOpen
+import androidx.compose.material.icons.outlined.CleaningServices
+import androidx.compose.material.icons.outlined.CallSplit
+import androidx.compose.material.icons.outlined.ContentCut
+import androidx.compose.material.icons.outlined.Compress
+import androidx.compose.material.icons.outlined.LockOpen
+import androidx.compose.material.icons.outlined.Lock
+import androidx.compose.material.icons.outlined.CallMerge
 import androidx.compose.material.icons.outlined.Compare
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.foundation.background
@@ -140,9 +151,12 @@ fun ToolScreen(kind: ToolKind) {
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = Dims.margin).windowInsetsPadding(WindowInsets.navigationBars)) {
             Spacer(Modifier.height(10.dp))
             when (kind) {
-                ToolKind.MERGE -> SButton(stringResource(R.string.add_pdfs), { pickMany.launch(arrayOf("application/pdf")) }, Modifier.fillMaxWidth())
-                else -> if (files.isEmpty()) SButton(stringResource(R.string.choose_pdf), { pickOne.launch(arrayOf("application/pdf")) }, Modifier.fillMaxWidth(), primary = true)
+                ToolKind.MERGE -> if (files.isNotEmpty()) SButton(stringResource(R.string.add_pdfs), { pickMany.launch(arrayOf("application/pdf")) }, Modifier.fillMaxWidth(), icon = androidx.compose.material.icons.Icons.Outlined.Add)
+                else -> Unit
             }
+            // 1.8.5: before a file is there: what the tool does, one gold button, and the documents that were open lately
+            if (files.isEmpty()) Start185(kind, stringResource(title), { if (multi) pickMany.launch(arrayOf("application/pdf")) else pickOne.launch(arrayOf("application/pdf")) }) { u ->
+                App.launchBusy(App.str(R.string.loading)) { val p = pickedOf(u); if (!multi) files.clear(); files += p; result = null } }
             // beta.18: picked files as cards — red PDF tile, name, pages, move up / down, red remove
             files.forEachIndexed { i, p ->
                 val shape = androidx.compose.foundation.shape.RoundedCornerShape(16.dp)
@@ -202,12 +216,7 @@ fun ToolScreen(kind: ToolKind) {
                 ToolKind.PROTECT -> if (one != null) {
                     if (one.encrypted) Text(stringResource(R.string.already_protected), color = c.error)
                     else {
-                        STextField(pw, { pw = it }, stringResource(R.string.password), password = true)
-                        STextField(pw2, { pw2 = it }, stringResource(R.string.password_repeat), password = true)
-                        if (pw2.isNotEmpty() && pw != pw2) Text(stringResource(R.string.password_mismatch), color = c.error)
-                        SwitchRow(stringResource(R.string.allow_print), null, allowPrint) { allowPrint = it }
-                        SwitchRow(stringResource(R.string.allow_copy), null, allowCopy) { allowCopy = it }
-                        SwitchRow(stringResource(R.string.allow_modify), null, allowModify) { allowModify = it }
+                        io.github.karlagathon.signumpdf.ui.workspace.Protect185(pw, { pw = it }, pw2, { pw2 = it }, allowPrint, { allowPrint = it }, allowCopy, { allowCopy = it }, allowModify, { allowModify = it })
                         Hint(stringResource(R.string.protect_hint))
                         SButton(stringResource(R.string.protect_save_as), {
                             App.launchBusy(App.str(R.string.protecting)) {
@@ -216,7 +225,7 @@ fun ToolScreen(kind: ToolKind) {
                                 pendingOut = out; save.launch(FileIO.baseName(one.name) + "-protected.pdf")
                                 result = App.str(R.string.protect_note)
                             }
-                        }, Modifier.fillMaxWidth(), enabled = pw.length >= 4 && pw == pw2)
+                        }, Modifier.fillMaxWidth(), enabled = pw.length >= 4 && pw == pw2, primary = true, icon = androidx.compose.material.icons.Icons.Outlined.Lock)
                     }
                 }
                 ToolKind.UNLOCK -> if (one != null) {
@@ -231,7 +240,7 @@ fun ToolScreen(kind: ToolKind) {
                                 if (!ok) { result = App.str(R.string.unlock_no_permission); return@launchBusy }
                                 pendingOut = out; save.launch(FileIO.baseName(one.name) + "-unlocked.pdf")
                             }
-                        }, Modifier.fillMaxWidth(), enabled = pw.isNotEmpty())
+                        }, Modifier.fillMaxWidth(), enabled = pw.isNotEmpty(), primary = true, icon = androidx.compose.material.icons.Icons.Outlined.LockOpen)
                     }
                 }
                 ToolKind.SANITIZE -> if (one != null && !one.encrypted) {
@@ -244,7 +253,7 @@ fun ToolScreen(kind: ToolKind) {
                                 (if (r.metadata) "\n" + App.str(R.string.sanitize_meta) else "")
                             pendingOut = out; save.launch(FileIO.baseName(one.name) + "-clean.pdf")
                         }
-                    }, Modifier.fillMaxWidth())
+                    }, Modifier.fillMaxWidth(), primary = true, icon = androidx.compose.material.icons.Icons.Outlined.CleaningServices)
                 }
                 ToolKind.COMPARE -> Unit
             }
@@ -258,9 +267,9 @@ fun ToolScreen(kind: ToolKind) {
 
 @Composable
 internal fun TargetSizeControl(name: String, currentBytes: Long,
-                              compress: suspend (File, Long) -> PdfTools.TargetResult) {
-    var expanded by remember { mutableStateOf(false) }
-    SButton(stringResource(R.string.target_size), { expanded = !expanded }, selected = expanded)
+                              open: Boolean = false, compress: suspend (File, Long) -> PdfTools.TargetResult) {
+    var expanded by remember { mutableStateOf(open) }
+    if (!open) SButton(stringResource(R.string.target_size), { expanded = !expanded }, selected = expanded)
     if (!expanded) return
     var value by remember { mutableStateOf("5") }
     val limit = remember(value) {
@@ -340,4 +349,27 @@ internal fun TargetSizeControl(name: String, currentBytes: Long,
             SButton(stringResource(R.string.save_as), { save.launch(FileIO.baseName(name) + "-compressed.pdf") }, enabled = !working)
         }
     }
+}
+
+/** 1.8.5: a tool that has no file yet */
+@Composable
+private fun Start185(kind: ToolKind, title: String, onChoose: () -> Unit, onRecent: (Uri) -> Unit) {
+    val c = LocalSignum.current; val shape = androidx.compose.foundation.shape.RoundedCornerShape(22.dp); val low = io.github.karlagathon.signumpdf.ui.components.fit157().low
+    val O = androidx.compose.material.icons.Icons.Outlined
+    val (icon, says) = when (kind) { ToolKind.MERGE -> O.CallMerge to R.string.d_merge; ToolKind.PROTECT -> O.Lock to R.string.d_protect; ToolKind.UNLOCK -> O.LockOpen to R.string.d_unlock; ToolKind.COMPRESS -> O.Compress to R.string.d_compress
+        ToolKind.EXTRACT_PAGES -> O.ContentCut to R.string.d_extract_pages; ToolKind.SPLIT -> O.CallSplit to R.string.d_split; ToolKind.SANITIZE -> O.CleaningServices to R.string.d_sanitize; ToolKind.COMPARE -> O.Compare to R.string.d_compare }
+    Column(Modifier.fillMaxWidth().clip(shape).background(c.surface).border(1.dp, c.cardOutline, shape).padding(horizontal = 18.dp, vertical = if (low) 12.dp else 26.dp).testTag("tool_start185"), horizontalAlignment = Alignment.CenterHorizontally) {
+        androidx.compose.material3.Icon(icon, null, tint = c.accent, modifier = Modifier.size(if (low) 40.dp else 68.dp))
+        Text(title, color = c.text, style = MaterialTheme.typography.titleLarge, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold, textAlign = androidx.compose.ui.text.style.TextAlign.Center, modifier = Modifier.padding(top = 10.dp))
+        Text(stringResource(says), color = c.text2, style = MaterialTheme.typography.bodyLarge, textAlign = androidx.compose.ui.text.style.TextAlign.Center, modifier = Modifier.padding(top = 6.dp))
+    }
+    SButton(stringResource(if (kind == ToolKind.MERGE) R.string.add_pdfs else R.string.choose_pdf), onChoose, Modifier.fillMaxWidth().padding(top = 14.dp).testTag("tool_choose185"), icon = O.FolderOpen, primary = true)
+    val recent = io.github.karlagathon.signumpdf.data.Prefs.recents.filter { it.mime == "application/pdf" || it.name.endsWith(".pdf", true) }.take(8)
+    if (recent.isNotEmpty()) io.github.karlagathon.signumpdf.ui.components.V2Label(stringResource(R.string.recent_documents), Modifier.padding(top = 8.dp))
+    recent.forEach { d -> Row(Modifier.fillMaxWidth().padding(bottom = 8.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(17.dp)).background(c.surface).border(1.dp, c.cardOutline, androidx.compose.foundation.shape.RoundedCornerShape(17.dp))
+        .clickable { onRecent(Uri.parse(d.uri)) }.testTag("tool_recent185").padding(horizontal = 14.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+        androidx.compose.material3.Icon(O.PictureAsPdf, null, tint = androidx.compose.ui.graphics.Color(0xFFE5665D), modifier = Modifier.size(30.dp))
+        Column(Modifier.weight(1f).padding(horizontal = 13.dp)) { Text(d.name, color = c.text, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, style = MaterialTheme.typography.bodyLarge)
+            if (d.size > 0) Text(FileIO.human(d.size), color = c.muted, style = MaterialTheme.typography.bodyMedium) }
+        androidx.compose.material3.Icon(O.KeyboardArrowRight, null, tint = c.accent) } }
 }

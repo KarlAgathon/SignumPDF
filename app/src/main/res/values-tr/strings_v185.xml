@@ -27,4 +27,18 @@
     <string name="x185_mark_on">işaretlendi</string>
     <string name="x185_mark_off">işaret kaldırıldı</string>
     <string name="x185_new_note">Yeni not</string>
+    <string name="x185_on_sheet">Bir kâğıtta</string>
+    <string name="x185_add_to">Ekle, sayfa: %1$d</string>
+    <string name="x185_protect_sub">Yalnızca parolayla açılır</string>
+    <string name="x185_others">Başkaları ne yapabilir</string>
+    <string name="x185_smaller">Küçült</string>
+    <string name="x185_limit">Benim sınırım</string>
+    <string name="x185_limit_sub">Kaç MB olacağını sen söylersin</string>
+    <string name="x185_date_sub">Birine, sonra sayfadaki yere dokun</string>
+    <string name="x185_f_fill">Signum satırları kendisi bulur</string>
+    <string name="x185_f_add">Metin, onay, seçim, tarih, sayı</string>
+    <string name="x185_f_edit">Alanları taşı ve değiştir</string>
+    <string name="x185_f_data">Doldurulanları kaydet veya yükle</string>
+    <string name="x185_c_make">Bu telefonda oluşturulur ve saklanır</string>
+    <string name="x185_c_import">Bir kurumdan veya başka bir cihazdan</string>
 </resources>

@@ -93,7 +93,7 @@ internal fun SummaryStartSheet(pages: Int, current: Int, onDismiss: () -> Unit, 
     var nano by remember { mutableStateOf(false) }
     var nanoAvailable by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) { nanoAvailable = NanoSummary.status(ctx) != NanoSummary.Status.Unsupported }
-    SignumDialog(stringResource(R.string.t_summary), onDismiss, dismissLabel = null) {
+    SignumDialog(stringResource(R.string.t_summary), onDismiss, dismissLabel = null, titled = false) {
         V2Header(Icons.Outlined.AutoAwesome, stringResource(R.string.t_summary), stringResource(R.string.sum_explain), V2.Purple)
         V2Label(stringResource(R.string.sum_what))
         PageScope(pages, current, initialAll = true) { range = it }

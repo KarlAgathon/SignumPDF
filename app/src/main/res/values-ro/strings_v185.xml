@@ -27,4 +27,18 @@
     <string name="x185_mark_on">marcată</string>
     <string name="x185_mark_off">marcaj eliminat</string>
     <string name="x185_new_note">Notă nouă</string>
+    <string name="x185_on_sheet">Pe o foaie</string>
+    <string name="x185_add_to">Adaugă, pagini: %1$d</string>
+    <string name="x185_protect_sub">Se deschide doar cu parola</string>
+    <string name="x185_others">Ce pot face ceilalți</string>
+    <string name="x185_smaller">Micșorează</string>
+    <string name="x185_limit">Limita mea</string>
+    <string name="x185_limit_sub">Tu spui câți MB</string>
+    <string name="x185_date_sub">Atinge una, apoi locul de pe pagină</string>
+    <string name="x185_f_fill">Signum găsește singur rândurile</string>
+    <string name="x185_f_add">Text, bifă, alegere, dată, număr</string>
+    <string name="x185_f_edit">Mută și modifică câmpurile</string>
+    <string name="x185_f_data">Salvează sau încarcă datele completate</string>
+    <string name="x185_c_make">Creat și păstrat pe acest telefon</string>
+    <string name="x185_c_import">De la o autoritate sau alt dispozitiv</string>
 </resources>

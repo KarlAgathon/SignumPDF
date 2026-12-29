@@ -27,4 +27,18 @@
     <string name="x185_mark_on">отмечена</string>
     <string name="x185_mark_off">отметка снята</string>
     <string name="x185_new_note">Новая заметка</string>
+    <string name="x185_on_sheet">На одном листе</string>
+    <string name="x185_add_to">Добавить, страниц: %1$d</string>
+    <string name="x185_protect_sub">Открывается только с паролем</string>
+    <string name="x185_others">Что можно другим</string>
+    <string name="x185_smaller">Уменьшить</string>
+    <string name="x185_limit">Мой предел</string>
+    <string name="x185_limit_sub">Вы сами указываете размер в МБ</string>
+    <string name="x185_date_sub">Коснитесь одного, затем места на странице</string>
+    <string name="x185_f_fill">Signum сам находит строки</string>
+    <string name="x185_f_add">Текст, галочка, выбор, дата, число</string>
+    <string name="x185_f_edit">Перемещать и менять поля</string>
+    <string name="x185_f_data">Сохранить или загрузить заполненное</string>
+    <string name="x185_c_make">Создаётся и хранится в этом телефоне</string>
+    <string name="x185_c_import">От учреждения или с другого устройства</string>
 </resources>

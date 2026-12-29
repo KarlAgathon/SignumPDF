@@ -27,4 +27,18 @@
     <string name="x185_mark_on">تم التعليم</string>
     <string name="x185_mark_off">أزيلت العلامة</string>
     <string name="x185_new_note">ملاحظة جديدة</string>
+    <string name="x185_on_sheet">على ورقة واحدة</string>
+    <string name="x185_add_to">إضافة، الصفحات: %1$d</string>
+    <string name="x185_protect_sub">يُفتح بكلمة المرور فقط</string>
+    <string name="x185_others">ما يُسمح للآخرين به</string>
+    <string name="x185_smaller">تصغير</string>
+    <string name="x185_limit">الحد الخاص بي</string>
+    <string name="x185_limit_sub">أنت تحدد عدد الميغابايت</string>
+    <string name="x185_date_sub">المس واحدًا ثم المكان في الصفحة</string>
+    <string name="x185_f_fill">يجد Signum الأسطر بنفسه</string>
+    <string name="x185_f_add">نص، علامة، اختيار، تاريخ، رقم</string>
+    <string name="x185_f_edit">نقل الحقول وتغييرها</string>
+    <string name="x185_f_data">حفظ ما تم ملؤه أو تحميله</string>
+    <string name="x185_c_make">يُنشأ ويُحفظ على هذا الهاتف</string>
+    <string name="x185_c_import">من جهة رسمية أو جهاز آخر</string>
 </resources>

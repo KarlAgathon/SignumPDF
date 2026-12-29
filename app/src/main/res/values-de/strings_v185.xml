@@ -27,4 +27,18 @@
     <string name="x185_mark_on">gemerkt</string>
     <string name="x185_mark_off">Markierung entfernt</string>
     <string name="x185_new_note">Neue Notiz</string>
+    <string name="x185_on_sheet">Auf einem Blatt</string>
+    <string name="x185_add_to">Hinzufügen, Seiten: %1$d</string>
+    <string name="x185_protect_sub">Öffnet sich nur mit dem Passwort</string>
+    <string name="x185_others">Was andere dürfen</string>
+    <string name="x185_smaller">Kleiner machen</string>
+    <string name="x185_limit">Meine Grenze</string>
+    <string name="x185_limit_sub">Du sagst, wie viele MB</string>
+    <string name="x185_date_sub">Eins antippen, dann die Stelle auf der Seite</string>
+    <string name="x185_f_fill">Signum findet die Zeilen selbst</string>
+    <string name="x185_f_add">Text, Häkchen, Auswahl, Datum, Zahl</string>
+    <string name="x185_f_edit">Felder verschieben und ändern</string>
+    <string name="x185_f_data">Ausgefülltes speichern oder laden</string>
+    <string name="x185_c_make">Wird auf diesem Handy erstellt und aufbewahrt</string>
+    <string name="x185_c_import">Von einer Behörde oder einem anderen Gerät</string>
 </resources>

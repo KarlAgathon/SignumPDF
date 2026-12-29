@@ -27,4 +27,18 @@
     <string name="x185_mark_on">markerad</string>
     <string name="x185_mark_off">markering borttagen</string>
     <string name="x185_new_note">Ny anteckning</string>
+    <string name="x185_on_sheet">På ett ark</string>
+    <string name="x185_add_to">Lägg till, sidor: %1$d</string>
+    <string name="x185_protect_sub">Öppnas bara med lösenordet</string>
+    <string name="x185_others">Vad andra får göra</string>
+    <string name="x185_smaller">Gör mindre</string>
+    <string name="x185_limit">Min gräns</string>
+    <string name="x185_limit_sub">Du säger hur många MB</string>
+    <string name="x185_date_sub">Tryck på en, sedan platsen på sidan</string>
+    <string name="x185_f_fill">Signum hittar raderna själv</string>
+    <string name="x185_f_add">Text, bock, val, datum, tal</string>
+    <string name="x185_f_edit">Flytta och ändra fält</string>
+    <string name="x185_f_data">Spara eller hämta det ifyllda</string>
+    <string name="x185_c_make">Skapas och sparas i den här telefonen</string>
+    <string name="x185_c_import">Från en myndighet eller en annan enhet</string>
 </resources>

@@ -27,4 +27,18 @@
     <string name="x185_mark_on">merkitty</string>
     <string name="x185_mark_off">merkintä poistettu</string>
     <string name="x185_new_note">Uusi muistiinpano</string>
+    <string name="x185_on_sheet">Yhdelle arkille</string>
+    <string name="x185_add_to">Lisää, sivuja: %1$d</string>
+    <string name="x185_protect_sub">Avautuu vain salasanalla</string>
+    <string name="x185_others">Mitä muut saavat tehdä</string>
+    <string name="x185_smaller">Pienennä</string>
+    <string name="x185_limit">Oma raja</string>
+    <string name="x185_limit_sub">Sinä kerrot montako Mt</string>
+    <string name="x185_date_sub">Napauta yhtä ja sitten paikkaa sivulla</string>
+    <string name="x185_f_fill">Signum löytää rivit itse</string>
+    <string name="x185_f_add">Teksti, valinta, lista, päivä, luku</string>
+    <string name="x185_f_edit">Siirrä ja muuta kenttiä</string>
+    <string name="x185_f_data">Tallenna tai lataa täytetyt tiedot</string>
+    <string name="x185_c_make">Luodaan ja säilytetään tässä puhelimessa</string>
+    <string name="x185_c_import">Viranomaiselta tai toisesta laitteesta</string>
 </resources>

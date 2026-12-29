@@ -1,5 +1,8 @@
 package io.github.karlagathon.signumpdf.ui.components
 
+import androidx.compose.foundation.layout.ime
+import androidx.compose.material.icons.outlined.VisibilityOff
+import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.ui.graphics.asImageBitmap
 import android.graphics.Bitmap
 import androidx.compose.material.icons.outlined.Check
@@ -565,29 +568,35 @@ fun SignumDialog(
     icon: ImageVector? = null,
     /** style v2: the confirm action deletes or discards — shown red instead of gold */
     destructive: Boolean = false,
+    /** 1.8.5: false = the window has its own head with a picture (V2Header), the name is not written twice */
+    titled: Boolean = true,
+    confirmIcon: ImageVector? = null,
     content: @Composable ColumnScope.() -> Unit = {},
 ) {
     val c = LocalSignum.current
     BasicAlertDialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Panel(Modifier.padding(20.dp).widthIn(max = 560.dp).fillMaxWidth().semantics { paneTitle = title }) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                if (icon != null) Icon(icon, null, tint = Color(0xFFC6A66B), modifier = Modifier.size(28.dp))
-                Text(title, color = c.text, style = MaterialTheme.typography.titleLarge)
-            }
-            Spacer(Modifier.size(12.dp))
-            Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) { content() }
-            Spacer(Modifier.size(16.dp))
-            FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
-                verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                if (extraLabel != null && onExtra != null) SButton(extraLabel, onExtra)
-                if (dismissLabel != null) SButton(dismissLabel, onDismiss, outlined = false)
-                if (confirmLabel != null && onConfirm != null) run {
-                    // style v2: deleting / discarding is red everywhere, also where a dialog does not say so itself
-                    val red = destructive || confirmLabel in setOf(stringResource(R.string.delete), stringResource(R.string.discard),
-                        stringResource(R.string.clear), stringResource(R.string.scan_discard_session), stringResource(R.string.scan_discard_and_exit),
-                        stringResource(R.string.recents_clear_all), stringResource(R.string.remove))
-                    SButton(confirmLabel, onConfirm, enabled = confirmEnabled, primary = !red, danger = red)
+            if (titled) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    if (icon != null) Box(Modifier.size(46.dp).clip(RoundedCornerShape(13.dp)).background(c.accent.copy(alpha = .16f)), contentAlignment = Alignment.Center) { Icon(icon, null, tint = c.accent, modifier = Modifier.size(26.dp)) }
+                    Text(title, color = c.text, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
                 }
+                Spacer(Modifier.size(12.dp))
+            }
+            Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) { content() }
+            // 1.8.5 (owner 29.12.2026: "one constant look"): large buttons one below the other, the golden one first; beside each other where the height is short
+            val low = fit157().low || androidx.compose.foundation.layout.WindowInsets.ime.getBottom(LocalDensity.current) > 0
+            val red = confirmLabel != null && (destructive || confirmLabel in setOf(stringResource(R.string.delete), stringResource(R.string.discard),
+                stringResource(R.string.clear), stringResource(R.string.scan_discard_session), stringResource(R.string.scan_discard_and_exit),
+                stringResource(R.string.recents_clear_all), stringResource(R.string.remove)))
+            val buttons = listOfNotNull<@Composable (Modifier) -> Unit>(
+                if (confirmLabel != null && onConfirm != null) { m -> SButton(confirmLabel, onConfirm, m.heightIn(min = if (low) 48.dp else 54.dp), icon = confirmIcon, enabled = confirmEnabled, primary = !red, danger = red) } else null,
+                if (extraLabel != null && onExtra != null) { m -> SButton(extraLabel, onExtra, m.heightIn(min = 48.dp)) } else null,
+                if (dismissLabel != null) { m -> SButton(dismissLabel, onDismiss, m.heightIn(min = 48.dp), outlined = false) } else null)
+            if (buttons.isNotEmpty()) {
+                Spacer(Modifier.size(if (low) 10.dp else 14.dp))
+                if (low) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) { buttons.asReversed().forEach { it(Modifier.weight(1f)) } }
+                else Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) { buttons.forEach { it(Modifier.fillMaxWidth()) } }
             }
         }
     }
@@ -648,12 +657,13 @@ fun STextField(value: String, onChange: (String) -> Unit, label: String, modifie
     keyboardOptions: androidx.compose.foundation.text.KeyboardOptions = androidx.compose.foundation.text.KeyboardOptions.Default,
     isError: Boolean = false, supportingText: (@Composable () -> Unit)? = null,
 ) {
-    val c = LocalSignum.current
+    val c = LocalSignum.current; var seen by remember { mutableStateOf(false) }
     OutlinedTextField(
         value = value, onValueChange = onChange, label = { Text(label) }, singleLine = singleLine,
         keyboardOptions = keyboardOptions, isError = isError, supportingText = supportingText,
         modifier = modifier.fillMaxWidth(),
-        visualTransformation = if (password) androidx.compose.ui.text.input.PasswordVisualTransformation() else androidx.compose.ui.text.input.VisualTransformation.None,
+        trailingIcon = if (password) ({ IconButton(onClick = { seen = !seen }, modifier = Modifier.testTag("password_eye185")) { Icon(if (seen) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility, stringResource(if (seen) R.string.sr_hide else R.string.m180_show), tint = c.accent) } }) else null,
+        visualTransformation = if (password && !seen) androidx.compose.ui.text.input.PasswordVisualTransformation() else androidx.compose.ui.text.input.VisualTransformation.None,
         colors = OutlinedTextFieldDefaults.colors(
             focusedBorderColor = c.accent, unfocusedBorderColor = c.separator, focusedTextColor = c.text,
             unfocusedTextColor = c.text, cursorColor = c.text, focusedLabelColor = c.text2, unfocusedLabelColor = c.muted,
@@ -689,7 +699,7 @@ fun SwitchRow(title: String, subtitle: String?, checked: Boolean, onChange: (Boo
         Switch(
             checked = checked, onCheckedChange = onChange,
             colors = SwitchDefaults.colors(
-                checkedThumbColor = c.background, checkedTrackColor = c.text, checkedBorderColor = c.accent,
+                checkedThumbColor = c.background, checkedTrackColor = c.accent, checkedBorderColor = c.accent,
                 uncheckedThumbColor = c.text2, uncheckedTrackColor = c.surface2, uncheckedBorderColor = c.separator,
             ),
         )

@@ -27,4 +27,18 @@
     <string name="x185_mark_on">marquée</string>
     <string name="x185_mark_off">marque retirée</string>
     <string name="x185_new_note">Nouvelle note</string>
+    <string name="x185_on_sheet">Sur une feuille</string>
+    <string name="x185_add_to">Ajouter, pages : %1$d</string>
+    <string name="x185_protect_sub">S’ouvre uniquement avec le mot de passe</string>
+    <string name="x185_others">Ce que les autres peuvent faire</string>
+    <string name="x185_smaller">Réduire</string>
+    <string name="x185_limit">Ma limite</string>
+    <string name="x185_limit_sub">Vous dites combien de Mo</string>
+    <string name="x185_date_sub">Touchez-en une, puis l’endroit sur la page</string>
+    <string name="x185_f_fill">Signum trouve les lignes tout seul</string>
+    <string name="x185_f_add">Texte, case, choix, date, nombre</string>
+    <string name="x185_f_edit">Déplacer et modifier les champs</string>
+    <string name="x185_f_data">Enregistrer ou charger la saisie</string>
+    <string name="x185_c_make">Créé et conservé sur ce téléphone</string>
+    <string name="x185_c_import">D’une autorité ou d’un autre appareil</string>
 </resources>

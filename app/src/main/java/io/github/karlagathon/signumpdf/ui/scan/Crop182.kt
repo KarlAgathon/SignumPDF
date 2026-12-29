@@ -162,7 +162,7 @@ internal fun CropTools182(a: Crop182, beside: Boolean) = Small182 { val size = S
             Hide180(Modifier.testTag("crop_hide"), a.onMore, again = false)
         }
         Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) {
-            keys.chunked(if (beside) 2 else 4).forEach { line -> Row(Modifier.fillMaxWidth().padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) { line.forEach { it(Modifier.weight(1f).height((if (beside) 52.dp else 56.dp) * size)) }; repeat((if (beside) 2 else 4) - line.size) { androidx.compose.foundation.layout.Spacer(Modifier.weight(1f)) } } }
+            keys.chunked(if (beside) 2 else 4).forEach { line -> Row(Modifier.fillMaxWidth().padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) { line.forEach { it(Modifier.weight(1f).height((if (beside) 52.dp else 56.dp) * size + (if (LocalDensity.current.fontScale > 1.1f) 8.dp else 0.dp))) }; repeat((if (beside) 2 else 4) - line.size) { androidx.compose.foundation.layout.Spacer(Modifier.weight(1f)) } } }
         }
     }
     val face = Modifier.clip(shape).background(Color(0xFF15140F)).border(1.dp, Color(0xFFA88F5B), shape).testTag("crop_tools").padding(horizontal = 10.dp, vertical = 8.dp)

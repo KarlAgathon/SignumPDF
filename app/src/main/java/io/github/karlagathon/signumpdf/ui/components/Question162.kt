@@ -1,5 +1,10 @@
 package io.github.karlagathon.signumpdf.ui.components
 
+import io.github.karlagathon.signumpdf.R
+import androidx.compose.ui.res.stringResource
+import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material.icons.outlined.Check
+import androidx.compose.material.icons.Icons
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -51,14 +56,14 @@ internal class Answer162(val icon: ImageVector, val title: String, val sub: Stri
  * frame, picture and name: the main one gold, the one that deletes thin red and last. Lying down the question stands beside the answers.
  */
 @Composable
-internal fun Question162(icon: ImageVector, title: String, sub: String, answers: List<Answer162>, tag: String, onDismiss: () -> Unit) {
+internal fun Question162(icon: ImageVector, title: String, sub: String, answers: List<Answer162>, tag: String, long: Boolean = false, onDismiss: () -> Unit) {
     Dialog(onDismiss, DialogProperties(usePlatformDefaultWidth = false)) {
         val c = LocalSignum.current; val lying = fit157().lying; val shape = RoundedCornerShape(28.dp)
         val head: @Composable (Modifier) -> Unit = { m ->
             Column(m, horizontalAlignment = Alignment.CenterHorizontally) {
                 Box(Modifier.size(60.dp).clip(CircleShape).background(Champagne.Chosen).border(1.5.dp, Color(0xFF6B5F45), CircleShape), contentAlignment = Alignment.Center) { Icon(icon, null, tint = Champagne.Soft, modifier = Modifier.size(31.dp)) }
                 Text(title, color = c.text, fontSize = 21.sp, lineHeight = 26.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 11.dp))
-                Text(sub, color = c.text2, fontSize = 15.sp, lineHeight = 20.sp, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 4.dp))
+                Text(sub, color = c.text2, fontSize = 15.sp, lineHeight = 20.sp, textAlign = TextAlign.Center, maxLines = if (long) 40 else 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 4.dp))
             }
         }
         Box(Modifier.fillMaxSize().pointerInput(Unit) { detectTapGestures { onDismiss() } }.windowInsetsPadding(WindowInsets.safeDrawing).padding(horizontal = 14.dp, vertical = 12.dp), contentAlignment = if (lying) Alignment.Center else Alignment.BottomCenter) {
@@ -86,7 +91,12 @@ private fun Row162(a: Answer162, least: Int) {
         Icon(a.icon, null, tint = if (a.kind == Kind162.PLAIN) c.accent else ink, modifier = Modifier.size(27.dp))
         Column(Modifier.padding(start = 15.dp)) {
             Text(a.title, color = ink, fontSize = 18.sp, lineHeight = 22.sp, fontWeight = FontWeight.Bold)
-            Text(a.sub, color = soft, fontSize = 14.sp, lineHeight = 18.sp)
+            if (a.sub.isNotEmpty()) Text(a.sub, color = soft, fontSize = 14.sp, lineHeight = 18.sp)
         }
     }
 }
+
+/** 1.8.5: every small message looks like "Unsaved changes": a picture on top, what it is about, large answers one below the other; the last one leads back */
+@Composable
+internal fun Say185(icon: ImageVector, title: String, text: String, onDismiss: () -> Unit, tag: String = "say185", back: Int? = R.string.cancel, answers: List<Answer162> = emptyList()) =
+    Question162(icon, title, text, answers + listOfNotNull(back?.let { Answer162(if (answers.isEmpty()) Icons.Outlined.Check else Icons.Outlined.Close, stringResource(it), "", "${tag}_back", if (answers.isEmpty()) Kind162.MAIN else Kind162.PLAIN, onDismiss) }), tag, long = true, onDismiss = onDismiss)

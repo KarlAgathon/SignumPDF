@@ -89,7 +89,7 @@ internal fun PageNumbersSheet(
     val size = listOf(8f, 10f, 13f)[sizeStep]
     val sample = PdfExtra.pageLabel(fmt, start, total + start - 1 - (if (skip) 1 else 0), pageWord, ofWord)
 
-    SignumDialog(stringResource(R.string.t_page_numbers), onDismiss, dismissLabel = null) {
+    SignumDialog(stringResource(R.string.t_page_numbers), onDismiss, dismissLabel = null, titled = false) {
         V2Header(Icons.Outlined.FormatListNumbered, stringResource(R.string.t_page_numbers), stringResource(R.string.pn_explain))
         // the drawn page: header text, sample lines, 6 position circles — the chosen one shows the real number
         Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {

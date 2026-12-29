@@ -27,4 +27,18 @@
     <string name="x185_mark_on">označena</string>
     <string name="x185_mark_off">oznaka odstranjena</string>
     <string name="x185_new_note">Nova opomba</string>
+    <string name="x185_on_sheet">Na enem listu</string>
+    <string name="x185_add_to">Dodaj, strani: %1$d</string>
+    <string name="x185_protect_sub">Odpre se samo z geslom</string>
+    <string name="x185_others">Kaj smejo drugi</string>
+    <string name="x185_smaller">Zmanjšaj</string>
+    <string name="x185_limit">Moja meja</string>
+    <string name="x185_limit_sub">Sam poveš, koliko MB</string>
+    <string name="x185_date_sub">Dotakni se enega, nato mesta na strani</string>
+    <string name="x185_f_fill">Signum sam najde vrstice</string>
+    <string name="x185_f_add">Besedilo, kljukica, izbira, datum, število</string>
+    <string name="x185_f_edit">Premakni in spremeni polja</string>
+    <string name="x185_f_data">Shrani ali naloži izpolnjeno</string>
+    <string name="x185_c_make">Ustvarjen in shranjen v tem telefonu</string>
+    <string name="x185_c_import">Od ustanove ali druge naprave</string>
 </resources>

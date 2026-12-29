@@ -1,5 +1,8 @@
 package io.github.karlagathon.signumpdf.ui.settings
 
+import androidx.compose.material.icons.outlined.FileOpen
+import androidx.compose.material.icons.outlined.AddCircleOutline
+import androidx.compose.material.icons.outlined.WorkspacePremium
 import androidx.compose.foundation.background
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
@@ -248,8 +251,7 @@ fun ProfileScreen(section: Int? = null) {
 
             }
             if (section == null || section == R.string.certs) {
-            SectionTitle(stringResource(R.string.certs))
-            Hint(stringResource(R.string.certs_hint))
+            io.github.karlagathon.signumpdf.ui.components.V2Header(androidx.compose.material.icons.Icons.Outlined.WorkspacePremium, stringResource(R.string.certs), stringResource(R.string.certs_hint))
             CertStore.items.forEach { cert ->
                 Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
@@ -260,10 +262,8 @@ fun ProfileScreen(section: Int? = null) {
                 }
                 HorizontalDivider(color = c.separator)
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 8.dp)) {
-                SButton(stringResource(R.string.cert_import), { importP12.launch(arrayOf("application/x-pkcs12", "application/octet-stream", "*/*")) }, Modifier.weight(1f))
-                SButton(stringResource(R.string.cert_make), { makeCert = true }, Modifier.weight(1f), outlined = false)
-            }
+            io.github.karlagathon.signumpdf.ui.components.V2Card(androidx.compose.material.icons.Icons.Outlined.AddCircleOutline, stringResource(R.string.cert_make), stringResource(R.string.x185_c_make), io.github.karlagathon.signumpdf.ui.components.V2.Gold, CertStore.items.isEmpty(), Modifier.padding(top = 12.dp).testTag("cert_make185"), radio = false) { makeCert = true }
+            io.github.karlagathon.signumpdf.ui.components.V2Card(androidx.compose.material.icons.Icons.Outlined.FileOpen, stringResource(R.string.cert_import), stringResource(R.string.x185_c_import), io.github.karlagathon.signumpdf.ui.components.V2.Gold, false, Modifier.padding(top = 8.dp).testTag("cert_import185"), radio = false) { importP12.launch(arrayOf("application/x-pkcs12", "application/octet-stream", "*/*")) }
             }
             Spacer(Modifier.height(30.dp))
         }

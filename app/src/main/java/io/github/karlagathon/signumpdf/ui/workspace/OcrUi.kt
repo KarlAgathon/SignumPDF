@@ -38,7 +38,7 @@ internal fun OcrSheet(pages: Int, current: Int, onDismiss: () -> Unit, onRun: (L
     var range by remember { mutableStateOf<IntRange?>(current..current) }
     var out by remember { mutableStateOf(OcrOutput.SEARCHABLE) }
     var force by remember { mutableStateOf(false) }
-    SignumDialog(stringResource(R.string.t_ocr), onDismiss, dismissLabel = null) {
+    SignumDialog(stringResource(R.string.t_ocr), onDismiss, dismissLabel = null, titled = false) {
         V2Header(Icons.Outlined.TextFields, stringResource(R.string.t_ocr), stringResource(R.string.ocr2_explain), V2.Blue)
         V2Label(stringResource(R.string.ocr2_script))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {

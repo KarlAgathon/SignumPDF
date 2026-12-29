@@ -27,4 +27,18 @@
     <string name="x185_mark_on">означена</string>
     <string name="x185_mark_off">ознака скинута</string>
     <string name="x185_new_note">Нова биљешка</string>
+    <string name="x185_on_sheet">На једном листу</string>
+    <string name="x185_add_to">Додај, страница: %1$d</string>
+    <string name="x185_protect_sub">Отвара се само уз лозинку</string>
+    <string name="x185_others">Шта други смију</string>
+    <string name="x185_smaller">Смањи</string>
+    <string name="x185_limit">Моја граница</string>
+    <string name="x185_limit_sub">Ти кажеш колико MB</string>
+    <string name="x185_date_sub">Додирни једно, па мјесто на страници</string>
+    <string name="x185_f_fill">Signum сам нађе линије</string>
+    <string name="x185_f_add">Текст, квачица, избор, датум, број</string>
+    <string name="x185_f_edit">Помјери и промијени поља</string>
+    <string name="x185_f_data">Сачувај или учитај попуњено</string>
+    <string name="x185_c_make">Направљен и чуван на овом телефону</string>
+    <string name="x185_c_import">Од надлежне установе или другог уређаја</string>
 </resources>

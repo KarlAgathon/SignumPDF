@@ -1,5 +1,6 @@
 package io.github.karlagathon.signumpdf
 
+import androidx.compose.material.icons.outlined.Info
 import io.github.karlagathon.signumpdf.ui.components.Full157
 import io.github.karlagathon.signumpdf.diagnostics.Diagnostics
 import io.github.karlagathon.signumpdf.ui.components.languageChoices
@@ -309,9 +310,7 @@ fun AppRoot() {
             first = if (b.subject != null) io.github.karlagathon.signumpdf.data.OpenPreview152.seen?.first else null) }
         App.background?.let { b -> io.github.karlagathon.signumpdf.ui.components.BackgroundPill(b) }
         App.info?.let { msg ->
-            SignumDialog(title = stringResource(R.string.notice), onDismiss = { App.info = null }, confirmLabel = stringResource(R.string.ok), onConfirm = { App.info = null }, dismissLabel = null) {
-                Text(msg, color = c.text)
-            }
+            io.github.karlagathon.signumpdf.ui.components.Say185(androidx.compose.material.icons.Icons.Outlined.Info, stringResource(R.string.notice), msg, { App.info = null }, "notice185", back = R.string.ok)
         }
         App.passwordRequest?.let { req ->
             var pw by remember(req) { mutableStateOf("") }

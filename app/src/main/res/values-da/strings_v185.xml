@@ -27,4 +27,18 @@
     <string name="x185_mark_on">markeret</string>
     <string name="x185_mark_off">mærke fjernet</string>
     <string name="x185_new_note">Ny note</string>
+    <string name="x185_on_sheet">På ét ark</string>
+    <string name="x185_add_to">Tilføj, sider: %1$d</string>
+    <string name="x185_protect_sub">Åbnes kun med adgangskoden</string>
+    <string name="x185_others">Hvad andre må</string>
+    <string name="x185_smaller">Gør mindre</string>
+    <string name="x185_limit">Min grænse</string>
+    <string name="x185_limit_sub">Du bestemmer antal MB</string>
+    <string name="x185_date_sub">Tryk på en, derefter stedet på siden</string>
+    <string name="x185_f_fill">Signum finder selv linjerne</string>
+    <string name="x185_f_add">Tekst, flueben, valg, dato, tal</string>
+    <string name="x185_f_edit">Flyt og ret felter</string>
+    <string name="x185_f_data">Gem eller hent det udfyldte</string>
+    <string name="x185_c_make">Laves og gemmes på denne telefon</string>
+    <string name="x185_c_import">Fra en myndighed eller en anden enhed</string>
 </resources>

@@ -27,4 +27,18 @@
     <string name="x185_mark_on">zaznaczona</string>
     <string name="x185_mark_off">usunięto zaznaczenie</string>
     <string name="x185_new_note">Nowa notatka</string>
+    <string name="x185_on_sheet">Na jednej kartce</string>
+    <string name="x185_add_to">Dodaj, strony: %1$d</string>
+    <string name="x185_protect_sub">Otwiera się tylko z hasłem</string>
+    <string name="x185_others">Co mogą inni</string>
+    <string name="x185_smaller">Zmniejsz</string>
+    <string name="x185_limit">Mój limit</string>
+    <string name="x185_limit_sub">Sam podajesz, ile MB</string>
+    <string name="x185_date_sub">Dotknij jednej, potem miejsca na stronie</string>
+    <string name="x185_f_fill">Signum sam znajduje linie</string>
+    <string name="x185_f_add">Tekst, haczyk, wybór, data, liczba</string>
+    <string name="x185_f_edit">Przesuwaj i zmieniaj pola</string>
+    <string name="x185_f_data">Zapisz lub wczytaj wypełnione dane</string>
+    <string name="x185_c_make">Utworzony i przechowywany w tym telefonie</string>
+    <string name="x185_c_import">Z urzędu lub innego urządzenia</string>
 </resources>
