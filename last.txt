@@ -1,0 +1,40 @@
+12-29 14:55:44.756 W/CorpusConfigHelper( 1996): 	at dagger.a.e.b(PG:1)
+12-29 14:55:44.756 W/CorpusConfigHelper( 1996): 	at com.google.android.apps.gsa.staticplugins.searchboxroot.a.a.a(PG:3)
+12-29 14:55:44.756 W/CorpusConfigHelper( 1996): 	at com.google.android.apps.gsa.binaries.velvet.app.ok.f(Unknown Source:2541)
+12-29 14:55:44.756 W/CorpusConfigHelper( 1996): 	at com.google.android.apps.gsa.binaries.velvet.app.ok.b(PG:1)
+12-29 14:55:44.756 W/CorpusConfigHelper( 1996): 	at com.google.android.apps.gsa.search.core.service.g.a.c.a(PG:2)
+12-29 14:55:44.756 W/CorpusConfigHelper( 1996): 	at com.google.android.libraries.gsa.k.a.f.a(PG:2)
+12-29 14:55:44.756 W/CorpusConfigHelper( 1996): 	at com.google.common.util.concurrent.dx.a(PG:1)
+12-29 14:55:44.756 W/CorpusConfigHelper( 1996): 	at com.google.common.util.concurrent.cv.run(PG:4)
+12-29 14:55:44.756 W/CorpusConfigHelper( 1996): 	at com.google.common.util.concurrent.dz.run(PG:1)
+12-29 14:55:44.756 W/CorpusConfigHelper( 1996): 	at com.google.android.libraries.i.ae.run(PG:1)
+12-29 14:55:44.756 W/CorpusConfigHelper( 1996): 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-29 14:55:44.756 W/CorpusConfigHelper( 1996): 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-29 14:55:44.756 W/CorpusConfigHelper( 1996): 	at com.google.android.libraries.i.k.run(PG:2)
+12-29 14:55:44.756 W/CorpusConfigHelper( 1996): 	at com.google.android.libraries.i.p.run(PG:4)
+12-29 14:55:44.756 W/CorpusConfigHelper( 1996): 	at java.lang.Thread.run(Thread.java:1012)
+12-29 14:55:44.938 I/binder  (    0): undelivered transaction 755365, process died.
+12-29 14:55:44.761 W/A       ( 1996): Queue length for executor EventBus is now 11. Perhaps some tasks are too long, or the pool is too small.
+12-29 14:55:44.762 W/A       ( 1996): UiCallbackStub-onGenericEvent[ServiceEvent = 241] task was not run. Callback from Service received after client was disposed.
+12-29 14:55:44.762 W/A       ( 1996): UiCallbackStub-onGenericEvent[ServiceEvent = 241] task was not run. Callback from Service received after client was disposed.
+12-29 14:55:44.767 W/ActivityManager(  542): Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+12-29 14:55:44.770 W/A       ( 1996): UiCallbackStub-onGenericEvent[ServiceEvent = 60] task was not run. Callback from Service received after client was disposed.
+12-29 14:55:44.770 W/A       ( 1996): UiCallbackStub-onGenericEvent[ServiceEvent = 60] task was not run. Callback from Service received after client was disposed.
+12-29 14:55:44.770 W/A       ( 1996): UiCallbackStub-onGenericEvent[ServiceEvent = 42] task was not run. Callback from Service received after client was disposed.
+12-29 14:55:44.780 I/PBSessionCacheImpl( 1996): Deleted sessionId[8780299392050435] from persistence.
+12-29 14:55:44.781 W/A       ( 1996): UiCallbackStub-onGenericEvent[ServiceEvent = 67] task was not run. Callback from Service received after client was disposed.
+12-29 14:55:44.781 W/A       ( 1996): UiCallbackStub-onGenericEvent[ServiceEvent = 60] task was not run. Callback from Service received after client was disposed.
+12-29 14:55:44.783 W/SearchServiceCore( 1996): Abort, client detached.
+12-29 14:55:44.785 I/MicroDetectionState( 1996): Should stop hotword detection immediately - true
+12-29 14:55:44.785 I/A       ( 1996): Using proto config with mendel
+12-29 14:55:44.787 I/NgaEntryPointEventSendr( 1846): State changed: Ready => Disconnected (onOpaDisconnected)
+12-29 14:55:44.806 I/A       ( 1996): Using proto config with mendel
+12-29 14:55:44.821 I/Icing   ( 5667): IndexChimeraService.getServiceInterface callingPackage=com.google.android.googlequicksearchbox componentName=null serviceId=36
+12-29 14:55:44.831 D/BoundBrokerSvc( 5667): onBind: Intent { act=com.google.android.gms.feedback.internal.IFeedbackService dat=chimera-action:/... cmp=com.google.android.gms/.chimera.GmsBoundBrokerService }
+12-29 14:55:44.831 D/BoundBrokerSvc( 5667): Loading bound service for intent: Intent { act=com.google.android.gms.feedback.internal.IFeedbackService dat=chimera-action:/... cmp=com.google.android.gms/.chimera.GmsBoundBrokerService }
+12-29 14:55:44.852 D/CompatibilityChangeReporter(  542): Compat change id reported: 161252188; UID 10192; state: DISABLED
+12-29 14:55:44.856 I/Icing   ( 5667): Usage reports ok 1, Failed Usage reports 0, indexed 0, rejected 0
+12-29 14:55:44.859 I/Icing   ( 5667): IndexChimeraService.getServiceInterface callingPackage=com.google.android.gms componentName=null serviceId=30
+12-29 14:55:44.873 I/Icing   ( 5667): Usage reports ok 0, Failed Usage reports 0, indexed 0, rejected 0
+12-29 14:55:44.884 D/EGL_emulation(  898): app_time_stats: avg=351.51ms min=17.91ms max=551.45ms count=3
+12-29 14:55:44.900 W/ndroid.systemui(  898): Long monitor contention with owner SysUiLng (1027) at boolean android.view.Surface.isValid()(Surface.java:386) waiters=0 in boolean android.view.Surface.isValid() for 554ms

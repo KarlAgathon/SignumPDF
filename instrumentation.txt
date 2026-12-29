@@ -1,0 +1,36 @@
+== Update183Test#f_crop
+
+io.github.karlagathon.signumpdf.Update183Test:s_glBindAttribLocation: bind attrib 0 name position
+s_glBindAttribLocation: bind attrib 1 name color
+s_glBindAttribLocation: bind attrib 2 name localCoord
+.
+
+Time: 100.127
+
+OK (1 test)
+
+
+== Update161Test#b_everyIconWorks
+
+io.github.karlagathon.signumpdf.Update161Test:s_glBindAttribLocation: bind attrib 0 name position
+s_glBindAttribLocation: bind attrib 1 name color
+s_glBindAttribLocation: bind attrib 2 name localCoord
+.
+
+Time: 75.062
+
+OK (1 test)
+
+
+== Update160Test#c2_loupe181
+
+io.github.karlagathon.signumpdf.Update160Test:s_glBindAttribLocation: bind attrib 0 name position
+s_glBindAttribLocation: bind attrib 1 name color
+s_glBindAttribLocation: bind attrib 2 name localCoord
+.
+
+Time: 39.551
+
+OK (1 test)
+
+
