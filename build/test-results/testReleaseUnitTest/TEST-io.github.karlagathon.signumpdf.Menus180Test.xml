@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.github.karlagathon.signumpdf.Menus180Test" tests="13" skipped="0" failures="0" errors="0" timestamp="2026-12-28T23:59:19" hostname="runnervmee2he" time="2.663">
+  <properties/>
+  <testcase name="theOwnOrderSurvivesNewIcons" classname="io.github.karlagathon.signumpdf.Menus180Test" time="2.259"/>
+  <testcase name="nothingStandsTwice" classname="io.github.karlagathon.signumpdf.Menus180Test" time="0.034"/>
+  <testcase name="smallGroupsShareARow" classname="io.github.karlagathon.signumpdf.Menus180Test" time="0.027"/>
+  <testcase name="theIconsFitIntoEveryScreen" classname="io.github.karlagathon.signumpdf.Menus180Test" time="0.029"/>
+  <testcase name="onlyRealPaymentPagesAreTaken" classname="io.github.karlagathon.signumpdf.Menus180Test" time="0.046"/>
+  <testcase name="theUpdateLogKeepsTheLastTenAndTheReason" classname="io.github.karlagathon.signumpdf.Menus180Test" time="0.053"/>
+  <testcase name="theColourOfThePaper" classname="io.github.karlagathon.signumpdf.Menus180Test" time="0.052"/>
+  <testcase name="theMarkersStandBesideTheWords" classname="io.github.karlagathon.signumpdf.Menus180Test" time="0.033"/>
+  <testcase name="theJoystickKeepsOffTheChosenThing" classname="io.github.karlagathon.signumpdf.Menus180Test" time="0.026"/>
+  <testcase name="theSearchForgivesMarksAndFindsEveryWord" classname="io.github.karlagathon.signumpdf.Menus180Test" time="0.028"/>
+  <testcase name="theMarksKeepOffTheIconsAndTheEdges" classname="io.github.karlagathon.signumpdf.Menus180Test" time="0.027"/>
+  <testcase name="aMenuOpensOnTheOtherSideOfTheWork" classname="io.github.karlagathon.signumpdf.Menus180Test" time="0.025"/>
+  <testcase name="bookmarks" classname="io.github.karlagathon.signumpdf.Menus180Test" time="0.024"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
