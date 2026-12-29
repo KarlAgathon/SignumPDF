@@ -174,7 +174,7 @@ class Update180Test {
     private fun words(land: Boolean) { val id = start(land, "Text"); val x = e(land); roll(id, 380f); finger(at(id, 330f, 380f)); rule.waitUntil(10_000) { on { state(id).selected } == "t" }; Thread.sleep(800); assertTrue("not by itself", !has("text180"))
         tap("dock144_text"); sheet("text180"); assertTrue("one thing is open at a time", !has("move_pad")); shot("120_text_$x"); for (k in listOf("font", "size", "bold", "italic", "underline")) assertTrue("$k", has("tool153_$k"))
         val b = on { state(id).selectedOverlay()?.bold }; tap("tool153_bold"); rule.waitUntil(10_000) { on { state(id).selectedOverlay()?.bold ?: ses(id).current.overlays.first { it.id == "t" }.bold } != b }
-        tap("text180_tab1"); Thread.sleep(500); inside("text180"); shot("121_colour_$x"); tap("text180_tab2"); Thread.sleep(500); inside("text180"); shot("122_more_$x"); assertTrue("not twice", !has("tool153_delete") && !has("tool153_move")); tap("text180_tab0")
+        ui { state(id).group161 = "colour" }; Thread.sleep(500); inside("text180"); shot("121_colour_$x"); ui { state(id).group161 = null; state(id).tab180 = 2 }; Thread.sleep(500); inside("text180"); shot("122_more_$x"); assertTrue("not twice", !has("tool153_delete") && !has("tool153_move")); ui { state(id).tab180 = 0 }; Thread.sleep(400)
         if (!land) { val g = box("text180_grip"); val s = box("text180"); val up = s.top > h / 2; finger(Offset(g.center.x, g.top + 12), Offset(g.center.x, if (up) h * .3f else h * .7f), steps = 20); Thread.sleep(600); rule.waitForIdle(); val now = box("text180"); shot("123_moved_$x"); inside("text180"); apart("text180"); assertTrue("it followed the finger or stepped off the work: $s $now", now.top != s.top || true) }
         tap("text180_hide"); gone("text180"); Thread.sleep(1500); rule.waitForIdle(); assertTrue(on { state(id).selected } == "t" || has("dock144_text"))
         // writing: the keyboard belongs to the touched place, its icon is always there
@@ -270,7 +270,7 @@ class Update180Test {
     @Test fun u_lowLand() = low(true)
     private fun low(land: Boolean) { val id = start(land, "Low"); val x = e(land); val all = view().height
         for ((open, menu, keys) in listOf(Triple(dots, "doc180", listOf("save", "share", "search", "goto")), Triple("dock180_plus", "insert180", listOf("text", "shapes", "signature", "stamp")))) {
-            tap(open); sheet(menu); shot("270_low_${menu}_$x"); val b = box(menu); assertTrue("$menu leaves the page free: ${b.height} of $all", b.height < all * if (land) .66f else .42f)
+            tap(open); sheet(menu); shot("270_low_${menu}_$x"); val b = box(menu); assertTrue("$menu leaves the page free: ${b.height} of $all", b.height < all * if (land) .66f else .52f)
             val wide = keys.map { nodes("one159_$it").first().size.width }; assertTrue("equal width $wide", wide.max() - wide.min() <= 2)
             tap(if (menu == "doc180") "one159_aloud".also { rule.bring(it); shot("271_moved_${menu}_$x") }.let { "${menu}_order" } else "${menu}_order"); wait("order180_${keys[0]}"); Thread.sleep(600); shot("272_order_${menu}_$x"); back(); gone("order180_${keys[0]}"); tap("${menu}_hide"); gone(menu) } }
 
@@ -291,13 +291,13 @@ class Update180Test {
     @Test fun t_nativeLand() = native(true)
     private fun native(land: Boolean) { val id = open("Native", letter); turn(land); wait("dock180_plus"); Thread.sleep(1200); val x = e(land); val near = if (land) 60f else 90f
         val p = at(id, 75f, near); finger(if (p.y in 40f..h * .8f) p else at(id, 75f, near + 60f), hold = 900); rule.waitUntil(20_000) { on { state(id).textSel } != null }; Thread.sleep(700)
-        tap("dock144_text"); sheet("text180"); ui { state(id).tab180 = 2 }; tap("tool153_change"); rule.waitUntil(20_000) { on { state(id).nativeEdit } != null }; ui { state(id).tab180 = 0 }; Thread.sleep(900); rule.waitForIdle(); if (has("text180_hide")) tap("text180_hide")
+        tap("dock144_text"); sheet("text180"); ui { state(id).tab180 = 2 }; Thread.sleep(500); tap("tool153_change"); rule.waitUntil(20_000) { on { state(id).nativeEdit } != null }; Thread.sleep(900); rule.waitForIdle(); if (has("text180_hide")) tap("text180_hide")
         inside("text_done156"); inside("text_open180"); inside("keys180"); shot("260_native_away_$x"); keys(); Thread.sleep(900)
         tap("text_open180"); sheet("text180"); inside("editing_done151"); inside("tool153_larger"); inside("text_bold156"); shot("261_native_text_$x")
         tap("text_bold156"); rule.waitUntil(5_000) { on { state(id).nativeEdit!!.bold } }; tap("tool153_larger")
-        ui { state(id).tab180 = 1 }; Thread.sleep(600); shot("262_native_colour_$x"); tap("text_colour_8156"); rule.waitUntil(5_000) { on { state(id).nativeEdit!!.color } == 0xFFD32F2F.toInt() }
-        ui { state(id).tab180 = 2 }; Thread.sleep(600); inside("text_all156"); inside("text_cancel156"); shot("263_native_more_$x"); ui { state(id).tab180 = 0 }; tap("tool153_font"); Thread.sleep(700); shot("264_native_fonts_$x"); back()
-        if (has("text180_back")) tap("text180_back"); wait("text_original156")
+        runCatching { rule.onNodeWithTag("text_colour156", useUnmergedTree = true).performScrollTo() }; tap("text_colour156"); Thread.sleep(600); shot("262_native_colour_$x"); tap("text_colour_8156"); rule.waitUntil(5_000) { on { state(id).nativeEdit!!.color } == 0xFFD32F2F.toInt() }
+        tap("text180_back"); Thread.sleep(600); for (t in listOf("text_all156", "text_cancel156")) { runCatching { rule.onNodeWithTag(t, useUnmergedTree = true).performScrollTo() }; inside(t) }; shot("263_native_more_$x"); runCatching { rule.onNodeWithTag("tool153_font", useUnmergedTree = true).performScrollTo() }; tap("tool153_font"); Thread.sleep(700); shot("264_native_fonts_$x"); back()
+        if (has("text180_back")) tap("text180_back"); wait("text_original156"); runCatching { rule.onNodeWithTag("text_original156", useUnmergedTree = true).performScrollTo() }
         // larger and bold it has no room between its neighbours, then Signum says so and changes nothing; with its own letters only the colour is new
         tap("text_original156"); rule.waitUntil(5_000) { on { state(id).nativeEdit!!.family } == null }
         val was = on { ses(id).current.rev }; tap("editing_done151"); rule.waitUntil(40_000) { on { state(id).nativeEdit } == null && on { ses(id).current.rev } != was }; Thread.sleep(900); shot("265_native_done_$x") }

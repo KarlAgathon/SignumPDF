@@ -113,7 +113,7 @@ internal fun PageNo185(s: io.github.karlagathon.signumpdf.data.DocumentSession, 
         Box(Modifier.size(48.dp).clickable(remember { MutableInteractionSource() }, null, role = Role.Switch, onClickLabel = mark) { toggleMark185(s, page); onTouch() }
             .semantics { contentDescription = mark; selected = marked }.testTag("${tag}_mark"), contentAlignment = Alignment.Center) {
             Box(Modifier.size(38.dp).clip(CircleShape).then(if (marked) Modifier.background(Champagne.Fill) else Modifier.background(ground).border(1.dp, edge, CircleShape)), contentAlignment = Alignment.Center) { Icon(if (marked) Icons.Filled.Bookmark else Icons.Outlined.BookmarkBorder, null, tint = if (marked) Champagne.Ink else Champagne.Soft, modifier = Modifier.size(22.dp)) } }
-        Box(Modifier.heightIn(min = 48.dp).clickable(remember { MutableInteractionSource() }, null, role = Role.Button, onClickLabel = go, onClick = onGo).testTag("${tag}_go"), contentAlignment = Alignment.Center) {
+        Box(Modifier.heightIn(min = 48.dp).clickable(remember { MutableInteractionSource() }, null, role = Role.Button, onClickLabel = go, onClick = onGo).testTag(if (tag == "page185") "page_counter145" else "${tag}_go"), contentAlignment = Alignment.Center) {
             Text("${page + 1} / $pages", color = Color.White, fontSize = with(LocalDensity.current) { 15.dp.toSp() }, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false,
                 modifier = Modifier.clip(RoundedCornerShape(18.dp)).background(ground).border(1.dp, edge, RoundedCornerShape(18.dp)).padding(horizontal = 13.dp, vertical = 8.dp)) }
     }

@@ -56,7 +56,11 @@ internal class Answer162(val icon: ImageVector, val title: String, val sub: Stri
  * frame, picture and name: the main one gold, the one that deletes thin red and last. Lying down the question stands beside the answers.
  */
 @Composable
-internal fun Question162(icon: ImageVector, title: String, sub: String, answers: List<Answer162>, tag: String, onDismiss: () -> Unit, long: Boolean = false) {
+internal fun Question162(icon: ImageVector, title: String, sub: String, answers: List<Answer162>, tag: String, onDismiss: () -> Unit) = Ask185(icon, title, sub, answers, tag, false, onDismiss)
+
+/** the window itself; [long] = the text below the title may have as many lines as it needs */
+@Composable
+private fun Ask185(icon: ImageVector, title: String, sub: String, answers: List<Answer162>, tag: String, long: Boolean, onDismiss: () -> Unit) {
     Dialog(onDismiss, DialogProperties(usePlatformDefaultWidth = false)) {
         val c = LocalSignum.current; val lying = fit157().lying; val shape = RoundedCornerShape(28.dp)
         val head: @Composable (Modifier) -> Unit = { m ->
@@ -99,4 +103,4 @@ private fun Row162(a: Answer162, least: Int) {
 /** 1.8.5: every small message looks like "Unsaved changes": a picture on top, what it is about, large answers one below the other; the last one leads back */
 @Composable
 internal fun Say185(icon: ImageVector, title: String, text: String, onDismiss: () -> Unit, tag: String = "say185", back: Int? = R.string.cancel, answers: List<Answer162> = emptyList()) =
-    Question162(icon, title, text, answers + listOfNotNull(back?.let { Answer162(if (answers.isEmpty()) Icons.Outlined.Check else Icons.Outlined.Close, stringResource(it), "", "${tag}_back", if (answers.isEmpty()) Kind162.MAIN else Kind162.PLAIN, onDismiss) }), tag, long = true, onDismiss = onDismiss)
+    Ask185(icon, title, text, answers + listOfNotNull(back?.let { Answer162(if (answers.isEmpty()) Icons.Outlined.Check else Icons.Outlined.Close, stringResource(it), "", "${tag}_back", if (answers.isEmpty()) Kind162.MAIN else Kind162.PLAIN, onDismiss) }), tag, true, onDismiss)

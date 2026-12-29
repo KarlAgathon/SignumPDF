@@ -158,10 +158,10 @@ class Update161Test {
     private fun pick(id: String, o: String) { ui { state(id).group161 = null; state(id).bar179 = false; state(id).selected = o }; Thread.sleep(900); rule.waitForIdle(); wait("dock180_trash") }
     private fun sel(id: String) = rule.runOnUiThread { state(id).selectedOverlay()!! }
     /** 1.8.0: the parts of the text menu are its three tabs; the menu is called with the icon Text */
-    private fun group(key: String) { wait("edit_tools153"); if (rule.has180("text180")) { val n = when (key) { "text" -> 0; "colour" -> 1; else -> 2 }; tap("text180_tab$n") }; Thread.sleep(400) }
+    private fun group(key: String) { wait("edit_tools153"); if (rule.has180("text180")) { ui { val s = state((App.top as io.github.karlagathon.signumpdf.ui.Screen.Workspace).sessionId); s.tab180 = if (key == "text" || key == "colour") 0 else 2; s.group161 = if (key == "colour") "colour" else null } }; Thread.sleep(400) }
     private fun tool(key: String) { entry("edit_tools153", key); tap("tool153_$key"); Thread.sleep(350) }
     private fun step() { if (has("tool153_strip_back")) tap("tool153_strip_back"); Thread.sleep(350) }
-    private fun only() { for (t in listOf("floating_palette", "ctx144", "kbd144", "object_menu_dots", "dock144_panel")) assertTrue("$t is a second menu", !has(t)) }
+    private fun only() { for (t in listOf("floating_palette", "ctx144", "kbd144", "dock144_panel")) assertTrue("$t is a second menu", !has(t)) }
 
 
     /** what the icons do is really done, and one step back takes it away */

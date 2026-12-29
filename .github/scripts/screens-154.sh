@@ -12,7 +12,7 @@ timeout 120 adb install -r app/build/outputs/apk/androidTest/debug/app-debug-and
 adb logcat -v time > "$OUT/logcat.txt" 2>/dev/null &
 for T in $1; do
   # the size of a 10 inch tablet: 800 x 1280 dp
-  case "$T" in TAB:*) $A shell wm size 1200x1920; $A shell wm density 240; T=${T#TAB:};; *) $A shell wm size reset; $A shell wm density reset;; esac
+  case "$T" in TAB:*) $A shell wm size 1200x1920; $A shell wm density 240; T=${T#TAB:};; SMALL:*) $A shell wm size 720x1280; $A shell wm density 320; T=${T#SMALL:};; *) $A shell wm size reset; $A shell wm density reset;; esac
   case "$T" in L_*) $A shell cmd locale set-app-locales "$DBG" --locales "$(echo "${T%%:*}" | cut -c3-)"; T=${T#*:};; *) $A shell cmd locale set-app-locales "$DBG" --locales "";; esac
   sleep 3
   case "$T" in BIG:*) $A shell settings put system font_scale 1.3; T=${T#BIG:};; *) $A shell settings put system font_scale 1.0;; esac

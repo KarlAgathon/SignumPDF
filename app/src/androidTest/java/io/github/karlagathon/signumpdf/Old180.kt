@@ -67,7 +67,9 @@ fun Nodes180.bring180(tag: String): Boolean {
             if (!there("text180") && !there("object180")) {
                 val words = st.textSel != null || st.newTextDraft != null || st.selectedOverlay()?.kind == io.github.karlagathon.signumpdf.pdf.OverlayKind.TEXT
                 if (words && there("dock144_text")) press("dock144_text") else if (dots != null && (st.selected != null || st.nativeSel != null || st.annotSel != null)) press(dots)
-            } else { scroll180(key); if (!there(real)) { if (there("text180_back")) press("text180_back") else if (there("object180_back")) press("object180_back") else if (there("text180")) press("text180_tab${(st.tab180 + 1) % 3}") } }
+            } else { scroll180(key); if (!there(real)) { if (there("text180_back")) press("text180_back") else if (there("object180_back")) press("object180_back") else if (there("text180")) main180 {
+                // 1.8.5: Tt and the three dots are two menus, the colours a page of the first
+                if (key.startsWith("colour_") || key == "rainbow") { st.tab180 = 0; st.group161 = "colour" } else st.tab180 = if (st.tab180 == 2) 0 else 2 } } }
         }
         real.startsWith("one159_") || real.startsWith("sr_opt_") || real == "doc180" -> {
             val key = real.removePrefix("one159_").removePrefix("sr_opt_")

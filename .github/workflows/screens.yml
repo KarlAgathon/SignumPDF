@@ -15,11 +15,11 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { part: "1", tests: "Update160Test#c_crop Update160Test#c2_loupe181 Update183Test#f_crop BIG:Update183Test#f_crop TAB:Update183Test#f_crop L_ar:Update183Test#f_crop" }
-          - { part: "2", tests: "Update183Test#l_photos184 Update183Test#m_row184 BIG:Update183Test#m_row184 TAB:Update183Test#m_row184 TAB:Update183Test#l_photos184" }
-          - { part: "3", tests: "Update183Test#k_density Update183Test#g_cropStress TAB:Update183Test#g_cropStress" }
-          - { part: "4", tests: "Update182Test#e_languages Update182Test#f_density" }
-          - { part: "5", tests: "Real183Test#a_realFinger Update183Test#e_littleMemory" }
+          - { part: "1", tests: "Update185Test#a_words Update185Test#a_wordsLand Update185Test#b_added Update185Test#b_addedLand Update185Test#c_stays Update185Test#d_redact" }
+          - { part: "2", tests: "Update185Test#e_frame Update185Test#e_frameLand Update185Test#f_reorder Update185Test#f_reorderLand Update185Test#g_back Update185Test#h_bookmarks" }
+          - { part: "3", tests: "Update185Test#i_windows Update185Test#i_windowsLand Update185Test#j_pageCrop Update185Test#j_pageCropLand Update185Test#k_reader Update185Test#l_starts Update185Test#m_stress" }
+          - { part: "4", tests: "SMALL:Update185Test#a_words SMALL:Update185Test#b_added SMALL:Update185Test#e_frame SMALL:Update185Test#f_reorder SMALL:Update185Test#i_windows SMALL:Update185Test#j_pageCrop BIG:Update185Test#a_words BIG:Update185Test#b_added BIG:Update185Test#e_frame BIG:Update185Test#f_reorder BIG:Update185Test#i_windows BIG:Update185Test#j_pageCrop" }
+          - { part: "5", tests: "TAB:Update185Test#a_words TAB:Update185Test#b_added TAB:Update185Test#e_frame TAB:Update185Test#f_reorder TAB:Update185Test#i_windows TAB:Update185Test#j_pageCrop TAB:Update185Test#k_reader L_ar:Update185Test#a_words L_ar:Update185Test#i_windows L_ar:Update185Test#f_reorder L_de:Update185Test#a_words L_de:Update185Test#i_windows" }
     steps:
       - name: Free disk space
         run: sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/boost /usr/local/lib/android/sdk/ndk /usr/local/.ghcup /opt/hostedtoolcache/CodeQL || true
@@ -52,4 +52,4 @@ jobs:
           cd emu-out && echo "run ${{ github.run_number }} commit ${{ github.sha }}" > RUN.txt
           git init -q -b log && git add -A
           git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "screens run ${{ github.run_number }}"
-          git push -qf "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" "log:refs/heads/ci-evidence/screens-184-${{ matrix.part }}"
+          git push -qf "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" "log:refs/heads/ci-evidence/screens-185-${{ matrix.part }}"
