@@ -255,6 +255,10 @@ class Update185Test {
         back(); wait("tool153_bold"); assertTrue(!has("size185_wheel")) }
     @Test fun n_wordsOfPdf() { val id = open("Words2", letter); wait("dock180_plus"); hold(id, 90f, 120f); tap("dock144_text"); sheet("text180"); Thread.sleep(500); shot("654_pdf_${e(false)}"); val l = on { io.github.karlagathon.signumpdf.ui.workspace.words185(state(id), state(id).textSel!!) }!!; assertTrue("a real size: ${l.size}", l.size in 6f..20f); tap("tool153_size"); wait("size185_wheel"); shot("655_pdf_wheel_${e(false)}") }
 
+    /** one heavy sheet, a lying page, a plan and a book: opened on this screen, turned once while it is open */
+    @Test fun o_open() { com.tom_roush.pdfbox.android.PDFBoxResourceLoader.init(ctx); val k = Kinds185(folder); val l = listOf(k.big(), k.make("quer", 2, com.tom_roush.pdfbox.pdmodel.common.PDRectangle(842f, 595f)), k.make("Plan", 1, com.tom_roush.pdfbox.pdmodel.common.PDRectangle.A0), k.book(200, "Buch"))
+        l.forEachIndexed { n, f -> turn(false); val id = again(f.nameWithoutExtension); assertTrue(App.top is Screen.Workspace); waitDots(); shot("67${n}_open_${e(false)}"); turn(true); assertTrue("still open lying", App.top is Screen.Workspace); assertEquals(id, (App.top as Screen.Workspace).sessionId); waitDots(); shot("67${n}_open_${e(true)}"); turn(false); waitDots(); on { App.closeWorkspace(id) } } }
+
     /** much of everything, quickly: menus, turning, undo, windows; the app is alive and nothing is lost */
     @Test fun m_stress() { val id = start(false, "Stress"); val r = java.util.Random(185)
         repeat(60) { n -> ui { val st = state(id); when (r.nextInt(9)) { 0 -> { st.selected = "sig"; st.startEditing153(); st.selected = "sig"; st.ctxMenu144 = true }; 1 -> { st.startEditing153(); st.selected = "t"; st.tab180 = r.nextInt(3); st.bar179 = true }; 2 -> { st.sheet = true; st.category185 = r.nextInt(7) - 1 }; 3 -> st.dialog = io.github.karlagathon.signumpdf.ui.workspace.Dlg.PageCrop(0)
