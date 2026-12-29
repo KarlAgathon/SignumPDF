@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.github.karlagathon.signumpdf.View182Test" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-29T15:34:57" hostname="runnervmee2he" time="0.003">
+  <properties/>
+  <testcase name="oneChoiceForEveryDocument" classname="io.github.karlagathon.signumpdf.View182Test" time="0.0"/>
+  <testcase name="settingsBelow" classname="io.github.karlagathon.signumpdf.View182Test" time="0.001"/>
+  <testcase name="aSlantedSideKeepsItsDirection" classname="io.github.karlagathon.signumpdf.View182Test" time="0.0"/>
+  <testcase name="aSideMovesAlone" classname="io.github.karlagathon.signumpdf.View182Test" time="0.0"/>
+  <testcase name="whatFitsOnTheScreen" classname="io.github.karlagathon.signumpdf.View182Test" time="0.001"/>
+  <testcase name="onlyThisDocument" classname="io.github.karlagathon.signumpdf.View182Test" time="0.001"/>
+  <testcase name="keptAsText" classname="io.github.karlagathon.signumpdf.View182Test" time="0.0"/>
+  <testcase name="nothingChosenChangesNothing" classname="io.github.karlagathon.signumpdf.View182Test" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
