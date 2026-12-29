@@ -1,0 +1,2 @@
+565ab4e60c195447a6f9c4ecaefea3d78333afcec5db572c3b9d2b418a56a69d  SIGNUM-PDF-v1.8.4-STABLE.apk
+55d8e7a6a2e30f4eb3bb95d9fac87cfd3ab6da7446ded166af0c7cc7e109f75f  SIGNUM-PDF-v1.8.4-STABLE-armeabi-v7a.apk
