@@ -444,9 +444,13 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
     }
     // 1.8.0 (owner 27.12.2026: "the page may come 20-30 % nearer"): a menu that was called brings the chosen thing a little
     // nearer and the old view comes back afterwards; not when the user had zoomed himself. The joystick comes by itself, it never moves the page
-    androidx.compose.runtime.DisposableEffect(listState) { st.move185 = { by -> listState.animateScrollBy(by) }; onDispose { st.move185 = null } }
+    androidx.compose.runtime.DisposableEffect(listState) { st.move185 = { by -> val went = listState.animateScrollBy(by); val rest = by - went
+        // the document ends here: the paper itself is lifted for as long as the menu is open
+        if (kotlin.math.abs(rest) > 1f && st.editing153 && st.bar179) { val from = st.lift185; val most = listState.layoutInfo.viewportSize.height * .8f; val to = (from - rest).coerceIn(-most, most)
+            androidx.compose.animation.core.animate(from, to) { v, _ -> st.lift185 = v }; went + from - to } else went }; onDispose { st.move185 = null } }
     LaunchedEffect(st.glow185) { if (st.glow185 != null) { kotlinx.coroutines.delay(1500); st.glow185 = null } }
     val menu180 = st.editing153 && st.bar179 && st.newTextDraft == null && st.nativeEdit == null
+    LaunchedEffect(menu180, st.lift185 != 0f) { if (!menu180 && st.lift185 != 0f) { kotlinx.coroutines.delay(260); androidx.compose.animation.core.animate(st.lift185, 0f) { v, _ -> st.lift185 = v }; st.lift185 = 0f } }
     LaunchedEffect(menu180) {
         if (menu180) {
             val at = st.near180() ?: return@LaunchedEffect; val g = s.geoms.getOrNull(at.first) ?: return@LaunchedEffect
@@ -745,6 +749,8 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
     LaunchedEffect(s, scr.action) {
         if (scr.action == StartAction.NONE) return@LaunchedEffect
         if (App.top == scr) App.replace(scr.copy(action = StartAction.NONE))
+        // 1.8.5: taking the order off the screen starts this effect anew; what was begun is finished all the same
+        scope.launch {
         back180 = io.github.karlagathon.signumpdf.ui.read.Back180.take(s.id)
         // 1.6.8: a reading view asked for the magnifier or for Edit at one place of one page
         val jump = if (scr.action == StartAction.EDIT || scr.action == StartAction.LENS) io.github.karlagathon.signumpdf.ui.read.Hand168.take(s.id) else null
@@ -795,6 +801,7 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
                     if (jump.chosen) loadScan(jump.page) { choose(it, jump.page, jump) } }
                 st.lens159 = true }
             StartAction.NONE -> Unit
+        }
         }
     }
     // periodic autosave of the working state (crash / battery-death recovery); cheap: only a small JSON is written
@@ -1245,6 +1252,8 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
                     val r = run?.bounds?.let { io.github.karlagathon.signumpdf.pdf.RectF2(it.left - 1f, it.top - 1f, it.right + 1f, it.bottom + 1f) }
                         ?: io.github.karlagathon.signumpdf.pdf.RectF2(x - 60f, y - 12f, x + 60f, y + 12f)
                     st.add(Overlay(newId(), OverlayKind.REDACT, page, (r.left + r.right) / 2, (r.top + r.bottom) / 2, r.width, r.height, color = 0xFF000000.toInt(), lockAspect = false))
+                    // 1.8.5: marked, and on to the next one: no frame in the way; a touch on a mark chooses it
+                    st.selected = null
                 }
             }
         }
@@ -1415,7 +1424,7 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
     LaunchedEffect(st.note153) { if (st.note153 == null) st.noteLook156 = null }
     // a picture or object picked by a long press on the clean page is there to be changed
     LaunchedEffect(fullScreen, st.nativeSel != null, st.selected != null) {
-        if (fullScreen && (st.nativeSel != null || st.selected != null) && s.info?.canModify == true) edit153()
+        if (fullScreen && st.mode != WsMode.REDACT && (st.nativeSel != null || st.selected != null) && s.info?.canModify == true) edit153()
     }
 
     LaunchedEffect(s.id) { if (s.askClose182) { s.askClose182 = false; actions.close() } }
@@ -1688,7 +1697,7 @@ fun WorkspaceScreen(scr: Screen.Workspace, st: WsState) {
                 val gapOn182 = io.github.karlagathon.signumpdf.ui.read.View182.gap; val gap182 = io.github.karlagathon.signumpdf.ui.read.room182(gapOn182, s.geoms.size)
                 LazyColumn(
                     state = listState,
-                    modifier = Modifier.width(maxOf(boxW, pageW + side157)).fillMaxSize()
+                    modifier = Modifier.offset { androidx.compose.ui.unit.IntOffset(0, st.lift185.toInt()) }.width(maxOf(boxW, pageW + side157)).fillMaxSize()
                         // never the page with its edges first and then without them
                         .graphicsLayer { alpha = if (trimOn157 && !trim157.ready && s.renderer != null) 0f else 1f },
                     contentPadding = io.github.karlagathon.signumpdf.ui.v159.lensRoom161(st, if (trimmed157) PaddingValues(vertical = 4.dp) else PaddingValues(8.dp)),

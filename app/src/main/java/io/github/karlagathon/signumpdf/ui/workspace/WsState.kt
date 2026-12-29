@@ -399,6 +399,8 @@ class WsState(val s: DocumentSession, initialMode: WsMode) {
     var glow185 by mutableStateOf<String?>(null)
     /** 1.8.5: scrolls the pages by so many pixels and says how far they really went (set by the workspace) */
     var move185: (suspend (Float) -> Float)? = null
+    /** how far the paper is pushed beyond its end, because a menu that was put there by hand would cover what is chosen */
+    var lift185 by mutableFloatStateOf(0f)
     /** a menu that was put somewhere by hand lies on what is chosen: the page steps aside, the menu stays */
     suspend fun aside185(by: Float) {
         val went = move185?.invoke(by) ?: return

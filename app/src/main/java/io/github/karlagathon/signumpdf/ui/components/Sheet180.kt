@@ -355,8 +355,8 @@ private fun Groups180(id: String, groups: List<Group180>, width: Dp, itemTag: (S
     val counts = shown.map { if (it.body != null || it.grid > 0) columns else it.items.size }
     val cell = (width - 7.dp * (columns - 1)) / columns
     val rows = Place180.rows(counts, columns)
-    // 1.8.5: when every line is longer than the menu, the last icon looks in by half: one sees that the line can be moved
-    val strip = if (rows.isNotEmpty() && rows.all { l -> l.sumOf { counts[it] } > columns }) (width - 7.dp * columns) / (columns + .45f) else cell
+    // 1.8.5: in a line that is longer than the menu the last icon looks in by half: one sees that the line can be moved
+    val strip = if (rows.any { l -> l.sumOf { counts[it] } > columns }) (width - 7.dp * columns) / (columns + .45f) else cell
     // lines of nearly the same length get equally wide icons that stand exactly below each other
     val most = shown.indices.filter { shown[it].body == null && shown[it].grid == 0 && counts[it] <= columns }.maxOfOrNull { counts[it] } ?: 0
     (if (lying && rows.size > 2 && shown.all { it.body == null && it.grid == 0 }) Place180.strips(counts, columns) else rows).forEach { line ->

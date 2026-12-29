@@ -259,16 +259,30 @@ private fun Lines185(pref: String, g: Group180) {
     fun put(l: List<Pair<String, Boolean>>, save: Boolean) { now = l; if (save) Prefs.putOrder180(pref, l + Prefs.order180(pref).orEmpty().filter { o -> o.first !in keys }) }
     if (g.name != null) Caption180(g.name)
     var held by remember { mutableStateOf<String?>(null) }; var off by remember { mutableFloatStateOf(0f) }
-    val high = with(LocalDensity.current) { 52.dp.toPx() }
+    val high = with(LocalDensity.current) { 52.dp.toPx() }; val grip = with(LocalDensity.current) { 54.dp.toPx() }; val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    val latest by rememberUpdatedState(now); val store by rememberUpdatedState<(List<Pair<String, Boolean>>, Boolean) -> Unit>({ l, save -> put(l, save) })
+    // the whole part listens, not the single line: a line changes its place while it is dragged
+    Column(Modifier.fillMaxWidth().pointerInput(pref, rtl) {
+        awaitEachGesture {
+            val down = awaitFirstDown(requireUnconsumed = false); val x = if (rtl) size.width - down.position.x else down.position.x
+            val k = latest.getOrNull((down.position.y / high).toInt())?.first
+            if (x > grip || k == null) return@awaitEachGesture
+            down.consume(); held = k; off = 0f; var list = latest
+            while (true) {
+                val ch = awaitPointerEvent().changes.firstOrNull { it.id == down.id } ?: break
+                if (!ch.pressed) break
+                off += ch.positionChange().y; ch.consume()
+                val i = list.indexOfFirst { it.first == k }; val to = if (off > high * .55f) i + 1 else if (off < -high * .55f) i - 1 else i
+                if (to != i && to in list.indices) { off += if (to > i) -high else high; list = list.toMutableList().apply { add(to, removeAt(i)) }; store(list, true) }
+            }
+            held = null; off = 0f
+        }
+    }.testTag("order185_part_$pref")) {
     now.forEach { (k, on) -> val e = g.items.first { it.key == k }
         key(k) { val mine = held == k
             Box(Modifier.fillMaxWidth().zIndex(if (mine) 1f else 0f).height(52.dp).graphicsLayer { translationY = if (held == k) off else 0f }.padding(vertical = 2.5.dp)) { Row(Modifier.fillMaxSize().clip(RoundedCornerShape(12.dp)).then(if (mine) Modifier.background(Champagne.Fill) else Modifier.background(Tile180)).testTag("order180_$k"), verticalAlignment = Alignment.CenterVertically) {
-                val latest by rememberUpdatedState(now); val ink = if (mine) Champagne.Ink else Champagne.Line
-                Box(Modifier.size(48.dp).systemGestureExclusion().pointerInput(k) {
-                    detectDragGestures(onDragStart = { held = k; off = 0f }, onDragEnd = { held = null; put(latest, true) }, onDragCancel = { held = null; put(latest, true) }) { ch, d -> ch.consume(); off += d.y
-                        val i = latest.indexOfFirst { it.first == k }; val to = if (off > high * .55f) i + 1 else if (off < -high * .55f) i - 1 else i
-                        if (to != i && to in latest.indices) { off += if (to > i) -high else high; put(latest.toMutableList().apply { add(to, removeAt(i)) }, false) } }
-                }.testTag("order180_drag_$k"), contentAlignment = Alignment.Center) { Icon(Icons.Outlined.DragHandle, stringResource(R.string.dp_move), tint = ink, modifier = Modifier.size(25.dp)) }
+                val ink = if (mine) Champagne.Ink else Champagne.Line
+                Box(Modifier.size(48.dp).systemGestureExclusion().testTag("order180_drag_$k"), contentAlignment = Alignment.Center) { Icon(Icons.Outlined.DragHandle, stringResource(R.string.dp_move), tint = ink, modifier = Modifier.size(25.dp)) }
                 Box(Modifier.size(30.dp), contentAlignment = Alignment.Center) { if (e.draw != null) e.draw.invoke() else if (e.icon != null) Icon(e.icon, null, tint = ink, modifier = Modifier.size(24.dp)) }
                 Text(e.label, color = if (mine) Champagne.Ink else Color.White.copy(alpha = if (on) 1f else .45f), fontSize = 17.sp, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, modifier = Modifier.weight(1f).padding(horizontal = 10.dp))
                 val see = stringResource(if (on) R.string.sr_hide else R.string.m180_show)
@@ -276,5 +290,6 @@ private fun Lines185(pref: String, g: Group180) {
                     Icon(if (on) Icons.Outlined.Visibility else Icons.Outlined.VisibilityOff, null, tint = if (mine) Champagne.Ink else if (on) Champagne.Line else Color(0xFF8A8A8F), modifier = Modifier.size(24.dp)) }
             } }
         }
+    }
     }
 }
