@@ -1,0 +1,2 @@
+phone crop 9 kinds of photos, 40 times in a row: heap 6 MB of 192, native 58 MB
+tab crop 9 kinds of photos, 40 times in a row: heap 6 MB of 192, native 58 MB
