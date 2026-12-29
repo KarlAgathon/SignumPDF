@@ -7,6 +7,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.systemGestureExclusion
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -68,6 +69,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.positionChanged
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -227,7 +229,11 @@ internal fun PageCrop185(st: WsState, a: DocActions, d: Dlg.PageCrop, onDismiss:
                 Image(b.asImageBitmap(), null, Modifier.fillMaxSize(), contentScale = ContentScale.FillBounds)
                 val now by rememberUpdatedState(frame); val off by rememberUpdatedState(finding)
                 // the finger may begin a little outside of the page, so a corner at its very edge can be held too
-                Canvas(Modifier.fillMaxSize().testTag("pagecrop_page").pointerInput(d, revision) { awaitEachGesture {
+                // a corner or side at the edge of the phone: dragging it is not Android's Back
+                val reach = with(LocalDensity.current) { 28.dp.toPx() }
+                fun Modifier.mine(x: () -> Float, y: () -> Float) = systemGestureExclusion { c -> val at = Offset(x() * c.size.width, y() * c.size.height); androidx.compose.ui.geometry.Rect(at - Offset(reach * 2, reach), at + Offset(reach * 2, reach)) }
+                val held185 = Modifier.mine({ now[0] }, { now[1] }).mine({ now[2] }, { now[1] }).mine({ now[0] }, { now[3] }).mine({ now[2] }, { now[3] }).mine({ now[0] }, { (now[1] + now[3]) / 2 }).mine({ now[2] }, { (now[1] + now[3]) / 2 })
+                Canvas(Modifier.fillMaxSize().then(held185).testTag("pagecrop_page").pointerInput(d, revision) { awaitEachGesture {
                     val down = awaitFirstDown(requireUnconsumed = false); if (off) return@awaitEachGesture
                     val part = PageFrame185.hit(now, down.position.x, down.position.y, size.width.toFloat(), size.height.toFloat(), 40.dp.toPx()); if (part < 0) return@awaitEachGesture
                     val from = now; held = part; down.consume(); var moved = false

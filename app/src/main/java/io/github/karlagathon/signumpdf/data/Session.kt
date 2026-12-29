@@ -450,6 +450,9 @@ object Sessions {
     fun get(id: String) = map[id]
     private fun root(ctx: Context) = File(ctx.filesDir, "drafts").apply { mkdirs() }
 
+    /** does it ask for a password? null = it cannot be read at all (half downloaded): then the plain message, not an error of the engine */
+    private fun locked185(src: File): Boolean? = try { PdfEngine.needsPassword(src) } catch (e: Exception) { null }
+
     suspend fun open(ctx: Context, uri: Uri): OpenResult = withContext(Dispatchers.IO) {
         val m = FileIO.meta(ctx, uri)
         val id = UUID.randomUUID().toString().take(12)
@@ -479,7 +482,7 @@ object Sessions {
         val recentName = Prefs.recents.firstOrNull { it.uri == uri.toString() }?.name
         if (recoveredWrite) File(dir, "restored-write").createNewFile()
         val pending = PendingOpen(dir, uri, (if (fromCopy && recentName != null) recentName else m.name).let { if (it.endsWith(".pdf", true)) it else "$it.pdf" }, m.writable && !fromCopy, src, fromCopy)
-        if (PdfEngine.needsPassword(src)) return@withContext OpenResult.NeedPassword(pending)
+        if (locked185(src) ?: run { dir.deleteRecursively(); return@withContext OpenResult.Error("damaged") }) return@withContext OpenResult.NeedPassword(pending)
         Progress183.at(.47f)
         Prefs.addRecent(RecentDoc(uri.toString(), pending.name, m.size, "application/pdf", System.currentTimeMillis(), FileIO.realPath(ctx, uri) ?: knownPath))
         finish(pending, null)
@@ -491,7 +494,7 @@ object Sessions {
         val src = File(dir, "source.pdf"); file.copyTo(src, overwrite = true)
         OpenPreview152.look(src)
         val p = PendingOpen(dir, null, name, false, src)
-        if (PdfEngine.needsPassword(src)) return@withContext OpenResult.NeedPassword(p)
+        if (locked185(src) ?: run { dir.deleteRecursively(); return@withContext OpenResult.Error("damaged") }) return@withContext OpenResult.NeedPassword(p)
         finish(p, null)
     }
 

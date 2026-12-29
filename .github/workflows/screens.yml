@@ -16,7 +16,7 @@ jobs:
       matrix:
         include:
           - { part: "1", tests: "Update185Test#n_wheel Update185Test#n_wheelLand Update185Test#n_wordsOfPdf Update185Test#j_pageCrop Update185Test#j_pageCropLand Update185Test#b_added Update185Test#o_open" }
-          - { part: "2", tests: "SMALL:Update185Test#n_wheel SMALL:Update185Test#n_wheelLand SMALL:Update185Test#j_pageCrop BIG:Update185Test#n_wheel TAB:Update185Test#n_wheel L_ar:Update185Test#n_wheel L_ar:Update185Test#j_pageCrop SMALL:Update185Test#o_open BIG:Update185Test#o_open TAB:Update185Test#o_open" }
+          - { part: "2", tests: "SMALL:Update185Test#n_wheel SMALL:Update185Test#n_wheelLand SMALL:Update185Test#j_pageCrop BIG:Update185Test#n_wheel TAB:Update185Test#n_wheel L_ar:Update185Test#n_wheel L_ar:Update185Test#j_pageCrop L_ar:Update185Test#j_pageCrop SMALL:Update185Test#j_pageCrop SMALL:Update185Test#o_open BIG:Update185Test#o_open TAB:Update185Test#o_open" }
           - { part: "3", tests: "Update183Test#f_crop Update161Test#b_everyIconWorks Update160Test#c2_loupe181" }
     steps:
       - name: Free disk space

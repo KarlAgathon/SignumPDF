@@ -34,6 +34,7 @@ import androidx.compose.material.icons.outlined.Remove
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -59,6 +60,7 @@ import androidx.compose.ui.input.pointer.positionChange
 import androidx.compose.ui.input.pointer.util.VelocityTracker
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -73,6 +75,7 @@ import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import io.github.karlagathon.signumpdf.R
 import io.github.karlagathon.signumpdf.ui.components.fit157
@@ -126,9 +129,10 @@ internal fun Wheel185(now: Float?, enabled: Boolean, itemTag: (String) -> String
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(if (low) 8.dp else 14.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Row(Modifier.fillMaxWidth().height(if (low) 50.dp else 58.dp).clip(shape).background(Color(0xFF1B1B1E)).border(if (typing != null) 2.dp else 1.dp, if (typing != null) Champagne.Soft else Color(0xFFA88F5B), shape)
                 .clickable(enabled = enabled, role = Role.Button, onClickLabel = name) { typing = if (typing == null) "" else null }.testTag("size185_number"), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
-                val shown = typing?.ifEmpty { null } ?: now?.let(::formatPt) ?: "–"
+                val shown = typing?.ifEmpty { null } ?.replace(',', '.') ?: now?.let(::formatPt) ?: "–"
+                CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) { Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(shown, color = if (typing == "") Color(0xFF8E897D) else Color.White, fontSize = size, fontWeight = FontWeight.Bold, maxLines = 1)
-                if (typing != null) Box(Modifier.padding(start = 2.dp).size(2.dp, 28.dp).background(Champagne.Soft)) else Icon(Icons.Outlined.Keyboard, null, tint = Champagne.Soft, modifier = Modifier.padding(start = 10.dp).size(22.dp))
+                if (typing != null) Box(Modifier.padding(start = 2.dp).size(2.dp, 28.dp).background(Champagne.Soft)) else Icon(Icons.Outlined.Keyboard, null, tint = Champagne.Soft, modifier = Modifier.padding(start = 10.dp).size(22.dp)) } }
             }
             if (typing == null) Row(horizontalArrangement = Arrangement.spacedBy(18.dp)) {
                 for ((up, icon) in listOf(false to Icons.Outlined.Remove, true to Icons.Outlined.Add)) { val word = stringResource(if (up) R.string.larger else R.string.smaller)
@@ -144,11 +148,11 @@ internal fun Wheel185(now: Float?, enabled: Boolean, itemTag: (String) -> String
 
 /** the keys stand in the menu itself: they look the same on every phone and take less room than its keyboard */
 @Composable
-private fun Keys185(low: Boolean, modifier: Modifier, press: (String) -> Unit) {
+private fun Keys185(low: Boolean, modifier: Modifier, press: (String) -> Unit) = CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) { // figures stand the same way in Arabic
     val all = if (low) listOf("1", "2", "3", "4", "5", "<", "6", "7", "8", "9", "0", ",") else listOf("1", "2", "3", "4", "5", "6", "7", "8", "9", ",", "0", "<")
     Column(modifier, verticalArrangement = Arrangement.spacedBy(6.dp)) { all.chunked(if (low) 6 else 3).forEach { line -> Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) { line.forEach { k -> val word = if (k == "<") stringResource(R.string.delete) else k
         Box(Modifier.weight(1f).height(if (low) 50.dp else 46.dp).clip(RoundedCornerShape(11.dp)).background(Color(0xFF2A2A2E)).clickable(role = Role.Button, onClickLabel = word) { press(k) }.semantics { contentDescription = word }.testTag("size185_key_" + when (k) { "<" -> "back"; "," -> "comma"; else -> k }), contentAlignment = Alignment.Center) {
-            if (k == "<") Icon(Icons.AutoMirrored.Outlined.Backspace, null, tint = Color.White, modifier = Modifier.size(23.dp)) else Text(k, color = Color.White, fontSize = with(LocalDensity.current) { 22.dp.toSp() }, fontWeight = FontWeight.Medium, maxLines = 1) } } } } }
+            if (k == "<") Icon(Icons.AutoMirrored.Outlined.Backspace, null, tint = Color.White, modifier = Modifier.size(23.dp)) else Text(if (k == ",") "." else k, color = Color.White, fontSize = with(LocalDensity.current) { 22.dp.toSp() }, fontWeight = FontWeight.Medium, maxLines = 1) } } } } }
 }
 
 @Composable
