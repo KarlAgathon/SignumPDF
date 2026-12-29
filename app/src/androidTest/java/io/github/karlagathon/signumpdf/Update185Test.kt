@@ -257,7 +257,7 @@ class Update185Test {
 
     /** one heavy sheet, a lying page, a plan and a book: opened on this screen, turned once while it is open */
     @Test fun o_open() { com.tom_roush.pdfbox.android.PDFBoxResourceLoader.init(ctx); val k = Kinds185(folder); val l = listOf(k.big(), k.make("quer", 2, com.tom_roush.pdfbox.pdmodel.common.PDRectangle(842f, 595f)), k.make("Plan", 1, com.tom_roush.pdfbox.pdmodel.common.PDRectangle.A0), k.book(200, "Buch"))
-        l.forEachIndexed { n, f -> turn(false); val id = again(f.nameWithoutExtension); assertTrue(App.top is Screen.Workspace); waitDots(); shot("67${n}_open_${e(false)}"); turn(true); assertTrue("still open lying", App.top is Screen.Workspace); assertEquals(id, (App.top as Screen.Workspace).sessionId); waitDots(); shot("67${n}_open_${e(true)}"); turn(false); waitDots(); on { App.closeWorkspace(id) } } }
+        l.forEachIndexed { n, f -> turn(false); var id = ""; ui { App.home(); App.openDocument(android.net.Uri.fromFile(f)) { s -> id = s.id; App.go(Screen.Workspace(s.id, WsMode.VIEW)) } }; rule.waitUntil(60_000) { id.isNotEmpty() && App.top is Screen.Workspace }; Thread.sleep(2500); rule.waitForIdle(); assertTrue(App.top is Screen.Workspace); waitDots(); shot("67${n}_open_${e(false)}"); turn(true); assertTrue("still open lying", App.top is Screen.Workspace); assertEquals(id, (App.top as Screen.Workspace).sessionId); waitDots(); shot("67${n}_open_${e(true)}"); turn(false); waitDots(); on { App.closeWorkspace(id) } } }
 
     /** much of everything, quickly: menus, turning, undo, windows; the app is alive and nothing is lost */
     @Test fun m_stress() { val id = start(false, "Stress"); val r = java.util.Random(185)
