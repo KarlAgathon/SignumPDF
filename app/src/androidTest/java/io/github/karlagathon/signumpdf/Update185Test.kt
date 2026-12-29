@@ -245,6 +245,16 @@ class Update185Test {
     @Test fun l_starts() { val x = e(false); open("Start", letter); ui { App.home() }; for (k in listOf("COMPRESS", "MERGE", "SPLIT", "EXTRACT_PAGES", "PROTECT", "UNLOCK", "SANITIZE")) { ui { App.go(Screen.Tool(io.github.karlagathon.signumpdf.ui.ToolKind.valueOf(k))) }; wait("tool_start185"); Thread.sleep(500); shot("610_${k}_$x"); inside("tool_choose185"); if (k == "COMPRESS" && has("tool_recent185")) { rule.onAllNodesWithTag("tool_recent185", useUnmergedTree = true)[0].performClick(); Thread.sleep(4000); shot("611_picked_$x"); gone("tool_start185") }; back() }
         ui { App.go(Screen.ProfileSection(R.string.certs)) }; Thread.sleep(1200); shot("612_certs_$x"); back() }
 
+    /** the wheel of the size: turned with a real finger, one step back, typed by hand, and the look of words that stand in the PDF */
+    @Test fun n_wheel() = wheel(false)
+    @Test fun n_wheelLand() = wheel(true)
+    private fun wheel(land: Boolean) { val id = start(land, "Wheel"); val x = e(land); val of = { on { state(id).selectedOverlay()!!.fontSize } }; roll(id, 380f); finger(at(id, 330f, 380f)); rule.waitUntil(10_000) { on { state(id).selected } == "t" }; Thread.sleep(700); tap("dock144_text"); sheet("text180")
+        tap("tool153_size"); wait("size185_wheel"); Thread.sleep(600); shot("650_wheel_$x"); for (t in listOf("size185_wheel", "size185_number", "tool153_smaller", "tool153_larger")) inside(t); val was = of(); val steps = on { ses(id).undoSteps().size }; val b = box("size185_wheel")
+        finger(b.center, b.center - Offset(0f, b.height * .45f), steps = 30); repeat(20) { rule.mainClock.advanceTimeBy(100); Thread.sleep(30) }; rule.waitForIdle(); val now = of(); shot("651_turned_$x"); assertTrue("larger: $was $now", now > was && now % 1f == 0f); assertEquals("one step back", steps + 1, on { ses(id).undoSteps().size })
+        tap("size185_number"); wait("size185_key_1"); Thread.sleep(400); for (k in 0..9) inside("size185_key_$k"); for (k in listOf("1", "0", "comma", "5")) tap("size185_key_$k"); shot("652_typed_$x"); assertEquals(10.5f, of(), .01f); tap("size185_ok"); wait("size185_wheel"); Thread.sleep(300); shot("653_half_$x"); tap("tool153_larger"); assertEquals(11f, of(), .01f)
+        back(); wait("tool153_bold"); assertTrue(!has("size185_wheel")) }
+    @Test fun n_wordsOfPdf() { val id = open("Words2", letter); wait("dock180_plus"); hold(id, 90f, 120f); tap("dock144_text"); sheet("text180"); Thread.sleep(500); shot("654_pdf_${e(false)}"); val l = on { io.github.karlagathon.signumpdf.ui.workspace.words185(state(id), state(id).textSel!!) }!!; assertTrue("a real size: ${l.size}", l.size in 6f..20f); tap("tool153_size"); wait("size185_wheel"); shot("655_pdf_wheel_${e(false)}") }
+
     /** much of everything, quickly: menus, turning, undo, windows; the app is alive and nothing is lost */
     @Test fun m_stress() { val id = start(false, "Stress"); val r = java.util.Random(185)
         repeat(60) { n -> ui { val st = state(id); when (r.nextInt(9)) { 0 -> { st.selected = "sig"; st.startEditing153(); st.selected = "sig"; st.ctxMenu144 = true }; 1 -> { st.startEditing153(); st.selected = "t"; st.tab180 = r.nextInt(3); st.bar179 = true }; 2 -> { st.sheet = true; st.category185 = r.nextInt(7) - 1 }; 3 -> st.dialog = io.github.karlagathon.signumpdf.ui.workspace.Dlg.PageCrop(0)

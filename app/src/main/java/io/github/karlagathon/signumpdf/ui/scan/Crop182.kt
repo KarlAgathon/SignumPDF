@@ -37,12 +37,8 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.drawscope.DrawScope
-import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
@@ -66,7 +62,6 @@ import io.github.karlagathon.signumpdf.ui.components.GoldRound153
 import io.github.karlagathon.signumpdf.ui.components.Hide180
 import io.github.karlagathon.signumpdf.ui.components.Icons183
 import io.github.karlagathon.signumpdf.ui.theme.LocalSignum
-import kotlin.math.atan2
 import kotlin.math.hypot
 
 /*
@@ -83,19 +78,6 @@ internal class Crop182(
 /** a side can be held only where its middle stands clear of both corners; [dp] = one dp in pixels of the picture as it is shown */
 internal fun sideRoom182(q: List<Float>, side: Int, box: IntSize, dp: Float): Boolean { val n = (side + 1) % 4
     return hypot((q[n * 2] - q[side * 2]) * box.width, (q[n * 2 + 1] - q[side * 2 + 1]) * box.height) >= 84f * dp }
-
-/** a gold bar in the middle of every side; [held] = the one under the finger, or -1 */
-internal fun DrawScope.cropSides182(q: List<Float>, held: Int, zoom: Float) {
-    val k = 1.dp.toPx() / zoom; val box = IntSize(size.width.toInt(), size.height.toInt())
-    for (i in 0..3) { if (!sideRoom182(q, i, box, k)) continue
-        val n = (i + 1) % 4; val a = Offset(q[i * 2] * size.width, q[i * 2 + 1] * size.height); val b = Offset(q[n * 2] * size.width, q[n * 2 + 1] * size.height)
-        val m = (a + b) / 2f; val big = if (i == held) 1.25f else 1f; val l = 30f * k * big; val h = 9f * k * big
-        rotate(Math.toDegrees(atan2(b.y - a.y, b.x - a.x).toDouble()).toFloat(), m) {
-            drawRoundRect(Color(0xCC000000), Offset(m.x - l / 2 - 1.6f * k, m.y - h / 2 - 1.6f * k), Size(l + 3.2f * k, h + 3.2f * k), CornerRadius(h))
-            drawRoundRect(Gold149, Offset(m.x - l / 2, m.y - h / 2), Size(l, h), CornerRadius(h / 2))
-        }
-    }
-}
 
 @Composable
 private fun Small182(content: @Composable () -> Unit) { val d = LocalDensity.current; CompositionLocalProvider(LocalDensity provides Density(d.density, d.fontScale.coerceAtMost(1.3f)), content = content) }

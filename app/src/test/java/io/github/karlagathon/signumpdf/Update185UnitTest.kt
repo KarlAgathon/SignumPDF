@@ -90,4 +90,9 @@ class Update185UnitTest {
             val g = File(a.parentFile, "g.pdf"); PdfTools.delete(b, g, listOf(0)); assertEquals(listOf(1, 6), PdfExtra.marks(g))
         }
     }
+
+    @Test fun aSizeIsTypedByHand() { val s = io.github.karlagathon.signumpdf.ui.workspace.Size185
+        fun keys(k: String) = k.fold("") { t, c -> s.press(t, c.toString()) }
+        assertEquals("15", keys("15")); assertEquals("10,5", keys("10,5")); assertEquals("10,5", keys("10,57")); assertEquals("15", keys("151")); assertEquals("150", keys("150")); assertEquals("150,", keys("150,5")); assertEquals("1", keys("15<")); assertEquals("", keys(",<")); assertEquals("7", keys("07"))
+        assertEquals(null, s.typed("")); assertEquals(null, s.typed("1")); assertEquals(15f, s.typed("15")!!, 0f); assertEquals(10.5f, s.typed("10,5")!!, 0f); assertEquals(10f, s.typed("10,")!!, 0f) }
 }

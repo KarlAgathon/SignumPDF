@@ -77,11 +77,15 @@ internal object Clip161 {
     fun copyText(st: WsState, actions: DocActions, ts: TextSel, ctx: Context) {
         val text = st.scans[st.scanKey(ts.page)]?.let { selectionText(it, ts) }.orEmpty()
         val size = st.scans[st.scanKey(ts.page)]?.let { selectionLines(it, ts).firstOrNull()?.height }?.let { it / 1.12f }?.coerceIn(5f, 150f)
+        val seen = words185(st, ts)
         actions.copySelection(ts)
         if (st.dialog != null || text.isBlank() || st.s.info?.canModify != true) return
         placeText144(st, ctx, text.take(4000))
         val o = st.pendingPlace
-        if (o != null && size != null) st.pendingPlace = relook161(ctx, o, Look161(o.text, o.fontFamilyId, (size * 2).toInt() / 2f, false, false, false, false, 0xFF000000.toInt(), 0, 0))
+        if (o != null && size != null) { val like = seen?.takeIf { io.github.karlagathon.signumpdf.pdf.PdfEngine.supportsDocumentText(o.text.replace('\n', ' '), it.family, it.bold, it.italic) }
+            st.pendingPlace = relook161(ctx, o, Look161(o.text, like?.family ?: o.fontFamilyId, like?.size?.coerceIn(5f, 150f) ?: ((size * 2).toInt() / 2f), like?.bold == true, like?.italic == true, false, false, 0xFF000000.toInt(), 0, 0))
+            // 1.8.5 (owner 29.12.2026): the next text that is written begins with the same look
+            st.pendingPlace?.let { p -> NewTextStyle.remember(NewTextStyle(p.fontFamilyId, p.fontSize, p.bold, p.italic, p.color, false, false, 0)) } }
         st.copied161 = true; st.group161 = null
     }
 

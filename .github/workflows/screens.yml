@@ -15,10 +15,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { part: "1", tests: "Update185Test#a_words Update185Test#a_wordsLand Update185Test#b_added Update185Test#b_addedLand Update185Test#c_stays Update185Test#d_redact Update185Test#e_frame Update185Test#e_frameLand Update185Test#f_reorder Update185Test#f_reorderLand Update185Test#g_back" }
-          - { part: "2", tests: "Update185Test#h_bookmarks Update185Test#i_windows Update185Test#i_windowsLand Update185Test#j_pageCrop Update185Test#j_pageCropLand Update185Test#k_reader Update185Test#l_starts Update185Test#m_stress" }
-          - { part: "3", tests: "SMALL:Update185Test#a_words SMALL:Update185Test#b_added SMALL:Update185Test#c_stays SMALL:Update185Test#d_redact SMALL:Update185Test#e_frame SMALL:Update185Test#g_back SMALL:Update185Test#i_windowsLand SMALL:Update185Test#l_starts BIG:Update185Test#a_words BIG:Update185Test#c_stays BIG:Update185Test#i_windows BIG:Update185Test#l_starts BIG:Update185Test#g_back" }
-          - { part: "4", tests: "TAB:Update185Test#a_words TAB:Update185Test#c_stays TAB:Update185Test#i_windows TAB:Update185Test#j_pageCrop TAB:Update185Test#k_reader TAB:Update185Test#m_stress TAB:Update185Test#g_back L_bs:Update185Test#a_words L_bs:Update185Test#i_windows L_bs:Update185Test#f_reorder L_ru:Update185Test#a_words L_ru:Update185Test#i_windows L_ru:Update185Test#l_starts" }
+          - { part: "1", tests: "Update185Test#n_wheel Update185Test#n_wheelLand Update185Test#n_wordsOfPdf Update185Test#j_pageCrop Update185Test#j_pageCropLand Update185Test#b_added" }
+          - { part: "2", tests: "SMALL:Update185Test#n_wheel SMALL:Update185Test#n_wheelLand SMALL:Update185Test#j_pageCrop BIG:Update185Test#n_wheel TAB:Update185Test#n_wheel L_ar:Update185Test#n_wheel L_ar:Update185Test#j_pageCrop" }
+          - { part: "3", tests: "Update183Test#f_crop Update161Test#b_everyIconWorks Update160Test#c2_loupe181" }
     steps:
       - name: Free disk space
         run: sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/boost /usr/local/lib/android/sdk/ndk /usr/local/.ghcup /opt/hostedtoolcache/CodeQL || true

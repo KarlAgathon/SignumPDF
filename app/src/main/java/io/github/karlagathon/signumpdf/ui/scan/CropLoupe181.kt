@@ -19,6 +19,8 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
+import io.github.karlagathon.signumpdf.ui.components.Held185
+import io.github.karlagathon.signumpdf.ui.components.frame185
 import kotlin.math.hypot
 import kotlin.math.roundToInt
 
@@ -40,14 +42,12 @@ internal object LoupePlace181 {
     }
 }
 
-/** the page with what will be cut away a little darker, gold lines and see-through rings; [held] = the corner under the finger, or -1. [zoom]: rings and lines keep their size */
-internal fun DrawScope.cropFrame181(q: List<Float>, held: Int, zoom: Float) {
-    val p = List(4) { Offset(q[it * 2] * size.width, q[it * 2 + 1] * size.height) }; val k = 1.dp.toPx() / zoom; val dark = Color(0xAA000000)
+/** the page with what will be cut away a little darker, and the frame; [held] / [side] = the corner or the side under the finger, or -1. [zoom]: rings and lines keep their size */
+internal fun DrawScope.cropFrame181(q: List<Float>, held: Int, side: Int, zoom: Float) {
+    val p = List(4) { Offset(q[it * 2] * size.width, q[it * 2 + 1] * size.height) }; val k = 1.dp.toPx() / zoom
     drawPath(Path().apply { fillType = PathFillType.EvenOdd; addRect(Rect(Offset.Zero, size)); moveTo(p[0].x, p[0].y); for (i in 1..3) lineTo(p[i].x, p[i].y); close() }, Color(0x6B000000))
-    fun r(i: Int) = (if (i == held) 21f else 16f) * k
-    for (i in 0..3) { val a = p[i]; val b = p[(i + 1) % 4]; val far = hypot(b.x - a.x, b.y - a.y); val ra = r(i); val rb = r((i + 1) % 4); if (far <= ra + rb) continue
-        val u = (b - a) / far; for ((c, wide) in listOf(dark to 4.4f, Gold149 to 2f)) drawLine(c, a + u * ra, b - u * rb, wide * k) }
-    for (i in 0..3) { drawCircle(dark, r(i), p[i], style = Stroke(5.2f * k)); drawCircle(Gold149, r(i), p[i], style = Stroke((if (i == held) 3f else 2.5f) * k)) }
+    val box = IntSize(size.width.toInt(), size.height.toInt())
+    frame185(p, held, side, k) { sideRoom182(q, it, box, k) }
 }
 
 /** the corner [held] enlarged, or (1.8.3) the middle of the whole [side] under the finger. [box] = size of the picture on the screen before [zoom] and [pan]; it lies in the middle of the room */
@@ -61,15 +61,15 @@ internal fun BoxScope.CropLoupe181(image: ImageBitmap, q: List<Float>, held: Int
         val at = middle + pan + Offset((sx - .5f) * shown.width, (sy - .5f) * shown.height); val r = minOf(60.dp.toPx(), minOf(size.width, size.height) * .3f); val s = LoupePlace181.of(at.x, at.y, size.width, size.height, r, 42.dp.toPx(), 0f)
         val c = Offset(s.x, s.y); val more = 2.4f
         if (s.above) { val x = at.x.coerceIn(c.x - r * .5f, c.x + r * .5f); val y = c.y + kotlin.math.sqrt(r * r - (x - c.x) * (x - c.x)); val d = 8.dp.toPx()
-            drawPath(Path().apply { moveTo(x - d, y); lineTo(x + d, y); lineTo(x, y + 13.dp.toPx()); close() }, Gold149) }
+            drawPath(Path().apply { moveTo(x - d, y); lineTo(x + d, y); lineTo(x, y + 13.dp.toPx()); close() }, Color.White) }
         clipPath(Path().apply { addOval(Rect(c, r)) }) {
             drawRect(Color.Black, c - Offset(r, r), Size(2 * r, 2 * r))
             val big = Size(shown.width * more, shown.height * more); val from = c - Offset(sx * big.width, sy * big.height)
             drawImage(image, dstOffset = IntOffset(from.x.roundToInt(), from.y.roundToInt()), dstSize = IntSize(big.width.roundToInt().coerceAtLeast(1), big.height.roundToInt().coerceAtLeast(1)), filterQuality = FilterQuality.Medium)
             for (n in ends) { val v = place(n) - at; val far = hypot(v.x, v.y); if (far < 1f) continue; val u = v / far
-                for ((col, wide) in listOf(Color(0xAA000000) to 4.dp, Gold149 to 1.8.dp)) drawLine(col, c + u * 12.dp.toPx(), c + u * minOf(far * more, 2 * r), wide.toPx()) }
-            drawCircle(Color.Black, 3.dp.toPx(), c); drawCircle(Gold149, 2.dp.toPx(), c)
+                for ((col, wide) in listOf(Color(0x66000000) to 3.2.dp, Color.White to 1.4.dp)) drawLine(col, c + u * 12.dp.toPx(), c + u * minOf(far * more, 2 * r), wide.toPx()) }
+            drawCircle(Color.Black, 3.dp.toPx(), c); drawCircle(Held185, 2.2.dp.toPx(), c)
         }
-        drawCircle(Color(0x99000000), r + 1.5.dp.toPx(), c, style = Stroke(5.dp.toPx())); drawCircle(Gold149, r, c, style = Stroke(3.dp.toPx()))
+        drawCircle(Color(0x99000000), r + 1.5.dp.toPx(), c, style = Stroke(4.dp.toPx())); drawCircle(Color.White, r, c, style = Stroke(2.dp.toPx()))
     }
 }

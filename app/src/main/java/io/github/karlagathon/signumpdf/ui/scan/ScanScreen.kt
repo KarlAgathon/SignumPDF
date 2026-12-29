@@ -3032,7 +3032,7 @@ internal fun CropScreen(p: ScanPage, onDone: (FloatArray) -> Unit, onCancel: () 
                     Image(remember(seen) { seen.asImageBitmap() }, null, Modifier.fillMaxSize(), contentScale = ContentScale.FillBounds)
                     if (box.width > 0) {
                         // Leo 27.12.2026: the corners are see-through, or nobody sees the corner of the paper under them
-                        androidx.compose.foundation.Canvas(Modifier.fillMaxSize()) { cropFrame181(q, held, zoom); cropSides182(q, side, zoom) }
+                        androidx.compose.foundation.Canvas(Modifier.fillMaxSize()) { cropFrame181(q, held, side, zoom) }
                         // where a finger can hold (the hand of the room does it); the phone's own Back gesture stays away from there
                         val reach = with(density) { 24.dp.toPx() } / zoom; val wide = 48.dp / zoom
                         for (k in 0 until 4) if (sideRoom182(q, k, box, with(density) { 1.dp.toPx() } / zoom)) { val m = middle183(k)

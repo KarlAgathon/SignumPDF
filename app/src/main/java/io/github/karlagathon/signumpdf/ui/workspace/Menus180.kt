@@ -250,7 +250,7 @@ internal fun BoxScope.EditMenu180(st: WsState, actions: DocActions, h: BarHooks,
                 "arrange" -> R.string.n165_layers; "copy" -> R.string.sel_copy_short; "picture/strength" -> R.string.w161_strength; "picture/fill" -> R.string.vec_fill; "picture/line" -> R.string.vec_line; "colour" -> R.string.sel_colour; else -> all.title }
             if (path == "colour" && all.isText) { Sheet180(id, st.oneBar159, stringResource(name), null, listOfNotNull(Group180("colours", null, sub.items.filter { it.key !in setOf("marker", "strength") }, grid = 5), all.strength?.let { Group180("strength", stringResource(R.string.w161_strength), emptyList(), body = it) }),
                 hide, { st.group161 = null }, order = false, aside = st::aside185, work = work, still = still, itemTag = tag, done = { st.group161 = null; d.leave() }, keyboard = keyboard); return@Box }
-            Sheet180(id, st.oneBar159, stringResource(name), null, listOf(Group180(path, null, sub.items, grid = if (sub.items.size == 5) 5 else 4)), hide, { st.group161 = null }, order = false, aside = st::aside185, work = work, still = still, itemTag = tag, done = { st.group161 = null; d.leave() }, keyboard = if (all.isText) keyboard else null)
+            Sheet180(id, st.oneBar159, stringResource(name), null, listOf(if (path == "text/size") Group180("size", null, emptyList(), body = { Wheel185(all.look?.size, st.s.info?.canModify == true, tag, { up -> all.size?.invoke(up) }, { v -> all.resize?.invoke(v, false) }, { v -> all.resize?.invoke(v, true) }) }) else Group180(path, null, sub.items, grid = if (sub.items.size == 5) 5 else 4)), hide, { st.group161 = null }, order = false, aside = st::aside185, work = work, still = still, itemTag = tag, done = { st.group161 = null; d.leave() }, keyboard = if (all.isText) keyboard else null)
             return@Box
         }
         fun items(row: String) = all.rows[row]?.invoke().orEmpty()
@@ -406,8 +406,8 @@ internal fun BoxScope.NativeMenu180(st: WsState, actions: DocActions, keyboard: 
     if (sub != null) {
         val body: @Composable () -> Unit = { FontList(e.family, allowOriginal = true) { f -> sub = null
             change { if (f == null) it.copy(family = null, size = null, bold = false, italic = false) else customFont153(it).copy(family = f) } } }
-        val sizes = Path161.SIZES.map { v -> BarItem157("size_${v.toInt()}", null, formatPt(v), kotlin.math.abs(size - v) < .05f, draw = { Letters161(formatPt(v)) }) { change { customFont153(it).copy(size = v) } } }
-        Sheet180("text180", st.oneBar159, if (sub == "size") nSize else nFont, null, listOf(if (sub == "size") Group180("size", null, sizes, grid = 4) else Group180("fonts", null, emptyList(), body = body)), hide, { sub = null }, order = false, aside = st::aside185, work = work, itemTag = tag, done = done, keyboard = keyboard)
+        val set = { v: Float -> change { customFont153(it).copy(size = v) } }
+        Sheet180("text180", st.oneBar159, if (sub == "size") nSize else nFont, null, listOf(if (sub == "size") Group180("size", null, emptyList(), body = { Wheel185(size, may, tag, { up -> set(Path161.size(size, up)) }, set, set) }) else Group180("fonts", null, emptyList(), body = body)), hide, { sub = null }, order = false, aside = st::aside185, work = work, itemTag = tag, done = done, keyboard = keyboard)
         return
     }
     val all = All180().apply { isText = true; look = Look161(e.text, e.family.orEmpty(), size, e.bold, e.italic, false, false, e.color ?: 0, 0, 0)

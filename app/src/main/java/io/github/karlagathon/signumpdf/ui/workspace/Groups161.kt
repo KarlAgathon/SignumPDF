@@ -161,12 +161,20 @@ internal fun relook161(ctx: Context, o: Overlay, l: Look161): Overlay {
     return n.copy(w = w, h = h, cx = o.cx + (dx * kotlin.math.cos(r) - dy * kotlin.math.sin(r)).toFloat(), cy = o.cy + (dx * kotlin.math.sin(r) + dy * kotlin.math.cos(r)).toFloat())
 }
 
+/** 1.8.5 (owner 29.12.2026): how chosen words of the PDF look: their own size and the font that is nearest to theirs; a recognised scan can only be measured */
+internal fun words185(st: WsState, ts: TextSel): Look161? {
+    val sc = st.scans[st.scanKey(ts.page)] ?: return null; val n = ts.norm()
+    val c = io.github.karlagathon.signumpdf.pdf.Column161.pick(sc.chars, n.a, n.b, n.band).firstOrNull { it.text.isNotBlank() } ?: return null; val r = sc.runs.getOrNull(c.run)
+    val size = r?.takeIf { !it.invisible }?.fontSize?.takeIf { it.isFinite() && it > 1f } ?: (c.box.height / 1.12f); val f = r?.fontName.orEmpty()
+    return Look161("", io.github.karlagathon.signumpdf.pdf.DocumentFonts.like(f), (size * 10).roundToInt() / 10f, f.contains("Bold", true), f.contains("Italic", true) || f.contains("Oblique", true), false, false, r?.ink ?: 0xFF000000.toInt(), 0, 0)
+}
+
 private fun lookOf161(o: Overlay) = Look161(o.text, o.fontFamilyId, o.fontSize, o.bold, o.italic, o.underline, o.strike, o.color, o.highlight, o.align)
 
 /** 1.8.0: every group at once, for the menus that show them together */
 internal class All180 {
     var rows: Map<String, () -> List<BarItem157>> = emptyMap(); var look: Look161? = null; var isText = false; var picture = false; var strength: (@Composable () -> Unit)? = null
-    var size: ((Boolean) -> Unit)? = null; var annot = false; var title = 0; var undo: BarItem157? = null
+    var size: ((Boolean) -> Unit)? = null; var resize: ((Float, Boolean) -> Unit)? = null; var annot = false; var title = 0; var undo: BarItem157? = null
 }
 
 /** what is shown in the bar now */
@@ -188,6 +196,7 @@ internal fun row161(st: WsState, actions: DocActions, h: BarHooks, keyboard: Pai
     val look: Look161? = when {
         draft != null -> draft.style.let { Look161(draft.text, it.familyId, it.size, it.bold, it.italic, it.underline, it.strike, it.color, it.highlight, if (draft.align >= 0) draft.align else 0) }
         typed != null -> lookOf161(typed)
+        ts != null -> words185(st, ts)
         else -> null
     }
     fun change(f: (Look161) -> Look161) {
@@ -383,6 +392,10 @@ internal fun row161(st: WsState, actions: DocActions, h: BarHooks, keyboard: Pai
 
     if (all != null) {
         all.rows = rows; all.look = look; all.isText = isText; all.picture = picture; all.annot = annot != null; all.size = { up -> change { it.copy(size = Path161.size(it.size, up)) } }
+        // 1.8.5: the wheel: the paper follows while it turns, one step back takes all of it away; words of the PDF are changed when it stands still
+        all.resize = { v, end -> val o = s.current.overlays.firstOrNull { it.id == st.selected && it.kind == OverlayKind.TEXT }
+            if (st.newTextDraft == null && o != null) { if (end) { st.live = null; st.knob161 = false; change { it.copy(size = v) } } else { st.knob161 = true; st.live = relook161(ctx, o, lookOf161(o).copy(size = v)) } }
+            else if (end || st.newTextDraft != null) change { it.copy(size = v) } }
         all.title = if (annot != null) R.string.note else if (isText) R.string.text else if (picture) (if (sel?.kind == OverlayKind.SIGNATURE) R.string.signature else R.string.image) else R.string.shape
         all.undo = BarItem157("undo", Icons.AutoMirrored.Outlined.Undo, stringResource(R.string.undo), dim = !s.canUndo, long = { if (s.undoSteps().isNotEmpty()) st.dialog = Dlg.History(redo = false) }) { scope.launch { st.selected = null; s.undo() } }
         all.strength = if ("colour/strength" !in rows) null else ({ androidx.compose.foundation.layout.Row(verticalAlignment = Alignment.CenterVertically) { Strength161(((look?.color ?: sel?.color ?: -1) ushr 24).let { if (it == 0) 255 else it }, Modifier.weight(1f), isTs = ts != null) { a ->

@@ -91,6 +91,7 @@ import io.github.karlagathon.signumpdf.ui.components.SwitchRow
 import io.github.karlagathon.signumpdf.ui.components.V2Label
 import io.github.karlagathon.signumpdf.ui.components.V2Tile
 import io.github.karlagathon.signumpdf.ui.components.fit157
+import io.github.karlagathon.signumpdf.ui.components.frame185
 import io.github.karlagathon.signumpdf.ui.theme.Champagne
 import io.github.karlagathon.signumpdf.ui.theme.LocalSignum
 import kotlinx.coroutines.Dispatchers
@@ -234,11 +235,9 @@ internal fun PageCrop185(st: WsState, a: DocActions, d: Dlg.PageCrop, onDismiss:
                         if (c.positionChanged()) { if (!moved) { moved = true; steps += from }; frame = PageFrame185.move(from, part, (c.position.x - down.position.x) / size.width, (c.position.y - down.position.y) / size.height); c.consume() } } } finally { held = -1 } } }) {
                     val l = frame[0] * size.width; val t = frame[1] * size.height; val r = frame[2] * size.width; val o = frame[3] * size.height; val shade = Color.Black.copy(alpha = .58f)
                     drawRect(shade, size = Size(l, size.height)); drawRect(shade, Offset(r, 0f), Size(size.width - r, size.height)); drawRect(shade, Offset(l, 0f), Size(r - l, t)); drawRect(shade, Offset(l, o), Size(r - l, size.height - o))
-                    drawRect(gold, Offset(l, t), Size(r - l, o - t), style = Stroke(2.5.dp.toPx()))
-                    listOf(Offset(l, t), Offset(r, t), Offset(r, o), Offset(l, o)).forEachIndexed { n, p -> val z = if (held == n) 14.dp.toPx() else 11.dp.toPx(); drawCircle(Color(0xCC000000), z + 2.dp.toPx(), p); drawCircle(gold, z, p) }
-                    val bar = 30.dp.toPx(); val thick = 8.dp.toPx(); val round = androidx.compose.ui.geometry.CornerRadius(thick / 2)
-                    if (o - t > bar * 2.6f) for (x in listOf(l, r)) drawRoundRect(gold, Offset(x - thick / 2, (t + o - bar) / 2), Size(thick, bar), round)
-                    if (r - l > bar * 2.6f) for (y in listOf(t, o)) drawRoundRect(gold, Offset((l + r - bar) / 2, y - thick / 2), Size(bar, thick), round)
+                    // the same frame as in the scanner; its sides are counted top, right, bottom, left
+                    val bar = 84.dp.toPx()
+                    frame185(listOf(Offset(l, t), Offset(r, t), Offset(r, o), Offset(l, o)), if (held in 0..3) held else -1, when (held) { 5 -> 0; 6 -> 1; 7 -> 2; 4 -> 3; else -> -1 }, 1.dp.toPx()) { (if (it % 2 == 0) r - l else o - t) >= bar }
                 }
                 if (finding) CircularProgressIndicator(Modifier.align(Alignment.Center), color = gold)
             }
