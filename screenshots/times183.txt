@@ -1,0 +1,9 @@
+phone free 96 MB of 192
+phone open 12 MB: 25506 ms, steps 9, pictures 0, heap 128 MB of 192, native 35 MB
+phone smart with 96 MB left: kept true, heap 163 MB of 192, native 115 MB
+phone free 64 MB of 192
+phone open 12 MB: 14807 ms, steps 10, pictures 0, heap 141 MB of 192, native 37 MB
+phone smart with 64 MB left: kept true, heap 173 MB of 192, native 112 MB
+phone free 40 MB of 192
+phone open 12 MB: 12362 ms, steps 10, pictures 0, heap 161 MB of 192, native 37 MB
+phone smart with 40 MB left: kept true, heap 136 MB of 192, native 32 MB
