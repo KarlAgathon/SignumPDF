@@ -1,3 +1,24 @@
+SIGNUM PDF 1.8.5 • build 180
+
+- [FASTER] A document is read once when it is opened and after every edit, no longer ten times. Long documents open much faster.
+- [NEW] Text size: a wheel like on a camera, or type the number by hand. Words chosen in a PDF show their own size and font.
+- [NEW] Chosen text: Tt changes how it looks, the three dots hold everything that can be done with it, Redact included.
+- [NEW] Three dots beside a signature, picture or shape: Copy, Cut, Paste, Duplicate, Delete. What was added earlier can be picked in Scroll, Single and Page turn.
+- [NEW] Bookmarks and notes stand in one list, the ribbon beside the page number. Bookmarks are written into the PDF when it is saved.
+- [NEW] Reorder: the icons of all four menus in one window. Drag, or hide with the eye.
+- [CHANGED] A menu stays where it is put and takes no more than half of the screen. Back goes one step at a time.
+- [CHANGED] Print, Compress, Protect, Watermark, OCR, page numbers and the other tools have one look: large tiles and one clear button.
+- [CHANGED] Crop: a thin white frame; the corner or side that is held turns blue. Crop page works on the page itself, for one page or for all.
+- [CHANGED] The magnifier is half a size larger and shows what lies under it.
+- [FIXED] A very long document in Smart no longer closes the app when the phone has little free memory.
+
+SIGNUM PDF 1.8.3 and 1.8.4 • build 178 and 179
+
+- [NEW] A golden line uncovers the first page while a document opens; when a large document is saved the edge closes only once it is written and checked.
+- [NEW] Page takes you to a page, in Arrange pages are moved, turned and removed.
+- [CHANGED] Crop: the paper comes near by itself, larger buttons in one low row.
+- [FASTER] Smart prepares the text once while the document is open.
+
 SIGNUM PDF 1.8.2 • build 177
 
 - [NEW] View, in the three dots: Scroll, one page, Page turn, Smart; two pages where there is room. What you choose is kept and every document opens that way, or only this one.
