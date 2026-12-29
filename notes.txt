@@ -1,0 +1,60 @@
+12-29 06:45:51.925 I/S154    ( 4726): SMALL d_Export_phone 10x98 touch 34x98 TXT Text plain text (TXT)  #fmt_txt
+12-29 06:45:54.334 I/S154    ( 4726): shot d_Info_phone
+12-29 06:45:55.435 I/S154    ( 4726): SMALL d_Info_phone 108x8 touch 108x32 Copy name  #info_copy_name
+12-29 06:45:55.436 I/S154    ( 4726): SMALL d_Info_phone 108x8 touch 108x32 Open document location  #info_open_location
+12-29 06:45:55.438 I/S154    ( 4726): SMALL d_Info_phone 108x8 touch 108x32 Share  #info_share
+12-29 06:45:57.667 I/S154    ( 4726): shot d_SigWarn_phone
+12-29 06:46:01.051 I/S154    ( 4726): shot d_SigChooser_phone
+12-29 06:46:04.750 I/S154    ( 4726): shot d_Restricted_phone
+12-29 06:46:08.267 I/S154    ( 4726): shot d_Toolbar_phone
+12-29 06:46:09.369 I/S154    ( 4726): SMALL d_Toolbar_phone 24x24 touch 48x48 #
+12-29 06:46:09.371 I/S154    ( 4726): SMALL d_Toolbar_phone 24x24 touch 48x48 #
+12-29 06:46:09.371 I/S154    ( 4726): SMALL d_Toolbar_phone 24x24 touch 48x48 #
+12-29 06:46:09.372 I/S154    ( 4726): SMALL d_Toolbar_phone 24x24 touch 48x48 #
+12-29 06:46:09.374 I/S154    ( 4726): SMALL d_Toolbar_phone 24x24 touch 48x48 #
+12-29 06:46:09.375 I/S154    ( 4726): SMALL d_Toolbar_phone 24x24 touch 48x48 #
+12-29 06:46:09.376 I/S154    ( 4726): SMALL d_Toolbar_phone 24x24 touch 48x48 #
+12-29 06:46:09.378 I/S154    ( 4726): SMALL d_Toolbar_phone 24x24 touch 48x48 #
+12-29 06:46:09.379 I/S154    ( 4726): SMALL d_Toolbar_phone 24x24 touch 48x48 #
+12-29 06:46:09.381 I/S154    ( 4726): SMALL d_Toolbar_phone 40x39 touch 48x48 Move up #
+12-29 06:46:09.382 I/S154    ( 4726): SMALL d_Toolbar_phone 40x39 touch 48x48 Move down #
+12-29 06:46:11.817 I/S154    ( 4726): shot d_SaveFormat_phone
+12-29 06:46:13.069 I/S154    ( 4726): SMALL d_SaveFormat_phone 10x98 touch 34x98 XLS Excel tables  #fmt_xlsx
+12-29 06:46:13.073 I/S154    ( 4726): SMALL d_SaveFormat_phone 10x98 touch 34x98 ZIP All as PNG pages, ZIP, sharp  #fmt_zip_png
+12-29 06:46:13.085 I/S154    ( 4726): SMALL d_SaveFormat_phone 10x98 touch 34x98 TXT Text plain text (TXT)  #fmt_txt
+12-29 06:46:15.900 I/S154    ( 4726): shot d_SaveLocal_phone
+12-29 06:46:19.600 I/S154    ( 4726): shot d_DateTime_phone
+12-29 06:46:20.720 I/S154    ( 4726): SMALL d_DateTime_phone 24x24 touch 48x48 #
+12-29 06:46:20.722 I/S154    ( 4726): SMALL d_DateTime_phone 24x24 touch 48x48 #
+12-29 06:46:20.722 I/S154    ( 4726): SMALL d_DateTime_phone 24x24 touch 48x48 #
+12-29 06:46:20.723 I/S154    ( 4726): SMALL d_DateTime_phone 24x24 touch 48x48 #
+12-29 06:46:22.900 I/S154    ( 4726): shot d_RedactConfirm_phone
+12-29 06:46:26.367 I/S154    ( 4726): shot d_CertSign_phone
+12-29 06:46:29.617 I/S154    ( 4726): shot d_RedactPending_phone
+12-29 06:46:32.983 I/S154    ( 4726): shot d_Verify_phone
+12-29 06:46:36.467 I/S154    ( 4726): shot d_Stamp_phone
+12-29 06:46:37.570 I/S154    ( 4726): SMALL d_Stamp_phone 31x19 touch 48x48 #
+12-29 06:46:37.571 I/S154    ( 4726): SMALL d_Stamp_phone 31x19 touch 48x48 #
+12-29 06:46:37.572 I/S154    ( 4726): SMALL d_Stamp_phone 31x19 touch 48x48 #
+12-29 06:46:37.574 I/S154    ( 4726): SMALL d_Stamp_phone 31x19 touch 48x48 #
+12-29 06:46:37.575 I/S154    ( 4726): SMALL d_Stamp_phone 31x19 touch 48x48 #
+12-29 06:46:40.067 I/S154    ( 4726): shot d_RepeatMonth_phone
+12-29 06:46:43.417 I/S154    ( 4726): shot d_PageNumbers_phone
+12-29 06:46:44.518 I/S154    ( 4726): SMALL d_PageNumbers_phone 24x24 touch 48x48 #pn_pos_0
+12-29 06:46:44.519 I/S154    ( 4726): SMALL d_PageNumbers_phone 24x24 touch 48x48 #pn_pos_1
+12-29 06:46:44.521 I/S154    ( 4726): SMALL d_PageNumbers_phone 24x24 touch 48x48 #pn_pos_2
+12-29 06:46:44.522 I/S154    ( 4726): SMALL d_PageNumbers_phone 24x24 touch 48x48 #pn_pos_3
+12-29 06:46:44.524 I/S154    ( 4726): SMALL d_PageNumbers_phone 18x16 touch 48x48 1  #pn_pos_4
+12-29 06:46:44.525 I/S154    ( 4726): SMALL d_PageNumbers_phone 24x24 touch 48x48 #pn_pos_5
+12-29 06:46:47.034 I/S154    ( 4726): shot d_Thumbs_phone
+12-29 06:46:50.503 I/S154    ( 4726): shot d_Bookmark_phone
+12-29 06:46:53.833 I/S154    ( 4726): shot d_CloudConfirm_phone
+12-29 06:46:57.384 I/S154    ( 4726): shot d_SummaryStart_phone
+12-29 06:47:00.784 I/S154    ( 4726): shot d_Translated_phone
+12-29 06:47:02.019 I/S154    ( 4726): SMALL d_Translated_phone 52x32 touch 52x48 #
+12-29 06:47:04.467 I/S154    ( 4726): shot d_TranslatePick_phone
+12-29 06:47:05.585 I/S154    ( 4726): SMALL d_TranslatePick_phone 342x38 touch 342x48 🇩🇪  German detected  #
+12-29 06:47:07.467 I/S154    ( 4726): shot d_FormData_phone
+12-29 06:47:10.367 I/S154    ( 4726): shot d_MyDataPick_phone
+12-29 06:47:13.667 I/S154    ( 4726): shot d_Link_phone
+12-29 06:47:15.005 I/S154    ( 4726): windows done

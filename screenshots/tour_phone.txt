@@ -1,0 +1,68 @@
+SMALL d_Notes_phone 32x37 touch 48x48 All 3  #notes_tab153_ALL
+SMALL d_Notes_phone 91x37 touch 91x48 Comments 1  #notes_tab153_COMMENT
+SMALL d_Notes_phone 96x37 touch 96x48 Highlighted 2  #notes_tab153_MARK
+SMALL d_PrintSheet_phone 54x31 touch 54x48 All 4  #print_pick_all
+SMALL d_PrintSheet_phone 112x31 touch 112x48 This page (1)  #print_pick_current
+SMALL d_PrintSheet_phone 51x31 touch 51x48 Odd  #print_pick_odd
+SMALL d_PrintSheet_phone 56x31 touch 56x48 Even  #print_pick_even
+SMALL d_PrintSheet_phone 43x31 touch 67x48 Range…  #print_pick_range
+SMALL d_PrintSheet_phone 99x31 touch 99x48 1 per sheet  #print_per_1
+SMALL d_PrintSheet_phone 99x31 touch 99x48 2 per sheet  #print_per_2
+SMALL d_PrintSheet_phone 99x31 touch 99x48 4 per sheet  #print_per_4
+SMALL d_Ocr_phone 52x32 touch 52x48 #
+SMALL d_Watermark_phone 62x31 touch 62x48 COPY  #wm_text_2131757732
+SMALL d_Watermark_phone 91x31 touch 91x48 ORIGINAL  #wm_text_2131757739
+SMALL d_Watermark_phone 126x31 touch 126x48 CONFIDENTIAL  #wm_text_2131757731
+SMALL d_Watermark_phone 43x31 touch 67x48 DRAFT  #wm_text_2131757735
+SMALL d_Watermark_phone 52x32 touch 52x48 #
+SMALL d_Watermark_phone 54x31 touch 54x48 All 4  #wm_pick_all
+SMALL d_Watermark_phone 112x31 touch 112x48 This page (1)  #wm_pick_current
+SMALL d_Watermark_phone 51x31 touch 51x48 Odd  #wm_pick_odd
+SMALL d_Watermark_phone 56x31 touch 56x48 Even  #wm_pick_even
+SMALL d_Watermark_phone 43x31 touch 67x48 Range…  #wm_pick_range
+SMALL d_Watermark_phone 6x48 touch 30x48 Orange #
+SMALL d_Watermark_phone 42x3 touch 48x27 0°  #
+SMALL d_Watermark_phone 50x3 touch 50x27 30°  #
+SMALL d_Watermark_phone 78x3 touch 78x27 45°  #
+SMALL d_Watermark_phone 50x3 touch 50x27 90°  #
+SMALL d_Protect_phone 52x32 touch 52x48 #
+SMALL d_Protect_phone 52x32 touch 52x48 #
+SMALL d_Protect_phone 52x32 touch 52x48 #
+SMALL d_Export_phone 10x98 touch 34x98 XLS Excel tables  #fmt_xlsx
+SMALL d_Export_phone 10x98 touch 34x98 IMG Pictures only photos and logos inside  #fmt_img
+SMALL d_Export_phone 10x98 touch 34x98 TXT Text plain text (TXT)  #fmt_txt
+SMALL d_Info_phone 108x8 touch 108x32 Copy name  #info_copy_name
+SMALL d_Info_phone 108x8 touch 108x32 Open document location  #info_open_location
+SMALL d_Info_phone 108x8 touch 108x32 Share  #info_share
+SMALL d_Toolbar_phone 24x24 touch 48x48 #
+SMALL d_Toolbar_phone 24x24 touch 48x48 #
+SMALL d_Toolbar_phone 24x24 touch 48x48 #
+SMALL d_Toolbar_phone 24x24 touch 48x48 #
+SMALL d_Toolbar_phone 24x24 touch 48x48 #
+SMALL d_Toolbar_phone 24x24 touch 48x48 #
+SMALL d_Toolbar_phone 24x24 touch 48x48 #
+SMALL d_Toolbar_phone 24x24 touch 48x48 #
+SMALL d_Toolbar_phone 24x24 touch 48x48 #
+SMALL d_Toolbar_phone 40x39 touch 48x48 Move up #
+SMALL d_Toolbar_phone 40x39 touch 48x48 Move down #
+SMALL d_SaveFormat_phone 10x98 touch 34x98 XLS Excel tables  #fmt_xlsx
+SMALL d_SaveFormat_phone 10x98 touch 34x98 ZIP All as PNG pages, ZIP, sharp  #fmt_zip_png
+SMALL d_SaveFormat_phone 10x98 touch 34x98 TXT Text plain text (TXT)  #fmt_txt
+SMALL d_DateTime_phone 24x24 touch 48x48 #
+SMALL d_DateTime_phone 24x24 touch 48x48 #
+SMALL d_DateTime_phone 24x24 touch 48x48 #
+SMALL d_DateTime_phone 24x24 touch 48x48 #
+SMALL d_Stamp_phone 31x19 touch 48x48 #
+SMALL d_Stamp_phone 31x19 touch 48x48 #
+SMALL d_Stamp_phone 31x19 touch 48x48 #
+SMALL d_Stamp_phone 31x19 touch 48x48 #
+SMALL d_Stamp_phone 31x19 touch 48x48 #
+SMALL d_PageNumbers_phone 24x24 touch 48x48 #pn_pos_0
+SMALL d_PageNumbers_phone 24x24 touch 48x48 #pn_pos_1
+SMALL d_PageNumbers_phone 24x24 touch 48x48 #pn_pos_2
+SMALL d_PageNumbers_phone 24x24 touch 48x48 #pn_pos_3
+SMALL d_PageNumbers_phone 18x16 touch 48x48 1  #pn_pos_4
+SMALL d_PageNumbers_phone 24x24 touch 48x48 #pn_pos_5
+SMALL d_Translated_phone 52x32 touch 52x48 #
+SMALL d_TranslatePick_phone 342x38 touch 342x48 🇩🇪  German detected  #
+windows done
