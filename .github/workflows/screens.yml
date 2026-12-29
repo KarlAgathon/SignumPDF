@@ -15,11 +15,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { part: "1", tests: "Update160Test#c_crop Update160Test#c2_loupe181 Update183Test#f_crop BIG:Update183Test#f_crop TAB:Update183Test#f_crop L_ar:Update183Test#f_crop" }
-          - { part: "2", tests: "Update183Test#l_photos184 Update183Test#m_row184 BIG:Update183Test#m_row184 TAB:Update183Test#m_row184 TAB:Update183Test#l_photos184" }
-          - { part: "3", tests: "Update183Test#k_density Update183Test#g_cropStress TAB:Update183Test#g_cropStress" }
-          - { part: "4", tests: "Update182Test#e_languages Update182Test#f_density" }
-          - { part: "5", tests: "Real183Test#a_realFinger Update183Test#e_littleMemory" }
+          - { part: "1", tests: "Tour185Test#a_windows" }
+          - { part: "2", tests: "Tour185Test#b_tools" }
+          - { part: "3", tests: "Tour185Test#c_document Tour185Test#d_screens" }
+          - { part: "4", tests: "BIG:Tour185Test#a_windows BIG:Tour185Test#d_screens" }
     steps:
       - name: Free disk space
         run: sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/boost /usr/local/lib/android/sdk/ndk /usr/local/.ghcup /opt/hostedtoolcache/CodeQL || true
@@ -52,4 +51,4 @@ jobs:
           cd emu-out && echo "run ${{ github.run_number }} commit ${{ github.sha }}" > RUN.txt
           git init -q -b log && git add -A
           git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "screens run ${{ github.run_number }}"
-          git push -qf "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" "log:refs/heads/ci-evidence/screens-184-${{ matrix.part }}"
+          git push -qf "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" "log:refs/heads/ci-evidence/audit-185-${{ matrix.part }}"
