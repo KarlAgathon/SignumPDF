@@ -1,0 +1,30 @@
+== Update183Test#k_density
+
+io.github.karlagathon.signumpdf.Update183Test:s_glBindAttribLocation: bind attrib 0 name position
+s_glBindAttribLocation: bind attrib 1 name color
+s_glBindAttribLocation: bind attrib 2 name localCoord
+.
+
+Time: 526.049
+
+OK (1 test)
+
+
+== Update183Test#g_cropStress
+
+io.github.karlagathon.signumpdf.Update183Test:.
+
+Time: 49.769
+
+OK (1 test)
+
+
+== Update183Test#g_cropStress
+
+io.github.karlagathon.signumpdf.Update183Test:.
+
+Time: 40.933
+
+OK (1 test)
+
+

@@ -1,0 +1,40 @@
+12-29 05:45:40.702 W/CorpusConfigHelper( 1894): 	at com.google.common.util.concurrent.dz.run(PG:1)
+12-29 05:45:40.702 W/CorpusConfigHelper( 1894): 	at com.google.android.libraries.i.ae.run(PG:1)
+12-29 05:45:40.702 W/CorpusConfigHelper( 1894): 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-29 05:45:40.702 W/CorpusConfigHelper( 1894): 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-29 05:45:40.702 W/CorpusConfigHelper( 1894): 	at com.google.android.libraries.i.k.run(PG:2)
+12-29 05:45:40.702 W/CorpusConfigHelper( 1894): 	at com.google.android.libraries.i.p.run(PG:4)
+12-29 05:45:40.702 W/CorpusConfigHelper( 1894): 	at java.lang.Thread.run(Thread.java:1012)
+12-29 05:45:40.707 I/A       ( 1894): Using proto config with mendel
+12-29 05:45:40.721 D/ActivityManager(  546): sync unfroze 5732 com.google.android.gms for 6
+12-29 05:45:40.721 I/A       ( 1894): Using proto config with mendel
+12-29 05:45:40.721 I/A       ( 1894): Using proto config with mendel
+12-29 05:45:40.721 I/A       ( 1894): Using proto config with mendel
+12-29 05:45:40.721 I/A       ( 1894): Merging legacy hotword config map with new proto.
+12-29 05:45:40.721 I/A       ( 1894): Adding from config to map. Locale: cmn-Hant-TW modelPrefix: x_google Location:4e7cae00daee30ec565c34e3aa67a51f isSpeakerIdSupported: true
+12-29 05:45:40.721 I/A       ( 1894): Adding from config to map. Locale: id-ID modelPrefix: x_google Location:cfffcc1a4c1c084c003c8eb27f73d770 isSpeakerIdSupported: true
+12-29 05:45:40.721 I/A       ( 1894): Adding from config to map. Locale: ko-KR modelPrefix: x_google Location:0b132163a2eb2c1194b202067475724b isSpeakerIdSupported: true
+12-29 05:45:40.722 I/A       ( 1894): Skipping. Expected model: 2 Found: 1
+12-29 05:45:40.722 I/A       ( 1894): Adding from config to map. Locale: zh-TW modelPrefix: x_google Location:4e7cae00daee30ec565c34e3aa67a51f isSpeakerIdSupported: true
+12-29 05:45:40.725 I/A       ( 1894): Using proto config with mendel
+12-29 05:45:40.725 I/A       ( 1894): Using proto config with mendel
+12-29 05:45:40.725 I/A       ( 1894): Using proto config with mendel
+12-29 05:45:40.761 I/Icing   ( 5732): IndexChimeraService.getServiceInterface callingPackage=com.google.android.googlequicksearchbox componentName=null serviceId=36
+12-29 05:45:40.820 I/MicroDetectionState( 1894): Should stop hotword detection immediately - true
+12-29 05:45:40.821 I/MicroDetectionState( 1894): Should stop hotword detection immediately - true
+12-29 05:45:40.822 I/A       ( 1894): Using proto config with mendel
+12-29 05:45:40.823 I/A       ( 1894): Using proto config with mendel
+12-29 05:45:40.863 I/A       ( 1894): group apa_head_suggest present without account in *
+12-29 05:45:40.865 I/A       ( 1894): incrementApaDataDownloadStoreStatus(latency = PT0.096S, appVersion = 13.17.16.23, status = OK, locale = *, fileGroupnames = apa_head_suggest, accountScoped = false, localGroupsAvailable = false, timeSinceSearchBoot = Optional[PT10M59.282S] (TEN_MINUTES_OR_LONGER), timeSinceDataDownloadInit = PT1M41.673S (ONE_TO_FIVE_MINUTES))
+12-29 05:45:41.004 W/WindowOnBackDispatcher( 6955): sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@b202dc1
+12-29 05:45:41.005 D/CoreBackPreview(  546): Window{4045eb1 u0 io.github.karlagathon.signumpdf.debug.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity}: Setting back callback null
+12-29 05:45:41.006 W/InputManager-JNI(  546): Input channel object '4045eb1 io.github.karlagathon.signumpdf.debug.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity (client)' was disposed without first being removed with the input manager!
+12-29 05:45:41.057 D/CompatibilityChangeReporter(  546): Compat change id reported: 161252188; UID 10192; state: DISABLED
+12-29 05:45:41.073 I/Icing   ( 5732): IndexChimeraService.getServiceInterface callingPackage=com.google.android.gms componentName=null serviceId=30
+12-29 05:45:41.074 I/ndroid.systemui(  903): NativeAlloc concurrent copying GC freed 335154(16MB) AllocSpace objects, 6(120KB) LOS objects, 49% free, 19MB/38MB, paused 45us,38us total 510.899ms
+12-29 05:45:41.086 I/Icing   ( 5732): Usage reports ok 1, Failed Usage reports 0, indexed 0, rejected 0
+12-29 05:45:41.093 I/Icing   ( 5732): Usage reports ok 0, Failed Usage reports 0, indexed 0, rejected 0
+12-29 05:45:41.370 I/system_server(  546): NativeAlloc concurrent copying GC freed 467616(16MB) AllocSpace objects, 40(800KB) LOS objects, 48% free, 25MB/49MB, paused 60us,67us total 208.694ms
+12-29 05:45:41.374 W/JavaBinder(  546): BinderProxy is being destroyed but the application did not call unlinkToDeath to unlink all of its death recipients beforehand.  Releasing leaked death recipient: com.android.server.wm.ActivityRecord$$ExternalSyntheticLambda0
+12-29 05:45:41.374 I/BpBinder(  546): onLastStrongRef automatically unlinking death recipients: 
+12-29 05:45:41.655 I/PhenotypeProcessReaper( 5647): Memory state is: 100
