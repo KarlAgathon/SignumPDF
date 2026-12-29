@@ -86,9 +86,12 @@ object PdfExtra {
     internal fun isMark(item: PDOutlineItem): Boolean = item.cosObject.containsKey(MARK185)
 
     /** the marked pages, from 0, in the order of the pages */
-    fun marks(src: File, password: String? = null): List<Int> = PdfEngine.withDoc(src, password) { d ->
-        val top = d.documentCatalog.documentOutline ?: return@withDoc emptyList<Int>()
-        generateSequence(top.firstChild) { it.nextSibling }.take(20_000).filter(::isMark).flatMap { m -> sequenceOf(m) + generateSequence(m.firstChild) { it.nextSibling }.take(20_000) }
+    fun marks(src: File, password: String? = null): List<Int> = PdfEngine.withDoc(src, password) { marks(it) }
+
+    /** the same out of a document that is open already */
+    fun marks(d: com.tom_roush.pdfbox.pdmodel.PDDocument): List<Int> {
+        val top = d.documentCatalog.documentOutline ?: return emptyList()
+        return generateSequence(top.firstChild) { it.nextSibling }.take(20_000).filter(::isMark).flatMap { m -> sequenceOf(m) + generateSequence(m.firstChild) { it.nextSibling }.take(20_000) }
             .mapNotNull { o -> runCatching { o.findDestinationPage(d)?.let { d.pages.indexOf(it) } }.getOrNull() }.filter { it >= 0 }.distinct().sorted().toList()
     }
 

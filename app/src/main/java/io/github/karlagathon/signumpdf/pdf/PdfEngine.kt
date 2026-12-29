@@ -154,13 +154,17 @@ object PdfEngine {
     }
 
     fun geoms(file: File): List<PageGeom> = withDoc(file) { d -> d.pages.map { geom(it) } }
+    fun geoms(d: PDDocument): List<PageGeom> = d.pages.map { geom(it) }
 
     fun needsPassword(file: File): Boolean = try { withDoc(file) { false } } catch (e: PdfPasswordException) { true }
 
-    fun info(file: File, password: String? = null): DocInfo = withDoc(file, password) { d ->
+    fun info(file: File, password: String? = null): DocInfo = withDoc(file, password) { info(it) }
+
+    /** the same out of a document that is open already */
+    fun info(d: PDDocument): DocInfo {
         val form = d.documentCatalog.acroForm
         val sigs = runCatching { form?.fieldTree?.any { it is PDSignatureField && it.cosObject.getDictionaryObject(COSName.V) != null } ?: false }.getOrDefault(false)
-        DocInfo(
+        return DocInfo(
             pageCount = d.numberOfPages,
             encrypted = d.isEncrypted,
             hasSignatures = sigs,

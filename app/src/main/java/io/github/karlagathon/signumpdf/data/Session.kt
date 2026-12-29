@@ -17,6 +17,7 @@ import io.github.karlagathon.signumpdf.pdf.OverlayKind
 import io.github.karlagathon.signumpdf.pdf.PageGeom
 import io.github.karlagathon.signumpdf.pdf.PageRenderer
 import io.github.karlagathon.signumpdf.pdf.PdfEngine
+import io.github.karlagathon.signumpdf.pdf.PdfExtra
 import io.github.karlagathon.signumpdf.pdf.PdfPasswordException
 import io.github.karlagathon.signumpdf.sign.SignatureVault
 import kotlinx.coroutines.launch
@@ -75,7 +76,7 @@ class DocumentSession(
     val marksStay185: Boolean get() = (originalInfo ?: info)?.let { it.hasSignatures || !it.canModify } ?: true
     val marksChanged185: Boolean get() = !marksStay185 && marks185 != inPdf185
     fun setMarks185(l: List<Int>) { if (sourceUri != null) Prefs.putBookmarks180(sourceUri.toString(), l) else loose185 = l }
-    internal fun readMarks185(rev: File) { inPdf185 = runCatching { io.github.karlagathon.signumpdf.pdf.PdfExtra.marks(rev) }.getOrDefault(emptyList()) }
+    internal fun readMarks185(rev: File, known: List<Int>? = null) { inPdf185 = known ?: runCatching { io.github.karlagathon.signumpdf.pdf.PdfExtra.marks(rev) }.getOrDefault(emptyList()) }
     /** [src] with the bookmarks as they are now, or null when they are in it already */
     private fun withMarks185(src: File): File? {
         if (marksStay185 || (marks185.isEmpty() && inPdf185.isEmpty())) return null
@@ -148,9 +149,10 @@ class DocumentSession(
 
     /** only while a document opens; the same step inside a saving job says nothing about it */
     private fun step183(v: Float) { Progress183.here?.takeIf { it.kind == Kind183.OPEN }?.reach(v) }
-    suspend fun reload(file: File) = withContext(Dispatchers.IO) {
-        val g = PdfEngine.geoms(file); step183(.91f)
-        val inf = runCatching { PdfEngine.info(file) }.getOrNull(); step183(.98f)
+    /** [known]: pages and facts of exactly this file when it was read a moment ago */
+    suspend fun reload(file: File, known: Pair<List<PageGeom>, DocInfo>? = null) = withContext(Dispatchers.IO) {
+        val g = known?.first ?: PdfEngine.geoms(file); step183(.91f)
+        val inf = known?.second ?: runCatching { PdfEngine.info(file) }.getOrNull(); step183(.98f)
         val r = PageRenderer(file)
         val old = renderer
         withContext(Dispatchers.Main) { geoms = g; info = originalInfo?.let { policy -> inf?.copy(encrypted = policy.encrypted, canModify = policy.canModify, canCopy = policy.canCopy, canAnnotate = policy.canAnnotate, canFill = policy.canFill, canPrint = policy.canPrint, owner = policy.owner) ?: policy } ?: inf; renderer = r }
@@ -498,12 +500,15 @@ object Sessions {
     }
 
     private suspend fun finish(p: PendingOpen, password: String?): OpenResult {
-        val rev0 = File(p.dir, "rev_0.pdf")
+        val rev0 = File(p.dir, "rev_0.pdf"); var marks: List<Int>? = null; var pages: List<PageGeom>? = null; val facts: DocInfo
         try {
-            val locked = PdfEngine.info(p.source, password).encrypted; Progress183.at(.54f)
+            // 1.8.5 (owner 29.12.2026: opening became slower): everything that is asked is read in one go. The whole file was read nine times before, a long document waited for each of them
+            facts = PdfEngine.withDoc(p.source, password) { d -> val i = PdfEngine.info(d)
+                // the pages also prove that the engine can read it
+                if (!i.encrypted) { require(i.pageCount > 0); marks = runCatching { PdfExtra.marks(d) }.getOrDefault(emptyList()); pages = runCatching { PdfEngine.geoms(d) }.getOrNull() }; i }
+            val locked = facts.encrypted; Progress183.at(.54f)
             if (locked) PdfEngine.decryptTo(p.source, password.orEmpty(), rev0) else {
-                // also validates that the engine can parse it
-                PdfEngine.withDoc(p.source) { require(it.numberOfPages > 0) }; Progress183.at(.61f)
+                Progress183.at(.61f)
                 p.source.copyTo(rev0, overwrite = true)
             }
         } catch (e: PdfPasswordException) {
@@ -513,18 +518,19 @@ object Sessions {
         }
         val s = DocumentSession(p.dir.name, p.dir, p.uri, p.name, p.writable, password)
         Progress183.at(.64f)
-        s.originalInfo = PdfEngine.info(p.source, password); Progress183.at(.70f)
+        s.originalInfo = facts; Progress183.at(.70f)
         s.openedFromCopy = p.fromCopy
         s.interruptedWriteRecovered = File(p.dir, "restored-write").isFile
         // 1.4.2 (owner 16.12.2026): objects Signum added earlier come back as live, editable objects (not "unsaved")
-        val lifted = if (PdfEngine.info(rev0).hasSignatures) emptyList() else runCatching {
+        var changed = false
+        val lifted = if (if (facts.encrypted) PdfEngine.info(rev0).hasSignatures else facts.hasSignatures) emptyList() else runCatching {
             val clean = File(p.dir, "rev_0_live.pdf")
             PdfEngine.liftSignumObjects(rev0, clean, File(p.dir, "lifted")) { id -> runCatching { io.github.karlagathon.signumpdf.sign.SignatureVault.loadBitmap(id) != null }.getOrDefault(false) }
-                .also { if (it.isNotEmpty()) clean.copyTo(rev0, overwrite = true); clean.delete() }
+                .also { if (it.isNotEmpty()) { changed = true; clean.copyTo(rev0, overwrite = true) }; clean.delete() }
         }.getOrDefault(emptyList())
         Progress183.at(.84f)
-        s.history.add(HistEntry(rev0, lifted)); s.readMarks185(rev0)
-        try { s.reload(rev0) } catch (e: Throwable) { p.dir.deleteRecursively(); return OpenResult.Error("render") }
+        s.history.add(HistEntry(rev0, lifted)); s.readMarks185(rev0, marks)
+        try { s.reload(rev0, pages?.takeIf { !changed && !facts.encrypted }?.let { it to facts }) } catch (e: Throwable) { p.dir.deleteRecursively(); return OpenResult.Error("render") }
         // next update: Recents resume — reopen on the page the document was left on
         p.uri?.let { u -> s.lastPage = Prefs.pagePosition(u.toString()).coerceIn(0, (s.geoms.size - 1).coerceAtLeast(0)) }
         s.persistDraft()
