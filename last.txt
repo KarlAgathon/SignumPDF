@@ -1,0 +1,40 @@
+12-29 05:44:57.759 W/CorpusConfigHelper( 1938): 	at com.google.android.apps.gsa.staticplugins.searchboxroot.b.a(PG:14)
+12-29 05:44:57.759 W/CorpusConfigHelper( 1938): 	at com.google.android.apps.gsa.staticplugins.searchboxroot.x.<init>(PG:7)
+12-29 05:44:57.759 W/CorpusConfigHelper( 1938): 	at com.google.android.apps.gsa.binaries.velvet.app.akd.b(PG:15)
+12-29 05:44:57.759 W/CorpusConfigHelper( 1938): 	at dagger.a.e.b(PG:1)
+12-29 05:44:57.759 W/CorpusConfigHelper( 1938): 	at com.google.android.apps.gsa.staticplugins.searchboxroot.a.a.a(PG:3)
+12-29 05:44:57.759 W/CorpusConfigHelper( 1938): 	at com.google.android.apps.gsa.binaries.velvet.app.ok.f(Unknown Source:2541)
+12-29 05:44:57.759 W/CorpusConfigHelper( 1938): 	at com.google.android.apps.gsa.binaries.velvet.app.ok.b(PG:1)
+12-29 05:44:57.759 W/CorpusConfigHelper( 1938): 	at com.google.android.apps.gsa.search.core.service.g.a.c.a(PG:2)
+12-29 05:44:57.759 W/CorpusConfigHelper( 1938): 	at com.google.android.libraries.gsa.k.a.f.a(PG:2)
+12-29 05:44:57.759 W/CorpusConfigHelper( 1938): 	at com.google.common.util.concurrent.dx.a(PG:1)
+12-29 05:44:57.759 W/CorpusConfigHelper( 1938): 	at com.google.common.util.concurrent.cv.run(PG:4)
+12-29 05:44:57.759 W/CorpusConfigHelper( 1938): 	at com.google.common.util.concurrent.dz.run(PG:1)
+12-29 05:44:57.759 W/CorpusConfigHelper( 1938): 	at com.google.android.libraries.i.ae.run(PG:1)
+12-29 05:44:57.759 W/CorpusConfigHelper( 1938): 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-29 05:44:57.759 W/CorpusConfigHelper( 1938): 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-29 05:44:57.759 W/CorpusConfigHelper( 1938): 	at com.google.android.libraries.i.k.run(PG:2)
+12-29 05:44:57.759 W/CorpusConfigHelper( 1938): 	at com.google.android.libraries.i.p.run(PG:4)
+12-29 05:44:57.759 W/CorpusConfigHelper( 1938): 	at java.lang.Thread.run(Thread.java:1012)
+12-29 05:44:57.761 W/ActivityManager(  547): Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+12-29 05:44:57.771 D/ActivityManager(  547): sync unfroze 5588 com.google.android.gms for 6
+12-29 05:44:57.779 I/NgaEntryPointEventSendr( 1878): State changed: Ready => Disconnected (onOpaDisconnected)
+12-29 05:44:57.812 W/A       ( 1938): UiCallbackStub-onGenericEvent[ServiceEvent = 67] task was not run. Callback from Service received after client was disposed.
+12-29 05:44:57.813 I/MicroDetectionState( 1938): Should stop hotword detection immediately - true
+12-29 05:44:57.813 I/A       ( 1938): Using proto config with mendel
+12-29 05:44:57.813 I/A       ( 1938): Using proto config with mendel
+12-29 05:44:57.854 W/A       ( 1938): UiCallbackStub-onGenericEvent[ServiceEvent = 60] task was not run. Callback from Service received after client was disposed.
+12-29 05:44:57.858 I/PBSessionCacheImpl( 1938): Deleted sessionId[8525212661044623] from persistence.
+12-29 05:44:57.859 W/SearchServiceCore( 1938): Abort, client detached.
+12-29 05:44:57.938 I/Icing   ( 5588): IndexChimeraService.getServiceInterface callingPackage=com.google.android.googlequicksearchbox componentName=null serviceId=36
+12-29 05:44:58.025 D/BoundBrokerSvc( 5588): onBind: Intent { act=com.google.android.gms.feedback.internal.IFeedbackService dat=chimera-action:/... cmp=com.google.android.gms/.chimera.GmsBoundBrokerService }
+12-29 05:44:58.025 D/BoundBrokerSvc( 5588): Loading bound service for intent: Intent { act=com.google.android.gms.feedback.internal.IFeedbackService dat=chimera-action:/... cmp=com.google.android.gms/.chimera.GmsBoundBrokerService }
+12-29 05:44:58.056 I/Icing   ( 5588): IndexChimeraService.getServiceInterface callingPackage=com.google.android.gms componentName=null serviceId=30
+12-29 05:44:58.079 D/EGL_emulation(  903): app_time_stats: avg=1378.53ms min=1378.53ms max=1378.53ms count=1
+12-29 05:44:58.087 W/WindowOnBackDispatcher( 6079): sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@a44d389
+12-29 05:44:58.089 D/CoreBackPreview(  547): Window{13a8b11 u0 io.github.karlagathon.signumpdf.debug.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity}: Setting back callback null
+12-29 05:44:58.099 W/InputManager-JNI(  547): Input channel object '13a8b11 io.github.karlagathon.signumpdf.debug.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity (client)' was disposed without first being removed with the input manager!
+12-29 05:44:58.274 D/CompatibilityChangeReporter(  547): Compat change id reported: 161252188; UID 10192; state: DISABLED
+12-29 05:44:58.282 I/Icing   ( 5588): Usage reports ok 2, Failed Usage reports 0, indexed 0, rejected 0
+12-29 05:44:58.307 I/Icing   ( 5588): Usage reports ok 0, Failed Usage reports 0, indexed 0, rejected 0
+12-29 05:44:58.681 D/EGL_emulation(  903): app_time_stats: avg=1134.34ms min=1134.34ms max=1134.34ms count=1
