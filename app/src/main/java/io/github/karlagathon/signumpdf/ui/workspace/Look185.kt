@@ -211,7 +211,7 @@ internal fun PageCrop185(st: WsState, a: DocActions, d: Dlg.PageCrop, onDismiss:
         val keys: @Composable (Modifier) -> Unit = { m ->
             key(Icons.Outlined.AutoFixHigh, stringResource(R.string.c183_auto), "pagecrop_auto", false, picture != null && !finding, m) { val b = picture ?: return@key; finding = true
                 scope.launch { try { val f = edges185(ctx, b); if (st.dialog == d && s.current.rev == revision) { if (f == null) App.toast(App.str(R.string.scan_no_edges)) else put(f) } }
-                    catch (cancel: kotlinx.coroutines.CancellationException) { throw cancel } catch (failure: Exception) { App.fail(failure) } finally { finding = false } } }
+                    catch (cancel: kotlinx.coroutines.CancellationException) { throw cancel } catch (failure: Throwable) { App.fail(failure) } finally { finding = false } } }
             key(Icons.Outlined.Fullscreen, stringResource(R.string.w160_whole), "pagecrop_full", false, !finding, m) { put(PageFrame185.FULL) }
             key(Icons.Outlined.Description, stringResource(R.string.scope_this), "pagecrop_this", !all, true, m) { all = false }
             if (s.geoms.size > 1) key(Icons.Outlined.LibraryBooks, stringResource(R.string.cat_all) + " ${s.geoms.size}", "pagecrop_all", all, true, m) { all = true }

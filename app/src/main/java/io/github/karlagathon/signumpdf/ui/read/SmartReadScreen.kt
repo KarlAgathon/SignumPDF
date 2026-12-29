@@ -298,7 +298,8 @@ fun SmartReadScreen(sessionId: String, autoPlay: Boolean = false) {
                     }.also { if (it.isNotEmpty()) s.keepSmart183(it) }
                 }
             } catch (stop: kotlinx.coroutines.CancellationException) { throw stop }
-            catch (failure: Exception) { App.fail(failure); emptyList() }
+            // 1.8.5: also a weak phone with a very long document: it is said, the app stays open
+            catch (failure: Throwable) { App.fail(failure); emptyList() }
             ring.cancel(); look.cancel()
             if (ringOn) { readyNow = true; kotlinx.coroutines.delay(320) }
             text
@@ -465,7 +466,7 @@ fun SmartReadScreen(sessionId: String, autoPlay: Boolean = false) {
                         loadMarks()
                     }
                 } catch (stop: kotlinx.coroutines.CancellationException) { throw stop }
-                catch (failure: Exception) { App.fail(failure) }
+                catch (failure: Throwable) { App.fail(failure) }
                 finally { waiting = waiting - batch.toSet(); writing.decrementAndGet() }
             }
         }
@@ -482,7 +483,7 @@ fun SmartReadScreen(sessionId: String, autoPlay: Boolean = false) {
                     ours += s.current.rev.name; s.sameWords183()
                     loadMarks()
                 } catch (stop: kotlinx.coroutines.CancellationException) { throw stop }
-                catch (failure: Exception) { App.fail(failure) }
+                catch (failure: Throwable) { App.fail(failure) }
                 finally { writing.decrementAndGet() }
             }
         }
@@ -501,7 +502,7 @@ fun SmartReadScreen(sessionId: String, autoPlay: Boolean = false) {
                     ours += s.current.rev.name; s.sameWords183()
                     loadMarks()
                 } catch (stop: kotlinx.coroutines.CancellationException) { throw stop }
-                catch (failure: Exception) { App.fail(failure) }
+                catch (failure: Throwable) { App.fail(failure) }
                 finally { writing.decrementAndGet() }
             }
         }

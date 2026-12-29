@@ -292,7 +292,7 @@ internal fun TargetSizeControl(name: String, currentBytes: Long,
                 withContext(Dispatchers.IO) { FileIO.writeToUri(App.appCtx, file, uri) }
                 App.toast(App.str(R.string.saved))
             } catch (e: kotlinx.coroutines.CancellationException) { throw e }
-            catch (e: Exception) { App.fail(e) }
+            catch (e: Throwable) { App.fail(e) }
             finally { working = false }
         }
     }
@@ -317,7 +317,7 @@ internal fun TargetSizeControl(name: String, currentBytes: Long,
         scope.launch {
             try { result = withContext(Dispatchers.IO) { compress(folder, target) } }
             catch (e: kotlinx.coroutines.CancellationException) { throw e }
-            catch (e: Exception) { App.fail(e) }
+            catch (e: Throwable) { App.fail(e) }
             finally { working = false }
         }
     }, enabled = !working && limit != null)
@@ -340,7 +340,7 @@ internal fun TargetSizeControl(name: String, currentBytes: Long,
                         }
                     }
                 } catch (e: kotlinx.coroutines.CancellationException) { throw e }
-                catch (e: Exception) { App.fail(e) }
+                catch (e: Throwable) { App.fail(e) }
             }
             preview?.let { bitmap ->
                 androidx.compose.foundation.Image(bitmap.asImageBitmap(), stringResource(R.string.page_n, 1),
