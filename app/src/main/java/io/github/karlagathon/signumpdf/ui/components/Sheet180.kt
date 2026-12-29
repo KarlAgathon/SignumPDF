@@ -235,11 +235,13 @@ fun BoxScope.Sheet180(id: String, bar: BarSpot157, title: String, icon: ImageVec
 
         // it was put here by hand and lies on the work: the page makes room, the menu stays
         val away by rememberUpdatedState(aside)
-        LaunchedEffect(own, hand, ownH, room, drag != null) {
-            if (own == null || hand.second.isNaN() || drag != null || ownH == 0) return@LaunchedEffect
-            delay(140)
-            val by = Place180.aside(room, y, ownH, (own.first - areaTop).roundToInt(), (own.second - areaTop).roundToInt())
-            if (by != 0) away?.invoke(by.toFloat())
+        // the moving itself changes [own]: it runs to its end and only then it is looked again
+        val mover = androidx.compose.runtime.rememberCoroutineScope(); var going by remember { mutableStateOf(false) }; val beside = with(density) { 42.dp.roundToPx() }
+        LaunchedEffect(own, hand, ownH, room, drag != null, going) {
+            if (going || own == null || hand.second.isNaN() || drag != null || ownH == 0) return@LaunchedEffect
+            delay(140); away?.invoke(0f); androidx.compose.runtime.withFrameNanos { }; androidx.compose.runtime.withFrameNanos { }
+            val by = Place180.aside(room, y, ownH, (own.first - areaTop).roundToInt(), (own.second - areaTop).roundToInt() + beside)
+            if (kotlin.math.abs(by) > 2) mover.launch { going = true; try { away?.invoke(by.toFloat()) } finally { going = false } }
         }
         val now by rememberUpdatedState(at); val free by rememberUpdatedState(room - ownH); val roomNow by rememberUpdatedState(roomX)
         val shape = RoundedCornerShape(22.dp)

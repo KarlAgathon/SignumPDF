@@ -184,7 +184,7 @@ internal fun GoToSheet150(
                 }
             }
             if (large) Column(m, verticalArrangement = Arrangement.spacedBy(8.dp)) { list.chunked(2).forEach { l -> Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { l.forEach { one(it, Modifier.weight(1f)) }; if (l.size == 1) Spacer(Modifier.weight(1f)) } } }
-            else Row(m.fillMaxWidth().then(if (share) Modifier else Modifier.horizontalScroll(rememberScrollState())), horizontalArrangement = Arrangement.spacedBy(8.dp)) { list.forEach { one(it, if (share) Modifier.weight(1f) else Modifier.width(84.dp)) } }
+            else Row(m.fillMaxWidth().then(if (share || list.size <= 4) Modifier else Modifier.horizontalScroll(rememberScrollState())), horizontalArrangement = Arrangement.spacedBy(8.dp)) { list.forEach { one(it, if (share || list.size <= 4) Modifier.weight(1f) else Modifier.width(84.dp)) } }
         }
     }
     @Composable fun slider(m: Modifier) {

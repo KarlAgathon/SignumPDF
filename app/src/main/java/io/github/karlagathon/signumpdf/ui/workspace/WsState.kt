@@ -401,10 +401,13 @@ class WsState(val s: DocumentSession, initialMode: WsMode) {
     var move185: (suspend (Float) -> Float)? = null
     /** how far the paper is pushed beyond its end, because a menu that was put there by hand would cover what is chosen */
     var lift185 by mutableFloatStateOf(0f)
+    var look185: (() -> Unit)? = null
     /** a menu that was put somewhere by hand lies on what is chosen: the page steps aside, the menu stays */
     suspend fun aside185(by: Float) {
+        if (by == 0f) { look185?.invoke(); return }
         val went = move185?.invoke(by) ?: return
-        if (went != 0f) oneBar159.clear159 = oneBar159.clear159?.let { it.first - went to it.second - went }
+        val was = oneBar159.clear159; androidx.compose.runtime.withFrameNanos { }; look185?.invoke()
+        if (look185 == null && went != 0f) oneBar159.clear159 = was?.let { it.first - went to it.second - went }
     }
     fun startEditing153(quick: Boolean = false): Boolean {
         if (s.info?.canModify != true) { dialog = Dlg.Restricted; return false }

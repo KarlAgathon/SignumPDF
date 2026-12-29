@@ -38,7 +38,12 @@ internal fun OcrSheet(pages: Int, current: Int, onDismiss: () -> Unit, onRun: (L
     var range by remember { mutableStateOf<IntRange?>(current..current) }
     var out by remember { mutableStateOf(OcrOutput.SEARCHABLE) }
     var force by remember { mutableStateOf(false) }
-    SignumDialog(stringResource(R.string.t_ocr), onDismiss, dismissLabel = null, titled = false) {
+    SignumDialog(stringResource(R.string.t_ocr), onDismiss, dismissLabel = null, titled = false, foot = {
+        val n = range?.let { it.last - it.first + 1 } ?: 0
+        V2Go(stringResource(R.string.ocr2_go, n), Icons.Outlined.TextFields, Modifier.testTag("ocr_go"), enabled = range != null) {
+            range?.let { onRun(it.toList(), out, force) }
+        }
+    }) {
         V2Header(Icons.Outlined.TextFields, stringResource(R.string.t_ocr), stringResource(R.string.ocr2_explain), V2.Blue)
         V2Label(stringResource(R.string.ocr2_script))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -55,10 +60,5 @@ internal fun OcrSheet(pages: Int, current: Int, onDismiss: () -> Unit, onRun: (L
         V2Card(Icons.Outlined.Description, stringResource(R.string.ocr2_text), stringResource(R.string.ocr2_text_sub), V2.Gray,
             out == OcrOutput.TEXT) { out = OcrOutput.TEXT }
         if (out == OcrOutput.SEARCHABLE) SwitchRow(stringResource(R.string.ocr_force), stringResource(R.string.ocr_force_sub), force) { force = it }
-        Spacer(Modifier.size(14.dp))
-        val n = range?.let { it.last - it.first + 1 } ?: 0
-        V2Go(stringResource(R.string.ocr2_go, n), Icons.Outlined.TextFields, Modifier.testTag("ocr_go"), enabled = range != null) {
-            range?.let { onRun(it.toList(), out, force) }
-        }
     }
 }

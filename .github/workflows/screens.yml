@@ -15,10 +15,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { part: "1", tests: "Update185Test#c_stays Update185Test#d_redact Update185Test#b_added Update185Test#a_words" }
-          - { part: "2", tests: "Update185Test#e_frameLand Update185Test#f_reorder Update185Test#f_reorderLand Update185Test#k_reader" }
-          - { part: "3", tests: "SMALL:Update185Test#c_stays SMALL:Update185Test#d_redact SMALL:Update185Test#f_reorder L_ar:Update185Test#f_reorder L_ar:Update185Test#d_redact" }
-          - { part: "4", tests: "BIG:Update185Test#d_redact BIG:Update185Test#f_reorder BIG:Update185Test#k_reader TAB:Update185Test#c_stays TAB:Update185Test#f_reorder TAB:Update185Test#k_reader" }
+          - { part: "1", tests: "Update185Test#c_stays Update185Test#e_frameLand Update185Test#d_redact Update185Test#h_bookmarks Update185Test#m_stress Update185Test#i_windows" }
+          - { part: "2", tests: "TAB:Update185Test#c_stays TAB:Update185Test#e_frameLand TAB:Update185Test#i_windowsLand TAB:Update185Test#h_bookmarks L_ar:Update185Test#d_redact BIG:Update185Test#i_windows SMALL:Update185Test#i_windows SMALL:Update185Test#l_starts" }
     steps:
       - name: Free disk space
         run: sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/boost /usr/local/lib/android/sdk/ndk /usr/local/.ghcup /opt/hostedtoolcache/CodeQL || true

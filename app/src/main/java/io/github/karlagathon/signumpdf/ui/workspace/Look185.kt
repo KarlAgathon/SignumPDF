@@ -108,7 +108,7 @@ internal fun Pages185(count: Int, current: Int, pick: PrintLayout.Pick, onPick: 
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         one(PrintLayout.Pick.ALL, Icons.Outlined.LibraryBooks, stringResource(R.string.cat_all), "$count", Modifier.weight(1f))
         one(PrintLayout.Pick.CURRENT, Icons.Outlined.Description, stringResource(R.string.scope_this), "${current + 1}", Modifier.weight(1f))
-        one(PrintLayout.Pick.RANGE, Icons.Outlined.Tag, stringResource(R.string.scope_range), null, Modifier.weight(1f))
+        one(PrintLayout.Pick.RANGE, Icons.Outlined.Tag, stringResource(R.string.scope_range), if (count > 9) "3–10" else "1–${count.coerceAtLeast(2)}", Modifier.weight(1f))
     }
     if (extra.isNotEmpty() && count > 1) Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         extra.forEach { p -> one(p, Icons.Outlined.FilterNone, stringResource(if (p == PrintLayout.Pick.ODD) R.string.print_odd else R.string.print_even), if (p == PrintLayout.Pick.ODD) "1, 3, 5" else "2, 4, 6", Modifier.weight(1f)) } }

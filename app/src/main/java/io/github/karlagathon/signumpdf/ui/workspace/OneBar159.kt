@@ -267,8 +267,7 @@ internal fun KeepClear159(st: WsState, bar: io.github.karlagathon.signumpdf.ui.c
     val density = androidx.compose.ui.platform.LocalDensity.current
     val moving = st.live != null || st.selDragging
     val sel = if (moving) null else st.selectedOverlay(); val native = if (moving) null else st.nativeSel; val text = if (moving) null else st.textSel
-    LaunchedEffect(moving, sel, native, text) {
-        if (moving || st.knob161) return@LaunchedEffect
+    fun look() {
         fun edges(page: Int, top: Float, bottom: Float, over: Float, under: Float): Pair<Float, Float>? = st.pagePlacement[page]?.let { (o, k) -> with(density) { o.y + top * k - over.dp.toPx() to o.y + bottom * k + under.dp.toPx() } }
         bar.clear159 = when {
             // with its handles: turning stands above it
@@ -278,7 +277,10 @@ internal fun KeepClear159(st: WsState, bar: io.github.karlagathon.signumpdf.ui.c
             else -> null
         }
     }
-    androidx.compose.runtime.DisposableEffect(bar) { onDispose { bar.clear159 = null } }
+    LaunchedEffect(moving, sel, native, text) { if (!moving && !st.knob161) look() }
+    // 1.8.5: the page was moved or came nearer meanwhile: a menu put there by hand asks where the chosen thing stands now
+    val again by androidx.compose.runtime.rememberUpdatedState { if (!moving) look() }
+    androidx.compose.runtime.DisposableEffect(bar) { val mine = { again() }; st.look185 = mine; onDispose { bar.clear159 = null; if (st.look185 === mine) st.look185 = null } }
 }
 
 /** the few rows that are neither (typing, placing, drawing): on the page too, never beside it */

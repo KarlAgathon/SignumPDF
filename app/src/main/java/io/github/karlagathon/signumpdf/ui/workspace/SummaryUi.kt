@@ -93,7 +93,11 @@ internal fun SummaryStartSheet(pages: Int, current: Int, onDismiss: () -> Unit, 
     var nano by remember { mutableStateOf(false) }
     var nanoAvailable by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) { nanoAvailable = NanoSummary.status(ctx) != NanoSummary.Status.Unsupported }
-    SignumDialog(stringResource(R.string.t_summary), onDismiss, dismissLabel = null, titled = false) {
+    SignumDialog(stringResource(R.string.t_summary), onDismiss, dismissLabel = null, titled = false, foot = {
+        V2Go(stringResource(R.string.sum_go), Icons.Outlined.AutoAwesome, Modifier.testTag("sum_go"), enabled = range != null) {
+            range?.let { onRun(it, listOf(5, 10, 20)[length], nano) }
+        }
+    }) {
         V2Header(Icons.Outlined.AutoAwesome, stringResource(R.string.t_summary), stringResource(R.string.sum_explain), V2.Purple)
         V2Label(stringResource(R.string.sum_what))
         PageScope(pages, current, initialAll = true) { range = it }
@@ -106,10 +110,6 @@ internal fun SummaryStartSheet(pages: Int, current: Int, onDismiss: () -> Unit, 
         V2Label(stringResource(R.string.sum_model))
         V2Card(Icons.Outlined.Bolt, stringResource(R.string.ai_model_fast), stringResource(R.string.ai_model_fast_sub), V2.Blue, !nano, Modifier.padding(bottom = 8.dp)) { nano = false }
         if (nanoAvailable) V2Card(Icons.Outlined.AutoAwesome, stringResource(R.string.ai_model_nano), stringResource(R.string.ai_model_nano_sub), V2.Green, nano) { nano = true }
-        Spacer(Modifier.size(14.dp))
-        V2Go(stringResource(R.string.sum_go), Icons.Outlined.AutoAwesome, Modifier.testTag("sum_go"), enabled = range != null) {
-            range?.let { onRun(it, listOf(5, 10, 20)[length], nano) }
-        }
     }
 }
 

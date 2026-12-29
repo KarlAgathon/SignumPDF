@@ -89,7 +89,11 @@ internal fun PageNumbersSheet(
     val size = listOf(8f, 10f, 13f)[sizeStep]
     val sample = PdfExtra.pageLabel(fmt, start, total + start - 1 - (if (skip) 1 else 0), pageWord, ofWord)
 
-    SignumDialog(stringResource(R.string.t_page_numbers), onDismiss, dismissLabel = null, titled = false) {
+    SignumDialog(stringResource(R.string.t_page_numbers), onDismiss, dismissLabel = null, titled = false, foot = {
+        V2Go(stringResource(R.string.pn_go, numbered), Icons.Outlined.FormatListNumbered, Modifier.testTag("pn_go"), enabled = numbered > 0) {
+            onApply(fmt, pos, start, skip, header, footer, size, only)
+        }
+    }) {
         V2Header(Icons.Outlined.FormatListNumbered, stringResource(R.string.t_page_numbers), stringResource(R.string.pn_explain))
         // the drawn page: header text, sample lines, 6 position circles — the chosen one shows the real number
         Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
@@ -166,10 +170,6 @@ internal fun PageNumbersSheet(
                     quick.forEach { (value, label) -> V2Chip(stringResource(label), false) { if (top) header = value else footer = value } }
                 }
             }
-        }
-        Spacer(Modifier.size(14.dp))
-        V2Go(stringResource(R.string.pn_go, numbered), Icons.Outlined.FormatListNumbered, Modifier.testTag("pn_go"), enabled = numbered > 0) {
-            onApply(fmt, pos, start, skip, header, footer, size, only)
         }
     }
 }

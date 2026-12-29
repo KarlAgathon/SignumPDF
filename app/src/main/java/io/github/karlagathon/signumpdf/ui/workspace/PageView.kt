@@ -1038,8 +1038,12 @@ private fun OverlayBox(o: Overlay, scale: Float, selected: Boolean, cb: androidx
                 fontSize = 12.sp, modifier = Modifier.offset(pad + wDp / 2 + 20.dp, 8.dp)
                     .background(Color(0xFF17171A), androidx.compose.foundation.shape.RoundedCornerShape(8.dp)).padding(horizontal = 6.dp, vertical = 2.dp))
             // 1.8.5 (owner 29.12.2026): the three dots of the chosen thing stand at its lower left corner, opposite to the size; a thin light ring keeps them seen on every ground
+            // where the lower corner lies beyond the edge of the screen they stand at the upper one
+            var under185 by remember(o.id) { mutableStateOf(false) }
+            val view185 = androidx.compose.ui.platform.LocalView.current; val foot185 = androidx.compose.foundation.layout.WindowInsets.navigationBars.getBottom(density)
+            if (cb.value.menuDots && o.kind != OverlayKind.REDACT) Box(Modifier.offset(pad - 40.dp, pad + hDp - 2.dp).size(42.dp).onGloballyPositioned { under185 = it.localToWindow(androidx.compose.ui.geometry.Offset(it.size.width / 2f, it.size.height.toFloat())).y > view185.height - foot185 })
             if (cb.value.menuDots && o.kind != OverlayKind.REDACT) Box(
-                Modifier.offset(pad - 40.dp, pad + hDp - 2.dp).size(42.dp).background(Color.White.copy(alpha = .7f), CircleShape).padding(2.dp).background(Color(0xFF101012), CircleShape)
+                Modifier.offset(pad - 40.dp, if (under185) pad - 40.dp else pad + hDp - 2.dp).size(42.dp).background(Color.White.copy(alpha = .7f), CircleShape).padding(2.dp).background(Color(0xFF101012), CircleShape)
                     .border(2.dp, Color(0xFFE2C98F), CircleShape)
                     .semantics { contentDescription = "menu"; role = androidx.compose.ui.semantics.Role.Button }
                     .clickable { cb.value.onObjectMenu() }.testTag("object_menu_dots"),

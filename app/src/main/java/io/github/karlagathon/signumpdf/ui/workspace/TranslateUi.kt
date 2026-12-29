@@ -72,7 +72,10 @@ internal fun TranslateSheet(text: String, pages: List<String>?, current: Int, on
     var allLangs by remember { mutableStateOf(false) }
     var pickFrom by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) { have = Translate.downloaded() }
-    SignumDialog(stringResource(R.string.translate), onDismiss, dismissLabel = null, titled = false) {
+    SignumDialog(stringResource(R.string.translate), onDismiss, dismissLabel = null, titled = false, foot = {
+        V2Go(stringResource(R.string.tr2_go, langName(to)), Icons.Outlined.Translate, Modifier.testTag("tr_go"),
+            enabled = !chosenText.isNullOrBlank() && from != to) { chosenText?.let { onRun(it, from, to) } }
+    }) {
         V2Header(Icons.Outlined.Translate, stringResource(R.string.translate), stringResource(R.string.tr2_explain), V2.Purple)
         if (pages != null && pages.size > 1) {
             V2Label(stringResource(R.string.tr2_what))
@@ -107,9 +110,6 @@ internal fun TranslateSheet(text: String, pages: List<String>?, current: Int, on
                 }
             }
         }
-        Spacer(Modifier.size(14.dp))
-        V2Go(stringResource(R.string.tr2_go, langName(to)), Icons.Outlined.Translate, Modifier.testTag("tr_go"),
-            enabled = !chosenText.isNullOrBlank() && from != to) { chosenText?.let { onRun(it, from, to) } }
     }
 }
 

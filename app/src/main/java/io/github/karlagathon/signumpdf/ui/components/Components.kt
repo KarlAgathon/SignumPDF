@@ -571,6 +571,8 @@ fun SignumDialog(
     /** 1.8.5: false = the window has its own head with a picture (V2Header), the name is not written twice */
     titled: Boolean = true,
     confirmIcon: ImageVector? = null,
+    /** 1.8.5: stands below the part that is moved with the finger and is always seen */
+    foot: (@Composable () -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit = {},
 ) {
     val c = LocalSignum.current
@@ -578,12 +580,14 @@ fun SignumDialog(
         Panel(Modifier.padding(20.dp).widthIn(max = 560.dp).fillMaxWidth().semantics { paneTitle = title }) {
             if (titled) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    if (icon != null) Box(Modifier.size(46.dp).clip(RoundedCornerShape(13.dp)).background(c.accent.copy(alpha = .16f)), contentAlignment = Alignment.Center) { Icon(icon, null, tint = c.accent, modifier = Modifier.size(26.dp)) }
+                    val head = icon ?: head185(title)
+                    if (head != null) Box(Modifier.size(46.dp).clip(RoundedCornerShape(13.dp)).background(c.accent.copy(alpha = .16f)), contentAlignment = Alignment.Center) { Icon(head, null, tint = c.accent, modifier = Modifier.size(26.dp)) }
                     Text(title, color = c.text, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
                 }
                 Spacer(Modifier.size(12.dp))
             }
             Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) { content() }
+            if (foot != null) { Spacer(Modifier.size(12.dp)); foot() }
             // 1.8.5 (owner 29.12.2026: "one constant look"): large buttons one below the other, the golden one first; beside each other where the height is short
             val low = fit157().low || androidx.compose.foundation.layout.WindowInsets.ime.getBottom(LocalDensity.current) > 0
             val red = confirmLabel != null && (destructive || confirmLabel in setOf(stringResource(R.string.delete), stringResource(R.string.discard),
