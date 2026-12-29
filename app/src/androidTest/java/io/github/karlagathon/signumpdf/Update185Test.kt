@@ -173,7 +173,8 @@ class Update185Test {
 
     /** Redact right at the chosen words: marked at once, taken back with Cancel, removed only after the question */
     @Test fun d_redact() { val id = open("Redact", letter); wait("dock180_plus"); val x = e(false); hold(id, 90f, 120f); tap("viewer_restore_controls"); sheet("text180"); toward("tool153_redact"); tap("tool153_redact"); wait("redact185"); Thread.sleep(700); shot("530_redact_$x"); inside("redact185"); inside("redact185_apply")
-        fun marks() = on { ses(id).current.overlays.count { it.kind == io.github.karlagathon.signumpdf.pdf.OverlayKind.REDACT } }; assertEquals(1, marks())
+        fun marks() = on { ses(id).current.overlays.count { it.kind == io.github.karlagathon.signumpdf.pdf.OverlayKind.REDACT } }
+        assertEquals(1, marks())
         finger(at(id, 90f, 160f)); rule.waitUntil(10_000) { marks() == 2 }; shot("531_two_$x"); tap("redact185_apply"); wait("redact_go185"); Thread.sleep(500); shot("532_question_$x"); inside("redact_go185"); back(); gone("redact_go185"); tap("redact185_cancel"); rule.waitUntil(10_000) { marks() == 0 }; gone("redact185"); Thread.sleep(700); shot("533_back_$x"); assertTrue("nothing was changed", on { ses(id).current.overlays.isEmpty() }) }
 
     /** the three dots of a chosen thing: a list in the free room; Duplicate is seen at once and never lies on the original */
