@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.github.karlagathon.signumpdf.Menus180Test" tests="15" skipped="0" failures="0" errors="0" timestamp="2026-12-29T15:45:07" hostname="runnervmee2he" time="3.656">
+  <properties/>
+  <testcase name="theOwnOrderSurvivesNewIcons" classname="io.github.karlagathon.signumpdf.Menus180Test" time="3.024"/>
+  <testcase name="nothingStandsTwice" classname="io.github.karlagathon.signumpdf.Menus180Test" time="0.068"/>
+  <testcase name="smallGroupsShareARow" classname="io.github.karlagathon.signumpdf.Menus180Test" time="0.052"/>
+  <testcase name="theIconsFitIntoEveryScreen" classname="io.github.karlagathon.signumpdf.Menus180Test" time="0.036"/>
+  <testcase name="onlyRealPaymentPagesAreTaken" classname="io.github.karlagathon.signumpdf.Menus180Test" time="0.087"/>
+  <testcase name="theUpdateLogKeepsTheLastTenAndTheReason" classname="io.github.karlagathon.signumpdf.Menus180Test" time="0.045"/>
+  <testcase name="thePageStepsAsideAndTheMenuStays" classname="io.github.karlagathon.signumpdf.Menus180Test" time="0.058"/>
+  <testcase name="theColourOfThePaper" classname="io.github.karlagathon.signumpdf.Menus180Test" time="0.042"/>
+  <testcase name="theMarkersStandBesideTheWords" classname="io.github.karlagathon.signumpdf.Menus180Test" time="0.04"/>
+  <testcase name="aMenuNeverTakesMoreThanHalf" classname="io.github.karlagathon.signumpdf.Menus180Test" time="0.031"/>
+  <testcase name="theJoystickKeepsOffTheChosenThing" classname="io.github.karlagathon.signumpdf.Menus180Test" time="0.029"/>
+  <testcase name="theSearchForgivesMarksAndFindsEveryWord" classname="io.github.karlagathon.signumpdf.Menus180Test" time="0.029"/>
+  <testcase name="theMarksKeepOffTheIconsAndTheEdges" classname="io.github.karlagathon.signumpdf.Menus180Test" time="0.034"/>
+  <testcase name="aMenuOpensOnTheOtherSideOfTheWork" classname="io.github.karlagathon.signumpdf.Menus180Test" time="0.037"/>
+  <testcase name="bookmarks" classname="io.github.karlagathon.signumpdf.Menus180Test" time="0.041"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
