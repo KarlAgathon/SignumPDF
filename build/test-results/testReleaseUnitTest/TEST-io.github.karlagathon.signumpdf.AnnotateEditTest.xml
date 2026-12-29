@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.github.karlagathon.signumpdf.AnnotateEditTest" tests="13" skipped="0" failures="0" errors="0" timestamp="2026-12-29T14:41:24" hostname="runnervmee2he" time="3.574">
+  <properties/>
+  <testcase name="smartReadKeepsBoldColourAndHeadingLevels" classname="io.github.karlagathon.signumpdf.AnnotateEditTest" time="2.426"/>
+  <testcase name="tableOfContentsReflowsAsEntries" classname="io.github.karlagathon.signumpdf.AnnotateEditTest" time="0.107"/>
+  <testcase name="scannedOcrTextIsEditedVisibly" classname="io.github.karlagathon.signumpdf.AnnotateEditTest" time="0.147"/>
+  <testcase name="eraseWholeLine" classname="io.github.karlagathon.signumpdf.AnnotateEditTest" time="0.08"/>
+  <testcase name="eraseRemovesOnlyTheSelectedWord" classname="io.github.karlagathon.signumpdf.AnnotateEditTest" time="0.075"/>
+  <testcase name="nestedTextIsSelectableAndBecomesEditable" classname="io.github.karlagathon.signumpdf.AnnotateEditTest" time="0.109"/>
+  <testcase name="editOnlyTheSelectedWordKeepsTheRestOfTheLine" classname="io.github.karlagathon.signumpdf.AnnotateEditTest" time="0.082"/>
+  <testcase name="watermarkTextColorFontAndImage" classname="io.github.karlagathon.signumpdf.AnnotateEditTest" time="0.221"/>
+  <testcase name="multiLineHighlightWithCommentAndVisibleInViewCopy" classname="io.github.karlagathon.signumpdf.AnnotateEditTest" time="0.073"/>
+  <testcase name="charBoxesSupportWordAndMultiLineSelection" classname="io.github.karlagathon.signumpdf.AnnotateEditTest" time="0.041"/>
+  <testcase name="formattedReplacementAndRepeatedEditing" classname="io.github.karlagathon.signumpdf.AnnotateEditTest" time="0.122"/>
+  <testcase name="inkMovedAndScaledIsExportedAtNewPlace" classname="io.github.karlagathon.signumpdf.AnnotateEditTest" time="0.042"/>
+  <testcase name="oldAnnotationCanBeFoundAndRemoved" classname="io.github.karlagathon.signumpdf.AnnotateEditTest" time="0.042"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
