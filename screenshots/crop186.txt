@@ -1,0 +1,4 @@
+one full picture 24794 ms
+one full picture 22572 ms
+before: orange rows 0.0
+the stripe is there after 9467 ms, orange rows 26.0

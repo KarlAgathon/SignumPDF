@@ -1,0 +1,40 @@
+12-30 17:28:07.183 I/A       ( 1886): beginBinderSession(): calling binder
+12-30 17:28:07.183 I/NgaEntryPointEventSendr( 1747): State changed: Connecting => Ready
+12-30 17:28:07.187 I/A       ( 1747): on opa visibility changed false
+12-30 17:28:07.188 I/A       ( 1747): on opa visibility changed false
+12-30 17:28:07.190 W/ActivityManager(  548): Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+12-30 17:28:07.198 I/NgaEntryPointEventSendr( 1747): State changed: Ready => Disconnected (onOpaDisconnected)
+12-30 17:28:07.199 V/ActivityManager(  548): Got obituary of 4771:io.github.karlagathon.signumpdf.debug
+12-30 17:28:07.376 I/binder  (    0): undelivered TRANSACTION_COMPLETE
+12-30 17:28:07.379 I/binder  (    0): undelivered transaction 623119, process died.
+12-30 17:28:07.201 I/PBSessionCacheImpl( 1886): Deleted sessionId[8296514371519796] from persistence.
+12-30 17:28:07.202 W/A       ( 1886): UiCallbackStub-onGenericEvent[ServiceEvent = 60] task was not run. Callback from Service received after client was disposed.
+12-30 17:28:07.206 W/SearchServiceCore( 1886): Abort, client detached.
+12-30 17:28:07.206 W/SearchServiceCore( 1886): Abort, client detached.
+12-30 17:28:07.206 W/SearchServiceCore( 1886): Abort, client detached.
+12-30 17:28:07.206 W/SearchServiceCore( 1886): Abort, client detached.
+12-30 17:28:07.206 W/SearchServiceCore( 1886): Abort, client detached.
+12-30 17:28:07.206 W/SearchServiceCore( 1886): Abort, client detached.
+12-30 17:28:07.207 W/SearchServiceCore( 1886): Abort, client detached.
+12-30 17:28:07.215 I/Zygote  (  357): Process 4771 exited due to signal 9 (Killed)
+12-30 17:28:07.219 W/ActivityManager(  548): setHasOverlayUi called on unknown pid: 4771
+12-30 17:28:07.221 I/ImeTracker(  548): io.github.karlagathon.signumpdf.debug:62dbdc25: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_REMOVE_CLIENT
+12-30 17:28:07.224 I/ImeTracker(  548): io.github.karlagathon.signumpdf.debug:62dbdc25: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-30 17:28:07.343 E/OpenGLRenderer( 6123): Unable to match the desired swap behavior.
+12-30 17:28:07.385 W/ServiceManagerCppClient(  548): Permission failure: android.permission.ROTATE_SURFACE_FLINGER from uid=10193 pid=0
+12-30 17:28:07.385 D/PermissionCache(  548): checking android.permission.ROTATE_SURFACE_FLINGER for uid=10193 => denied (106 us)
+12-30 17:28:07.385 W/ServiceManagerCppClient(  548): Permission failure: android.permission.INTERNAL_SYSTEM_WINDOW from uid=10193 pid=0
+12-30 17:28:07.385 D/PermissionCache(  548): checking android.permission.INTERNAL_SYSTEM_WINDOW for uid=10193 => denied (24 us)
+12-30 17:28:07.385 W/ServiceManagerCppClient(  548): Permission failure: android.permission.ACCESS_SURFACE_FLINGER from uid=10193 pid=0
+12-30 17:28:07.385 D/PermissionCache(  548): checking android.permission.ACCESS_SURFACE_FLINGER for uid=10193 => denied (16 us)
+12-30 17:28:07.394 V/WindowManagerShell(  908): Transition requested: android.os.BinderProxy@94c90bd TransitionRequestInfo { type = CLOSE, triggerTask = TaskInfo{userId=0 taskId=9 displayId=0 isRunning=false baseIntent=Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10000000 cmp=io.github.karlagathon.signumpdf.debug.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity } baseActivity=null topActivity=null origActivity=null realActivity=ComponentInfo{io.github.karlagathon.signumpdf.debug.test/androidx.test.core.app.InstrumentationActivityInvoker$EmptyActivity} numActivities=0 lastActiveTime=146148 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@8e166b2} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 128 - 0, 0) topActivityInfo=null launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=true isVisibleRequested=true isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-30 17:28:07.397 I/BpBinder(  424): onLastStrongRef automatically unlinking death recipients: 
+12-30 17:28:07.419 D/BtGatt.ScanManager( 1110): uid 10128 isForeground true scanMode -1
+12-30 17:28:07.420 D/BtGatt.ScanManager( 1110): uid 10128 isForeground true scanMode -1
+12-30 17:28:07.438 I/AiAiEcho( 1745): Predicting[0]: 
+12-30 17:28:07.438 I/AiAiEcho( 1745): EchoTargets: 
+12-30 17:28:07.438 I/AiAiEcho( 1745): Filtered by AiAi flag check: 
+12-30 17:28:07.438 I/AiAiEcho( 1745): Ranked targets strategy: SORT, count: 0, ranking metadata: 
+12-30 17:28:07.439 I/AiAiEcho( 1745): #postPredictionTargets: Sending updates to UISurface home with targets# 0 (types=[])
+12-30 17:28:07.481 E/OpenGLRenderer( 1886): Unable to match the desired swap behavior.
+12-30 17:28:07.487 W/AppSearchIcing(  548): icing-search-engine.cc:283: Error: 5, Message: Document (com.google.android.googlequicksearchbox$OneSearchZeroStateGoogleSuggestions/default, zp) not found.
