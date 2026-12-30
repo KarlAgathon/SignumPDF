@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.github.karlagathon.signumpdf.Rest181Test" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-30T17:25:41" hostname="runnervmee2he" time="0.3">
+  <properties/>
+  <testcase name="aJumpNeverTakesThePicture" classname="io.github.karlagathon.signumpdf.Rest181Test" time="0.219"/>
+  <testcase name="aVeryRestlessOutlineIsTakenInTheEnd" classname="io.github.karlagathon.signumpdf.Rest181Test" time="0.06"/>
+  <testcase name="aQuietPaperKeepsTheChosenSpeed" classname="io.github.karlagathon.signumpdf.Rest181Test" time="0.008"/>
+  <testcase name="aCameraThatNeverAnswersStillTakesIt" classname="io.github.karlagathon.signumpdf.Rest181Test" time="0.012"/>
+  <testcase name="theMiddleOfTheOutlinesIgnoresOneJump" classname="io.github.karlagathon.signumpdf.Rest181Test" time="0.001"/>
+  <system-out><![CDATA[FAST 0.01/0.05 wrong 0 late 9 focus 1.0 s 1.6495826666666666 longest 2879
+FAST 0.08/0.08 wrong 0 late 102 focus 1.0 s 1.9362033333333333 longest 5248
+FAST 0.08/0.4 wrong 5 late 472 focus 1.0 s 2.2797899999999998 longest 5034
+NORMAL 0.01/0.05 wrong 0 late 13 focus 1.0 s 1.9366993333333333 longest 3938
+NORMAL 0.08/0.08 wrong 0 late 156 focus 1.0 s 2.3170046666666666 longest 5553
+NORMAL 0.08/0.4 wrong 2 late 466 focus 1.0 s 2.5693413333333335 longest 4999
+CALM 0.01/0.05 wrong 0 late 18 focus 1.0 s 2.732566666666667 longest 4999
+CALM 0.08/0.08 wrong 0 late 232 focus 1.0 s 3.176534 longest 6778
+CALM 0.08/0.4 wrong 0 late 514 focus 1.0 s 3.4172973333333334 longest 6333
+SLOW 0.01/0.05 wrong 0 late 15 focus 1.0 s 3.6348713333333333 longest 5207
+SLOW 0.08/0.08 wrong 0 late 348 focus 1.0 s 4.157679333333333 longest 6896
+SLOW 0.08/0.4 wrong 0 late 627 focus 1.0 s 4.3793679999999995 longest 8207
+FAST restless wrong 3 s 3.672925
+NORMAL restless wrong 2 s 4.345011666666667
+CALM restless wrong 4 s 5.298406666666667
+SLOW restless wrong 2 s 6.187609999999999
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
