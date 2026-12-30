@@ -1,0 +1,15 @@
+ok    Update156Test#a_turningPages
+ok    Update156Test#b_everyIconSmart
+ok    Update156Test#c_everyIconReading
+ok    Update156Test#d_editFromSmartWide
+ok    Update156Test#f_searchAndContents
+ok    Update156Test#g_colourOfPdfText
+ok    Update157Test#a_menus
+ok    Update157Test#b_documentLyingDown
+ok    Update157Test#b2_firstTurnIsLarge
+ok    Update157Test#c_waysInSmartRead
+ok    Home155Test#a_startScreen
+ok    SmartRead154Test#a_readingOptionsAndMarks
+ok    SmartRead154Test#b_landscapeAndLook
+ok    SmartRead154Test#c_openingRing
+ok    SmartRead154Test#d_markingInTheDocument
