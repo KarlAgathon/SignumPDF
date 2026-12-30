@@ -1,3 +1,7 @@
+SIGNUM PDF 1.8.6 • build 181
+
+- [FIXED] Crop after scanning: the edge you choose yourself is final. Signum no longer trims the page once more afterwards, so a coloured stripe at the edge of a letter stays.
+
 SIGNUM PDF 1.8.5 • build 180
 
 - [FASTER] A document is read once when it is opened and after every edit, no longer ten times. Long documents open much faster.
