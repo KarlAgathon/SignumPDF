@@ -1,0 +1,67 @@
+A4: 1 KB, 1 pages, 872 ms
+A5: 1 KB, 2 pages, 113 ms
+Letter: 2 KB, 3 pages, 188 ms
+Legal: 1 KB, 2 pages, 108 ms
+A3: 1 KB, 2 pages, 161 ms
+A0 Plan: 1 KB, 1 pages, 123 ms
+Visitenkarte: 1 KB, 2 pages, 127 ms
+Etikett: 1 KB, 1 pages, 149 ms
+Kassenbon: 1 KB, 1 pages, 292 ms
+Folien 16 zu 9: 11 KB, 20 pages, 171 ms
+quer: 2 KB, 4 pages, 183 ms
+gedreht 90: 2 KB, 3 pages, 207 ms
+gedreht 180: 2 KB, 3 pages, 238 ms
+gedreht 270: 2 KB, 3 pages, 135 ms
+gedreht minus 90: 1 KB, 2 pages, 305 ms
+alles gemischt: 1 KB, 5 pages, 125 ms
+beschnitten: 2 KB, 3 pages, 172 ms
+Ursprung verschoben: 1 KB, 2 pages, 293 ms
+leere Seiten: 5 KB, 41 pages, 147 ms
+Foto JPEG: 840 KB, 1 pages, 114 ms
+Foto PNG: 1.2 MB, 1 pages, 163 ms
+grau: 364 KB, 1 pages, 152 ms
+durchsichtig: 9 KB, 1 pages, 97 ms
+Scan ohne Text: 1.3 MB, 5 pages, 142 ms
+ein grosses Blatt: 14.1 MB, 1 pages, 380 ms
+Buch 200 Seiten: 184 KB, 200 pages, 799 ms
+Buch 600 Seiten: 469 KB, 600 pages, 1263 ms
+Fotobuch 30: 4.0 MB, 30 pages, 159 ms
+Kapitel verschachtelt: 10 KB, 12 pages, 65 ms
+Lesezeichen von Signum: 62 KB, 24 pages, 72 ms
+Text und Unterschrift von Signum: 8 KB, 3 pages, 68 ms
+Notizen: 2 KB, 3 pages, 43 ms
+markierte Zeilen: 1 KB, 1 pages, 42 ms
+Links: 1 KB, 2 pages, 49 ms
+Formular leer: 3 KB, 1 pages, 59 ms
+Formular ausgefuellt: 8 KB, 1 pages, 78 ms
+Formular mit Unterschriftsfeld: 3 KB, 1 pages, 50 ms
+Formular ohne Felder: 1 KB, 1 pages, 73 ms
+nur lesen: 2 KB, 2 pages, 160 ms
+geschuetzt mit Rechten: 24 KB, 40 pages, 329 ms
+Passwort: 2 KB, 2 pages, 29 ms
+Passwort lang: 36 KB, 60 pages, 34 ms
+Titel und Verfasser: 1 KB, 1 pages, 38 ms
+Name mit Zeichen: 1 KB, 1 pages, 38 ms
+Name arabisch: 1 KB, 1 pages, 39 ms
+Name sehr lang: 1 KB, 1 pages, 43 ms
+vom Drucker des Telefons: 10 KB, 6 pages, 18 ms
+Text zu PDF: 7 KB, 5 pages, 11 ms
+Muell am Ende: 4 KB, 2 pages, 45 ms
+Muell am Anfang: 1 KB, 2 pages, 62 ms
+ohne Ende: 2 KB, 3 pages, 51 ms
+falsches Verzeichnis: 2 KB, 3 pages, 50 ms
+spaeter ergaenzt: 1 KB, 2 pages, 39 ms
+Seitenbaum tief: 3 KB, 6 pages, 46 ms
+viele Linien: 69 KB, 1 pages, 253 ms
+Seite ohne Inhalt: 0 KB, 1 pages, 11 ms
+leere Datei: 0 KB, refused with a message
+nur Text: 0 KB, refused with a message
+halb geladen: 0 KB, refused with a message
+ohne Seiten: 0 KB, refused with a message
+Handbuch: 730 KB, 154 pages, 559 ms
+61 good, 0 bad
+reading ein Blatt.pdf 1 KB: as in 1.8.4 60 ms, now 33 ms, whole opening now 54 ms
+reading ein grosses Blatt.pdf 14.1 MB: as in 1.8.4 706 ms, now 103 ms, whole opening now 254 ms
+reading Buch 200.pdf 184 KB: as in 1.8.4 954 ms, now 181 ms, whole opening now 191 ms
+reading Buch 600.pdf 469 KB: as in 1.8.4 1400 ms, now 282 ms, whole opening now 300 ms
+reading Handbuch 154.pdf 730 KB: as in 1.8.4 1100 ms, now 175 ms, whole opening now 204 ms

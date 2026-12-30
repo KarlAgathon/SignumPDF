@@ -1,0 +1,2 @@
+ok    Open185Test#a_kinds
+ok    Open185Test#b_faster
