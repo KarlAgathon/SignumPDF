@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.github.karlagathon.signumpdf.LongPaper181Test" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-30T16:55:25" hostname="runnervmee2he" time="0.0">
+  <properties/>
+  <testcase name="ordinaryPagesAreAsBefore" classname="io.github.karlagathon.signumpdf.LongPaper181Test" time="0.0"/>
+  <testcase name="theLabelIsTaken" classname="io.github.karlagathon.signumpdf.LongPaper181Test" time="0.0"/>
+  <testcase name="onlyWhenAFinderOfPapersSeesIt" classname="io.github.karlagathon.signumpdf.LongPaper181Test" time="0.0"/>
+  <testcase name="theHeadOfAFormIsStillNoPage" classname="io.github.karlagathon.signumpdf.LongPaper181Test" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

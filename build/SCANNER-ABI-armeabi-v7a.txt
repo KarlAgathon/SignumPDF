@@ -1,0 +1,14 @@
+lib/armeabi-v7a/libandroidx.graphics.path.so minimum LOAD alignment 16384
+lib/armeabi-v7a/libc++_shared.so minimum LOAD alignment 4096
+lib/armeabi-v7a/libimage_processing_util_jni.so minimum LOAD alignment 16384
+lib/armeabi-v7a/libjpeg.so minimum LOAD alignment 4096
+lib/armeabi-v7a/libleptonica.so minimum LOAD alignment 4096
+lib/armeabi-v7a/libmlkit_google_ocr_pipeline.so minimum LOAD alignment 4096
+lib/armeabi-v7a/libonnxruntime.so minimum LOAD alignment 16384
+lib/armeabi-v7a/libonnxruntime4j_jni.so minimum LOAD alignment 4096
+lib/armeabi-v7a/libopencv_java4.so minimum LOAD alignment 4096
+lib/armeabi-v7a/libpngx.so minimum LOAD alignment 4096
+lib/armeabi-v7a/libsurface_util_jni.so minimum LOAD alignment 16384
+lib/armeabi-v7a/libtensorflowlite_jni.so minimum LOAD alignment 16384
+lib/armeabi-v7a/libtesseract.so minimum LOAD alignment 4096
+lib/armeabi-v7a/libtranslate_jni.so minimum LOAD alignment 4096
