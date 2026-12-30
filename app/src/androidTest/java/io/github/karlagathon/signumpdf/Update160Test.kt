@@ -179,6 +179,41 @@ class Update160Test {
         turn(false)
     }
 
+    private val frame186 = floatArrayOf(.10f, .152f, .90f, .148f, .905f, .85f, .095f, .853f)
+    /** a paper with an orange stripe along its top on a brown table, like the letter of an insurance; made up */
+    private fun stripe186(): File { val w = 2250; val h = 3000; val b = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888); val r = java.util.Random(3); val row = IntArray(w)
+        for (y in 0 until h) { for (x in 0 until w) { val v = r.nextInt(14) + (if (x / 90 % 2 == 0) 6 else 0); row[x] = android.graphics.Color.rgb(74 + v, 50 + v, 30 + v) }; b.setPixels(row, 0, w, 0, y, w, 1) }
+        val c = android.graphics.Canvas(b); val p = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG); fun at(k: Int, down: Float = 0f): Pair<Float, Float> { val n = if (k == 0) 3 else 2; return (frame186[k * 2] + (frame186[n * 2] - frame186[k * 2]) * down) * w to (frame186[k * 2 + 1] + (frame186[n * 2 + 1] - frame186[k * 2 + 1]) * down) * h }
+        fun part(q: List<Pair<Float, Float>>, colour: Int) { p.color = colour; c.drawPath(android.graphics.Path().apply { moveTo(q[0].first, q[0].second); q.drop(1).forEach { lineTo(it.first, it.second) }; close() }, p) }
+        part(listOf(at(0), at(1), frame186[4] * w to frame186[5] * h, frame186[6] * w to frame186[7] * h), 0xFFE9EAEC.toInt()); part(listOf(at(0), at(1), at(1, .022f), at(0, .022f)), 0xFFD8714C.toInt())
+        p.color = 0xFF202022.toInt(); p.textSize = 52f; for (k in 0 until 24) c.drawText("Sample insurance, line ${k + 1} of this letter", w * .18f, h * .24f + k * 74f, p)
+        return ScanSession.newFile(ctx, "stripe").also { f -> f.outputStream().use { b.compress(Bitmap.CompressFormat.JPEG, 94, it) }; b.recycle() } }
+    /** how much of the uppermost percent of the page is orange */
+    private fun orange186(b: Bitmap): Float { var n = 0; var all = 0; val y = (b.height * .010f).toInt(); for (x in b.width / 20 until b.width * 19 / 20 step 3) { val v = b.getPixel(x, y); all++; if (android.graphics.Color.red(v) > 140 && android.graphics.Color.red(v) - android.graphics.Color.blue(v) > 45 && android.graphics.Color.red(v) - android.graphics.Color.green(v) > 20) n++ }; return n / all.toFloat() }
+    private fun say186(t: String) { android.util.Log.i("SIGNUMTEST", t); File(File(ctx.filesDir, "screens").apply { mkdirs() }, "crop186.txt").appendText("$t\n") }
+
+    /** 1.8.6 (owner 30.12.2026): what the user cut is what he gets, with every look; what Signum cuts by itself stays as it was */
+    @Test fun m_userCrop() { val f = stripe186(); assertTrue(io.github.karlagathon.signumpdf.scan.OpenCvScanner.initialize()); val bad = ArrayList<String>(); val dir = File(ctx.filesDir, "screens").apply { mkdirs() }
+        val base = ScanPage(f, crop = frame186.copyOf(), recipe = 1, filter = io.github.karlagathon.signumpdf.scan.ScanFilter.ORIGINAL); val plain = renderScanPage(base)!!.bitmap; assertTrue("the photo has it", orange186(plain) > .9f)
+        for (look in io.github.karlagathon.signumpdf.scan.ScanFilter.documentOrder.filter { it.name != "SIGNUM_D" }) for (turned in listOf(0, 180)) { val auto = renderScanPage(base.copy(filter = look, rotation = turned))!!.bitmap; val own = renderScanPage(base.copy(filter = look, rotation = turned, own = true))!!.bitmap
+            say186("${look.name} $turned: photo ${plain.width}x${plain.height}, by itself ${auto.width}x${auto.height}, by hand ${own.width}x${own.height}, orange by itself ${orange186(auto)}, by hand ${if (turned == 0) orange186(own) else -1f}")
+            if (own.width != plain.width || own.height != plain.height) bad += "${look.name} $turned cut something"
+            if (turned == 0 && look.name in listOf("SIGNUM_D3", "SIGNUM_D2", "AUTO", "SMART_BW") && orange186(own) < .8f) bad += "${look.name} lost the stripe: ${orange186(own)}"
+            if (turned == 0 && look.name == "SIGNUM_D3") { for ((n, b) in listOf("itself" to auto, "hand" to own)) File(dir, "700_by_$n.png").outputStream().use { Bitmap.createScaledBitmap(b, 700, 700 * b.height / b.width, true).compress(Bitmap.CompressFormat.PNG, 100, it) } } }
+        // the finished PDF
+        val pdf = File(ctx.cacheDir, "crop186.pdf"); writeScanPdf(listOf(base.copy(filter = io.github.karlagathon.signumpdf.scan.ScanFilter.SIGNUM_D3, own = true)), pdf, PdfTools.PageLayout(paper = PdfTools.Paper.FIT, marginPt = 0f))
+        val g = io.github.karlagathon.signumpdf.pdf.PdfEngine.geoms(pdf)[0]; val r = io.github.karlagathon.signumpdf.pdf.PageRenderer(pdf); val shown = try { r.renderBlocking(0, 900, (900 * g.height / g.width).toInt())!! } finally { r.close() }
+        File(dir, "702_pdf.png").outputStream().use { shown.compress(Bitmap.CompressFormat.PNG, 100, it) }; if (orange186(shown) < .8f) bad += "the PDF lost the stripe: ${orange186(shown)}"; pdf.delete()
+        assertTrue(bad.joinToString("; "), bad.isEmpty()) }
+
+    /** the same with the finger: Crop, check mark, and once more with a corner pulled; and it is still so after the app was away */
+    @Test fun m2_cropStays() { ui { ScanSession.clear(ctx) }; val f = stripe186(); ScanSession.save(ctx, listOf(ScanSession.Page(f.absolutePath, crop = frame186.copyOf(), filter = "SIGNUM_D3", recipe = 1)), io.github.karlagathon.signumpdf.scan.ScannerProvider.SIGNUM)
+        ui { App.home(); App.go(Screen.Scan) }; wait("scan_expand_preview"); Thread.sleep(4000); rule.waitForIdle(); shot("710_before_$name"); assertTrue(!ScanSession.load(ctx)[0].own)
+        tool("crop"); wait("corner_0"); Thread.sleep(1500); shot("711_crop_$name"); tap("crop_apply"); gone("scan_crop"); rule.waitUntil(15_000) { ScanSession.load(ctx)[0].own }; Thread.sleep(4000); shot("712_after_$name")
+        tool("crop"); wait("corner_2"); Thread.sleep(1200); rule.onNodeWithTag("corner_2", useUnmergedTree = true).performTouchInput { down(center); moveBy(Offset(-20f, -20f)); moveBy(Offset(-20f, -20f)) }; rule.waitForIdle(); rule.onNodeWithTag("scan_crop", useUnmergedTree = true).performTouchInput { up() }; rule.waitForIdle(); tap("crop_apply"); gone("scan_crop")
+        rule.waitUntil(15_000) { ScanSession.load(ctx)[0].let { it.own && it.crop[4] < frame186[4] - .002f } }; Thread.sleep(3000); shot("713_pulled_$name")
+        ui { App.home() }; Thread.sleep(1000); ui { App.go(Screen.Scan) }; wait("scan_expand_preview"); Thread.sleep(3500); assertTrue("kept", ScanSession.load(ctx)[0].own); shot("714_again_$name") }
+
     @Test fun d_saveInOneTouch() {
         val dir = io.github.karlagathon.signumpdf.io.SaveHere160.folder(io.github.karlagathon.signumpdf.io.SavePlace178.own("", true, "DOCUMENT")); val stem = "Test paper ${System.currentTimeMillis() % 100000}"
         scan(listOf(1, 2), null); tap("scan_finish"); if (has("where159")) tap("where159_new"); wait("scan_save_sheet"); Thread.sleep(1500); shot("630_save_$name"); whole("scan_ready_save"); assertTrue(!has("scan_fmt_pdf"))

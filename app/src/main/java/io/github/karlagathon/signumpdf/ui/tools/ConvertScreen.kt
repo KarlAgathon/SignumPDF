@@ -546,7 +546,7 @@ fun ImagesToPdfScreen(initial: List<Uri>) {
     if (editing?.file != null) {
         io.github.karlagathon.signumpdf.ui.scan.CropScreen(
             io.github.karlagathon.signumpdf.ui.scan.ScanPage(editing.file, crop = editing.crop ?: io.github.karlagathon.signumpdf.scan.Perspective.FULL.copyOf()),
-            onDone = { q ->
+            onDone = { q, _ ->
                 cropping = null
                 val full = q.contentEquals(io.github.karlagathon.signumpdf.scan.Perspective.FULL)
                 scope.launch { val r = withContext(Dispatchers.IO) { prepareImage(editing, editing.file, if (full) null else q) }; update(editing.id) { r } }

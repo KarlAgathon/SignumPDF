@@ -40,6 +40,9 @@ object ScanSession {
         val sign: String? = null,
         /** 1.7.4: the bent page is laid flat (UVDoc) */
         val flat: Boolean = false,
+        /** 1.8.6: the edge of the front / the back was set by hand */
+        val own: Boolean = false,
+        val backOwn: Boolean = false,
     )
 
     fun dir(ctx: Context) = File(ctx.filesDir, "scan_session").apply { mkdirs() }
@@ -58,7 +61,7 @@ object ScanSession {
                 .put("br", p.brightness).put("ct", p.contrast).put("st", p.strength)
                 .put("cardScale", IdCardLayout.scale(p.cardScale))
                 .put("sg", p.sign.orEmpty())
-                .put("fx", p.flat)
+                .put("fx", p.flat).put("ow", p.own).put("bo", p.backOwn)
                 .put("rear", p.backEdits?.let {
                     JSONObject().put("r", it.rotation).put("fl", it.filter).put("recipe", it.recipe)
                         .put("br", it.brightness).put("ct", it.contrast).put("st", it.strength)
@@ -98,7 +101,7 @@ object ScanSession {
                 strength = o.optInt("st", 100).coerceIn(0, 100),
                 cardScale = IdCardLayout.scale(o.optInt("cardScale", 100)),
                 sign = o.optString("sg").takeIf { it.isNotBlank() },
-                flat = o.optBoolean("fx"),
+                flat = o.optBoolean("fx"), own = o.optBoolean("ow"), backOwn = o.optBoolean("bo"),
                 backEdits = o.optJSONObject("rear")?.let {
                     ScanSideEdits(it.optInt("r").takeIf { rotation -> rotation in setOf(0, 90, 180, 270) } ?: 0,
                         it.optString("fl", ScanFilter.AUTO.name), it.optInt("recipe").coerceIn(0, 1),

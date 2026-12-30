@@ -88,7 +88,7 @@ internal fun Flow159Work(f: Flow159, pages: List<ScanPage>, busy: Int, adding: B
         kotlinx.coroutines.delay(700)
         val list = ArrayList<PageGap159.No?>()
         for (p in pages) {
-            val key = p.file.absolutePath + "|" + p.crop.contentHashCode() + "|" + p.rotation
+            val key = p.file.absolutePath + "|" + p.crop.contentHashCode() + "|" + p.rotation + "|" + p.own
             if (key !in f.read) f.read[key] = withContext(Dispatchers.Default) { runCatching { number159(p) }.getOrNull() }
             val n = f.read[key]; if (n == null) { f.gap = null; return@LaunchedEffect }
             list += n

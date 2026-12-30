@@ -572,13 +572,16 @@ data class ScanPage(
     val sign: String? = null,
     /** 1.7.4: the owner asked for this bent page to be laid flat */
     val flat: Boolean = false,
+    /** 1.8.6 (owner 30.12.2026, "the user's crop is prime"): the edge was set by hand, nothing is cut or painted there afterwards */
+    val own: Boolean = false,
+    val backOwn: Boolean = false,
 )
 
 private fun ScanPage.toStore() = ScanSession.Page(file.absolutePath, rotation, crop, filter.name, back?.absolutePath, backCrop, kind.name, high, recipe,
-    brightness = brightness, contrast = contrast, strength = strength, cardScale = cardScale, backEdits = backEdits, sign = sign, flat = flat)
+    brightness = brightness, contrast = contrast, strength = strength, cardScale = cardScale, backEdits = backEdits, sign = sign, flat = flat, own = own, backOwn = backOwn)
 private fun ScanSession.Page.toPage() = ScanPage(File(file), rotation, crop, ScanFilter.restore(filter),
     back?.let { File(it) }, backCrop, runCatching { ScanKind.valueOf(kind) }.getOrDefault(ScanKind.DOCUMENT), high, recipe = recipe,
-    brightness = brightness, contrast = contrast, strength = strength, cardScale = cardScale, backEdits = backEdits, sign = sign, flat = flat)
+    brightness = brightness, contrast = contrast, strength = strength, cardScale = cardScale, backEdits = backEdits, sign = sign, flat = flat, own = own, backOwn = backOwn)
 
 private fun ScanPage.edits() = ScanSideEdits(rotation, filter.name, recipe, brightness, contrast, strength)
 
@@ -587,14 +590,14 @@ private fun ScanPage.withEdits(edits: ScanSideEdits) = copy(rotation = edits.rot
     contrast = edits.contrast, strength = edits.strength)
 
 internal fun ScanPage.cardSide(rear: Boolean): ScanPage =
-    if (rear && back != null) copy(file = back, crop = backCrop, back = null, backEdits = null)
+    if (rear && back != null) copy(file = back, crop = backCrop, back = null, backEdits = null, own = backOwn, backOwn = false)
         .withEdits(backEdits ?: edits())
-    else copy(back = null, backEdits = null)
+    else copy(back = null, backEdits = null, backOwn = false)
 
 internal fun ScanPage.replaceCardSide(rear: Boolean, side: ScanPage): ScanPage =
-    if (rear) copy(back = side.file, backCrop = side.crop, backEdits = side.edits())
+    if (rear) copy(back = side.file, backCrop = side.crop, backEdits = side.edits(), backOwn = side.own)
     else side.copy(back = back, backCrop = backCrop, backEdits = backEdits ?: edits().takeIf { back != null },
-        cardScale = cardScale)
+        cardScale = cardScale, backOwn = backOwn)
 
 private fun ScanPage.retakeCardSide(rear: Boolean, shot: ScanPage): ScanPage {
     val old = cardSide(rear).edits()
@@ -761,8 +764,11 @@ internal fun renderCardSide(side: ScanPage, maxSide: Int): ScanRender? {
         } finally { bitmap.recycle() }
         result.copy(bitmap = rotated)
     } else result
-    return result.copy(bitmap = finishCard(turned.bitmap), binary = turned.binary)
+    return result.copy(bitmap = finishCard(turned.bitmap, side.own), binary = turned.binary)
 }
+
+/** 1.8.6: what lies outside the paper is only cleaned where Signum found the edge itself */
+private fun outside186(source: Bitmap, page: ScanPage, card: Boolean): Bitmap = if (page.own) source else OpenCvScanner.cleanExterior(source, card = card)
 
 /**
  * beta.16 (owner test 14.12.2026, driving licence on a black laptop): a thin black strip stayed on one side of the
@@ -770,11 +776,11 @@ internal fun renderCardSide(side: ScanPage, maxSide: Int): ScanRender? {
  * Now every card side: (1) loses a dark outside strip, also with the Original look, (2) gets the real ID-1 shape
  * 85.6 x 54 mm when it is within 10 % of it, (3) has its round corners (r = 3.18 mm) made transparent.
  */
-private fun finishCard(input: Bitmap): Bitmap {
+private fun finishCard(input: Bitmap, own: Boolean = false): Bitmap {
     var bmp = input
-    runCatching { OpenCvScanner.cleanExterior(bmp, card = true) }.getOrNull()?.let { if (it !== bmp) { bmp.recycle(); bmp = it } }
+    if (!own) runCatching { OpenCvScanner.cleanExterior(bmp, card = true) }.getOrNull()?.let { if (it !== bmp) { bmp.recycle(); bmp = it } }
     // 1.5.7: a strip of the table around the card, whatever colours they have
-    runCatching {
+    if (!own) runCatching {
         val k = minOf(1f, 900f / maxOf(bmp.width, bmp.height)); val sw = (bmp.width * k).roundToInt(); val sh = (bmp.height * k).roundToInt()
         val small = Bitmap.createScaledBitmap(bmp, sw, sh, true)
         val px = IntArray(sw * sh).also { small.getPixels(it, 0, sw, 0, 0, sw, sh) }
@@ -893,10 +899,10 @@ private fun renderScanPageBase0(page: ScanPage, maxSide: Int): ScanRender? {
         if (page.filter == ScanFilter.SIGNUM_D) {
             check(OpenCvScanner.initialize())
             if (!crop.contentEquals(Perspective.FULL)) {
-                val trimmed = OpenCvScanner.cleanExterior(source, card = false)
+                val trimmed = outside186(source, page, card = false)
                 if (trimmed !== source) { source.recycle(); source = trimmed }
             }
-            val cleaned = io.github.karlagathon.signumpdf.scan.SignumD.run(source, "${file.absolutePath}|${file.length()}|${file.lastModified()}|${crop.joinToString()}|${page.rotation}|${page.recipe}|${page.flat}")
+            val cleaned = io.github.karlagathon.signumpdf.scan.SignumD.run(source, "${file.absolutePath}|${file.length()}|${file.lastModified()}|${crop.joinToString()}|${page.rotation}|${page.recipe}|${page.flat}${if (page.own) "|own" else ""}")
             source.recycle()
             return if (cleaned != null) ScanRender(cleaned, false, false)
                 else renderScanPageBase(page.copy(filter = io.github.karlagathon.signumpdf.scan.SignumD.previous()), maxSide)
@@ -908,7 +914,7 @@ private fun renderScanPageBase0(page: ScanPage, maxSide: Int): ScanRender? {
                 // a page in one strong colour has no paper colour to paint its rim with (owner's green card, 26.12.2026)
                 val coloured = IntArray(source.width * source.height).let { source.getPixels(it, 0, source.width, 0, 0, source.width, source.height)
                     io.github.karlagathon.signumpdf.scan.SignumD2.colouredPage(it, source.width, source.height) }
-                val trimmed = OpenCvScanner.cleanExterior(source, card = coloured)
+                val trimmed = outside186(source, page, card = coloured)
                 if (trimmed !== source) { source.recycle(); source = trimmed }
             }
             val w = source.width; val h = source.height
@@ -938,7 +944,7 @@ private fun renderScanPageBase0(page: ScanPage, maxSide: Int): ScanRender? {
         if (internal) {
             val result = try {
                 if (page.filter != ScanFilter.ORIGINAL && !crop.contentEquals(Perspective.FULL)) {
-                    val cleaned = OpenCvScanner.cleanExterior(source, card = cardLook)
+                    val cleaned = outside186(source, page, card = cardLook)
                     if (cleaned !== source) { source.recycle(); source = cleaned }
                 }
                 OpenCvScanner.enhance(source, page.filter, card = cardLook)
@@ -1054,7 +1060,7 @@ fun ScanScreen() {
     LaunchedEffect(pages, backgroundBusy) {
         if (backgroundBusy > 0 || !io.github.karlagathon.signumpdf.scan.SignumD.early) return@LaunchedEffect
         val wanted = pages.filter { it.filter == ScanFilter.SIGNUM_D && !it.kind.idDocument }
-            .map { it to "${it.file.absolutePath}|${it.crop.joinToString()}|${it.rotation}" }.filter { it.second !in early174 }
+            .map { it to "${it.file.absolutePath}|${it.crop.joinToString()}|${it.rotation}|${it.own}" }.filter { it.second !in early174 }
         if (wanted.isEmpty()) return@LaunchedEffect
         kotlinx.coroutines.delay(250)
         // 1.7.5: the page he stands on first, then the newest
@@ -1163,7 +1169,7 @@ fun ScanScreen() {
                         validated.bitmap.recycle()
                     }
                     commit(before.toMutableList().apply { set(target, if (before[target].kind == ScanKind.CARD) before[target].retakeCardSide(false, imported.single())
-                        else imported.single().copy(back = before[target].back, backCrop = before[target].backCrop)) }, target)
+                        else imported.single().copy(back = before[target].back, backCrop = before[target].backCrop, backOwn = before[target].backOwn)) }, target)
                 } else {
                     commit(before + imported, before.size)
                     if (googleCapture && kind == ScanKind.CARD) {
@@ -1364,9 +1370,10 @@ fun ScanScreen() {
         var cropReview by remember {
             mutableStateOf<Pair<ScanPage, kotlinx.coroutines.CompletableDeferred<FloatArray?>>?>(null)
         }
+        var reviewOwn186 by remember { mutableStateOf(false) }
         cropReview?.let { (candidate, decision) ->
             Dialog({ decision.complete(null) }, DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
-                CropScreen(candidate, onDone = { decision.complete(it) }, onCancel = { decision.complete(null) })
+                CropScreen(candidate, onDone = { quad, own -> reviewOwn186 = own; decision.complete(quad) }, onCancel = { decision.complete(null) })
             }
         }
         bookChoice?.let { decision ->
@@ -1578,7 +1585,7 @@ fun ScanScreen() {
                         // so the photo keeps its natural look until the user crops it
                         val wholePhoto = refined.contentEquals(Perspective.FULL) && kind == ScanKind.DOCUMENT
                         ScanPage(source, crop = refined, filter = when { wholePhoto -> ScanFilter.PHOTO; cardShaped -> ScanFilter.AUTO; else -> look },
-                            kind = kind, recipe = 1, noEdges = wholePhoto)
+                            kind = kind, recipe = 1, noEdges = wholePhoto, own = reviewedCrop != null && reviewOwn186)
                     }
                     val why = ScanWhy153.of(reviewedCrop != null || cropChoice.corners != null, detection.quality, blurry,
                         cropChoice.uncertain && !autoDetected && reviewedCrop == null)
@@ -1599,7 +1606,7 @@ fun ScanScreen() {
                         require(target in pages.indices)
                         val previous = pages[target]
                         commit(pages.toMutableList().apply { set(target, if (previous.kind == ScanKind.CARD) previous.retakeCardSide(false, accepted)
-                            else accepted.copy(back = previous.back, backCrop = previous.backCrop)) }, target)
+                            else accepted.copy(back = previous.back, backCrop = previous.backCrop, backOwn = previous.backOwn)) }, target)
                         replacement = null
                         internalCamera = false
                     } else if (kind == ScanKind.BOOK) {
@@ -2018,7 +2025,7 @@ fun ScanScreen() {
                     val next = pages.mapIndexed { i, p ->
                         val e = found[i]
                         if (i in found && e == null) missed++
-                        if (e != null && pages[i].file == snapshot.getOrNull(i)?.file) p.copy(crop = e, noEdges = false) else p
+                        if (e != null && pages[i].file == snapshot.getOrNull(i)?.file) p.copy(crop = e, noEdges = false, own = false) else p
                     }
                     userCommit(next, selected)
                     found.forEach { (i, e) -> if (e != null) next.getOrNull(i)?.file?.absolutePath?.let { path ->
@@ -2575,8 +2582,8 @@ fun ScanScreen() {
         ), onClose = { done() })
     }
     if (page != null && editPage != null && crop) Dialog({ crop = false }, DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
-        CropScreen(editPage, onDone = { quad ->
-            replaceEditedSide(editPage.copy(crop = quad, noEdges = false))
+        CropScreen(editPage, onDone = { quad, own ->
+            replaceEditedSide(editPage.copy(crop = quad, noEdges = false, own = own))
             // 1.5.3: the corners were set by hand — "edges not found" is no longer true
             if (ScanWhy153.find(softPages, page.file.absolutePath) in setOf(ScanWhy153.NO_EDGES, ScanWhy153.CHECK_EDGES))
                 softPages = ScanWhy153.put(softPages, page.file.absolutePath, null)
@@ -2882,9 +2889,19 @@ private fun Bigicon(icon: ImageVector, label: String, enabled: Boolean, onClick:
     }
 }
 
+/**
+ * Pure (tested): whose edge is it after the check mark? What the user pulls or confirms is his. What Auto found and nobody moved stays
+ * Signum's. A card that was only looked at too: its frame is a little wider on purpose and the strip around it is taken off afterwards.
+ */
+internal fun own186(p: ScanPage, now: FloatArray, found: FloatArray?): Boolean = when {
+    found != null && now.contentEquals(found) -> false
+    now.contentEquals(p.crop) -> p.own || !(p.kind.idDocument || p.kind == ScanKind.BUSINESS)
+    else -> true
+}
+
 /** Full-screen corner adjustment with a magnifier under the finger. */
 @Composable
-internal fun CropScreen(p: ScanPage, onDone: (FloatArray) -> Unit, onCancel: () -> Unit) {
+internal fun CropScreen(p: ScanPage, onDone: (FloatArray, Boolean) -> Unit, onCancel: () -> Unit) {
     val c = LocalSignum.current
     var bmp by remember { mutableStateOf<Bitmap?>(null) }
     val edgeScope = rememberCoroutineScope()
@@ -2894,6 +2911,8 @@ internal fun CropScreen(p: ScanPage, onDone: (FloatArray) -> Unit, onCancel: () 
     var sharp by remember { mutableStateOf<Bitmap?>(null) }
     LaunchedEffect(p.file) { bmp = withContext(Dispatchers.IO) { PdfTools.loadBitmapOriented(p.file.absolutePath, 1600) }; sharp = withContext(Dispatchers.IO) { Sharp184.of(App.appCtx, p.file, bmp) } }
     val q = remember(p.file) { mutableStateListOf(*p.crop.toTypedArray()) }
+    // 1.8.6: the edge that Auto found just now; as long as nobody moves it, it is Signum's and not the user's
+    var found186 by remember(p.file) { mutableStateOf<FloatArray?>(null) }
     val undo = remember(p.file) { mutableStateListOf<FloatArray>() }
     val redo = remember(p.file) { mutableStateListOf<FloatArray>() }
     var dragStart by remember(p.file) { mutableStateOf<FloatArray?>(null) }
@@ -3056,7 +3075,7 @@ internal fun CropScreen(p: ScanPage, onDone: (FloatArray) -> Unit, onCancel: () 
         if (p.recipe != 1) {
             val d = Perspective.detect(b)
             if (d == null) App.toast(App.str(R.string.scan_no_edges)) else {
-                proportional = false; applyCrop(d); fitAgain183()
+                proportional = false; applyCrop(d); found186 = q.toFloatArray(); fitAgain183()
             }
         } else {
             detectingEdges = true
@@ -3072,7 +3091,7 @@ internal fun CropScreen(p: ScanPage, onDone: (FloatArray) -> Unit, onCancel: () 
                         }
                     }
                     if (d == null) App.toast(App.str(R.string.scan_no_edges)) else {
-                        proportional = false; applyCrop(d); fitAgain183()
+                        proportional = false; applyCrop(d); found186 = q.toFloatArray(); fitAgain183()
                     }
                 } catch (cancel: kotlinx.coroutines.CancellationException) { throw cancel }
                 catch (failure: Exception) { App.fail(failure) }
@@ -3086,7 +3105,7 @@ internal fun CropScreen(p: ScanPage, onDone: (FloatArray) -> Unit, onCancel: () 
             // a shape is chosen: the page is seen again at once; Straighten and Zoom need the panel, so it stays
             onFree = { proportional = false; hideMore() }, onRatio = { proportional = true; hideMore() }, onShape = { shape(it); hideMore() },
             onStraighten = { straighten = !straighten; zoomTool = false; tilt = 0f; tiltBase = q.toFloatArray() }, onZoom = { zoomTool = !zoomTool; straighten = false },
-            onCancel = onCancel, onFind = { findEdges() }, onWhole = { hideMore(); applyCrop(Perspective.FULL); fitAgain183() }, onMore = { if (more) hideMore() else more = true }, onDone = { onDone(q.toFloatArray()) }))
+            onCancel = onCancel, onFind = { findEdges() }, onWhole = { hideMore(); applyCrop(Perspective.FULL); fitAgain183() }, onMore = { if (more) hideMore() else more = true }, onDone = { val now = q.toFloatArray(); onDone(now, own186(p, now, found186)) }))
     }
     androidx.compose.runtime.CompositionLocalProvider(LocalSignum provides io.github.karlagathon.signumpdf.ui.theme.DarkTokens) {
         val fit = io.github.karlagathon.signumpdf.ui.components.fit157()
