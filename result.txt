@@ -1,0 +1,9 @@
+ok    Update162Test#a_strokes
+ok    Update162Test#b_edgeOfPages
+ok    Update162Test#c_report
+ok    Update162Test#d_signOnScan
+ok    Update162Test#e_leaveQr
+ok    Update162Test#h_scanPreview
+ok    Update162Test#i_unsaved
+ok    Update162Test#g_lensSeesAdded
+ok    Update162Test#w_words
