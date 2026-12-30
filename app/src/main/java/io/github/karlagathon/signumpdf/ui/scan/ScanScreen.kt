@@ -1370,10 +1370,9 @@ fun ScanScreen() {
         var cropReview by remember {
             mutableStateOf<Pair<ScanPage, kotlinx.coroutines.CompletableDeferred<FloatArray?>>?>(null)
         }
-        var reviewOwn186 by remember { mutableStateOf(false) }
         cropReview?.let { (candidate, decision) ->
             Dialog({ decision.complete(null) }, DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
-                CropScreen(candidate, onDone = { quad, own -> reviewOwn186 = own; decision.complete(quad) }, onCancel = { decision.complete(null) })
+                CropScreen(candidate, onDone = { quad, _ -> decision.complete(quad) }, onCancel = { decision.complete(null) })
             }
         }
         bookChoice?.let { decision ->
@@ -1585,7 +1584,7 @@ fun ScanScreen() {
                         // so the photo keeps its natural look until the user crops it
                         val wholePhoto = refined.contentEquals(Perspective.FULL) && kind == ScanKind.DOCUMENT
                         ScanPage(source, crop = refined, filter = when { wholePhoto -> ScanFilter.PHOTO; cardShaped -> ScanFilter.AUTO; else -> look },
-                            kind = kind, recipe = 1, noEdges = wholePhoto, own = reviewedCrop != null && reviewOwn186)
+                            kind = kind, recipe = 1, noEdges = wholePhoto)
                     }
                     val why = ScanWhy153.of(reviewedCrop != null || cropChoice.corners != null, detection.quality, blurry,
                         cropChoice.uncertain && !autoDetected && reviewedCrop == null)
