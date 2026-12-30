@@ -1,0 +1,17 @@
+ok    Release111Test#a_premiumHeaderAlignedToWordmark
+ok    Release111Test#a2_homeActionsAndGlobalNavigation
+ok    Release111Test#idCardReviewStartsOnA4AndAppliesScaleToTheDraft
+ok    Release111Test#idCardDraftHasIndependentSidesAndExportsAtAllThreeSizes
+ok    Release111Test#photoRefinementSupportsLightAndDarkBackgroundEdges
+ok    Release111Test#polishScreensUseTheirExistingRoutes
+ok    Release111Test#stableUpdateBadgeOpensSettingsAndScrollsToUpdates
+ok    Release111Test#b_actionMenuTilesBigAndNotCut
+ok    Release111Test#b2_viewerFourActionsAndFullscreenRestore
+ok    Release111Test#b3_searchResultDrawsHighlightOverPage
+ok    Release111Test#c_pendingRedactionBlocksShareAndApplyRemovesText
+ok    Release111Test#d_languageDropdownAsWideAsItsButton
+ok    Release111Test#e_profileCreateSaveDelete
+ok    Release111Test#f_pinLockBlocksAndUnlocks
+ok    Release111Test#newSessionsOfferSignumAndCanCancel
+ok    Release111Test#smartIdModeKeepsGoogleOutOfTheDefaultFlow
+ok    Release111Test#protectedDraftReauthenticatesAndRestoresHistory
