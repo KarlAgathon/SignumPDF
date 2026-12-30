@@ -1,0 +1,40 @@
+12-30 17:00:29.226 W/MessageQueue( 6393): 	at android.accessibilityservice.AccessibilityService$IAccessibilityServiceClientWrapper.init(AccessibilityService.java:2886)
+12-30 17:00:29.226 W/MessageQueue( 6393): 	at android.accessibilityservice.IAccessibilityServiceClient$Stub.onTransact(IAccessibilityServiceClient.java:235)
+12-30 17:00:29.226 W/MessageQueue( 6393): 	at android.os.Binder.execTransactInternal(Binder.java:1344)
+12-30 17:00:29.226 W/MessageQueue( 6393): 	at android.os.Binder.execTransact(Binder.java:1275)
+12-30 17:00:29.227 W/Binder  ( 6393): Caught a RuntimeException from the binder stub implementation.
+12-30 17:00:29.227 W/Binder  ( 6393): java.util.concurrent.RejectedExecutionException: Handler (android.os.Handler) {c9c62ac} is shutting down
+12-30 17:00:29.227 W/Binder  ( 6393): 	at android.os.HandlerExecutor.execute(HandlerExecutor.java:42)
+12-30 17:00:29.227 W/Binder  ( 6393): 	at android.accessibilityservice.AccessibilityService$IAccessibilityServiceClientWrapper.init(AccessibilityService.java:2886)
+12-30 17:00:29.227 W/Binder  ( 6393): 	at android.accessibilityservice.IAccessibilityServiceClient$Stub.onTransact(IAccessibilityServiceClient.java:235)
+12-30 17:00:29.227 W/Binder  ( 6393): 	at android.os.Binder.execTransactInternal(Binder.java:1344)
+12-30 17:00:29.227 W/Binder  ( 6393): 	at android.os.Binder.execTransact(Binder.java:1275)
+12-30 17:00:29.237 E/ActivityManager(  544): Unable to freeze binder for 6393: -11
+12-30 17:00:29.428 I/binder  (    0): 544:2346 ioctl 400c620e 7073233f6930 returned -11
+12-30 17:00:29.433 I/binder  (    0): 544:2346 ioctl 400c620e 7073233f6930 returned -11
+12-30 17:00:29.241 D/DisplayManagerService(  544): Drop pending events for gone uid 10192
+12-30 17:00:29.242 I/ActivityManager(  544): Killing 6393:io.github.karlagathon.signumpdf.debug/u0a192 (adj 0): stop io.github.karlagathon.signumpdf.debug due to finished inst
+12-30 17:00:29.251 W/PageIndicator(  907): Total number of pages invalid: 0. Assuming 1 page.
+12-30 17:00:29.293 I/Zygote  (  356): Process 6393 exited due to signal 9 (Killed)
+12-30 17:00:29.490 I/binder  (    0): undelivered TRANSACTION_COMPLETE
+12-30 17:00:29.492 I/binder  (    0): undelivered transaction 728643, process died.
+12-30 17:00:29.297 V/ActivityManager(  544): Got obituary of 6393:io.github.karlagathon.signumpdf.debug
+12-30 17:00:29.298 W/ActivityManager(  544): setHasOverlayUi called on unknown pid: 6393
+12-30 17:00:29.298 I/ImeTracker(  544): io.github.karlagathon.signumpdf.debug:e5387fe: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_REMOVE_CLIENT
+12-30 17:00:29.298 I/ImeTracker(  544): io.github.karlagathon.signumpdf.debug:e5387fe: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-30 17:00:29.300 D/ActivityManager(  544): freezing 3859 com.google.android.rkpdapp
+12-30 17:00:29.338 I/Choreographer( 1170): Skipped 33 frames!  The application may be doing too much work on its main thread.
+12-30 17:00:29.470 E/BpTransactionCompletedListener(  412): Failed to transact (-32)
+12-30 17:00:29.474 I/OpenGLRenderer( 1170): Davey! duration=745ms; Flags=1, FrameTimelineVsyncId=49535, IntendedVsync=243639723800, Vsync=243639723800, InputEventId=0, HandleInputStart=243646942033, AnimationStart=243646942323, PerformTraversalsStart=243646951480, DrawStart=244088880105, FrameDeadline=243656390466, FrameInterval=243646939548, FrameStartTime=16666666, SyncQueued=244088932182, SyncStart=244089206955, IssueDrawCommandsStart=244089304107, SwapBuffers=244089436254, FrameCompleted=244385554501, DequeueBufferDuration=130901930, QueueBufferDuration=66143, GpuCompleted=244385554501, SwapBuffersCompleted=244225762688, DisplayPresentTime=0, CommandSubmissionCompleted=244089436254, 
+12-30 17:00:29.476 D/EGL_emulation(  907): app_time_stats: avg=309.38ms min=13.62ms max=752.11ms count=3
+12-30 17:00:29.477 I/ImeTracker(  544): com.google.android.apps.nexuslauncher:a97134f6: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+12-30 17:00:29.477 I/ImeTracker(  544): com.google.android.apps.nexuslauncher:a97134f6: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-30 17:00:29.478 I/GoogleInputMethodService( 1671): GoogleInputMethodService.onFinishInput():3227 
+12-30 17:00:29.478 I/GoogleInputMethodService( 1671): GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 0, unlocked = true
+12-30 17:00:29.478 I/GoogleInputMethodService( 1671): GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.google.android.apps.nexuslauncher fieldId=0 fieldName=null extras=null}, false)
+12-30 17:00:29.478 I/GoogleInputMethodService( 1671): GoogleInputMethodService.shouldHideHeaderOnInitialState():4008 ShouldHideHeaderOnInitialState = false
+12-30 17:00:29.485 I/GoogleInputMethodService( 1671): GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 2, unlocked = true
+12-30 17:00:29.486 V/WindowManagerShell(  907): Transition animation finished (aborted=false), notifying core (#16)android.os.BinderProxy@ac01de3@0
+12-30 17:00:29.492 V/WindowManager(  544): Finish Transition #16: created at 12-30 17:00:28.701 collect-started=0.024ms request-sent=0.059ms started=11.337ms ready=11.324ms sent=464.207ms finished=790.704ms
+12-30 17:00:29.500 V/WindowManagerShell(  907): Track 0 became idle
+12-30 17:00:29.501 V/WindowManagerShell(  907): All active transition animations finished

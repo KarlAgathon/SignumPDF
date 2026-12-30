@@ -1,0 +1,47 @@
+== Update160Test#m2_cropStays
+
+io.github.karlagathon.signumpdf.Update160Test:s_glBindAttribLocation: bind attrib 0 name position
+s_glBindAttribLocation: bind attrib 1 name color
+s_glBindAttribLocation: bind attrib 2 name localCoord
+
+Error in m2_cropStays(io.github.karlagathon.signumpdf.Update160Test):
+java.lang.AssertionError: scan_expand_preview not shown, top=Scan
+	at io.github.karlagathon.signumpdf.Update160Test.wait(Update160Test.kt:71)
+	at io.github.karlagathon.signumpdf.Update160Test.wait$default(Update160Test.kt:71)
+	at io.github.karlagathon.signumpdf.Update160Test.m2_cropStays(Update160Test.kt:215)
+	... 55 trimmed
+Caused by: androidx.compose.ui.test.ComposeTimeoutException: Condition still not satisfied after 40000 ms
+	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$AndroidComposeUiTestImpl.waitUntil(ComposeUiTest.android.kt:504)
+	at androidx.compose.ui.test.junit4.AndroidComposeTestRule.waitUntil(AndroidComposeTestRule.android.kt:339)
+	... 59 more
+
+
+Time: 85.852
+There was 1 failure:
+1) m2_cropStays(io.github.karlagathon.signumpdf.Update160Test)
+java.lang.AssertionError: scan_expand_preview not shown, top=Scan
+	at io.github.karlagathon.signumpdf.Update160Test.wait(Update160Test.kt:71)
+	at io.github.karlagathon.signumpdf.Update160Test.wait$default(Update160Test.kt:71)
+	at io.github.karlagathon.signumpdf.Update160Test.m2_cropStays(Update160Test.kt:215)
+	... 55 trimmed
+Caused by: androidx.compose.ui.test.ComposeTimeoutException: Condition still not satisfied after 40000 ms
+	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$AndroidComposeUiTestImpl.waitUntil(ComposeUiTest.android.kt:504)
+	at androidx.compose.ui.test.junit4.AndroidComposeTestRule.waitUntil(AndroidComposeTestRule.android.kt:339)
+	... 59 more
+
+FAILURES!!!
+Tests run: 1,  Failures: 1
+
+
+== Update160Test#m2_cropStays
+
+io.github.karlagathon.signumpdf.Update160Test:s_glBindAttribLocation: bind attrib 0 name position
+s_glBindAttribLocation: bind attrib 1 name color
+s_glBindAttribLocation: bind attrib 2 name localCoord
+.
+
+Time: 75.358
+
+OK (1 test)
+
+
