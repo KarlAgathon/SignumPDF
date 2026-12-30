@@ -1,0 +1,33 @@
+== Update160Test#m_userCrop
+
+io.github.karlagathon.signumpdf.Update160Test:.
+
+Time: 105.996
+
+OK (1 test)
+
+
+== Update160Test#m2_cropStays
+
+io.github.karlagathon.signumpdf.Update160Test:s_glBindAttribLocation: bind attrib 0 name position
+s_glBindAttribLocation: bind attrib 1 name color
+s_glBindAttribLocation: bind attrib 2 name localCoord
+.
+
+Time: 66.194
+
+OK (1 test)
+
+
+== Update183Test#f_crop
+
+io.github.karlagathon.signumpdf.Update183Test:s_glBindAttribLocation: bind attrib 0 name position
+s_glBindAttribLocation: bind attrib 1 name color
+s_glBindAttribLocation: bind attrib 2 name localCoord
+.
+
+Time: 92.545
+
+OK (1 test)
+
+
