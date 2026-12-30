@@ -1,0 +1,7 @@
+ok    Update161Test#b_everyIconWorks
+ok    Update161Test#c_copiesInLine
+ok    Update161Test#d_columns
+ok    Update161Test#e_typing
+ok    Update161Test#f_reading
+ok    Update161Test#g_profile
+ok    Update161Test#w_words
