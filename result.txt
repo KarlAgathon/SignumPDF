@@ -1,0 +1,2 @@
+ok    Update169Test#a_reorder
+ok    Update169Test#b_diagnostics
