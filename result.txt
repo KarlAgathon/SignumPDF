@@ -1,0 +1,13 @@
+ok    Update183Test#a_book
+ok    Update183Test#b_straightToSmart
+ok    Update183Test#c_save
+ok    Update183Test#d_stress
+ok    Update183Test#e_littleMemory
+ok    Update183Test#f_crop
+ok    Update183Test#g_cropStress
+ok    Update183Test#l_photos184
+ok    Update183Test#m_row184
+ok    Update183Test#h_names
+ok    Update183Test#i_polish
+ok    Update183Test#j_languages
+ok    Update183Test#k_density

@@ -1,0 +1,23 @@
+phone open 12 MB: 3440 ms, steps 4, pictures 2, heap 48 MB of 192, native 35 MB
+phone smart 200 pages: first 35090 ms, again 199 ms, heap 39 MB of 192, native 37 MB
+phone open 12 MB: 5076 ms, steps 6, pictures 0, heap 38 MB of 192, native 32 MB
+phone straight to smart phone_en: 98 steps
+phone straight to smart phone_land_en: 90 steps
+phone open 30 MB: 3020 ms, steps 6, pictures 0, heap 62 MB of 192, native 35 MB
+phone save 30 MB: 7484 ms, 21 steps, seen 2, done true
+phone open 30 MB: 2561 ms, steps 6, pictures 0, heap 62 MB of 192, native 52 MB
+phone save 30 MB: 7647 ms, 19 steps, seen 2, done true
+phone open 12 MB: 4068 ms, steps 5, pictures 0, heap 39 MB of 192, native 33 MB
+phone before heap 11 MB of 192, native 30 MB
+phone stopped in the middle, round 3
+phone after heap 10 MB of 192, native 22 MB
+phone free 96 MB of 192
+phone open 12 MB: 4174 ms, steps 5, pictures 0, heap 137 MB of 192, native 32 MB
+phone smart with 96 MB left: kept true, heap 166 MB of 192, native 114 MB
+phone free 64 MB of 192
+phone open 12 MB: 2379 ms, steps 6, pictures 0, heap 145 MB of 192, native 37 MB
+phone smart with 64 MB left: kept true, heap 187 MB of 192, native 119 MB
+phone free 40 MB of 192
+phone open 12 MB: 1711 ms, steps 5, pictures 0, heap 169 MB of 192, native 37 MB
+phone smart with 40 MB left: kept true, heap 187 MB of 192, native 112 MB
+phone crop 9 kinds of photos, 40 times in a row: heap 6 MB of 192, native 58 MB
