@@ -1,0 +1,16 @@
+ok    Release111Test#signumOffersSingleAndContinuousBeforeOpeningCamera
+ok    Release111Test#readerFlipRendersATurnSettlesAndRemembersItsLayout
+ok    Release111Test#openCvFindsWhiteSheetOnPaleFabricWithFaintShadow
+ok    Release111Test#exteriorCleanupRemovesThinConnectedBandButPreservesIsolatedInk
+ok    Release111Test#pageToolsOfferCropWithoutChangingOnCancel
+ok    Release111Test#openCvFindsColouredPageOnTextureAtEveryRightAngle
+ok    Release111Test#openCvRejectsFrameTouchingBackgroundWithoutPaper
+ok    Release111Test#openCvProcessesSyntheticReceiptAtCaptureResolution
+ok    Release111Test#g0_scanFilterAndPdfPreserveFineRulesAtSourceResolution
+ok    Release111Test#g1_defaultScanKeepsColourAndSourceDimensions
+ok    Release111Test#g_scanRestoresDirectPreviewAndProtectsUnsavedPages
+ok    Release111Test#h_previewRetainsPageOrderFilterAndRotation
+ok    Release111Test#i_recentsClearConfirmationAndSettingsBottom
+ok    Release111Test#j_addTextPreviewFontAndExactSize
+ok    Release111Test#addTextCanContinueWithEmptySampleAndCancelOnPage
+ok    Release111Test#z_localDiagnosticReportRejectsPrivateExceptionContent
