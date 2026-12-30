@@ -1,0 +1,5 @@
+ok    Update159Test#a_touchAndDo
+ok    Update159Test#b_magnifier
+ok    Update159Test#c_codes
+ok    Update159Test#d_missingPage
+ok    Update159Test#e_choosePages
