@@ -1,0 +1,6 @@
+ok    Update182Test#a_choose
+ok    Update182Test#b_onlyThisOne
+ok    Update182Test#c_editing
+ok    Update182Test#d_lying
+ok    Update182Test#e_languages
+ok    Update182Test#f_density
