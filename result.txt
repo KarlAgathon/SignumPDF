@@ -1,0 +1,9 @@
+ok    Update158Test#a_menusLyingDown
+ok    Update158Test#b_sortBar
+ok    Update158Test#c_scannerSettings
+ok    Update158Test#d_whatAreYouScanning
+ok    Update158Test#e_takePictures
+ok    Update158Test#g_zoomAndMarkAfterMovingText
+ok    Update158Test#b_sortBar
+ok    Update158Test#b_sortBar
+ok    Update158Test#b_sortBar
