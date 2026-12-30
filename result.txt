@@ -1,0 +1,12 @@
+ok    Update170Test#a_settings
+ok    Update170Test#b_tools
+ok    Update170Test#c_tiles
+ok    Update173Test#a_model_cleans_the_page
+ok    Update173Test#b_dead_model_process_switches_the_filter_off
+ok    Update173Test#f_a_page_is_computed_once
+ok    Update173Test#d_printed_band_stays_dark
+ok    Update173Test#e_coloured_header_and_side_band_stay
+ok    Update173Test#c_warning_before_it_is_chosen
+ok    Update173Test#f_card_panel
+ok    Flat174Test#a_bent_page_goes_through_the_model
+ok    Flat174Test#b_the_button_under_more_flattens_and_undoes
