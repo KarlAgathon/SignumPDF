@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.github.karlagathon.signumpdf.Stripe176Test" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-30T17:35:25" hostname="runnervmee2he" time="0.549">
+  <properties/>
+  <testcase name="aDarkFootIsTakenIn" classname="io.github.karlagathon.signumpdf.Stripe176Test" time="0.152"/>
+  <testcase name="aPageWithoutAStripeStaysAsItWas" classname="io.github.karlagathon.signumpdf.Stripe176Test" time="0.066"/>
+  <testcase name="aDarkChairBelowTheSheetIsNotTaken" classname="io.github.karlagathon.signumpdf.Stripe176Test" time="0.275"/>
+  <testcase name="aWrittenSheetBelowIsNotTaken" classname="io.github.karlagathon.signumpdf.Stripe176Test" time="0.056"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
