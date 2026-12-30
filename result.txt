@@ -1,0 +1,6 @@
+ok    Update163Test#a_camera
+ok    Update163Test#b_fourPoints
+ok    Update163Test#e_samePage
+ok    Update163Test#c_smallPictures
+ok    Update164Test#a_guide
+ok    Update164Test#b_camera
