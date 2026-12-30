@@ -1,0 +1,10 @@
+ok    Update178Test#a_settings
+ok    Update178Test#b_tablet
+ok    Update178Test#c_everyScanFindsItsFolder
+ok    Update178Test#d_aChosenFolder
+ok    Update178Test#f_speed
+ok    Update178Test#j_time181
+ok    Update178Test#g_speedTablet
+ok    Update178Test#h_speedDensity
+ok    Update178Test#e_everyLanguage
+ok    Update179Test#a_cup
