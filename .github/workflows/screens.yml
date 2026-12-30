@@ -15,8 +15,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { part: "1", tests: "Update160Test#m_userCrop Update160Test#m2_cropStays Update183Test#f_crop" }
-          - { part: "2", tests: "SMALL:Update160Test#m2_cropStays TAB:Update160Test#m2_cropStays" }
+          - { part: "9", tests: "Update160Test#m3_cropShows" }
     steps:
       - name: Free disk space
         run: sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/boost /usr/local/lib/android/sdk/ndk /usr/local/.ghcup /opt/hostedtoolcache/CodeQL || true

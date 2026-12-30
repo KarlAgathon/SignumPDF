@@ -214,6 +214,14 @@ class Update160Test {
         rule.waitUntil(15_000) { ScanSession.load(ctx)[0].let { it.own && it.crop[4] < frame186[4] - .002f } }; Thread.sleep(3000); shot("713_pulled_$name")
         ui { App.home() }; Thread.sleep(1000); ui { App.go(Screen.Scan) }; wait("scan_expand_preview"); Thread.sleep(3500); assertTrue("kept", ScanSession.load(ctx)[0].own); shot("714_again_$name") }
 
+    /** 1.8.6: the page on the screen itself follows the crop, without leaving the scanner; how long it takes is written down */
+    @Test fun m3_cropShows() { ui { ScanSession.clear(ctx) }; val f = stripe186(); ScanSession.save(ctx, listOf(ScanSession.Page(f.absolutePath, crop = frame186.copyOf(), filter = "SIGNUM_D3", recipe = 1)), io.github.karlagathon.signumpdf.scan.ScannerProvider.SIGNUM)
+        fun seen(): Float { rule.waitForIdle(); val b = InstrumentationRegistry.getInstrumentation().uiAutomation.takeScreenshot()?.copy(Bitmap.Config.ARGB_8888, false) ?: return -1f; val x = b.width / 2; var n = 0; for (y in b.height / 20 until b.height * 2 / 3) { val v = b.getPixel(x, y); if (android.graphics.Color.red(v) > 150 && android.graphics.Color.red(v) - android.graphics.Color.blue(v) > 90 && android.graphics.Color.green(v) < 130) n++ }; b.recycle(); return n.toFloat() }
+        fun until(what: String, good: () -> Boolean) { val t = System.currentTimeMillis(); while (!good() && System.currentTimeMillis() - t < 120_000) Thread.sleep(250); say186("$what after ${System.currentTimeMillis() - t} ms, orange rows ${seen()}"); assertTrue(what, good()) }
+        for (k in 1..2) { val t = System.currentTimeMillis(); renderScanPage(ScanPage(f, crop = frame186.copyOf(), recipe = 1, filter = io.github.karlagathon.signumpdf.scan.ScanFilter.SIGNUM_D3, own = k == 2))!!; say186("one full picture ${System.currentTimeMillis() - t} ms") }
+        ui { App.home(); App.go(Screen.Scan) }; wait("scan_expand_preview"); say186("before: orange rows ${seen()}"); shot("720_before_$name")
+        tool("crop"); wait("corner_0"); Thread.sleep(1500); tap("crop_apply"); gone("scan_crop"); try { until("the stripe is there") { seen() >= 5f } } finally { shot("721_after_$name") } }
+
     @Test fun d_saveInOneTouch() {
         val dir = io.github.karlagathon.signumpdf.io.SaveHere160.folder(io.github.karlagathon.signumpdf.io.SavePlace178.own("", true, "DOCUMENT")); val stem = "Test paper ${System.currentTimeMillis() % 100000}"
         scan(listOf(1, 2), null); tap("scan_finish"); if (has("where159")) tap("where159_new"); wait("scan_save_sheet"); Thread.sleep(1500); shot("630_save_$name"); whole("scan_ready_save"); assertTrue(!has("scan_fmt_pdf"))
