@@ -1,0 +1,13 @@
+ok    Update160Test#a_kinds
+ok    Update160Test#b_oneRow
+ok    Update160Test#c_crop
+ok    Update160Test#m_userCrop
+ok    Update160Test#d_saveInOneTouch
+ok    Update160Test#e_afterTheShot
+ok    Update160Test#f_settings
+ok    Update160Test#g_card
+ok    Update160Test#h_theButtonAlwaysTakes
+ok    Update160Test#i_wordUnderTheFinger
+ok    Update160Test#j_aMovedPictureIsWhole
+ok    Update160Test#k_restThenDrawChoosesText
+ok    Update160Test#l_magnifierChooses
