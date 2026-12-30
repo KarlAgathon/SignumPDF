@@ -1,0 +1,29 @@
+ok    install 1.5.7
+ok    first start of 1.5.7
+ok    update in place
+ok    version
+   verify: Success
+ok    every class accepted (0 notes)
+ok    start after the update
+ok    Tools
+ok    alive in Tools
+ok    Files
+ok    alive in Files
+ok    Home
+ok    alive in Home
+ok    Sort
+ok    sort bar
+ok    Settings
+ok    scan settings
+ok    no careful way any more
+ok    Scan
+ok    What are you scanning?
+ok    camera Automatic, Close, Document, Flash auto, Gallery, Hold still, Scan, Speed
+ok    alive in the camera
+ok    a page was taken
+ok    scan preview
+ok    alive in the preview
+ok    no crash
+ok    alive turned land
+ok    alive turned port
+failed: nothing
