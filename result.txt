@@ -1,0 +1,6 @@
+ok    Update159Test#k_staysWhereItWas
+ok    Update159Test#l_unsavedLyingDown
+ok    Update159Test#n_pickedAgain
+ok    Update159Test#o_signatureOfThePdf
+ok    Update159Test#p_moveKeepsEverythingElse
+ok    Update159Test#q_magnifierForChosenText
