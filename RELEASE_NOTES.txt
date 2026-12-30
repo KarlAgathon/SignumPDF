@@ -1,4 +1,4 @@
-SIGNUM PDF 1.8.6 • build 181
+SIGNUM PDF 1.8.7 • build 182
 
 - [FIXED] Crop after scanning: the edge you choose yourself is final. Signum no longer trims the page once more afterwards, so a coloured stripe at the edge of a letter stays.
 

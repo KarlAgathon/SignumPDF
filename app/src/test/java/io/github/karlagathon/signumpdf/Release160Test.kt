@@ -83,6 +83,9 @@ class Release160Test {
 
     @Test fun version() {
         val g = listOf(java.io.File("build.gradle.kts"), java.io.File("app/build.gradle.kts")).first { it.exists() && it.readText().contains("versionCode") }.readText()
-        assertTrue(g.contains("versionCode = 180")); assertTrue(g.contains("versionName = \"1.8.5\""))
+        // the number in the app and the number above the news are the same one (30.12.2026: a number written here by hand stopped the 1.8.6 build)
+        val code = Regex("versionCode = (\\d+)").find(g)!!.groupValues[1]; val name = Regex("versionName = \"([^\"]+)\"").find(g)!!.groupValues[1]
+        val news = listOf(java.io.File("RELEASE_NOTES.txt"), java.io.File("../RELEASE_NOTES.txt")).first { it.exists() }.readText().trimStart()
+        assertTrue("$name $code", news.startsWith("SIGNUM PDF $name • build $code\n")); assertTrue(code.toInt() >= 182)
     }
 }
